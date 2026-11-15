@@ -1,0 +1,184 @@
+<%
+/* ============================================================
+ * footer.ejs — 全站页脚，1:1 复刻 blog.zhheo.com 的 #footer
+ *
+ * 抓样基线（1440 视口，blog.zhheo.com 首页）：
+ *   #footer        1430×487 · flex column · gap 32 · align center · margin-top 60
+ *                  background: linear-gradient(transparent 0, #fff 25%)
+ *   #footer_deal   778×72   · 8 个 32×32 深底圆钮（margin 20px 27px）
+ *                             + 中间 50×50 圆头像（margin 0 20px，点击回顶）
+ *   #heo-footer    1200×200 · 9 列 footer-group · space-between · padding 0 20
+ *   #footer-bar    1430×99  · #f7f7f9 底 · 内嵌 1400 宽 .footer-bar-links
+ *
+ * 与旧版（anzhiyu #footer-wrap）的区别：
+ *   · 链接分组从 4 列扩到 9 列，标题 700 字重、链接胶囊化
+ *   · 底栏左侧补作者小头像 + 备案组 + 状态灯，右侧 5 链接 + CC 图标组
+ *   · #workboard（上班摸鱼 / 运行时间）上移到社交圆钮与链接分组之间
+ *   · #ghbdages（5 枚 shields 徽章）保持在链接分组与底栏之间
+ *
+ * 配置：theme.footer.{runtime, bdageitem, socialBar, groups, bar_links, since,
+ *        copyright_holder, icp, police, status_text, show_powered_by, cc}
+ * 颜色全部走 tokens.css，明暗自动跟随；不再维护第二套页脚色值。
+ * ============================================================ */
+var ft = theme.footer || {};
+var since = Number(ft.since) || new Date().getFullYear();
+var nowYear = new Date().getFullYear();
+var holder = ft.copyright_holder || config.author || config.title;
+var fb = ft.footerBar || {};
+var authorLink = fb.authorLink || '/';
+
+/* --- 社交圆钮：socialBar.left / right 各 4 个，头像落在正中 --- */
+var sb = ft.socialBar || {};
+var sbEnable = sb.enable !== false;
+var leftSocial = (Array.isArray(sb.left) && sb.left.length) ? sb.left : (Array.isArray(ft.social) ? ft.social : []);
+var rightSocial = Array.isArray(sb.right) ? sb.right : [];
+var centerImg = sb.centerImg || (theme.author_card && theme.author_card.avatar) || '/images/avatar.svg';
+
+/* --- 链接分组 --- */
+var ls = ft.list || {};
+var lsEnable = ls.enable !== false;
+var groups = (Array.isArray(ls.project) && ls.project.length) ? ls.project : (Array.isArray(ft.groups) ? ft.groups : []);
+
+/* --- 底栏右侧快捷链接 --- */
+var linkList = (Array.isArray(fb.linkList) && fb.linkList.length) ? fb.linkList : (Array.isArray(ft.bar_links) ? ft.bar_links : []);
+var cc = fb.cc || ft.cc || {};
+
+/* --- 上班摸鱼 #workboard：挂牌素材源自 themes/anzhiyu/source/img，已复制进本主题 source/images --- */
+var rt = ft.runtime || {};
+var rtEnable = rt.enable === true;          // 显式开启才输出，未配置时页脚保持原样
+var rtLaunch = rt.launch_time || '';
+var rtStart = Number(rt.work_start); if (!isFinite(rtStart)) rtStart = 9;
+var rtEnd = Number(rt.work_end);     if (!isFinite(rtEnd))   rtEnd = 18;
+var workImg = rt.work_img || '/images/安知鱼-上班摸鱼中.svg';
+var offdutyImg = rt.offduty_img || '/images/安知鱼-下班啦.svg';
+var launchMs = Date.parse(rtLaunch);
+var rtDays = isNaN(launchMs) ? 0 : Math.max(0, Math.floor((Date.now() - launchMs) / 86400000));
+
+/* --- 徽章区 #ghbdages：5 枚本地 shields SVG（源自 themes/anzhiyu/source/img，已复制进本主题 source/images） --- */
+var bd = ft.bdageitem || {};
+var bdList = Array.isArray(bd.list) ? bd.list : [];
+
+function external(link) { return /^https?:/.test(link || ''); }
+%>
+<footer id="footer"<% if (bd.enable !== false && bdList.length) { %> class="has-badges"<% } %>>
+  <% if (sbEnable && (leftSocial.length || rightSocial.length)) { %>
+  <div id="footer_deal">
+    <% leftSocial.forEach(function (s) { %>
+    <a class="deal_link" href="<%= url_for(s.link || '#') %>" title="<%= s.title || '' %>"
+       <% if (external(s.link)) { %>target="_blank" rel="noopener external nofollow noreferrer"<% } %>>
+      <i class="<%= s.icon || 'ri-link' %>" aria-hidden="true"></i>
+    </a>
+    <% }); %>
+    <img class="footer_mini_logo" id="footer_mini_logo"
+         src="<%= url_for(centerImg) %>" alt="回到顶部" title="回到顶部"
+         width="50" height="50" loading="lazy">
+    <% rightSocial.forEach(function (s) { %>
+    <a class="deal_link" href="<%= url_for(s.link || '#') %>" title="<%= s.title || '' %>"
+       <% if (external(s.link)) { %>target="_blank" rel="noopener external nofollow noreferrer"<% } %>>
+      <i class="<%= s.icon || 'ri-link' %>" aria-hidden="true"></i>
+    </a>
+    <% }); %>
+  </div>
+  <% } %>
+
+  <%# 上班摸鱼：位置沿用 AnZhiYu 原版语义（链接分组之前），但压成一行以免撑高页脚 %>
+  <% if (rtEnable) { %>
+  <div id="workboard"<% if (rt.capsule === true) { %> class="capsule"<% } %>
+       data-launch="<%= rtLaunch %>"
+       data-work-start="<%= rtStart %>" data-work-end="<%= rtEnd %>"
+       data-work-img="<%= url_for(workImg) %>" data-work-title="<%= rt.work_description || '' %>"
+       data-offduty-img="<%= url_for(offdutyImg) %>" data-offduty-title="<%= rt.offduty_description || '' %>">
+    <img class="workSituationImg boardsign" src="<%= url_for(workImg) %>"
+         alt="<%= rt.work_description || '' %>" title="<%= rt.work_description || '' %>"
+         width="160" height="25" loading="lazy">
+    <div id="runtimeTextTip"><span class="runtime-label">本站居然运行了 <span class="runtime-days"><%= rtDays %></span> 天</span><span id="runtime"> 00 小时 00 分 00 秒 </span><i class="ri-heart-pulse-line" aria-hidden="true"></i></div>
+  </div>
+  <% } %>
+
+  <% if (lsEnable && groups.length) { %>
+  <div id="heo-footer">
+    <% groups.forEach(function (g) { %>
+    <div class="footer-group">
+      <div class="footer-title-group">
+        <h3 class="footer-title"><%= g.title %></h3>
+        <% if (g.random) { %>
+        <a class="random-friends-btn" href="<%= url_for(g.random_link || '/links/') %>"
+           title="换一批友情链接"><i class="ri-refresh-line" aria-hidden="true"></i></a>
+        <% } %>
+      </div>
+      <div class="footer-links">
+        <% (g.links || []).forEach(function (l) { %>
+        <a class="footer-item" href="<%= url_for(l.link) %>" title="<%= l.title || l.name %>"
+           <% if (external(l.link)) { %>target="_blank" rel="noopener external nofollow noreferrer"<% } %>><%= l.title || l.name %></a>
+        <% }); %>
+        <% if (g.more) { %>
+        <a class="footer-item" href="<%= url_for(g.more.link || '/links/') %>"
+           title="<%= g.more.title || g.more.name || '更多' %>"><%= g.more.title || g.more.name || '更多' %></a>
+        <% } %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+
+  <%# 徽章区：位置沿用 anzhiyu 原版（链接分组之后、浅灰底栏之前），5 枚全部走本地 SVG %>
+  <% if (bd.enable !== false && bdList.length) { %>
+  <p id="ghbdages">
+    <% bdList.forEach(function (b) { %>
+    <a class="github-badge" href="<%= url_for(b.link || '#') %>"
+       title="<%= b.message || '' %>" data-title="<%= b.message || '' %>"<% if (external(b.link)) { %> target="_blank" rel="noopener external nofollow noreferrer"<% } %>>
+      <img src="<%= url_for(b.shields) %>" alt="<%= b.message || '' %>" height="20">
+    </a>
+    <% }); %>
+  </p>
+  <% } %>
+
+  <div id="footer-bar">
+    <div class="footer-bar-links">
+      <div class="footer-bar-left">
+        <div id="footer-bar-tips">
+          <% if (ft.owner !== false) { %>
+          <div class="copyright">
+            <span class="copyright-prefix">©<%= since !== nowYear ? since + ' - ' + nowYear : nowYear %> By</span>
+            <a class="footer-bar-link author" href="<%= url_for(authorLink) %>" title="<%= holder %>">
+              <img class="author-avatar" src="<%= url_for(centerImg) %>" alt="" width="20" height="20" loading="lazy"><span class="author-name"><%= holder %></span>
+            </a>
+          </div>
+          <% } %>
+          <div class="beian-group">
+            <% if (ft.police) { %>
+            <a class="footer-bar-link beian" href="https://www.beian.gov.cn/" target="_blank"
+               rel="noopener external nofollow noreferrer" title="<%= ft.police %>">
+              <i class="ri-shield-check-line" aria-hidden="true"></i><span><%= ft.police %></span>
+            </a>
+            <% } %>
+            <% if (ft.icp) { %>
+            <a class="footer-bar-link beian" href="https://beian.miit.gov.cn/" target="_blank"
+               rel="noopener external nofollow noreferrer"><%= ft.icp %></a>
+            <% } %>
+            <% if (ft.status_text) { %>
+            <a class="footer-bar-link allsite_ok" id="allsite_status" href="<%= url_for('/archives/') %>"
+               title="站点状态"><span class="status-light" aria-hidden="true"></span><span><%= ft.status_text %></span></a>
+            <% } %>
+            <% if (ft.show_powered_by !== false) { %>
+            <a class="footer-bar-link powered" href="https://hexo.io/" target="_blank"
+               rel="noopener external nofollow noreferrer">Powered by Hexo</a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bar-right">
+        <% linkList.forEach(function (l) { %>
+        <a class="footer-bar-link" href="<%= url_for(l.link) %>" title="<%= l.text || l.name %>"
+           <% if (external(l.link)) { %>target="_blank" rel="noopener external nofollow noreferrer"<% } %>><%= l.text || l.name %></a>
+        <% }); %>
+        <% if (cc.enable !== false) { %>
+        <a class="footer-bar-link cc" href="<%= url_for(cc.link || 'https://creativecommons.org/licenses/by-nc-nd/4.0/') %>"
+           target="_blank" rel="noopener external nofollow noreferrer" title="知识共享署名-非商业性使用-禁止演绎 4.0 国际">
+          <i class="ri-copyright-line" aria-hidden="true"></i><i class="ri-creative-commons-by-line" aria-hidden="true"></i><i class="ri-creative-commons-nc-line" aria-hidden="true"></i><i class="ri-creative-commons-nd-line" aria-hidden="true"></i>
+        </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</footer>

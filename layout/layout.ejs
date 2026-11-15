@@ -1,0 +1,38 @@
+<%
+  var isPostPage = (typeof is_post === 'function' && is_post()) || page.layout === 'post';
+  // 首页与分类页都带「即刻」横条；带横条的页面同时用 home-first-page 收掉容器顶部留白
+  var showEssayBar = !isPostPage &&
+    ((typeof is_home === 'function' && is_home()) || typeof page.category !== 'undefined');
+%>
+<!DOCTYPE html>
+<html lang="<%= config.language || 'zh-CN' %>">
+<head>
+<%- include('includes/head/head') %>
+</head>
+<body>
+<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %>">
+<a class="skip-link" href="#main">跳至内容</a>
+<%- include('includes/structure/header') %>
+<% if (showEssayBar) { %><%- include('includes/widget/essay_bar') %><% } %>
+<div id="main-container">
+  <main id="main" class="site-main" tabindex="-1">
+    <% if (isPostPage) { %>
+      <%# 文章页：1:1 复刻 zhheo 内容页，自带头图 + 1032/298 双栏骨架 %>
+      <%- body %>
+    <% } else { %>
+      <div class="mint-container" data-sidebar="<%= (theme.layout && theme.layout.sidebar) || 'right' %>">
+        <section class="mint-content"><%- body %></section>
+        <% if (!theme.layout || theme.layout.sidebar !== 'none') { %>
+        <%- include('includes/widget/sidebar') %>
+        <% } %>
+      </div>
+    <% } %>
+  </main>
+  <%- include('includes/structure/footer') %>
+</div>
+</div>
+<%- include('includes/overlay/console') %>
+<%- include('includes/overlay/search_modal') %>
+<%- include('includes/head/scripts') %>
+</body>
+</html>

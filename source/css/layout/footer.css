@@ -1,0 +1,462 @@
+/* ============================================================
+ * footer.css — 全站页脚，1:1 复刻 blog.zhheo.com 的 #footer
+ *
+ * 抓样基线（1440 视口 / blog.zhheo.com 首页，见 _tools/ref-zhheo-post/footer-ref.json）：
+ *   #footer        1430×487 · flex column · gap 32 · align-items center · margin-top 60
+ *                  background: linear-gradient(transparent 0%, #fff 25%)
+ *   #footer_deal   778×72   · a.deal_link 32×32 / margin 20px 27px / 圆角 60px
+ *                             bg #363636 反白；中间 logo 50×50 / margin 0 20px
+ *   #heo-footer    1200×200 · 9 × .footer-group / space-between / gap 16 / padding 0 20
+ *                  .footer-title 16px·700·lh32·margin-left 8
+ *                  .footer-item  16px·lh16·padding 8·圆角 99px
+ *   #footer-bar    1430×99  · #f7f7f9 底；.footer-bar-links 1400 / padding 20px 30px
+ *                  左：copyright 16px + 12px 备案组；右：14px 链接 + CC 图标组
+ *
+ * 颜色一律走 tokens.css 语义变量（明暗自动翻转）：
+ *   圆钮底 --text-heading / 图标 --bg-card → 亮色深底白图标，暗色浅底深图标
+ *   底栏 --bg-subtle，白区 --bg-card，正文 --text-body / --text-muted
+ * ============================================================ */
+
+#footer {
+  /* 三档间距 token：先划语义组，再给值。
+     outer = 正文/分页 → 页脚的外边界
+     in    = 同组内部：A 组（圆钮/挂牌/运行时间）、C 组（徽章/底栏）
+     group = 组间分界：B 链接区 → C 署名区
+     只改这三个值，下方 gap / margin / calc 全部自动跟随；
+     注释刻意不写死数值，改档位时不会漂移。 */
+  --footer-gap-outer: 24px;
+  --footer-gap-in: 20px;
+  --footer-gap-group: 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--footer-gap-in);
+  margin-top: var(--footer-gap-outer);
+  background: linear-gradient(180deg, transparent 0%, var(--bg-card) 25%);
+  background-attachment: scroll;
+  background-position: bottom;
+}
+
+/* ---------- 社交圆钮行（#footer_deal） ---------- */
+#footer #footer_deal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+}
+#footer .deal_link {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  align-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 20px 27px;
+  border-radius: 60px;
+  background: var(--text-heading);
+  color: var(--bg-card);
+  transition: background .3s var(--ease), color .3s var(--ease), transform .3s var(--ease);
+}
+#footer .deal_link:hover {
+  color: var(--on-accent);
+  background: var(--accent);
+  transform: translateY(-2px);
+}
+#footer .deal_link i {
+  font-size: 16px;
+  line-height: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+#footer .footer_mini_logo {
+  display: block;
+  flex: 0 0 auto;
+  width: 50px;
+  height: 50px;
+  margin: 0 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  user-select: none;
+  transition: cubic-bezier(0, 0, 0, 1.29) .5s;
+}
+#footer .footer_mini_logo:hover {
+  transform: scale(1.1) rotate(360deg);
+}
+
+/* ---------- 上班摸鱼 #workboard（1:1 对齐 AnZhiYu footer.styl / runtime.css） ----------
+   原版 #footer-wrap 是 block + text-align:center，挂牌独占一行、运行时间第二行，
+   两行都居中；不是横排一行。原版 runtime.css 写的是 `div#runtime`，但
+   runtime-js.pug 生成的是 `<span id="runtime">`，选择器不匹配 → 黑底胶囊样式
+   其实从未生效，时分秒就是普通文字。这里按「原版实际渲染」复刻；
+   footer.runtime.capsule: true 可切回黑底胶囊（部分站点见到的旧观感）。
+   位置在 #footer_deal 与 #heo-footer 之间，不动下方已验收的 40/40 留白。 */
+#footer #workboard {
+  display: block;
+  max-width: 100%;
+  padding: 0 20px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--text-body);
+  text-align: center;
+}
+#footer #workboard img.boardsign {
+  display: block;
+  width: 100%;
+  /* 新挂牌 9 个汉字，160px 下字号约 13px 才清楚；
+     viewBox 260×40 → 显示约 160×25，高度与旧牌 24px 基本一致，不扰动 24/20 间距节奏。 */
+  max-width: 160px;
+  height: auto;
+  /* A 组内行距；改 block 后也消掉 inline-block 的 baseline 空隙 */
+  margin: 0 auto var(--footer-gap-in);
+  border-radius: 0;
+}
+#footer #runtimeTextTip {
+  display: block;
+  line-height: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#footer #runtimeTextTip > i {
+  display: inline-block;
+  margin-left: 2px;
+  color: #F0508C;
+  font-size: 14px;
+  line-height: 20px;
+  vertical-align: middle;
+  animation: mint-heartbeat-bounce 2s ease-in-out infinite;
+}
+@keyframes mint-heartbeat-bounce {
+  0%, 100% { transform: scale(1); }
+  10%, 30% { transform: scale(.9); }
+  20%, 40%, 50%, 60%, 70%, 80% { transform: scale(1.1); }
+}
+
+/* 可切回：黑底时分秒胶囊（原版 CSS 因选择器不匹配并未生效） */
+#footer #workboard.capsule #runtime {
+  display: inline-block;
+  min-width: 180px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, .7);
+  color: #fff;
+  text-align: center;
+}
+[data-theme="dark"] #footer #workboard.capsule #runtime {
+  color: #22D3EE;
+  animation: mint-flashlight 1s linear infinite alternate;
+}
+@keyframes mint-flashlight {
+  from { box-shadow: 0 0 5px #5B57F2; }
+  to   { box-shadow: 0 0 2px #5B57F2; }
+}
+
+/* ---------- 链接分组（#heo-footer） ---------- */
+#footer #heo-footer {
+  display: flex;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 0 32px;
+  padding: 0 20px;
+  flex-direction: row;
+  gap: 16px;
+  justify-content: space-between;
+  align-items: flex-start;
+  box-sizing: border-box;
+}
+#footer .footer-group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+}
+#footer .footer-title-group {
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+#footer .footer-title {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 32px;
+  white-space: nowrap;
+}
+#footer .random-friends-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 16px;
+  transition: color .3s var(--ease), transform .4s var(--ease);
+}
+#footer .random-friends-btn:hover {
+  color: var(--accent);
+  transform: rotate(180deg);
+}
+#footer .footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#footer .footer-item {
+  display: block;
+  max-width: 120px;
+  overflow: hidden;
+  padding: 8px;
+  border-radius: 99px;
+  color: var(--text-body);
+  font-size: 16px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: color .3s var(--ease), background .3s var(--ease);
+}
+#footer .footer-item:hover {
+  color: var(--accent);
+  background: var(--bg-subtle);
+}
+
+/* ---------- 底栏（#footer-bar） ---------- */
+#footer #footer-bar {
+  width: 100%;
+  margin-top: 20px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  box-sizing: border-box;
+}
+#footer .footer-bar-links {
+  display: flex;
+  width: 100%;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 23px 30px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+}
+#footer .footer-bar-left,
+#footer .footer-bar-right {
+  display: flex;
+  align-items: center;
+}
+#footer .footer-bar-right { flex-wrap: wrap; }
+#footer #footer-bar-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* 版权行：三段（©前缀 / 头像 / 站名）统一 20px 行高 + flex 垂直居中。
+   之前靠 inline 基线排版，头像与站名会差 6px，见下方 .author-avatar 注释。 */
+#footer .copyright {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  color: var(--text-body);
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+/* 三段全部锁成 20px 高的盒，避免 inline-flex 行盒被字体度量撑到 24px，
+   否则站名会比头像高 2px。 */
+#footer .copyright-prefix,
+#footer .copyright .author,
+#footer .author-name,
+#footer .author-avatar {
+  height: 20px;
+  line-height: 20px;
+}
+#footer .copyright .author {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+/* 类名撞车：main.css 的 .author-avatar 是侧栏 58px 作者卡，带 margin-bottom:12px。
+   它会命中页脚这枚 20px 头像；flex 居中按 margin box 计算，头像内容就上浮 6px，
+   看起来「头像和站名没对齐」。这里显式清零外边距并锁定 flex 尺寸。 */
+#footer .author-avatar {
+  display: block;
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* 最后 2px 是字体度量：粗体中文的 ink 中心比 CSS 行盒中心高约 2px，
+   「©…By」前缀高 0.5px。按视觉中心补偿，让三段严格落在同一水平线上
+   （用 transform 只影响绘制，不改布局盒，也不会撑开 20px 的容器）。 */
+/* 三段按「墨迹中心」对齐，不是行盒中心；文字基准取「2026」这几个数字，
+   而不是整段 ©2026 By —— By 的 y 有下伸，按整段中心补偿会把数字抬高约 1.6px，
+   看起来站名就跟 2026 不齐了。4x 截图逐行扫暗像素实测后取下面两个值：
+   数字墨迹中心、中文站名墨迹中心、头像圆心三者相差 < 0.15px。
+   注意 main.css 的 .author-name(15px/500) 是侧栏作者卡规则，会撞车命中这里，
+   必须显式写回 16px/700，否则站名小一号、视觉重心又往上飘。 */
+#footer .copyright-prefix { transform: translateY(-.5px); }
+#footer .author-name {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 20px;
+  transform: translateY(1.5px);
+}
+#footer .beian-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+#footer .footer-bar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 8px 0 0;
+  padding: 4px 16px;
+  color: var(--text-body);
+  font-size: 14px;
+  line-height: 28px;
+  white-space: nowrap;
+  transition: color .3s var(--ease);
+}
+#footer .footer-bar-link:hover { color: var(--accent); }
+#footer .beian-group .footer-bar-link {
+  margin: 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 12px;
+}
+#footer .beian-group .beian i { font-size: 13px; }
+#footer .status-light {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9B5DE5;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, .18);
+}
+#footer .footer-bar-link.cc {
+  margin-left: 4px;
+  padding: 8px;
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 16px;
+}
+#footer .footer-bar-link.cc i {
+  margin-right: 11.2px;
+  font-size: 18px;
+}
+#footer .footer-bar-link.cc i:last-child { margin-right: 0; }
+
+/* ---------- 徽章区 #ghbdages（5 枚本地 shields SVG） ----------
+   图案自带 intrinsic size（101/119/95/113/167 × 20），这里只锁高度不锁宽度，
+   让 naturalWidth 原样输出；手机端 5 枚总宽约 635px，靠 flex-wrap 折行不溢出。
+   颜色不改图案本身，只在暗色下压一点亮度，避免浅底徽章在深色页脚上过亮。 */
+#footer #ghbdages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 10px;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 20px;
+}
+#footer #ghbdages .github-badge {
+  display: inline-flex;
+  align-items: center;
+  line-height: 0;
+  transition: transform .25s var(--ease);
+}
+#footer #ghbdages .github-badge:hover { transform: translateY(-2px); }
+#footer #ghbdages img {
+  display: block;
+  width: auto;
+  height: 20px;
+  max-width: 100%;
+  border-radius: 3px;
+}
+[data-theme="dark"] #footer #ghbdages img { opacity: .82; }
+[data-theme="dark"] #footer #ghbdages .github-badge:hover img { opacity: 1; }
+
+/* 启用徽章时（.has-badges）用「补偿值 = 目标档 − flex gap」把间距抬到对应档：
+   · 链接区(B) → 徽章(C)：组间 = gap(in) + calc(group − in)
+   · 徽章(C)   → 底栏(C)：组内 = gap(in) + 0，无需补偿
+   早期两段都补 20（各 40px）把组间与组内画成同值，层级被压平 → 发散感来源。
+   margin-top 只管外边界，不参与底部计算。
+   未启用徽章时 #heo-footer / #footer-bar 保持原 1:1 基线（32 / 20）。 */
+#footer.has-badges #heo-footer {
+  margin-bottom: calc(var(--footer-gap-group) - var(--footer-gap-in));
+}
+#footer.has-badges #footer-bar { margin-top: 0; }
+
+/* ---------- 响应式 ---------- */
+@media screen and (max-width: 1240px) {
+  #footer #heo-footer {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 16px 24px;
+  }
+  #footer .footer-group { min-width: 100px; }
+  #footer .deal_link { margin: 16px 20px; }
+}
+/* 手机端基线（blog.zhheo.com 390 视口）：
+   · 头像 display:none；8 个圆钮保持 20px 27px → 一行 4 个、两行共 144 高
+   · #heo-footer 改 flex wrap + space-between（不是 grid），每列约 45%
+   · 底栏整组居中（版权 / 备案 / 状态灯 / 快捷链接都居中） */
+@media screen and (max-width: 767px) {
+  /* 与桌面共用同一组 token：外边界 / 组内 / 组间全跟随变量 */
+  #footer { gap: var(--footer-gap-in); margin-top: var(--footer-gap-outer); }
+  #footer #footer_deal { flex-wrap: wrap; max-width: 100%; justify-content: center; padding: 0; }
+  #footer .deal_link { margin: 20px 27px; }
+  #footer .footer_mini_logo { display: none; }
+  #footer #heo-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px 8px;
+    padding: 0 16px;
+    margin-bottom: 16px;
+  }
+  #footer .footer-group { min-width: 45%; gap: 8px; }
+  #footer .footer-title { font-size: 15px; line-height: 26px; }
+  #footer .footer-item { font-size: 14px; line-height: 14px; padding: 6px 8px; }
+  #footer #workboard { padding: 0 12px; }
+  #footer #workboard.capsule #runtime { min-width: 168px; }
+  #footer #ghbdages { gap: 6px; padding: 0 16px; }
+  /* 手机端同档：B→C 组间 32（calc 12）、C 组内 20（补 0） */
+  #footer.has-badges #heo-footer {
+    margin-bottom: calc(var(--footer-gap-group) - var(--footer-gap-in));
+  }
+  #footer.has-badges #footer-bar { margin-top: 0; }
+  #footer .footer-bar-links {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  #footer .footer-bar-left,
+  #footer .footer-bar-right { justify-content: center; width: 100%; }
+  #footer #footer-bar-tips { align-items: center; }
+  #footer .beian-group { justify-content: center; }
+  #footer .footer-bar-link { font-size: 13px; padding: 4px 10px; }
+  #footer .footer-bar-link.cc i { font-size: 16px; margin-right: 8px; }
+}
+@media screen and (max-width: 380px) {
+  #footer .deal_link { margin: 12px 20px; }
+}

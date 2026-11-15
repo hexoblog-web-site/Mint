@@ -1,0 +1,16 @@
+<div class="mint-archive">
+  <header class="archive-header">
+    <h1><%= page.title || '归档' %></h1>
+    <span>共 <%= site.posts.length %> 篇</span>
+  </header>
+  <% var lastYear = ''; %>
+  <% (page.posts || site.posts).forEach(function (post) { %>
+  <% var y = date(post.date, 'YYYY'); %>
+  <% if (y !== lastYear) { %><h2 class="archive-year"><%= y %></h2><% lastYear = y; } %>
+  <a class="archive-item" href="<%= url_for(post.path) %>">
+    <span class="archive-date"><%= date(post.date, 'MM-DD') %></span>
+    <span class="archive-title"><%= post.title %></span>
+  </a>
+  <% }); %>
+</div>
+<%- include('includes/widget/pagination') %>

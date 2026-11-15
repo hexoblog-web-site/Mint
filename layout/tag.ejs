@@ -1,0 +1,13 @@
+<div class="mint-archive">
+  <header class="archive-header">
+    <h1>标签：<%= page.tag || page.title %></h1>
+    <span>共 <%= (page.posts && page.posts.length) || 0 %> 篇</span>
+  </header>
+  <% (page.posts || []).forEach(function (post) { %>
+  <a class="archive-item" href="<%= url_for(post.path) %>">
+    <span class="archive-date"><%= date(post.date, 'YYYY-MM-DD') %></span>
+    <span class="archive-title"><%= post.title %></span>
+  </a>
+  <% }); %>
+</div>
+<%- include('includes/widget/pagination') %>

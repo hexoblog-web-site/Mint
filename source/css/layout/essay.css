@@ -1,0 +1,115 @@
+/* ============================================================
+ * essay.css — 导航条下方的「即刻」横条
+ * 1:1 复刻 blog.anheyu.com 首页的 EssayBar（Next.js CSS Modules）
+ * 几何值照抄原站：
+ *   容器 50px 高 / 8px 16px 内边距 / 30px 单条高度
+ *   条目 1rem · 700 · 行高 30px，位移 1s
+ *   圆角不用原站的 12px，改跟列表卡同值（--radius-card）
+ * 配色接到导航条同一套 --heo-* 变量上（原站的 --card / --border /
+ * --foreground 与它们是同值：#fff·#e3e8f7·#363636 / 暗色 #1d1e22·#3d3d3f·#f7f7fa）
+ * 宽度用 --container 换算，跟 .mint-container 的内容区左右对齐
+ * ============================================================ */
+
+.essay-bar-wrapper {
+  width: 100%;
+  /* 容器内容宽 与 视口留 3rem 两者取小：
+     - 视口 ≥ --container 时是 calc(--container - 3rem)，与 .mint-container 内容区等宽
+     - 视口更窄时是 calc(100% - 3rem)，与 .mint-container 的 24px 内边距同步
+     用 min() 就不需要再写断点，改 --container 时也不会脱节 */
+  max-width: min(calc(var(--container) - 3rem), calc(100% - 3rem));
+  height: 50px;
+  margin: 0 auto;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--heo-fontcolor);
+  background: linear-gradient(100deg, #F2EFFE 0%, #FFFFFF 42%, #E9FAFD 100%);
+  border: 1px solid var(--heo-card-border);
+  border-radius: var(--radius-card);
+  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, .05);
+  transition: .3s;
+}
+
+/* 左侧「即刻」手写体（内联 SVG，没有字体依赖） */
+.essayLogo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-right: 1rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--brand);
+  text-decoration: none;
+  transition: .3s;
+}
+.essayLogo:hover { color: var(--heo-lighttext); }
+/* 图形本体在 source/images/essay-logo.svg，由 .mico（file-icons.css）当遮罩上色，
+   颜色跟 .essayLogo 的文字色走，hover / 暗色模式自动跟随 */
+.essayLogoIcon {
+  width: 1em;
+  height: 1em;
+}
+
+/* 中间：竖向轮播窗口 */
+.essayCarouselWrapper {
+  flex: 1 1 0%;
+  height: 30px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.essayCarouselLink { display: block; width: 100%; height: 100%; text-decoration: none; }
+.essayCarousel { width: 100%; transition: transform 1s; }
+
+.essayItem {
+  width: 100%;
+  height: 30px;
+  padding: 0 .5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 30px;
+  color: var(--heo-fontcolor);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .3s;
+}
+.essayItem:hover { color: var(--heo-lighttext); }
+
+/* 右侧：查看全文 */
+.essayMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--brand);
+  cursor: pointer;
+  transition: .3s;
+}
+.essayMoreBtn .mico { width: 20px; height: 20px; }
+.essayMoreBtn:hover { color: var(--heo-lighttext); transform: translate(4px); }
+
+/* 窄视口时靠上面的 min() 自动收缩，不再需要 --container 断点 */
+@media (max-width: 768px) {
+  .essay-bar-wrapper { padding: 0 1rem; }
+  .essayMoreBtn { font-size: 1.125rem; }
+}
+/* ≤689 时 .mint-container 的内边距收成 16px，横条跟着收，
+   否则手机上横条会比下面的列表卡窄出 8px，三条边对不齐 */
+@media (max-width: 689px) {
+  .essay-bar-wrapper { max-width: calc(100% - 2rem); }
+}
+
+/* 带即刻条的页面（首页 / 分类页）：即刻条 → 内容不要空出 60px
+   .mint-container 通用的 padding-top 取 --gap-section(60px)，是给「没有即刻条」的
+   页面拉开与固定导航的距离用的；导航下已经有了 50px 高的即刻横条，
+   两者叠加会把内容推远一整格（实测 60px 空白）。
+   只作用于带即刻条的页面，收到 10px —— 与 .home-center 的 margin-bottom 同节奏；
+   归档 / 标签 / 文章页的 60px 留白完全不动。 */
+#body-wrap.home-first-page .mint-container { padding-top: 10px; }
+
+/* Aurora 暗色：横条渐变翻成深色品牌面 */
+[data-theme="dark"] .essay-bar-wrapper {
+  background: linear-gradient(100deg, #221F4A 0%, #171A2E 42%, #123B48 100%);
+}

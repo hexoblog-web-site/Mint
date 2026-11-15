@@ -1,0 +1,344 @@
+/* ============================================================
+ * 代码块 —— 结构复刻 blog.anheyu.com（md-editor 卡片），配色走 Aurora
+ *
+ *   figure.highlight           圆角 10 卡片 + 1px 边框
+ *     .highlight-tools         JS 注入：折叠箭头 + 大写语言名 + 复制按钮
+ *     table
+ *       td.gutter              行号：浅灰、右对齐、不参与选中
+ *       td.code                正文：--text-body，13.5px / 1.7
+ *
+ * 旧版这里和 post.css 的 #article-container pre（深色底 #171A2E + 近白字）
+ * 同时生效，造成「浅色大卡里嵌深色块、浅底配浅字」的崩坏，已一并收敛。
+ * ============================================================ */
+
+/* ---------- 卡片外壳 ---------- */
+#article-container figure.highlight,
+.post-body figure.highlight {
+  position: relative;
+  margin: 20px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-card);
+  overflow: hidden;
+  /* 遮罩渐变的起点色：与卡片同色但全透明，避免用 transparent(=黑) 在暗色下留暗带 */
+  --code-fade: rgba(255, 255, 255, 0);
+  /* 遮罩高度：同时是「裁切点在第 10 行底边之上留出的余量」，两处必须同源 */
+  --code-fade-h: 72px;
+}
+[data-theme="dark"] #article-container figure.highlight,
+[data-theme="dark"] .post-body figure.highlight {
+  --code-fade: rgba(23, 26, 46, 0);
+}
+
+/* 折叠态：只留标题栏 */
+#article-container figure.highlight.is-closed > table,
+.post-body figure.highlight.is-closed > table { display: none; }
+
+/* 整块收起时，遮罩按钮必须一起消失。
+ * 它是 absolute; bottom:0 + z-index:3，figure 缩到只剩 34px 标题栏后，
+ * 76px 高的遮罩会整个盖住标题栏 —— 用户想点箭头展开，点到的是遮罩，
+ * 结果卡在「收起代码」那条上再也回不去。 */
+#article-container figure.highlight.is-closed > .code-expand-btn,
+.post-body figure.highlight.is-closed > .code-expand-btn { display: none; }
+
+/* ---------- 超长折叠（code.js 注入 .code-expand-btn） ----------
+ * 超过 10 行（空行也算）的代码块默认只露前 10 行，底部盖一层渐变遮罩，
+ * 遮罩上浮一颗胶囊按钮「展开全部 N 行」。点开后按钮变成 34px 的条，
+ * 并给 table 让出 34px 的下外边距，所以收起条不会压住最后一行代码。
+ *
+ * 裁切高度 = --code-fold-h（JS 实测第 10 行底边）+ --code-fade-h（遮罩高度）。
+ * 把遮罩高度算进 max-height 是刻意的：渐变整段落在第 10 行之下，
+ * 前 10 行一个字都不会被雾化 —— 否则「说好 10 行」实际只能看清 8 行。
+ * 不写死像素的原因：等宽字体族在各系统行高差 1~2px，写死会露半行。
+ *
+ * 高度限制写在 figure 上而不是 table 上：table 是 display:table，
+ * 浏览器对它的 max-height 语义不一致（实测 Chrome 直接不生效）。
+ * figure 是普通 block，max-height + 已有的 overflow:hidden 一定可靠。 */
+#article-container figure.highlight.has-expand:not(.expand-done),
+.post-body figure.highlight.has-expand:not(.expand-done) {
+  max-height: calc(var(--code-fold-h, 250px) + var(--code-fade-h));
+}
+
+figure.highlight > .code-expand-btn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--code-fade-h);
+  padding: 0 0 12px;
+  border: 0;
+  background: linear-gradient(180deg, var(--code-fade) 0%, var(--bg-card) 64%);
+  cursor: pointer;
+  /* 遮罩区本身不该拦住代码的横向滚动条交互，只在按钮上响应 */
+  outline: none;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+/* 胶囊：压在渐变上的一颗小药丸，比裸文字更清楚，也不抢代码 */
+figure.highlight > .code-expand-btn .code-expand-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  box-shadow: 0 1px 3px rgba(20, 24, 60, .10), inset 0 0 0 1px var(--line);
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: .2px;
+  line-height: 1.2;
+  transition: color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+figure.highlight > .code-expand-btn .code-expand-inner i {
+  font-size: 15px;
+  line-height: 1;
+}
+figure.highlight > .code-expand-btn:hover .code-expand-inner {
+  color: var(--brand);
+  box-shadow: 0 3px 10px rgba(91, 87, 242, .18), inset 0 0 0 1px var(--brand-soft);
+  transform: translateY(-1px);
+}
+figure.highlight > .code-expand-btn:active .code-expand-inner { transform: translateY(0); }
+figure.highlight > .code-expand-btn:focus-visible .code-expand-inner {
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+
+/* 展开态：遮罩退化成一条 34px 的「收起」栏，贴在代码末尾 */
+#article-container figure.highlight.expand-done > table,
+.post-body figure.highlight.expand-done > table { margin-bottom: 34px; }
+figure.highlight.expand-done > .code-expand-btn {
+  height: 34px;
+  align-items: center;
+  padding: 0;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--line);
+}
+figure.highlight.expand-done > .code-expand-btn .code-expand-inner {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-weight: 600;
+}
+figure.highlight.expand-done > .code-expand-btn:hover .code-expand-inner {
+  box-shadow: none;
+  transform: none;
+}
+
+/* ---------- 标题栏（code.js 注入） ---------- */
+figure.highlight > .highlight-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px 0 8px;
+  background: var(--bg-subtle);
+  border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
+}
+
+figure.highlight .code-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+figure.highlight .code-toggle i { font-size: 15px; line-height: 1; transition: transform var(--dur) var(--ease); }
+figure.highlight .code-toggle:hover { color: var(--brand); background: var(--brand-soft); }
+figure.highlight.is-closed .code-toggle i { transform: rotate(-90deg); }
+
+figure.highlight .code-lang {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  color: var(--text-heading);
+  user-select: none;
+}
+
+figure.highlight .copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+figure.highlight .copy-button i { font-size: 15px; line-height: 1; }
+figure.highlight .copy-button:hover { color: var(--brand); background: var(--brand-soft); }
+figure.highlight .copy-button.is-done { color: #10B981; }
+
+/* ---------- 表格 / 行号 / 正文 ---------- */
+#article-container figure.highlight table,
+.post-body figure.highlight table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: transparent;
+  overflow: visible;
+}
+#article-container figure.highlight td,
+.post-body figure.highlight td {
+  padding: 0;
+  border: 0;
+  vertical-align: top;
+  background: transparent;
+}
+
+#article-container figure.highlight .gutter,
+.post-body figure.highlight .gutter { width: 1%; }
+
+#article-container figure.highlight .gutter pre,
+.post-body figure.highlight .gutter pre {
+  margin: 0;
+  padding: 14px 10px 14px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  text-align: right;
+  user-select: none;
+}
+
+#article-container figure.highlight .code pre,
+.post-body figure.highlight .code pre {
+  margin: 0;
+  padding: 14px 16px 14px 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  line-height: 1.7;
+  overflow-x: auto;
+}
+
+/* 行内代码 */
+#article-container :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: .9em;
+}
+
+/* ---------- 语法着色（Aurora 色阶） ---------- */
+.post-body .comment,
+.post-body .quote,
+.post-body .hljs-comment,
+.post-body .hljs-quote { color: #8A90B4; font-style: italic; }
+
+.post-body .keyword,
+.post-body .literal,
+.post-body .selector-tag,
+.post-body .hljs-keyword,
+.post-body .hljs-literal,
+.post-body .hljs-selector-tag { color: #4338CA; }
+
+.post-body .number,
+.post-body .symbol,
+.post-body .hljs-number,
+.post-body .hljs-symbol { color: #5B57F2; }
+
+.post-body .string,
+.post-body .attr,
+.post-body .regexp,
+.post-body .bullet,
+.post-body .link,
+.post-body .hljs-string,
+.post-body .hljs-attr,
+.post-body .hljs-regexp,
+.post-body .hljs-bullet,
+.post-body .hljs-link { color: #0891B2; }
+
+.post-body .title,
+.post-body .section,
+.post-body .function,
+.post-body .hljs-title,
+.post-body .hljs-section,
+.post-body .hljs-function { color: #7C3AED; }
+
+.post-body .built_in,
+.post-body .type,
+.post-body .class,
+.post-body .hljs-built_in,
+.post-body .hljs-type,
+.post-body .hljs-class { color: #6D28D9; }
+
+.post-body .meta,
+.post-body .decorator,
+.post-body .hljs-meta,
+.post-body .hljs-decorator { color: #8A90B4; }
+
+.post-body .tag,
+.post-body .name,
+.post-body .selector-id,
+.post-body .selector-class { color: #4338CA; }
+
+.post-body .params,
+.post-body .variable,
+.post-body .template-variable,
+.post-body .hljs-variable,
+.post-body .hljs-template-variable { color: #3A3F5C; }
+
+.post-body .emphasis { font-style: italic; }
+.post-body .strong { font-weight: 700; }
+
+/* ---------- 暗色 ---------- */
+[data-theme="dark"] .post-body .comment,
+[data-theme="dark"] .post-body .quote { color: #8890B8; }
+[data-theme="dark"] .post-body .keyword,
+[data-theme="dark"] .post-body .literal { color: #A78BFA; }
+[data-theme="dark"] .post-body .number,
+[data-theme="dark"] .post-body .symbol { color: #C4B5FD; }
+[data-theme="dark"] .post-body .string,
+[data-theme="dark"] .post-body .attr { color: #22D3EE; }
+[data-theme="dark"] .post-body .title,
+[data-theme="dark"] .post-body .section { color: #F0F2FF; }
+[data-theme="dark"] .post-body .built_in,
+[data-theme="dark"] .post-body .type { color: #C4B5FD; }
+[data-theme="dark"] .post-body .params,
+[data-theme="dark"] .post-body .variable { color: #D8DCF5; }
+[data-theme="dark"] figure.highlight > .highlight-tools { background: var(--bg-subtle); }
+
+/* ---------- 移动端：遮罩压矮，胶囊缩一号 ---------- */
+@media (max-width: 768px) {
+  #article-container figure.highlight,
+  .post-body figure.highlight {
+    --code-fade-h: 60px;
+  }
+  figure.highlight > .code-expand-btn {
+    padding-bottom: 10px;
+  }
+  figure.highlight > .code-expand-btn .code-expand-inner {
+    padding: 3px 10px;
+    font-size: 12px;
+  }
+  figure.highlight.expand-done > .code-expand-btn { height: 30px; }
+  #article-container figure.highlight.expand-done > table,
+  .post-body figure.highlight.expand-done > table { margin-bottom: 30px; }
+}

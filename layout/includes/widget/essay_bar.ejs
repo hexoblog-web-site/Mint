@@ -1,0 +1,36 @@
+<%
+  /* ============================================================
+   * 即刻横条 —— 1:1 复刻 blog.anheyu.com 首页导航条下方的 EssayBar
+   * 结构、类名与原站一致（原站是 Next.js CSS Modules，这里去掉哈希后缀）
+   * 数据来自 _config.yml 的 essay.items，不请求任何外部接口
+   * ============================================================ */
+  var cfg = theme.essay || {};
+  var raw = Array.isArray(cfg.items) ? cfg.items : [];
+  var items = raw.map(function (it) {
+    if (typeof it === 'string') return { text: it, link: '' };
+    it = it || {};
+    return { text: it.text || '', link: it.link || '' };
+  }).filter(function (it) { return it.text; });
+  var fallback = cfg.link || '/archives/';
+  var title = cfg.title || '即刻短文';
+  var interval = Number(cfg.interval) > 0 ? Number(cfg.interval) : 5000;
+%>
+<% if (cfg.enable !== false && items.length) { %>
+<div class="essay-bar-wrapper">
+  <a class="essayLogo" href="<%= url_for(fallback) %>" title="<%= title %>" aria-label="<%= title %>">
+    <span class="mico essayLogoIcon" data-ico="essay-logo" aria-hidden="true"></span>
+  </a>
+  <div class="essayCarouselWrapper">
+    <a class="essayCarouselLink" href="<%= url_for(fallback) %>">
+      <div class="essayCarousel" data-interval="<%= interval %>">
+        <% items.forEach(function (it) { %>
+        <div class="essayItem"><%= it.text %></div>
+        <% }); %>
+      </div>
+    </a>
+  </div>
+  <a class="essayMoreBtn" href="<%= url_for(fallback) %>" title="查看全文" aria-label="查看全文">
+    <span class="mico" data-ico="arrow-circle-right" aria-hidden="true"></span>
+  </a>
+</div>
+<% } %>

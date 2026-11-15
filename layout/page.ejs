@@ -1,0 +1,53 @@
+<%
+  /* 页面类型：source/links/index.md 的 front-matter 可能是 type: link / links / flink，
+     也可能只写 layout: links（没有 layout/links.ejs，Hexo 会自动回退到本文件）。
+     三者统一在这里判定，写法怎么变都不会掉到「普通正文」分支。 */
+  var pageType = String(page.type || '').trim();
+  var pageLayout = String(page.layout || '').trim();
+  var isFlink = ['link', 'links', 'flink'].indexOf(pageType) > -1 ||
+    ['link', 'links', 'flink'].indexOf(pageLayout) > -1;
+  // BF flink.pug 的顺序是「先友链卡、后正文」；想反过来把 links.content_first 设 true
+  var flinkCfg = theme.links || {};
+  var flinkContentFirst = flinkCfg.content_first === true;
+%>
+<article class="mint-page" id="article-container">
+  <header class="post-header">
+    <h1 class="post-title"><%= page.title %></h1>
+  </header>
+
+  <% if (isFlink) { %>
+  <% if (flinkContentFirst) { %><div class="post-body"><%- page.content %></div><% } %>
+  <%
+    /* 运行时拉取：配置了 theme.links.api_url 就由浏览器直接 fetch（对接 beacon-monitor 的
+       /api/e/link.json），无需重建整站；未配置则回退到构建期 link.yml / flink_url。 */
+    var flinkApi = (theme.links && theme.links.api_url) ? String(theme.links.api_url).trim() : '';
+    var flinkRandom = (theme.links && theme.links.random) ? 'true' : 'false';
+  %>
+  <% if (flinkApi) { %>
+  <div class="flink" id="mint-flink" data-flink-api="<%= flinkApi %>" data-flink-random="<%= flinkRandom %>"></div>
+  <script src="<%= url_for('js/mint-flink.js') %>" defer></script>
+  <% } else { %>
+  <%- include('includes/widget/flink') %>
+  <% } %>
+  <% if (!flinkContentFirst) { %><div class="post-body flink-content"><%- page.content %></div><% } %>
+
+  <% } else if (page.type === 'categories') { %>
+  <div class="taxonomy-list">
+    <% site.categories.forEach(function (c) { %>
+    <a href="<%= url_for(c.path) %>"><%= c.name %><span><%= (c.posts && c.posts.length) || 0 %> 篇</span></a>
+    <% }); %>
+  </div>
+
+  <% } else if (page.type === 'tags') { %>
+  <div class="taxonomy-cloud">
+    <% mint_tags({ limit: 0 }).forEach(function (t) { %>
+    <a href="<%= url_for(t.path) %>"><%= t.name %><span><%= (t.posts && t.posts.length) || 0 %></span></a>
+    <% }); %>
+  </div>
+
+  <% } else { %>
+  <div class="post-body"><%- page.content %></div>
+  <% } %>
+
+  <%- include('includes/overlay/comments') %>
+</article>

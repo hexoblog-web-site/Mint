@@ -1,0 +1,156 @@
+<%
+  /* 全屏搜索面板：DOM 与 blog.zhheo.com 的 #heosearch 逐层对齐
+     - 数据全部在构建期从 site 里取，不发请求
+     - 关键词检索走 /search.json（scripts/mint.js 生成）
+     - 交互在 source/js/modules/search.js */
+  var scfg = theme.search || {};
+  var perSection = Number(scfg.per_section || 6);
+  var allPosts = site.posts.sort('-date').toArray();
+  /* 与列表卡同一取值链：只有图片型 cover 才能作为 <img src>；CSS 值不进搜索卡片 */
+  var coverOf = function (post) {
+    if (!post) return '';
+    var ci = mint_cover(post, 'index');
+    return ci.type === 'img' ? url_for(ci.value) : '';
+  };
+  var pickCovers = function (list, n) {
+    var out = [];
+    list.forEach(function (p) {
+      if (out.length >= n) return;
+      var c = coverOf(p);
+      if (c) out.push({ title: p.title, path: p.path, cover: c });
+    });
+    return out;
+  };
+  var shuffle = function (arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  };
+  /* 随机推荐：每次构建换一批 */
+  var randomPosts = pickCovers(shuffle(allPosts), perSection);
+  /* 热门文章：置顶优先，其次按标签数（标签多 = 系列教程主线） */
+  var hotSorted = allPosts.slice().sort(function (a, b) {
+    var ta = (a.top || (a.sticky ? 1 : 0)) ? 1 : 0;
+    var tb = (b.top || (b.sticky ? 1 : 0)) ? 1 : 0;
+    if (ta !== tb) return tb - ta;
+    var ca = (a.tags && a.tags.length) || 0;
+    var cb = (b.tags && b.tags.length) || 0;
+    if (ca !== cb) return cb - ca;
+    return b.date - a.date;
+  });
+  var hotPosts = pickCovers(hotSorted, perSection);
+  /* 分类推荐：分类名 + 篇数 + 最新一篇标题，头像用该分类最新文章的封面 */
+  var catItems = [];
+  site.categories.sort('name').forEach(function (cat) {
+    if (catItems.length >= 10) return;
+    var posts = cat.posts && cat.posts.sort ? cat.posts.sort('-date').toArray() : [];
+    var latest = posts[0];
+    catItems.push({
+      name: cat.name,
+      path: cat.path,
+      count: (cat.posts && cat.posts.length) || 0,
+      desc: latest ? String(latest.title || '') : '',
+      cover: coverOf(latest)
+    });
+  });
+%>
+<div id="heosearch" data-index-url="<%= url_for('/search.json') %>" aria-hidden="true">
+  <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
+    <div id="heosearch-navbar">
+      <div class="search-dialog__title" id="heosearch-title"><%= scfg.title || '搜索' %></div>
+      <span class="search-close-button" role="button" tabindex="0" aria-label="关闭搜索"><i class="ri-close-fill"></i></span>
+    </div>
+
+    <div id="heosearch-input-panel">
+      <div id="heosearch-input">
+        <div class="ais-search-box">
+          <input class="ais-search-box--input" type="text" placeholder="<%= scfg.placeholder || '输入关键词搜索' %>" autocomplete="off" spellcheck="false" aria-label="搜索关键词">
+        </div>
+        <button id="heosearch-search-btn" type="button" title="搜索" aria-label="搜索"><i class="ri-search-2-line"></i></button>
+      </div>
+    </div>
+
+    <div id="heosearch-tabs">
+      <span class="php-search-tab active" data-type="all">综合</span>
+      <span class="php-search-tab" data-type="post">文章</span>
+      <span class="php-search-tab" data-type="cat">分类</span>
+      <span class="php-search-tab" data-type="tag">标签</span>
+    </div>
+
+    <div id="heosearch-results">
+      <div id="heosearch-hits"></div>
+      <div id="heosearch-suggests">
+
+        <div class="heosearch-section" data-suggest="random">
+          <div class="heosearch-section-head">
+            <span class="heosearch-section-title">随机推荐</span>
+            <button type="button" class="heosearch-suggest-more" data-suggest-action="refresh-random">更多<i class="ri-arrow-right-up-line"></i></button>
+          </div>
+          <div class="heosearch-suggest-grid">
+            <% randomPosts.forEach(function (p) { %>
+            <span class="heosearch-post-card">
+              <a href="<%= url_for(p.path) %>" class="heosearch-post-card-link">
+                <span class="heosearch-post-card-cover"><img src="<%= p.cover %>" alt="" loading="lazy" decoding="async"></span>
+                <span class="heosearch-post-card-title-wrap"><span class="heosearch-post-card-title"><%= p.title %></span></span>
+              </a>
+            </span>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="heosearch-section" data-suggest="hot">
+          <div class="heosearch-section-head">
+            <span class="heosearch-section-title">热门文章</span>
+            <a class="heosearch-suggest-more" href="<%= url_for('/archives/') %>">更多<i class="ri-arrow-right-up-line"></i></a>
+          </div>
+          <div class="heosearch-suggest-grid">
+            <% hotPosts.forEach(function (p) { %>
+            <span class="heosearch-post-card">
+              <a href="<%= url_for(p.path) %>" class="heosearch-post-card-link">
+                <span class="heosearch-post-card-cover"><img src="<%= p.cover %>" alt="" loading="lazy" decoding="async"></span>
+                <span class="heosearch-post-card-title-wrap"><span class="heosearch-post-card-title"><%= p.title %></span></span>
+              </a>
+            </span>
+            <% }); %>
+          </div>
+        </div>
+
+        <div class="heosearch-section" data-suggest="cat">
+          <div class="heosearch-section-head">
+            <span class="heosearch-section-title">推荐分类</span>
+            <a class="heosearch-suggest-more" href="<%= url_for('/categories/') %>">更多<i class="ri-arrow-right-up-line"></i></a>
+          </div>
+          <div class="heosearch-flink-grid">
+            <% catItems.forEach(function (c) { %>
+            <a class="heosearch-flink-item" href="<%= url_for(c.path) %>">
+              <span class="heosearch-flink-avatar"><% if (c.cover) { %><img src="<%= c.cover %>" alt="" loading="lazy" decoding="async"><% } %></span>
+              <span class="heosearch-flink-body">
+                <span class="heosearch-flink-name"><span class="heosearch-flink-name-text"><%= c.name %></span><span class="heosearch-flink-tag"><%= c.count %> 篇</span></span>
+                <span class="heosearch-flink-descr"><%= c.desc %></span>
+              </span>
+            </a>
+            <% }); %>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div id="heosearch-stats"></div>
+  </div>
+  <div id="search-mask"></div>
+  <%
+    /* 分类 / 标签给「分类」「标签」页签用；做成 JSON 数据岛，避免内联脚本 */
+    var tagList = site.tags.sort('name').toArray().map(function (t) {
+      return { n: t.name, u: url_for(t.path), c: (t.posts && t.posts.length) || 0 };
+    }).sort(function (a, b) { return b.c - a.c; }).slice(0, 60);
+    var dataIsland = JSON.stringify({
+      cats: catItems.map(function (c) { return { n: c.name, u: url_for(c.path), c: c.count, d: c.desc, i: c.cover }; }),
+      tags: tagList
+    }).replace(/</g, '\\u003c');
+  %>
+  <script type="application/json" id="heosearch-data"><%- dataIsland %></script>
+</div>

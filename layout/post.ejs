@@ -1,0 +1,340 @@
+<%
+/* ============================================================
+ * post.ejs — 文章页，1:1 复刻 blog.zhheo.com/p/st6h457x.html
+ *
+ * 结构（与 #content-inner.layout 对齐）：
+ *   .post-hero                  480 头图区（导航浮在其上，白字）
+ *     #post-info                1400 / 30 内距 / 标签行 + 42px 标题 + meta 胶囊
+ *     .post-cover-aside         300×169 半透明卡
+ *   #content-inner.layout       1400 / 24 内距 / flex（与首页分栏对齐）
+ *     #post                     944 白卡（20/40 内距，内容 862）
+ *       #article-container / .post-copyright
+ *       .post-bottom-tools / #pagination / .relatedPosts / #post-comment
+ *     .mint-sidebar            393（复用 includes/widget/sidebar.ejs，与首页同款组件/同宽）
+ *
+ * 样式：source/css/layout/post.css   脚本：source/js/modules/post.js
+ * 首页 / 归档完全不动：layout.ejs 只在 is_post() 时走这套骨架；两侧共用同一份 sidebar_widgets。
+ * ============================================================ */
+var postCfg = theme.post || {};
+/* 三按钮弹窗的数据源。
+ * reward 兼容两种写法：`reward: false` 关掉弹窗（按钮退回跳 /about/）、
+ * `reward: { enable: true, alipay: ... }` 开启。 */
+var rewardCfg = (postCfg.reward && typeof postCfg.reward === 'object') ? postCfg.reward : {};
+var rewardOn = postCfg.reward !== false && rewardCfg.enable !== false;
+var rewardAlipay = rewardCfg.alipay || '/images/reward-alipay.svg';
+var rewardWechat = rewardCfg.wechat || '/images/reward-wechat.svg';
+var rewardText = rewardCfg.text || '若本文对你有帮助，可以请作者喝杯咖啡 ☕';
+var subCfg = (postCfg.subscribe && typeof postCfg.subscribe === 'object') ? postCfg.subscribe : {};
+var rssPath = subCfg.rss || '/atom.xml';
+/* 复制给用户贴进阅读器的必须是绝对地址：url_for 出来是 /atom.xml，
+   粘到 Feedly 里会解析成 feadly 自己的域名。 */
+var rssUrl = url_for(rssPath);
+if (!/^(https?:)?\/\//i.test(rssUrl)) {
+  rssUrl = (config.url || '').replace(/\/$/, '') + rssUrl;
+}
+var ac = theme.author_card || {};
+var authorName = ac.name || config.author || config.title;
+var authorDesc = ac.description || config.subtitle || '';
+var avatar = ac.avatar || '/images/avatar.svg';
+
+/* 文章页头图：Butterfly 语义 —— top_img / cover / default_top_img 依次取，
+   page.top_img === false 或 post.disable_top_img 显式关闭；
+   CSS 值（颜色 / 渐变）直接当 background，不塞进 url()。 */
+var heroRaw = (page.top_img === false || postCfg.disable_top_img === true)
+  ? '' : (page.top_img || page.cover || postCfg.default_top_img || '');
+var heroColors = mint_cover_colors(page.title);
+var HERO_IMG_RE = /\.(png|jpe?g|gif|svg|webp|avif)(\?.*)?$|^(?:https?:)?\/\/|^data:image\//i;
+var heroIsImg = typeof heroRaw === 'string' && !!heroRaw && HERO_IMG_RE.test(heroRaw);
+var heroBg = heroIsImg
+  ? 'linear-gradient(180deg, rgba(90,82,74,.74), rgba(70,64,58,.88)), url(' + url_for(heroRaw) + ')'
+  : (typeof heroRaw === 'string' && heroRaw
+      ? heroRaw
+      : 'linear-gradient(135deg, ' + heroColors[0] + ', ' + heroColors[1] + ')');
+
+var wordCount = mint_wordcount(page.content);
+var readMin = mint_reading_time(page.content);
+
+var catNames = [];
+if (page.categories && typeof page.categories.forEach === 'function') {
+  page.categories.forEach(function (c) { catNames.push(c.name); });
+}
+/* 取数统一走 mint_tags；返回原始 tag 对象，篇数用 t.length（与 BF cloudTags 一致） */
+var tagList = mint_tags({ source: page.tags });
+var tagNames = tagList.map(function (t) { return t.name; });
+
+/* 相关推荐缩略图：同一取值链，受 aside_enable / cover:false / CSS 值控制 */
+var coverOf = function (p) {
+  var ci = mint_cover(p, 'aside');
+  if (ci.type === 'img') return 'url(' + url_for(ci.value) + ')';
+  if (ci.type === 'css') return ci.value;
+  if (ci.type === 'none') return 'none';
+  var cc = mint_cover_colors(p && p.title);
+  return 'linear-gradient(135deg, ' + cc[0] + ', ' + cc[1] + ')';
+};
+
+var related = [];
+site.posts.sort('-date').forEach(function (p) {
+  if (related.length >= 2 || p.path === page.path) return;
+  var hit = false;
+  if (p.tags && typeof p.tags.forEach === 'function') {
+    p.tags.forEach(function (t) { if (tagNames.indexOf(t.name) !== -1) hit = true; });
+  }
+  if (hit) related.push(p);
+});
+if (related.length < 2) {
+  site.posts.sort('-date').forEach(function (p) {
+    if (related.length < 2 && p.path !== page.path && related.indexOf(p) === -1) related.push(p);
+  });
+}
+var nextPost = page.next || page.prev || null;
+%>
+<div class="post-hero" style="background-image: <%- heroBg %>">
+  <div class="post-hero__inner">
+    <div id="post-info">
+      <div id="post-firstinfo">
+        <div class="meta-firstline">
+          <a class="post-meta-original" href="<%= url_for('/') %>">原创</a>
+          <% catNames.slice(0, 2).forEach(function (n) { %>
+          <span class="post-meta-categories"><%= n %></span>
+          <% }); %>
+        </div>
+      </div>
+      <h1 class="post-title"><%= page.title %></h1>
+      <div id="post-meta">
+        <div class="meta-secondline">
+          <span class="post-meta-item"><i class="ri-calendar-todo-fill"></i><%= date(page.date, 'YYYY-MM-DD') %></span>
+          <button class="post-meta-item post-meta-ttstime" type="button" data-action="tts-play" title="点击播放全文朗读">
+            <span class="tts-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <i class="ri-play-fill"></i>
+          </button>
+          <% if (catNames.length) { %><span class="post-meta-item"><i class="ri-apps-2-fill"></i><%= catNames[0] %></span><% } %>
+          <span class="post-meta-item"><i class="ri-book-2-fill"></i><%= wordCount %> 字</span>
+          <span class="post-meta-item"><i class="ri-time-fill"></i><%= readMin %> 分钟</span>
+          <span class="post-meta-item"><i class="ri-chat-3-fill"></i>0</span>
+        </div>
+      </div>
+    </div>
+    <div class="post-cover-aside">
+      <div class="post-cover-aside__label"><%= catNames[0] || '文章' %></div>
+      <div class="post-cover-aside__title"><%= page.title %></div>
+      <img class="post-cover-aside__avatar" src="<%= url_for(avatar) %>" alt="<%= authorName %>">
+    </div>
+  </div>
+</div>
+
+<div id="content-inner" class="layout post-layout">
+  <div id="post">
+
+    <article id="article-container" class="post-body post-content"><%- page.content %></article>
+
+    <div class="post-copyright">
+      <img class="post-copyright__author_img" src="<%= url_for(avatar) %>" alt="<%= authorName %>">
+      <div class="post-copyright__author_group">
+        <div class="post-copyright__author"><%= authorName %></div>
+        <div class="post-copyright__desc"><%= authorDesc %></div>
+      </div>
+      <div class="post-tools">
+        <% if (rewardOn) { %>
+        <button class="post-tools-btn post-tools-btn--reward" type="button" data-modal-open="reward"><i class="ri-hand-heart-fill"></i><span>打赏作者</span></button>
+        <% } else { %>
+        <a class="post-tools-btn post-tools-btn--reward" href="<%= url_for('/about/') %>"><i class="ri-hand-heart-fill"></i><span>打赏作者</span></a>
+        <% } %>
+        <button class="post-tools-btn post-tools-btn--subscribe" type="button" data-modal-open="subscribe"><i class="ri-plant-fill"></i><span>订阅</span></button>
+        <button class="post-tools-btn post-tools-btn--share" type="button" data-modal-open="share"><i class="ri-share-forward-box-fill"></i><span>分享</span></button>
+      </div>
+      <div class="post-copyright__notice">
+        主观感受，仅供参考。本文采用 <%= postCfg.license || 'CC BY-NC-SA 4.0' %> 协议，
+        完整转载请注明来自 <a href="<%= url_for('/') %>"><%= authorName %></a>。
+      </div>
+    </div>
+
+    <div class="post-bottom-tools">
+      <div class="post-tools-left">
+        <% tagList.forEach(function (t) { %>
+        <a class="post-tag" href="<%= url_for(t.path) %>"><%= t.name %> <em><%= t.length %></em></a>
+        <% }); %>
+      </div>
+      <div class="post-tools-right"><a href="<%= url_for('/about/') %>">反馈与投诉</a></div>
+    </div>
+
+    <% if (nextPost) { %>
+    <nav id="pagination" class="pagination-post">
+      <a class="pagination-post__card" href="<%= url_for(nextPost.path) %>" style="background-image: <%- coverOf(nextPost) %>">
+        <span class="pagination-post__label">下一篇</span>
+        <strong class="pagination-post__title"><%= nextPost.title %></strong>
+        <i class="ri-arrow-right-line"></i>
+      </a>
+    </nav>
+    <% } %>
+
+    <div class="relatedPosts">
+      <div class="headline"><span>喜欢这篇文章的人也看了</span><a href="<%= url_for('/archives/') %>">随便逛逛 <i class="ri-arrow-right-s-line"></i></a></div>
+      <div class="relatedPosts-list">
+        <% related.forEach(function (p) { %>
+        <a class="relatedPosts-item" href="<%= url_for(p.path) %>">
+          <div class="relatedPosts-cover" style="background-image: <%- coverOf(p) %>"><span><%= p.title %></span></div>
+          <div class="relatedPosts-info">
+            <strong><%= p.title %></strong>
+            <span><%= date(p.date, 'YYYY-MM-DD') %></span>
+          </div>
+        </a>
+        <% }); %>
+      </div>
+    </div>
+
+    <div id="post-comment">
+      <div class="comment-head">
+        <span class="comment-headline">评论</span>
+        <span class="comment-privacy">文明发言，理性交流</span>
+      </div>
+      <div class="comment-wrap">
+        <% if (theme.comments && theme.comments.enabled) { %>
+          <%- include('includes/overlay/comments') %>
+        <% } else { %>
+          <div class="comment-empty">评论区暂未开放</div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <%# 侧栏复用首页同款 sidebar.ejs：由 sidebar_widgets 统一驱动，不再有文章页专属侧栏 %>
+  <%- include('includes/widget/sidebar') %>
+</div>
+
+<%#
+  三按钮弹窗（赞赏 / 订阅 / 分享）
+  ── 结构与行为分离：DOM 全部服务端渲染，dialog.js 只负责开合与复制。
+     所有弹窗都带 hidden，未启用 JS 时页面不会出现浮层，
+     按钮上的 href / data 值仍可降级（赞赏退回 /about/）。
+  ── 关闭方式：点遮罩、点右上角 ×、按 ESC。
+%>
+<% if (rewardOn) { %>
+<div class="mint-modal" id="modal-reward" data-modal="reward" hidden>
+  <div class="mint-modal__mask" data-modal-close></div>
+  <div class="mint-modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-reward-title">
+    <button class="mint-modal__close" type="button" data-modal-close aria-label="关闭">
+      <i class="ri-close-line"></i>
+    </button>
+    <div class="mint-modal__head">
+      <span class="mint-modal__badge mint-modal__badge--reward"><i class="ri-hand-heart-fill"></i></span>
+      <div class="mint-modal__headText">
+        <h3 class="mint-modal__title" id="modal-reward-title">赞赏作者</h3>
+        <p class="mint-modal__desc"><%= rewardText %></p>
+      </div>
+    </div>
+    <div class="reward-grid">
+      <figure class="reward-card reward-card--alipay">
+        <div class="reward-card__qr">
+          <img src="<%= url_for(rewardAlipay) %>" alt="支付宝收款码" loading="lazy">
+        </div>
+        <figcaption><i class="ri-alipay-fill"></i>支付宝</figcaption>
+      </figure>
+      <figure class="reward-card reward-card--wechat">
+        <div class="reward-card__qr">
+          <img src="<%= url_for(rewardWechat) %>" alt="微信收款码" loading="lazy">
+        </div>
+        <figcaption><i class="ri-wechat-pay-fill"></i>微信</figcaption>
+      </figure>
+    </div>
+    <p class="mint-modal__foot">扫码即可，金额随意，心意最重要</p>
+  </div>
+</div>
+<% } %>
+
+<div class="mint-modal" id="modal-subscribe" data-modal="subscribe" hidden>
+  <div class="mint-modal__mask" data-modal-close></div>
+  <div class="mint-modal__panel" role="dialog" aria-modal="true" aria-labelledby="modal-subscribe-title">
+    <button class="mint-modal__close" type="button" data-modal-close aria-label="关闭">
+      <i class="ri-close-line"></i>
+    </button>
+    <div class="mint-modal__head">
+      <span class="mint-modal__badge mint-modal__badge--sub"><i class="ri-plant-fill"></i></span>
+      <div class="mint-modal__headText">
+        <h3 class="mint-modal__title" id="modal-subscribe-title">订阅本站</h3>
+        <p class="mint-modal__desc">用 RSS 阅读器订阅，新文章第一时间送达</p>
+      </div>
+    </div>
+    <div class="mint-field">
+      <i class="ri-rss-fill mint-field__icon"></i>
+      <input class="mint-field__input" type="text" readonly value="<%= rssUrl %>" aria-label="RSS 订阅地址">
+      <button class="mint-field__btn" type="button" data-copy="<%= rssUrl %>">
+        <i class="ri-file-copy-line"></i><span>复制</span>
+      </button>
+    </div>
+    <ul class="mint-tips">
+      <li><i class="ri-check-line"></i>推荐阅读器：Inoreader、Feedly、NetNewsWire、Folo</li>
+      <li><i class="ri-check-line"></i>把地址粘进阅读器即可，无需注册本站，也没有推送打扰</li>
+    </ul>
+    <a class="mint-modal__action" href="<%= rssUrl %>" target="_blank" rel="noopener">
+      <i class="ri-external-link-line"></i>直接打开订阅源
+    </a>
+  </div>
+</div>
+
+<%# 分享海报：canvas 由 js/modules/poster.js 绘制。二维码点阵在构建期算好，
+    以 base64 塞进 data-qr，前端不再打包 QR 库。
+    海报直接铺在分享弹窗里 —— 不再有「先看缩微封面、再点开大图」的两步跳。 %>
+<% var shareUrl = (config.url || '').replace(/\/$/, '') + url_for(page.path); %>
+<% var posterQr = qr_pack(shareUrl); %>
+<% var posterCoverUrl = heroIsImg ? url_for(heroRaw) : ''; %>
+<div class="mint-modal" id="modal-share" data-modal="share" hidden>
+  <div class="mint-modal__mask" data-modal-close></div>
+  <div class="mint-modal__panel mint-modal__panel--share" role="dialog" aria-modal="true" aria-labelledby="modal-share-title">
+    <button class="mint-modal__close" type="button" data-modal-close aria-label="关闭">
+      <i class="ri-close-line"></i>
+    </button>
+    <div class="mint-modal__head">
+      <span class="mint-modal__badge mint-modal__badge--share"><i class="ri-share-forward-box-fill"></i></span>
+      <div class="mint-modal__headText">
+        <h3 class="mint-modal__title" id="modal-share-title">分享这篇文章</h3>
+        <p class="mint-modal__desc">海报可直接保存或长按转发，也可以把链接发到社交平台</p>
+      </div>
+    </div>
+    <div class="share-layout">
+      <div class="share-poster-col">
+        <figure class="share-poster" data-poster-stage>
+          <img class="share-poster__img" data-poster-img alt="文章分享海报" hidden>
+          <canvas class="poster-canvas" width="1500" height="2400" hidden></canvas>
+          <div class="share-poster__loading" data-poster-loading>
+            <i class="ri-loader-4-line"></i><span>正在生成海报…</span>
+          </div>
+        </figure>
+        <button class="share-poster__save" type="button" data-poster-save>
+          <i class="ri-download-2-line"></i><span>保存海报</span>
+        </button>
+      </div>
+      <div class="share-side">
+        <div class="mint-field">
+          <i class="ri-link mint-field__icon"></i>
+          <input class="mint-field__input" type="text" readonly data-share-url aria-label="文章链接">
+          <button class="mint-field__btn" type="button" data-copy-link>
+            <i class="ri-file-copy-line"></i><span>复制</span>
+          </button>
+        </div>
+        <div class="share-grid">
+          <button class="share-item" type="button" data-share="wechat"><i class="ri-wechat-fill"></i><span>微信</span></button>
+          <a class="share-item" data-share="weibo" target="_blank" rel="noopener"><i class="ri-weibo-fill"></i><span>微博</span></a>
+          <a class="share-item" data-share="qq" target="_blank" rel="noopener"><i class="ri-qq-fill"></i><span>QQ</span></a>
+          <a class="share-item" data-share="x" target="_blank" rel="noopener"><i class="ri-twitter-x-fill"></i><span>X</span></a>
+          <a class="share-item" data-share="telegram" target="_blank" rel="noopener"><i class="ri-telegram-fill"></i><span>Telegram</span></a>
+          <a class="share-item" data-share="mail"><i class="ri-mail-fill"></i><span>邮件</span></a>
+        </div>
+        <p class="mint-modal__foot" data-share-hint>微信不支持网页直接跳转，点「微信」会复制链接，去聊天窗口粘贴即可</p>
+      </div>
+    </div>
+    <div hidden
+      data-poster-meta
+      data-title="<%= page.title %>"
+      data-author="<%= authorName %>"
+      data-author-desc="<%= authorDesc %>"
+      data-site="<%= config.title %>"
+      data-date="<%= date(page.date, 'YYYY-MM-DD') %>"
+      data-cat="<%= catNames.slice(0, 2).join(' · ') %>"
+      data-excerpt="<%= mint_plain_excerpt(page, 140) %>"
+      data-cover="<%= posterCoverUrl %>"
+      data-grad="<%= heroColors[0] %>|<%= heroColors[1] %>"
+      data-url="<%= shareUrl %>"
+      data-qr="<%= posterQr.data %>"
+      data-qr-size="<%= posterQr.size %>"></div>
+  </div>
+</div>

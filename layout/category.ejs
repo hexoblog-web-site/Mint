@@ -1,0 +1,7 @@
+<%# 分类页：与首页共用同一套双列列表卡 + 分页 + 侧栏，只是不渲染幻灯片 %>
+<div id="recent-posts" class="recent-posts">
+  <% page.posts.forEach(function (post, index) { %>
+  <%- include('includes/widget/post_card', { post: post, index: index }) %>
+  <% }); %>
+</div>
+<%- include('includes/widget/pagination') %>

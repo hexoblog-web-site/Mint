@@ -1,0 +1,8 @@
+<%# 首页：幻灯片（blog.zhheo.com 的 home-center-banner）+ 双列列表卡 + 分页 %>
+<%- include('includes/structure/home_banner') %>
+<div id="recent-posts" class="recent-posts">
+  <% page.posts.forEach(function (post, index) { %>
+  <%- include('includes/widget/post_card', { post: post, index: index }) %>
+  <% }); %>
+</div>
+<%- include('includes/widget/pagination') %>

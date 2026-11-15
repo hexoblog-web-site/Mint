@@ -1,0 +1,72 @@
+<%
+/* ============================================================
+ * pagination.ejs — 1:1 复刻 blog.zhheo.com 的分页条
+ *
+ *   nav#pagination > .pagination
+ *     span.page-number.current   当前页（实心蓝底白字，40×40 圆形）
+ *     a.page-number             其它页（白底 + 1px 描边 + 阴影）
+ *     span.space                省略号
+ *     a.extend.prev / next      80×40 胶囊，绝对定位贴在两端；hover 时"上页/下页"滑出
+ *     .toPageGroup              右侧「»」圆形跳转：40×40，hover/focus 展开成 100px 输入框
+ *
+ * 页码窗口：当前页前后各 1 页 + 首末页（1 … 24 25 26 … 50），与原站一致
+ * ============================================================ */
+var cur = Number(page.current) || 1;
+var total = Number(page.total) || 1;
+// hexo-pagination 的 page.base 只到「列表根」（首页 ''、分类 categories/manim/），
+// 不含 format 里的 page/ 段；补上分页目录才能指向真实文件。
+var paginationDir = config.pagination_dir || 'page';
+var base = page.base ? page.base + paginationDir + '/' : '/' + paginationDir + '/';
+// 第 1 页回到各自的列表根：首页 '/'，分类/标签/归档回到自己的根路径
+var firstLink = page.base || '/';
+
+var pageUrl = function (n) {
+  if (n <= 1) return url_for(firstLink);
+  return url_for(base + n + '/');
+};
+
+var nums = [1, total];
+var start = Math.min(Math.max(1, cur - 1), Math.max(1, total - 2));
+var end = Math.min(total, start + 2);
+for (var i = start; i <= end; i++) nums.push(i);
+nums = nums.filter(function (n, idx) { return n >= 1 && n <= total && nums.indexOf(n) === idx; })
+           .sort(function (a, b) { return a - b; });
+%>
+<% if (total > 1) { %>
+<nav id="pagination" aria-label="分页">
+  <div class="pagination">
+    <%
+      var prevNum = 0;
+      nums.forEach(function (n) {
+        if (prevNum && n - prevNum > 1) { %><span class="space">…</span><% }
+        prevNum = n;
+        if (n === cur) { %>
+          <span class="page-number current" aria-current="page"><%= n %></span>
+        <% } else { %>
+          <a class="page-number" href="<%= pageUrl(n) %>"><%= n %></a>
+        <% }
+      });
+    %>
+    <% if (cur > 1) { %>
+    <a class="extend prev" rel="prev" href="<%= pageUrl(cur - 1) %>" aria-label="上一页">
+      <div class="pagination_tips_prev">上页</div>
+      <span class="mico" data-ico="arrow-left" aria-hidden="true"></span>
+    </a>
+    <% } %>
+    <% if (cur < total) { %>
+    <a class="extend next" rel="next" href="<%= pageUrl(cur + 1) %>" aria-label="下一页">
+      <div class="pagination_tips_next">下页</div>
+      <span class="mico" data-ico="arrow-right" aria-hidden="true"></span>
+    </a>
+    <% } %>
+    <div class="toPageGroup">
+      <input id="toPageText" type="text" inputmode="numeric" maxlength="<%= String(total).length %>"
+             title="跳转到指定页面" aria-label="跳转到第几页"
+             data-total="<%= total %>" data-base="<%= url_for(base) %>" data-root="<%= url_for(firstLink) %>">
+      <a id="toPageButton" role="button" tabindex="0" title="跳转到指定页面" aria-label="跳转">
+        <span class="mico" data-ico="arrow-right-double" aria-hidden="true"></span>
+      </a>
+    </div>
+  </div>
+</nav>
+<% } %>

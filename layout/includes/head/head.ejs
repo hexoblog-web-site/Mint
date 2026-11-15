@@ -1,0 +1,75 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><%= (page.title ? page.title + ' | ' : '') + config.title %></title>
+<meta name="description" content="<%= page.description || config.description || '' %>">
+<% if (config.keywords) { %><meta name="keywords" content="<%= config.keywords %>"><% } %>
+<meta name="theme-color" content="#F4F5FC">
+<meta property="og:title" content="<%= page.title || config.title %>">
+<meta property="og:type" content="<%= page.layout === 'post' ? 'article' : 'website' %>">
+<meta property="og:url" content="<%= full_url_for(page.path || '') %>">
+<link rel="icon" href="<%= url_for((theme.site && theme.site.favicon) || '/images/favicon.svg') %>">
+<% if (theme.features && theme.features.rss) { %>
+<link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for((config.feed && config.feed.path) || 'atom.xml') %>">
+<% } %>
+<%
+  // 静态资源破缓存：URL 带主题源文件内容的 md5 前 8 位。
+  // 文件一改 hash 就变，浏览器必然重新拉取；不改则 URL 稳定，可以长缓存。
+  // 没有 helper（旧版 Hexo 加载方式）时退回固定值，绝不因缺 helper 拖垮整页。
+  var assetUrl = function (p) {
+    var v = (typeof mint_asset_v === 'function') ? mint_asset_v(p) : '1';
+    return url_for(p) + '?v=' + v;
+  };
+%>
+<link rel="stylesheet" href="<%= assetUrl('/css/base/tokens.css') %>">
+<%
+  // 布局尺寸：tokens.css 里给了默认值，_config.yml 的 layout.container_width /
+  // sidebar_width 写在这里覆盖。放在 tokens.css 之后、其它样式之前，
+  // 这样 responsive.css 里的 :root 媒体查询（<=1240 收侧栏）仍能盖过它。
+  var layoutCfg = theme.layout || {};
+%>
+<% if (layoutCfg.container_width || layoutCfg.sidebar_width) { %>
+<style>:root{<% if (layoutCfg.container_width) { %>--container: <%= layoutCfg.container_width %>;<% } %><% if (layoutCfg.sidebar_width) { %>--sidebar-w: <%= layoutCfg.sidebar_width %>;<% } %>}</style>
+<% } %>
+<link rel="stylesheet" href="<%= assetUrl('/css/base/icons.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/base/file-icons.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/nav/nav-vars.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/nav/nav-base.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/nav/console-base.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/base/main.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/base/highlight.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/vendor/katex.min.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/list.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/banner.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/cards.css') %>">
+<%
+  // 友链页样式只在友链页加载：type 与 layout 两种写法都认（见 layout/page.ejs 顶部）
+  var flinkTypes = ['link', 'links', 'flink'];
+  var isFlinkPage = flinkTypes.indexOf(String((page && page.type) || '')) > -1 ||
+    flinkTypes.indexOf(String((page && page.layout) || '')) > -1;
+%>
+<% if (isFlinkPage) { %>
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/flink.css') %>">
+<% } %>
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/footer.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/essay.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/nav/search-base.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/nav/nav-mint.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/base/responsive.css') %>">
+<% if ((typeof is_post === 'function' && is_post()) || page.layout === 'post') { %>
+<link rel="stylesheet" href="<%= assetUrl('/css/layout/post.css') %>">
+<% } %>
+<link rel="stylesheet" href="<%= assetUrl('/css/base/markdown.css') %>">
+<link rel="stylesheet" href="<%= assetUrl('/css/base/scrollbar.css') %>">
+<script>
+(function () {
+  try {
+    var enabled = <%= !!(theme.features && theme.features.dark_mode) %>;
+    var saved = localStorage.getItem('mint-theme');
+    var value = !enabled ? 'light' : (saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    document.documentElement.setAttribute('data-theme', value);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+})();
+</script>
+<% if (theme.inject && theme.inject.head) { %><%- theme.inject.head %><% } %>

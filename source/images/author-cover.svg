@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="190" viewBox="0 0 640 190" fill="none">
+  <title>作者卡片封面</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b749f"/>
+      <stop offset=".46" stop-color="#2b4d6f"/>
+      <stop offset="1" stop-color="#182b3e"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0" cy="0" r="1" gradientTransform="translate(72 26) rotate(30) scale(280 150)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0" cy="0" r="1" gradientTransform="translate(566 8) rotate(160) scale(300 140)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7cc9ff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#7cc9ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="190" x2="0" y2="150" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0f2033" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#0f2033" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0v32" stroke="#ffffff" stroke-opacity=".07" stroke-width="1"/>
+    </pattern>
+    <clipPath id="frame"><rect width="640" height="190"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="640" height="190" fill="url(#bg)"/>
+    <rect width="640" height="190" fill="url(#grid)"/>
+    <rect width="640" height="190" fill="url(#glowA)"/>
+    <rect width="640" height="190" fill="url(#glowB)"/>
+    <path d="M-20 128C60 68 130 168 210 118S330 48 410 108s150 78 250 8" stroke="#ffffff" stroke-opacity=".2" stroke-width="2"/>
+    <path d="M-20 158C60 108 130 190 210 148S330 92 410 142s150 62 250 18" stroke="#8fd4ff" stroke-opacity=".16" stroke-width="1.6"/>
+    <path d="M-20 92C60 42 130 132 210 86S330 22 410 76s150 60 250 -8" stroke="#ffffff" stroke-opacity=".09" stroke-width="1.2"/>
+    <g fill="#ffffff" fill-opacity=".5">
+      <circle cx="210" cy="118" r="2.4"/>
+      <circle cx="410" cy="108" r="2.4"/>
+      <circle cx="90" cy="96" r="1.8"/>
+    </g>
+    <rect y="150" width="640" height="40" fill="url(#fade)"/>
+  </g>
+</svg>

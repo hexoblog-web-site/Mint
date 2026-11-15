@@ -1,0 +1,337 @@
+/* ============================================================
+ * nav-mint.css — 把「原站导航」接到 Mint 的页面骨架上
+ * nav-base.css 假设页面是 #body-wrap > #page-header > #nav 的结构，
+ * 且默认有顶部大图（白字）。这里只补骨架和少量兜底，不改原站视觉规则。
+ * ============================================================ */
+
+#body-wrap { display: flex; flex-direction: column; min-height: 100vh; }
+#page-header { position: relative; z-index: 1001; }
+#page-header.not-top-img { height: 60px; }
+
+/* Mint 没有顶部大图，导航常驻深色字（原站 CSS 的 .page 分支已给出变量，这里补 button 与兜底） */
+#nav button.site-page,
+#nav .site-page,
+#nav a { color: var(--heo-fontcolor); }
+#nav .menus_item_child a,
+#nav .back-menu-item,
+#nav .back-menu-list-title { color: var(--heo-fontcolor); }
+
+/* 原站用 Font Awesome 的 .fa-fw 给图标定宽，这里补一条等价规则 */
+.fa-fw { display: inline-block; width: 1.28571429em; text-align: center; }
+
+/* 原站 <button class="site-page"> 的 UA 样式由它的全局 reset 清掉，Mint 没有，这里补 */
+#nav .menus_item > button.site-page {
+  height: 35px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  outline: 0;
+  font-family: inherit;
+  font-size: .78em;
+  font-weight: 500;
+  line-height: 35px;
+  letter-spacing: 0;
+  color: var(--heo-fontcolor);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transition: var(--t);
+}
+
+/* UA 默认的 <button> 边框是 `border: 2px outset`——黑色 outset 在深色底上会渲染成
+   一圈发亮的三维边（控制台底部那四颗按钮、搜索面板的放大镜都中招）。
+   原站有全局 reset 抹掉，Mint 没有。这里用 :where() 收口，特异性为 0，
+   所以 .console-user__btn 之类自带 border 的按钮不会被误伤。 */
+:where(#nav, #console, #heosearch) button {
+  border: 0;
+  font-family: inherit;
+}
+/* 折叠箭头用内联 svg，原站规则只匹配 i.expand */
+#nav .menus_item > .site-page .expand { display: none; }
+@media screen and (max-width: 767px) {
+  #nav .menus_item > .site-page .expand { display: inline-block; }
+  #nav .menus_item.menus_item-open > .site-page .expand { transform: rotate(180deg); }
+}
+
+/* 空标题不占位（#page-name 只在文章页滚动后显示标题） */
+#page-name:empty { display: none; }
+#page-name { max-width: calc(100dvw - 420px); }
+#page-header #page-name-text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Mint 原有的回顶按钮与新版导航重复，隐藏 */
+.back-to-top { display: none !important; }
+
+/* 搜索弹层要盖住固定后的导航（#nav.show / nav-fixed 的层级是 91） */
+/* 搜索面板层级：原站是遮罩 1000 / 面板 1001，导航同为 1000 所以被一起虚化；
+   这里导航是 1001（要压住中控台），所以遮罩提到 1002、面板 1003，保持原站观感 */
+#search-mask { z-index: 1002; }
+#heosearch .search-dialog { z-index: 1003; }
+html.search-lock { overflow: hidden; }
+html.search-lock body { overflow: hidden; }
+
+/* ---------- 移动端：原站的面板在 aside 抽屉里，这里沿用同一份 .menus_items ---------- */
+@media screen and (max-width: 767px) {
+  /* 原站移动端把中间层整块 display:none，展开时临时放开 */
+  #nav.nav-open #nav-middle {
+    display: block !important;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 0;
+    z-index: 103;
+  }
+  #nav.nav-open #nav-middle .menus_items {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 54px;
+    display: block;
+    width: auto !important;
+    height: auto !important;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 14px;
+    background: var(--heo-card-bg);
+    border: var(--style-border);
+    box-shadow: var(--heo-shadow-black);
+    backdrop-filter: none;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  #nav.nav-open #nav-middle .menus_item {
+    display: block !important;
+    width: 100%;
+    margin: 0;
+    align-items: stretch;
+  }
+  #nav.nav-open #nav-middle .menus_item > .site-page {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 42px;
+    padding: 0 12px !important;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0 !important;
+  }
+  #nav.nav-open #nav-middle .menus_item_child {
+    position: static !important;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    margin: 2px 0 8px;
+    padding: 0 6px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  #nav.nav-open #nav-middle .menus_item_child li {
+    display: block !important;
+    margin: 0;
+  }
+  #nav.nav-open #nav-middle .menus_item_child li a {
+    display: flex;
+    align-items: center;
+    height: 38px;
+    padding: 0 12px !important;
+    font-size: 14px;
+    letter-spacing: 0 !important;
+  }
+}
+
+/* ============================================================
+ * 中控台接入层（console-base.css 之后加载）
+ * 只补三件事：滚动锁、侧栏开关、暗色下的图标可见性
+ * ============================================================ */
+html.console-lock { overflow: hidden; }
+html.console-lock body { overflow: hidden; }
+
+/* 中控台「收起侧栏」按钮 */
+.mint-container.sidebar-hidden { grid-template-columns: minmax(0, 1fr) !important; }
+.mint-container.sidebar-hidden .mint-sidebar { display: none !important; }
+
+#console .console-user__avatar { display: block; }
+#console .console-posts__title { font-weight: 400; }
+#console .console-posts__item:last-child { border-bottom: none; }
+
+/* 原站暗色块：卡片半透明底，这里补一层，避免 Mint 深色底透上来 */
+[data-theme="dark"] #console .console-card,
+[data-theme="dark"] .console-metrics,
+[data-theme="dark"] .console-user__card { background: rgba(28, 29, 34, .86); }
+
+@media screen and (max-width: 1100px) {
+  /* 原站 1100 以下把顶部行改成单列，但高度仍锁 120px，会叠在一起 */
+  #console .console-row--top { height: auto; }
+  #console .console-user__card { height: auto; min-height: 96px; }
+
+  /* 窄屏改成整页滚动：卡片按内容撑开，不再在卡片内部切一半行 */
+  #console .console_content { overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  #console .console_content::-webkit-scrollbar { display: none; }
+  #console .console-row--main { max-height: none; flex: 0 0 auto; }
+  #console .console-card,
+  #console .console-posts__list { max-height: none; overflow: visible; }
+  #console .console-posts__list { flex: 0 0 auto; }
+}
+
+@media screen and (max-width: 767px) {
+  #console .console_content { margin-top: 66px; height: calc(100dvh - 78px); }
+  #console .console-metrics__cell { padding: 2px 10px; }
+  #console .console-metrics__num { font-size: 17px; }
+  #console .button-group { margin: 4px 0 18px; }
+}
+
+/* 搜索面板：原站 ≤767 只给结果网格和分类网格设了 2 列，
+   推荐网格漏了，会变成单列超高大卡；这里补齐，保持同一密度 */
+@media screen and (max-width: 767px) {
+  #heosearch .search-dialog .heosearch-suggest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ============================================================
+ * 图标字体接入层
+ * 站点原本借用原站的 heoblogIcon 字体，现已全部换成自托管 Remix Icon
+ * （字体与样式见 css/icons.css + source/fonts/remixicon.*）
+ * 原站 CSS 里针对 .heoblogIcon 的几条规则在这里对齐到 .ri-*
+ * ============================================================ */
+
+/* 原站「#site-name:after」是字体里的 HEO 标志，改成自绘 SVG 后关掉它 */
+#nav #site-name:after { content: none !important; }
+
+/* 导航左侧品牌位：站点名 ⇄ 小房子 交替。
+ * 常态显示 config.title 的汉字；鼠标移上去汉字淡出、房子淡入，
+ * 沿用原站「标志 / 房子」互换的思路（原站用的是 heoblogIcon 字体，
+ * 这里换成 Remix 的 ri-home-5-fill）。
+ * 房子是绝对定位、不占流，所以两层交替时胶囊宽度始终等于文字宽度，
+ * 不会左右抽动；两层都用 opacity + scale 过渡，避免闪跳。
+ * 颜色一律 inherit —— 首页深字、封面页白字、nav-fixed 跟随主题色，
+ * 三套状态自动匹配，不写死色值 */
+#nav #site-name {
+  width: auto;
+  max-width: 280px;
+  padding: 0 14px;
+  gap: 0;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+#nav #site-name .nav-site-text {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .2px;
+  color: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity .2s ease, transform .2s ease;
+}
+#nav #site-name .nav-site-home {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  color: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(.65);
+  transition: opacity .2s ease, transform .2s ease;
+}
+#nav #site-name:hover .nav-site-text,
+#nav #site-name:focus-visible .nav-site-text { opacity: 0; transform: scale(.92); }
+#nav #site-name:hover .nav-site-home,
+#nav #site-name:focus-visible .nav-site-home { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+/* 窄屏：左侧要和右侧工具栏抢宽度，字号降一档、上限 130px，超长才省略 */
+@media screen and (max-width: 767px) {
+  #nav #site-name { max-width: 130px; padding: 0 10px; }
+  #nav #site-name .nav-site-text { font-size: 14px; }
+  #nav #site-name .nav-site-home { font-size: 18px; }
+}
+
+/* 中控台按钮里的图标：原站用 i.heoblogIcon 做绝对居中，这里换成 i[class^=ri-] */
+a.console_switchbutton i[class^="ri-"] {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(0);
+  transition: opacity .3s ease-in, transform .3s ease-in;
+  pointer-events: none;
+}
+
+/* 搜索面板的放大镜：原站规则写死了旧类名 .icon-search-2-line，这里补回来 */
+#heosearch .search-dialog #heosearch-search-btn i { font-size: 20px; }
+
+/* ---------- 圆角统一：跟首页列表卡同值（--radius-card / 8px） ----------
+ * 原站（zhheo）的导航是 99px 胶囊；这里按站点统一视觉改成圆角矩形，
+ * 让「导航条 / 即刻横条 / 列表+侧栏卡片」三条横带的圆角完全一致。
+ * 只改「载体」本身——左侧品牌胶囊、中间菜单条、右侧工具栏、滚动后
+ * 出现的页码胶囊，以及悬挂在菜单条下的下拉面板。
+ * 里面的圆形图标按钮（.nav-button 35×35）保持正圆不动，
+ * 它们是按钮形状而不是容器，跟着改成 8px 会变成一排小方块。
+ */
+#nav #nav-left,
+#page-header #nav #nav-right,
+#nav .menus_items,
+#page-header.nav-fixed.nav-visible #nav div.menus_items,
+#page-header.nav-fixed #page-name {
+  border-radius: var(--radius-card);
+}
+
+/* 下拉面板挂着菜单条，圆角跟着走，否则打开时上圆下方很割裂 */
+#nav .menus_items .menus_item .menus_item_child,
+#nav .menus_items .menus_item .menus_item_child li,
+#nav .menus_items .menus_item .menus_item_child li a,
+.back-home-button .back-menu-list-groups {
+  border-radius: var(--radius-card);
+}
+
+/* ---------- 宫格下拉：补一条鼠标「桥」 ----------
+ * 宫格按钮高 35px（在 44px 的 #nav-left 里垂直居中，即 4.5–39.5px），
+ * 下拉面板从 #nav-left 的 55px 处开始，中间约 15px 的空白既不属于按钮
+ * 也不属于面板。鼠标从图标往下移时会先落进这块空白 → 触发
+ * .back-home-button 的 mouseleave → 面板开始收起（--t-100 只有 0.1s），
+ * 人还没移到菜单上它就没了，这就是「来不及点」的原因。
+ * 面板自己的 ::before 本来想做这块缓冲，但面板设了 overflow-y:auto，
+ * 溢出到 top 负值的部分被裁掉，命中测试也不生效，等于没写。
+ * 这里在按钮正下方补一个透明伪元素当桥：坐标相对 #nav-left（它是
+ * position:relative 的包含块），38 → 58 盖住断层并与面板顶（55）重叠 3px。
+ * 平时 pointer-events:none 不挡任何东西，只在展开时接住指针。 */
+.back-home-button::after {
+  content: '';
+  position: absolute;
+  top: 38px;
+  left: -6px;
+  width: 47px;
+  height: 20px;
+  pointer-events: none;
+}
+.back-home-button.active::after { pointer-events: auto; }
+
+/* ≤689 时 .mint-container 的内边距是 16px，而导航原站规则在 ≤767 是 12px，
+   两者差 4px 会让导航胶囊比下面的即刻横条 / 列表卡各宽出 4px。
+   这里把导航内边距与右侧工具栏的外边距一起对齐到 16px */
+@media (max-width: 689px) {
+  #page-header #nav #nav-inner { padding: 0 16px; }
+  #page-header #nav #nav-right { margin-right: 16px; }
+}
+
+/* 690–767 这一档同理：容器还是 24px 内边距，导航却是原站的 12px，
+   差了整整 12px，胶囊会明显比下面的横条/卡片凸出去 */
+@media (min-width: 690px) and (max-width: 767px) {
+  #page-header #nav #nav-inner { padding: 0 24px; }
+  #page-header #nav #nav-right { margin-right: 24px; }
+}

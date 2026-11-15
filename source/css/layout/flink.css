@@ -1,0 +1,267 @@
+/* ============================================================
+ * flink.css — 友链页（/links/）
+ *
+ * 版式对齐 Butterfly 5.7.2 flink 页的两种数据形态（flink_style）：
+ *   list  ← class 无 flink_style / anzhiyu：头像 + 站名 + 一句话，横条卡
+ *   card  ← flink_style: flexcard（或 telescopic）：16:9 站点截图卡
+ * DOM 只有一套（见 includes/widget/flink.ejs），靠 .flink-list--card 切换，
+ * 所以两种形态共用头像兜底、tag 徽章、hover 与暗色规则。
+ *
+ * 配色只用 tokens.css 的 Aurora 变量，不新增颜色；
+ * 卡片层次：页面本身是白卡，组内卡片退到 --bg-subtle，hover 时升回白色 + 品牌阴影。
+ * ============================================================ */
+
+/* ---------- 组 ---------- */
+.flink { margin-bottom: 8px; }
+.flink-group { margin-top: 38px; }
+.flink-group:first-child { margin-top: 4px; }
+
+.flink-group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-heading);
+}
+/* 锚点：平时隐形，鼠标移到标题上才出现，避免标题行里多一根小图标 */
+.flink-anchor {
+  color: var(--text-faint);
+  font-size: 13px;
+  opacity: 0;
+  transition: opacity .2s, color .2s;
+}
+.flink-group-title:hover .flink-anchor,
+.flink-anchor:focus-visible { opacity: 1; }
+.flink-anchor:hover { color: var(--brand); }
+
+.flink-group-count {
+  flex: 0 0 auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.flink-desc {
+  margin: -4px 0 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---------- 列表 ---------- */
+/* 三个一组，逐行显示：标准 3 列网格，每行 3 张，行满自动换行，无横向滚动 */
+.flink-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.flink-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+  color: inherit;
+  text-decoration: none;
+  overflow: hidden;
+  transition: background .25s ease, border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.flink-item:hover {
+  background: var(--bg-card);
+  border-color: rgba(var(--brand-rgb), .32);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* 头像：方形裁圆，白底 + 1px 内描边压住浅色头像的边界 */
+.flink-item-avatar {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: block;
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.flink-item-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .4s ease;
+}
+.flink-item:hover .flink-item-avatar img { transform: scale(1.08); }
+
+.flink-item-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.flink-item-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.flink-item-name {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s;
+}
+.flink-item:hover .flink-item-name { color: var(--brand); }
+.flink-item-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 截图层：list 版式里不占位，card 版式里才展开 */
+.flink-item-cover { display: none; }
+
+/* 首字兜底：没有头像 / 没有截图时用组名首字压渐变，
+   变量 --gen-a/--gen-b 由模板按站点名哈希取值（mint_cover_colors） */
+.flink-item-mark {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background-image: linear-gradient(135deg, var(--gen-a, #E9E6FF), var(--gen-b, #DCF5FA));
+  color: rgba(42, 45, 74, .42);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ---------- tag 徽章 ---------- */
+.flink-tag {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.flink-tag--plain { background: var(--brand-soft); color: var(--brand-deep); }
+.flink-tag--vip { background: var(--brand-warm); color: #fff; }
+.flink-tag--speed { background: linear-gradient(135deg, #06B6D4 0%, #22D3EE 100%); color: #fff; }
+.flink-tag--custom { background: var(--tag-bg, var(--brand)); color: #fff; }
+
+/* ---------- 截图卡（flink_style: flexcard） ---------- */
+.flink-list--card { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flink-list--card .flink-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: var(--bg-card);
+  border-color: var(--line);
+}
+.flink-list--card .flink-item:hover { border-color: rgba(var(--brand-rgb), .32); }
+
+.flink-list--card .flink-item-cover {
+  display: block;
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-image: linear-gradient(135deg, var(--gen-a, #E9E6FF), var(--gen-b, #DCF5FA));
+}
+/* 截图压在首字上；截图加载失败被 onerror 移除，露出下面的首字渐变 */
+.flink-item-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+.flink-list--card .flink-item:hover .flink-item-shot { transform: scale(1.05); }
+.flink-list--card .flink-item-cover .flink-item-mark {
+  position: absolute;
+  inset: 0;
+  font-size: 40px;
+}
+
+.flink-list--card .flink-item-body { padding: 10px 12px; gap: 10px; }
+.flink-list--card .flink-item-avatar { flex-basis: 32px; width: 32px; height: 32px; }
+.flink-list--card .flink-item-name { font-size: 14px; }
+.flink-list--card .flink-item-desc { display: none; }
+
+/* 截图卡里 tag 浮在封面左上角 */
+.flink-list--card .flink-tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  margin: 0;
+  box-shadow: 0 2px 6px rgba(22, 24, 47, .18);
+}
+
+/* ---------- 页面收尾 ---------- */
+/* 友链卡与正文之间加一条分隔：正文是「免责声明 / 申请须知」，读起来不该跟卡片连成一片 */
+.flink-content {
+  margin-top: 44px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+}
+.flink-apply { margin: 26px 0 0; font-size: 13px; color: var(--text-muted); }
+
+.flink-empty {
+  margin: 8px 0 0;
+  padding: 22px 24px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.9;
+}
+.flink-empty code {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--brand-deep);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 999px) {
+  /* 平板：每行 2 个 */
+  .flink-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .flink-list--card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flink-group { margin-top: 32px; }
+}
+
+@media (max-width: 689px) {
+  /* 手机：单列 */
+  .flink-list { grid-template-columns: minmax(0, 1fr); }
+  .flink-list--card { grid-template-columns: minmax(0, 1fr); }
+  .flink-group-title { font-size: 18px; }
+  .flink-item { padding: 11px 12px; }
+  .flink-content { margin-top: 34px; padding-top: 24px; }
+}

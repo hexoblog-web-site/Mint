@@ -1,0 +1,60 @@
+/* ============================================================
+ * scrollbar.css — 浏览器滚动条
+ * 1:1 复刻 blog.cancin.cn 的全局滚动条：
+ *   轨道 9px（横向 6px）、拇指圆角 2em、2px 轨道色描边，
+ *   视觉上收成 5px 宽的细蓝条（实测原站截图 rgb(0,100,255)、可见 5px）。
+ * 原站声明是 40% 蓝 + hover 实色，但截图取到的是实色那一档，
+ * 这里直接按截图落地：常态就是实色，hover 略深。
+ * 同时隐藏 Windows 上默认的上下箭头按钮，让两端是圆头（与截图一致）。
+ * ============================================================ */
+
+/* Firefox 兜底：同一档实色，宽度用 thin 近似 9px。
+ * 必须包在 @supports 里 —— Chrome 也认 scrollbar-width/color，一旦命中就会
+ * 切到「标准滚动条」渲染，::-webkit-scrollbar 那套自绘样式会被整体忽略，
+ * 于是又长出两端箭头。只让不支持 ::-webkit-scrollbar 的浏览器吃到这段 */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--cal-blue) var(--sb-track);
+  }
+}
+
+::-webkit-scrollbar {
+  width: var(--sb-w);
+  height: var(--sb-h);
+}
+
+::-webkit-scrollbar-track {
+  background-color: var(--sb-track);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid var(--sb-track);
+  border-radius: 2em;
+  background-color: var(--cal-blue);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--cal-blue2-hover);
+}
+
+/* 去掉两端的箭头按钮：原站滚动条是纯圆头细条，没有三角按钮。
+ * Chrome 上仅 display:none 有时仍会回退成默认箭头，这里把四个方向的
+ * 单键按钮全部按 0 尺寸 + 全透明处理 */
+::-webkit-scrollbar-button,
+::-webkit-scrollbar-button:single-button,
+::-webkit-scrollbar-button:vertical:decrement,
+::-webkit-scrollbar-button:vertical:increment,
+::-webkit-scrollbar-button:horizontal:decrement,
+::-webkit-scrollbar-button:horizontal:increment {
+  display: block;
+  width: 0;
+  height: 0;
+  border: 0;
+  background: transparent;
+  background-image: none;
+}
+
+::-webkit-scrollbar-corner {
+  background-color: transparent;
+}

@@ -1,0 +1,71 @@
+<%
+/* ============================================================
+ * flink.ejs — 友链列表（/links/）
+ *
+ * 数据：mint_flinks() → [{ name, desc, anchor, style, count, items[] }]
+ *       style = 'card'（截图卡，对应 flink_style: flexcard）
+ *             | 'list'（横条卡，对应 anzhiyu / 空）
+ * 本条文件的 DOM 只有一套，两种版式靠 .flink-list--card 切换，避免两份结构走岔。
+ *
+ * 约定：
+ *   - 头像破图 → 主题兜底图（theme.links.error_img），再失败就退回首字渐变块；
+ *   - 截图缺失 → 不请求任何外部截图服务，直接用组内首字渐变当封面；
+ *   - 所有外链一律 target=_blank + rel="noopener external nofollow"（友链是外部站点，不给 noopener 会被 window.opener 反向控制）。
+ * ============================================================ */
+var flinkGroups = mint_flinks({ url: page.flink_url, random: page.random });
+var flinkCfg = theme.links || {};
+var flinkErrImg = flinkCfg.error_img ? url_for(flinkCfg.error_img) : url_for('/images/avatar.svg');
+var flinkApply = flinkCfg.apply_text || '';
+%>
+<% if (!flinkGroups.length) { %>
+<p class="flink-empty">还没有添加友链。数据放在 <code>source/_data/link.yml</code>，或在本页 front-matter 里用 <code>flink_url</code> 指向一个 JSON。</p>
+<% } else { %>
+<div class="flink">
+  <% flinkGroups.forEach(function (group) { %>
+  <section class="flink-group" id="<%= group.anchor %>">
+    <% if (group.name) { %>
+    <h2 class="flink-group-title">
+      <a class="flink-anchor" href="#<%= group.anchor %>" aria-label="锚点"><i class="ri-link"></i></a><%= group.name %><span class="flink-group-count"><%= group.count %></span>
+    </h2>
+    <% } %>
+    <% if (group.desc) { %><p class="flink-desc"><%= group.desc %></p><% } %>
+    <div class="flink-list<%= group.style === 'card' ? ' flink-list--card' : '' %>">
+      <% group.items.forEach(function (item) {
+        var gen = mint_cover_colors(item.name);
+        var mark = String(item.name || '').trim().charAt(0);
+      %>
+      <a class="flink-item" href="<%= url_for(item.url) %>" target="_blank" rel="noopener external nofollow"
+         style="--gen-a:<%= gen[0] %>;--gen-b:<%= gen[1] %>"
+         title="<%= item.name %><%= item.descr ? ' · ' + item.descr : '' %>">
+        <span class="flink-item-cover" aria-hidden="true">
+          <span class="flink-item-mark"><%= mark %></span>
+          <% if (item.siteshot) { %>
+          <img class="flink-item-shot" src="<%= url_for(item.siteshot) %>" alt="" loading="lazy" decoding="async"
+               onerror="this.onerror=null;this.remove()">
+          <% } %>
+        </span>
+        <span class="flink-item-body">
+          <span class="flink-item-avatar">
+            <% if (item.avatar) { %>
+            <img src="<%= url_for(item.avatar) %>" alt="<%= item.name %>" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='<%= flinkErrImg %>'">
+            <% } else { %>
+            <span class="flink-item-mark flink-item-mark--flat"><%= mark %></span>
+            <% } %>
+          </span>
+          <span class="flink-item-text">
+            <span class="flink-item-name"><%= item.name %></span>
+            <% if (item.descr) { %><span class="flink-item-desc"><%= item.descr %></span><% } %>
+          </span>
+        </span>
+        <% if (item.tag) { %>
+        <span class="flink-tag flink-tag--<%= item.tag.kind %>"<% if (item.tag.color) { %> style="--tag-bg:<%= item.tag.color %>"<% } %>><%= item.tag.text %></span>
+        <% } %>
+      </a>
+      <% }); %>
+    </div>
+  </section>
+  <% }); %>
+  <% if (flinkApply) { %><p class="flink-apply"><%= flinkApply %></p><% } %>
+</div>
+<% } %>

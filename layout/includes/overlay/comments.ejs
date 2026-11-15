@@ -1,0 +1,19 @@
+<% var c = theme.comments || {}; %>
+<% if (c.enabled) { %>
+<section class="mint-comments" id="comments">
+  <h2 class="section-title">评论</h2>
+  <% if (c.provider === 'twikoo' && c.twikoo_env_id) { %>
+  <div id="twikoo"></div>
+  <script defer src="https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js" onload="twikoo.init({envId:'<%= c.twikoo_env_id %>',el:'#twikoo'})"></script>
+  <% } else if (c.provider === 'giscus' && c.giscus_repo && c.giscus_repo_id) { %>
+  <script src="https://giscus.app/client.js"
+    data-repo="<%= c.giscus_repo %>"
+    data-repo-id="<%= c.giscus_repo_id %>"
+    data-category="<%= c.giscus_category || 'General' %>"
+    data-category-id="<%= c.giscus_category_id || '' %>"
+    data-mapping="pathname" data-theme="light" crossorigin="anonymous" async></script>
+  <% } else if (c.custom_html) { %>
+  <%- c.custom_html %>
+  <% } %>
+</section>
+<% } %>

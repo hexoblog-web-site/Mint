@@ -1,0 +1,28 @@
+/* ---- from heoblogmw1300.css ---- */
+
+
+/* ---- from heoblogmw1200.css ---- */
+
+
+/* ---- from heoblogmw768.css ---- */
+@media screen and (max-width:767px){
+#page-header #site_social_icons{display:block}
+#page-header.not-home-page{height:14rem}
+#page-header #page-site-info{top:7rem}
+#page-header.post-bg{height:18rem;background-color:var(--heo-main)!important;transition:0s;position:relative}
+#sidebar #sidebar-menus .webinfo .webinfo-item{font-size:14px}
+#sidebar #sidebar-menus .menus_items .site-page{font-weight:400}
+}
+@media (hover:hover){
+#sidebar #sidebar-menus .sidebar-menu-item a.menu-child:hover{background:var(--heo-lighttext);color:var(--heo-card-bg)}
+}
+#sidebar-menus>div.author-avatar{display:none}
+#page-header.post-bg{height:30rem!important;margin-bottom:-12px}
+#page-header.post-bg:before{height:15rem}
+#page-header #post-info{padding:7rem 1rem 60px 1rem;justify-content:normal;background-image:linear-gradient(to bottom,var(--heo-none),var(--heo-main));height:fit-content;position:absolute;bottom:0;left:0;right:0;top:auto;width:100%;max-width:none;margin:0;align-items:center;text-align:center}
+#body-wrap.error{padding-top:0}
+#body-wrap.error .aside-list{margin:0}
+#body-wrap.error .aside-list .aside-list-item .thumbnail{height:100px}
+@media (hover:none),(pointer:coarse){
+#sidebar #sidebar-menus .menus_item>.site-page:hover{background:0 0!important;color:inherit}
+}

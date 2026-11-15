@@ -1,0 +1,198 @@
+/* ============================================================
+ * Mint / Aurora design tokens
+ * 视觉基线：单一品牌色相阶梯（Indigo → Violet → Cyan，Coral 点缀）
+ *          + 四级明度阶梯（页面底 / 次级面 / 卡片 / 悬浮）
+ *          + 带品牌色的扩散阴影，层次靠明度差与色温差，不靠加粗边框
+ * 改配色只需编辑本文件；其余 CSS 只引用这里的变量。
+ * ============================================================ */
+:root {
+  /* ---------- Aurora 品牌色阶 ---------- */
+  --brand:           #5B57F2;   /* Indigo · 主色 */
+  --brand-deep:      #4338CA;   /* hover / 按下 */
+  --brand-2:         #8B5CF6;   /* Violet · 渐变中段 */
+  --brand-3:         #06B6D4;   /* Cyan · 渐变尾段 */
+  --brand-pop:       #F0508C;   /* Coral · 极小面积点缀 */
+  --brand-rgb:       91, 87, 242;
+  --brand-grad:      linear-gradient(135deg, #5B57F2 0%, #8B5CF6 50%, #06B6D4 100%);
+  --brand-grad-deep: linear-gradient(135deg, #2E2A6B 0%, #4338CA 55%, #5B57F2 100%);
+  --brand-warm:      linear-gradient(135deg, #F0508C 0%, #FB923C 100%);
+  --brand-soft:      #EEE9FE;   /* 标签胶囊底 */
+  --brand-soft-2:    #E4F7FB;   /* 辅青标签底 */
+  --brand-tint:      rgba(91, 87, 242, .05);
+
+  /* ---------- 四级明度阶梯 ---------- */
+  --c-bg:            #F4F5FC;   /* L96 · 页面底（冷紫） */
+  --c-surface-2:     #EBEDF9;   /* L93 · 页脚 / TOC / 槽内 */
+  --c-card:          #FFFFFF;   /* L100 · 卡片 */
+  --c-border:        #DFE2F2;   /* L89 · 可见但不抢的分隔 */
+
+  /* ---------- 文字三级 + 极弱 ---------- */
+  --c-heading:       #16182F;
+  --c-text:          #3A3F5C;
+  --text-muted:      #6B7096;
+  --text-faint:      #9AA0BE;
+
+  /* ---------- 兼容层：旧变量名继续有效 ---------- */
+  --c-accent:        var(--brand);
+  --c-accent-hover:  var(--brand-deep);
+  --bg-page:         var(--c-bg);
+  --bg-card:         var(--c-card);
+  --bg-subtle:       var(--c-surface-2);
+  --text-body:       var(--c-text);
+  --text-heading:    var(--c-heading);
+  --line:            var(--c-border);
+  --accent:          var(--c-accent);
+  --accent-hover:    var(--c-accent-hover);
+  --on-accent:       #FFFFFF;
+
+  /* 封面兜底：内容层唯一允许的低饱和柔和色 */
+  --cover-a:         #E9E6FF;
+  --cover-b:         #DCF5FA;
+  --cover-title:     #2A2D4A;
+
+  /* 层次靠 4% 明度差 + 品牌色大扩散阴影 */
+  --shadow-card:        0 12px 18px -6px rgba(91, 87, 242, .10);
+  --shadow-card-hover:  0 16px 26px -8px rgba(91, 87, 242, .18);
+  --shadow-pop:         0 20px 50px -12px rgba(91, 87, 242, .22);
+
+  /* 导航玻璃胶囊：内阴影 / 渐变遮罩的明暗两套唯一出处 */
+  --nav-glass-inset: inset 0 1px 1px rgba(255, 255, 255, .6), inset 0 -1px 1px rgba(255, 255, 255, .6),
+    inset 1px 0 2px rgba(0, 0, 0, .06), inset -1px 0 2px rgba(0, 0, 0, .06);
+  --nav-maskbg:      rgba(255, 255, 255, .6);
+  --nav-maskbgdeep:  rgba(255, 255, 255, .85);
+
+  /* 尺度 —— 不随配色改动
+   * 与顶部导航对齐：导航 #nav-inner 是 max-width:1400 + 左右 1.5rem 内边距，
+   * 1400 − 48 内边距 = 1352 内容宽，导航胶囊、即刻横条、列表卡片三条边完全对齐。 */
+  --container:  1400px;
+  --header-h:   120px;
+  --gap-section: 60px;
+  --gap-card:   30px;
+  --sidebar-w:  393px;
+  --radius:     3px;
+  --radius-sm:  2px;
+  --radius-card: 12px;
+
+  /* 侧栏卡片：几何沿用原站，颜色接到 Aurora */
+  --cal-blue:        var(--brand);
+  --cal-blue-rgb:    91, 87, 242;
+  --cal-blue2:       var(--brand-2);
+  --cal-blue2-hover: var(--brand-deep);
+  --w-bg1:           #F0EDFD;
+  --w-bg2:           #E4E0F8;
+  --w-shadow:        0 8px 12px -4px rgba(91, 87, 242, .10);
+  --op-rgb:          0, 0, 0;
+  --on-cal:          #FFFFFF;
+
+  /* 滚动条 */
+  --sb-w:          9px;
+  --sb-h:          6px;
+  --sb-track:      var(--bg-page);
+
+  /* 字体：2 个字重、3 档字号，不混排多字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --fs-base:       16px;
+  --lh-base:       1.65;
+  --fs-meta:       12px;
+  --fs-card-title: 20px;
+  --fs-logo:       30px;
+  --fs-h1:         30px;
+
+  /* 动效：只有 160ms 的位移与透明度，无弹跳、无视差 */
+
+  /* 序号色阶兜底：任何未落在热门/随机容器里的 .post-rank 用冷色阶 */
+  --rank-ink:        #FFFFFF;   /* 数字文字色，容器可覆盖 */
+  --rank-1: #5F58EE;
+  --rank-2: #525AED;
+  --rank-3: #4C65EB;
+  --rank-4: #4670E9;
+  --rank-5: #407DE7;
+  --rank-6: #3A8AE5;
+  --rank-7: #3498E2;
+  --rank-8: #2FA7E0;
+  --rank-9: #29B6DE;
+  --rank-10: #24C6DB;
+  --ease: cubic-bezier(.2, .6, .3, 1);
+  --dur: 160ms;
+}
+
+/* 序号数字背景色：两个板块各用一套色阶，避免「热门/随机」看起来像同一个榜单
+   今日热门 = 暖（火焰红 → 橙 → 琥珀，呼应火苗）；随机推荐 = 冷（靛 → 蓝 → 青，呼应 shuffle）。
+   两套都在 Aurora 品牌色域内，第 11 名及以后仍回落 .post-rank 的浅槽样式。
+   变量定义在容器上，后代 .post-rank / .post-rank-num 通过继承取色，模板与 JS 一行不用改。
+   数字文字色 --rank-ink 同样随容器走：热门深棕、随机白色。 */
+.card-hotpost {
+  --rank-ink: #2A1200;   /* 橙金底白字对比不足，改深棕 */
+  --rank-1: #EF4343;
+  --rank-2: #F15140;
+  --rank-3: #F4613C;
+  --rank-4: #F77138;
+  --rank-5: #F98334;
+  --rank-6: #FB912F;
+  --rank-7: #FB9A27;
+  --rank-8: #FCA420;
+  --rank-9: #FCAE19;
+  --rank-10: #FDBA12;
+}
+.card-randompost {
+  --rank-ink: #FFFFFF;
+  --rank-1: #5F58EE;
+  --rank-2: #525AED;
+  --rank-3: #4C65EB;
+  --rank-4: #4670E9;
+  --rank-5: #407DE7;
+  --rank-6: #3A8AE5;
+  --rank-7: #3498E2;
+  --rank-8: #2FA7E0;
+  --rank-9: #29B6DE;
+  --rank-10: #24C6DB;
+}
+
+/* 暗色：只翻明度与主色亮度，不引入第二套色相 */
+[data-theme="dark"] {
+  --brand:           #8B87FF;
+  --brand-deep:      #A69EFF;
+  --brand-2:         #A78BFA;
+  --brand-3:         #22D3EE;
+  --brand-pop:       #F472B6;
+  --brand-rgb:       139, 135, 255;
+  --brand-grad:      linear-gradient(135deg, #8B87FF 0%, #A78BFA 50%, #22D3EE 100%);
+  --brand-grad-deep: linear-gradient(135deg, #1B1940 0%, #4338CA 55%, #5B57F2 100%);
+  --brand-warm:      linear-gradient(135deg, #F472B6 0%, #FB923C 100%);
+  --brand-soft:      #2A2750;
+  --brand-soft-2:    #173B47;
+  --brand-tint:      rgba(139, 135, 255, .06);
+
+  --c-bg:            #0E1020;
+  --c-card:          #171A2E;
+  --c-surface-2:     #1E2240;
+  --c-border:        #2C3152;
+  --c-text:          #D8DCF5;
+  --c-heading:       #F0F2FF;
+  --text-muted:      #9AA2C8;
+  --text-faint:      #727CA8;
+  --on-accent:       #0E1020;
+  --cover-a:         #221F4A;
+  --cover-b:         #123B48;
+  --cover-title:     #E4E7FA;
+
+  --shadow-card:        0 12px 18px -6px rgba(0, 0, 0, .34);
+  --shadow-card-hover:  0 16px 26px -8px rgba(0, 0, 0, .44);
+  --shadow-pop:         0 20px 50px -12px rgba(0, 0, 0, .55);
+
+  /* §8 白边修复：暗色描边跟随全站分隔线 --line */
+  --nav-glass-inset: inset 0 0 0 1px var(--line);
+  --nav-maskbg:      rgba(0, 0, 0, .6);
+  --nav-maskbgdeep:  rgba(0, 0, 0, .85);
+
+  --cal-blue-rgb:    139, 135, 255;
+  --cal-blue2-hover: var(--brand-deep);
+  --w-bg1:           #242244;
+  --w-bg2:           #2C2A52;
+  --w-shadow:        0 8px 12px -4px rgba(0, 0, 0, .31);
+  --op-rgb:          255, 255, 255;
+  --on-cal:          #0E1020;
+}

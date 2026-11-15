@@ -1,0 +1,101 @@
+<%
+/* ============================================================
+ * home_banner.ejs — 首页幻灯片，1:1 复刻 blog.zhheo.com 的 .home-center-banner
+ *
+ * 结构（与原站逐层对应）：
+ *   .home-center-content            12px 圆角 + 1px 描边 + 320 高的横幅
+ *     .home-center-left
+ *       .home-center-banner         幻灯片舞台（绝对定位叠放，opacity 切换）
+ *         .home-center-banner-item  每张：封面层 + 蒙版层 + 主题色
+ *       .home-center-title          左下角标题 + ★标签 + 指示点 + 右下角左右箭头
+ *
+ * 内容来源：默认取最新 count 篇；theme.home_banner.posts 可手动指定顺序。
+ * 配色：底色取文章 main_color，底部 120px 的渐变蒙版同色，把白色标题托起来。
+ * ============================================================ */
+var hb = theme.home_banner || {};
+var slides = [];
+
+var isFirstPage = (typeof is_home === 'function' && is_home()) && Number(page.current || 1) === 1;
+if (hb.enable !== false && isFirstPage) {
+  var pool = site.posts.sort('-date').toArray();
+  var limit = Math.max(1, Number(hb.count) || 5);
+
+  var matchPost = function (key) {
+    var k = String(key);
+    for (var i = 0; i < pool.length; i++) {
+      var p = pool[i];
+      if (p.path === k || p.abbrlink === k || p.title === k) return p;
+      if (p.path && p.path.replace(/\.html$/, '') === k.replace(/\.html$/, '')) return p;
+    }
+    return null;
+  };
+
+  if (Array.isArray(hb.posts) && hb.posts.length) {
+    hb.posts.forEach(function (key) {
+      var hit = matchPost(key);
+      if (hit && slides.indexOf(hit) < 0) slides.push(hit);
+    });
+  } else {
+    // 没有手动指定：置顶的排前面，其余按时间倒序补齐
+    pool.forEach(function (p) { if (p.top && slides.length < limit) slides.push(p); });
+    pool.forEach(function (p) { if (slides.length < limit && slides.indexOf(p) < 0) slides.push(p); });
+  }
+  slides = slides.slice(0, limit);
+}
+
+var hex6 = function (v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; };
+%>
+<% if (slides.length) { %>
+<div class="home-center" id="home-center" data-interval="<%= Number(hb.interval) || 0 %>">
+  <div class="home-center-content">
+    <div class="home-center-left">
+      <div class="home-center-banner">
+        <% slides.forEach(function (post, i) { %>
+        <%
+          var href = url_for(post.link || post.path);
+          var title = post.title || '无标题';
+          var color = hex6(post.main_color) || '#425aef';
+          var colors = mint_cover_colors(mint_cover_title(post) || title);
+        %>
+        <div class="home-center-banner-item<%= i === 0 ? ' active' : '' %> has-banner-cover"
+             data-index="<%= i %>"
+             data-link="<%= href %>"
+             data-title="<%= title %>"
+             style="--home-center-theme:<%= color %>;--home-center-theme-op:<%= color %>23;--home-center-theme-half:<%= color %>80;--home-center-theme-op-deep:<%= color %>dd;background-color:<%= color %>">
+          <div class="home-center-cover">
+            <div class="home-center-cover-img hb-art" style="--gen-a:<%= colors[0] %>;--gen-b:<%= colors[1] %>" role="img" aria-label="<%= title %>">
+              <span class="hb-art-deco hb-art-deco--a" aria-hidden="true"></span>
+              <span class="hb-art-deco hb-art-deco--b" aria-hidden="true"></span>
+            </div>
+          </div>
+          <div class="home-center-mask" aria-hidden="true"></div>
+        </div>
+        <% }); %>
+      </div>
+      <div class="home-center-title">
+        <a href="<%= url_for(slides[0].link || slides[0].path) %>" title="<%= slides[0].title %>"><%= slides[0].title %></a>
+        <div class="home-center-title-bottom">
+          <div class="home-center-title-left">
+            <div class="home-center-title-tag">
+              <span class="mico" data-ico="star" aria-hidden="true"></span><%= hb.label || '全站推荐' %>
+            </div>
+            <div class="home-center-indicators">
+              <% slides.forEach(function (post, i) { %>
+              <span class="home-center-indicator<%= i === 0 ? ' active' : '' %>" data-index="<%= i %>" role="button" tabindex="0" aria-label="第 <%= i + 1 %> 张"></span>
+              <% }); %>
+            </div>
+          </div>
+          <div class="home-center-banner-arrows">
+            <button class="home-center-banner-arrow prev" type="button" aria-label="上一条">
+              <span class="mico" data-ico="arrow-left" aria-hidden="true"></span>
+            </button>
+            <button class="home-center-banner-arrow next" type="button" aria-label="下一条">
+              <span class="mico" data-ico="arrow-right" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
