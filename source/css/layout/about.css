@@ -194,7 +194,7 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .about-module__omGEuW__rewardDialogClose:hover{background:var(--az-muted,#f4f4f5);color:var(--az-fg)}
 .az-about .about-module__omGEuW__rewardDialogBody{padding:20px 1.5rem}
 .az-about .about-module__omGEuW__rewardTips{color:var(--az-fg);text-align:center;margin:0 0 30px;font-size:15px;line-height:1.6}
-.az-about .about-module__omGEuW__customContentBlock{width:100%;margin-top:.5rem;animation:.6s .4s backwards about-module__omGEuW__slideIn}
+.az-about .about-module__omGEuW__customContentBlock{width:100%;margin-top:0;animation:.6s .4s backwards about-module__omGEuW__slideIn}
 .az-about .about-module__omGEuW__customContentBlock .author-content{flex-wrap:wrap;justify-content:space-between;gap:.625rem;width:100%;display:flex}
 .az-about .about-module__omGEuW__customContentBlock .author-content-item{background:var(--az-card,#fff);border:1px solid var(--az-border,#e5e7eb);border-radius:12px;flex:1;margin-top:.5rem;padding:1rem 2rem;animation:.6s backwards about-module__omGEuW__slideIn;position:relative;overflow:hidden;box-shadow:none}
 @media (max-width:768px){.az-about .about-module__omGEuW__customContentBlock .author-content-item{margin-top:1rem;padding:1rem;flex:none;width:100%}}
@@ -299,9 +299,9 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .about-module__omGEuW__buff{min-height:clamp(150px,calc(var(--az-unit)*12.5),200px);font-size:clamp(22px,calc(var(--az-unit)*2.25),36px);justify-content:center}
 .az-about .about-module__omGEuW__maxim{font-size:clamp(22px,calc(var(--az-unit)*2.25),36px)}
 .az-about .az-maxim-quote{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;flex:1 1 auto;width:100%;min-height:0;padding-top:calc(var(--az-unit)*1);gap:calc(var(--az-unit)*.75)}
-.az-about .az-maxim-text{margin:0;font-size:max(13px,calc(var(--az-unit)*1.0625));font-weight:600;line-height:1.7;letter-spacing:.02em;color:var(--az-primary-strong)}
+.az-about .az-maxim-text{margin:0;font-size:clamp(17px,calc(var(--az-unit)*1.3),23px);font-weight:600;line-height:1.6;letter-spacing:.02em;color:var(--az-primary-strong)}
 .az-about .az-maxim-trans{margin:0;font-size:max(12px,calc(var(--az-unit)*.875));font-weight:400;line-height:1.6;letter-spacing:.01em;color:var(--az-primary-strong)}
-.az-about .az-maxim-from{align-self:flex-end;font-size:max(12px,calc(var(--az-unit)*.9375));font-style:normal;font-weight:500;letter-spacing:.05em;color:var(--az-primary-strong)}
+.az-about .az-maxim-from{align-self:flex-start;font-size:max(12px,calc(var(--az-unit)*.9375));font-style:normal;font-weight:500;letter-spacing:.05em;color:var(--az-primary-strong);opacity:.85}
 .az-about .about-module__omGEuW__rewardDescription,
 .az-about .about-module__omGEuW__rewardUpdateDate{font-size:max(12px,calc(var(--az-unit)*.875))}
 .az-about .about-module__omGEuW__rewardItemName{font-size:max(12px,calc(var(--az-unit)*.875))}
@@ -555,9 +555,22 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .az-arch-sep{display:flex;align-items:center;justify-content:center;color:var(--az-primary);opacity:.55}
 .az-about .az-arch-sep svg{width:26px;height:26px}
 .az-about .az-arch-lead{margin:calc(var(--az-unit)*.75) 0 0;font-size:max(11.5px,calc(var(--az-unit)*.75));line-height:1.7;color:var(--az-muted-fg)}
+/* 网站架构：hexo 到 node 用一条横线连起来，空白变成链路 */
+.az-about .az-arch-core{grid-template-columns:auto minmax(64px,1fr) auto}
+.az-about .az-arch-sep{justify-content:flex-end;width:100%;opacity:1}
+.az-about .az-arch-sep::before{content:"";flex:1 1 auto;height:1px;margin-right:-1px;background:color-mix(in srgb,var(--az-primary) 32%,transparent)}
+.az-about .az-arch-sep svg{display:none}
+.az-about .az-arch-sep::after{content:"";width:7px;height:7px;border-top:1px solid;border-right:1px solid;border-color:color-mix(in srgb,var(--az-primary) 55%,transparent);transform:rotate(45deg)}
+/* 通栏横带：标题与一句话在左，链路在右，中间竖线分隔 */
+@media (min-width:992px){
+  .az-about .az-arch-card--band{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1fr);grid-template-areas:"head core" "lead core";column-gap:calc(var(--az-unit)*2.25);row-gap:calc(var(--az-unit)*.375);align-items:center;padding-top:calc(var(--az-unit)*1.125);padding-bottom:calc(var(--az-unit)*1.125)}
+  .az-about .az-arch-card--band .az-card-head{grid-area:head;align-self:end;padding-bottom:0;border-bottom:0}
+  .az-about .az-arch-card--band .az-arch-core{grid-area:core;margin-top:0;padding-left:calc(var(--az-unit)*2.25);border-left:1px solid var(--az-border)}
+  .az-about .az-arch-card--band .az-arch-lead{grid-area:lead;align-self:start;margin:0;max-width:32ch}
+}
 
 /* 我的项目 + 最近在整改的事儿：并排一行，卡片各按内容取高，长短自然交错 */
-.az-about .az-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--az-unit)*.625);width:100%;align-items:start;margin-top:calc(var(--az-unit)*.625 + .5rem)}
+.az-about .az-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--az-unit)*.625);width:100%;align-items:start;margin-top:.5rem}
 .az-about .az-split-row>.about-module__omGEuW__item{margin-top:0;flex:none;width:100%;height:auto}
 
 /* 我的项目 */
