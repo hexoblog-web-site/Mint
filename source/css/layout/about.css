@@ -40,7 +40,7 @@
 @media (max-width:768px){.az-about .about-module__omGEuW__aboutContainer{max-width:100%;padding:1rem}}
 .az-about .about-module__omGEuW__authorTitle{margin:.625rem 0 1.25rem;font-size:2.5rem;font-weight:700;line-height:1}
 @media (max-width:768px){.az-about .about-module__omGEuW__authorTitle{margin:.5rem 0 1rem;font-size:2rem}}
-.az-about .about-module__omGEuW__authorContent{flex-wrap:wrap;justify-content:space-between;gap:.625rem;width:100%;display:flex}
+.az-about .about-module__omGEuW__authorContent{flex-wrap:wrap;justify-content:space-between;gap:var(--az-row-gap);width:100%;display:flex}
 @media (max-width:768px){.az-about .about-module__omGEuW__authorContent{flex-direction:column;gap:1rem}.az-about .about-module__omGEuW__authorContent>*{flex:none;width:100%}}
 .az-about .about-module__omGEuW__item{background:var(--az-card);border:1px solid var(--az-border);border-radius:12px;flex:1;margin-top:.5rem;padding:1rem 2rem;animation:.6s backwards about-module__omGEuW__slideIn;position:relative;overflow:hidden}
 @media (max-width:768px){.az-about .about-module__omGEuW__item{margin-top:1rem;padding:1rem;width:100%}}
@@ -223,9 +223,9 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .about-module__omGEuW__single{width:100%}
 
 /* ---- 统一缩放基准：--az-unit 在 1440 为 16px，小屏最低 10px ---- */
-.az-about{--az-unit:clamp(10px,1.111vw,16px);font-size:clamp(13px,1.111vw,16px)}
+.az-about{--az-unit:clamp(10px,1.111vw,16px);--az-row-gap:calc(var(--az-unit)*1);font-size:clamp(13px,1.111vw,16px)}
 .az-about .about-module__omGEuW__aboutContainer{gap:calc(var(--az-unit)*.625);padding:0}
-.az-about .about-module__omGEuW__authorContent{gap:calc(var(--az-unit)*.625)}
+.az-about .about-module__omGEuW__authorContent{gap:var(--az-row-gap)}
 .az-about .about-module__omGEuW__item{padding:calc(var(--az-unit)*1) calc(var(--az-unit)*2)}
 /* 「关于满心」与其他板块同一尺度：卡片 padding / 容器 gap 随 --az-unit 等比缩放 */
 .az-about .about-module__omGEuW__customContentBlock .author-content{gap:calc(var(--az-unit)*.625)}
@@ -242,8 +242,8 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .about-module__omGEuW__skills,
 .az-about .about-module__omGEuW__careers,
 .az-about .az-stat-wrap,
-.az-about .about-module__omGEuW__mapAndInfo{flex:0 0 calc(50% - var(--az-unit)*.3125)}
-.az-about .az-stat-wrap{display:flex;gap:calc(var(--az-unit)*.625)}
+.az-about .about-module__omGEuW__mapAndInfo{flex:0 0 calc(50% - var(--az-row-gap)/2)}
+.az-about .az-stat-wrap{display:flex;gap:var(--az-row-gap)}
 }
 
 /* 访问统计 / 地图信息：同一行等高，随宽度等比缩放，下限保证内容可读 */
@@ -416,7 +416,10 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .az-persona-body p{margin:0}
 .az-about .az-persona-postTips{font-size:calc(var(--az-unit)*.8125);color:var(--az-muted-fg)}
 .az-about .az-persona-postTips a{color:var(--az-primary);text-decoration:none}
-.az-about .az-reader-contact-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:calc(var(--az-unit)*1);align-items:stretch}
+.az-about .az-reader-contact-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:var(--az-row-gap);align-items:stretch}
+/* 站点数据 + 站长常去：按 59:39 分栏，间距与前几行同一套值 */
+.az-about .az-data-row{display:grid;grid-template-columns:minmax(0,59fr) minmax(0,39fr);gap:var(--az-row-gap);align-items:stretch}
+.az-about .az-data-row>.az-site-data-card,.az-about .az-data-row>.az-community-card{width:auto;flex:none}
 .az-about .az-ten-body{display:flex;flex-direction:column;gap:calc(var(--az-unit)*1)}
 .az-about .az-ten-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center;gap:calc(var(--az-unit)*1)}
 .az-about .az-ten-date{display:flex;flex-direction:column;gap:calc(var(--az-unit)*.25)}
@@ -457,6 +460,7 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
   .az-about .az-community-card .az-rec-item .entry-footer .post-meta-box{margin-bottom:-9px}}
 @media (max-width:768px){.az-about .az-community-card{width:100%;flex:0 0 auto}}
 .az-about .az-site-data-head{display:flex;align-items:center;gap:calc(var(--az-unit)*.625);padding-bottom:calc(var(--az-unit)*.9375);border-bottom:1px solid var(--az-border)}
+.az-about .az-site-data-head span{margin:0;min-width:0;font-size:max(11px,calc(var(--az-unit)*.875));font-weight:400;line-height:1.4;color:var(--az-muted-fg)}
 .az-about .az-site-data-head svg{display:block;width:calc(var(--az-unit)*1.5);height:calc(var(--az-unit)*1.5);flex:0 0 auto;color:var(--az-primary)}
 .az-about .az-site-data-head h2{margin:0;font-size:calc(var(--az-unit)*1.375);font-weight:700;color:var(--az-fg)}
 .az-about .az-site-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--az-unit)*.875);margin-top:calc(var(--az-unit)*1);flex:1;align-content:center}
@@ -570,7 +574,7 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 }
 
 /* 我的项目 + 最近在整改的事儿：并排一行，卡片各按内容取高，长短自然交错 */
-.az-about .az-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--az-unit)*.625);width:100%;align-items:start;margin-top:.5rem}
+.az-about .az-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--az-row-gap);width:100%;align-items:start;margin-top:.5rem}
 .az-about .az-split-row>.about-module__omGEuW__item{margin-top:0;flex:none;width:100%;height:auto}
 
 /* 我的项目 */
@@ -606,8 +610,13 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .az-now-desc{font-size:max(12px,calc(var(--az-unit)*.8125));line-height:1.7;color:var(--az-muted-fg)}
 .az-about .az-now-date{flex:0 0 auto;padding-top:2px;font-size:12px;line-height:1.5;color:var(--az-muted-fg);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* 心路历程：正文通栏，与卡片头左缘对齐 */
+/* 心路历程：通栏分两栏，单行落在 40 字上下；左缘仍与卡片头对齐 */
 .az-about .az-aboutme-body{max-width:none;margin-inline:0}
+@media (min-width:992px){
+  .az-about .az-aboutme-body{column-count:2;column-gap:calc(var(--az-unit)*2.5);column-rule:1px solid var(--az-border)}
+  .az-about .az-aboutme-body p{break-inside:avoid-column}
+  .az-about .az-aboutme-sign{column-span:all;margin-top:calc(var(--az-unit)*.25)}
+}
 
 /* 站长推荐摘要：固定高度硬裁改为两行 clamp，省略号由浏览器补 */
 .az-about .az-rec-item .entry-excerpt{height:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -640,10 +649,11 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
   .az-about .about-module__omGEuW__authorTagLeft,.az-about .about-module__omGEuW__authorTagRight{display:flex}
 }
 
-/* 手机：照片不再单独占一条，避免变成无意义的横条 */
+/* 手机：并排区块统一改为上下堆叠 */
 @media (max-width:768px){
   .az-about .az-project-grid{grid-template-columns:1fr}
   .az-about .az-split-row{gap:1rem;margin-top:1rem}
+  .az-about .az-data-row{grid-template-columns:minmax(0,1fr);gap:1rem}
 }
 
 /* 手机窄屏：整改列表改为日期另起一行，避免标题被挤成两行 */
@@ -671,3 +681,12 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
   .az-about .az-community-card .az-rec-item .entry-header .entry-title{font-size:14px;line-height:20px}
   .az-about .az-community-card .az-rec-item .entry-excerpt{font-size:12px;line-height:19px}
 }
+
+/* 暗色：推荐列表沿用浅色主题的深色标题与底栏，这里跟随主题变量 */
+[data-theme="dark"] .az-about .az-rec-item .entry-title,
+[data-theme="dark"] .az-about .az-rec-item .entry-title a{color:var(--az-fg)}
+[data-theme="dark"] .az-about .az-rec-item .entry-excerpt{color:var(--az-muted-fg)}
+[data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box .meta-date{color:var(--az-muted-fg)}
+[data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box .meta-views{color:var(--az-muted-fg)}
+[data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box li span{color:var(--az-muted-fg)}
+[data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box{border-top-color:var(--az-border)}
