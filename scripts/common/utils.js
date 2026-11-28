@@ -61,13 +61,16 @@ function markdownToPlain(raw) {
   s = s.replace(/^---[\s\S]*?\n---\s*\n/, ' ');        // 残留的 front-matter
   s = s.replace(/```[\s\S]*?```/g, ' ');
   s = s.replace(/~~~[\s\S]*?~~~/g, ' ');
-  s = s.replace(/`[^`\n]*`/g, ' ');
+  // 行内代码保留内容：Manim 教程里 Manim、Text 这类词常写成反引号代码，
+  // 整段删掉会让摘要读成「几何图形是中最重要的一类模块」，语义断裂
+  s = s.replace(/`([^`\n]+)`/g, '$1');
   s = s.replace(/\$\$[\s\S]*?\$\$/g, ' ');
   s = s.replace(/\$[^$\n]{1,160}\$/g, ' ');
   s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');
   s = s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
   s = s.replace(/\{%[\s\S]*?%\}/g, ' ');
   s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+  s = s.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ');   // 脚本/样式整段丢弃，别混进摘要
   s = s.replace(/<\/?[a-zA-Z][^>]*>/g, ' ');
   s = s.replace(/^\s{0,3}#{1,6}\s+/gm, '');
   s = s.replace(/^\s{0,3}>\s?/gm, '');

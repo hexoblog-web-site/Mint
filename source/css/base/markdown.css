@@ -78,7 +78,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 8px 0;
-  line-height: 1.7;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
   text-align: left;
   list-style-position: inside;
 }
@@ -165,7 +165,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 3px 0 3px 16px;
-  line-height: 1.7;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
   list-style: none;
   counter-increment: none;
 }
@@ -242,7 +242,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 8px 0;
-  line-height: 1.7;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
   text-align: left;
   list-style-position: inside;
 }
@@ -318,7 +318,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 3px 0 3px 4px;
-  line-height: 1.7;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
   list-style-type: decimal;
   list-style-position: inside;
   counter-increment: none;
@@ -361,7 +361,7 @@
 /* --------------------------------------------------------------------------
  * 移动端：卡片内距收紧，子列表缩进减小（断点对齐本主题的 768px）
  * ------------------------------------------------------------------------ */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   #article-container.post-content.post-content ul:not(li ul),
   #article-container.mint-page.mint-page ul:not(li ul),
   #article-container.post-content.post-content ol:not(li ol),
@@ -391,7 +391,7 @@
   margin: 1.15em 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   #article-container .katex-display { padding: 8px 0; }
 }
 
@@ -690,7 +690,7 @@
  * M.6.7 响应式：≤768 与主题主断点一致，降字号缩内距，圆点与缩进同步收窄
  * 靠收缩而不是缩放，绝不出现横向滚动
  * ------------------------------------------------------------------------ */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   #article-container.post-content.post-content,
   #article-container.mint-page.mint-page {
     --tb-cell-pt: 8px;

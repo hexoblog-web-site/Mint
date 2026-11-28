@@ -1,0 +1,225 @@
+/* ============================================================
+ * error.css — 404 页（layout/404.ejs）
+ *
+ * 插画是一个外来的 SVG（Dave 小人），它自带的动画全部收在本文件里，
+ * 关键帧统一加 err- 前缀，避免和主题其它动画重名。
+ * 只由 head.ejs 在 page.layout === '404' 时加载。
+ * ============================================================ */
+
+.error-page {
+  /* 左右各留 24px 收边（原来全贴到卡片边、内容却只有 1120 宽，两侧空出 116px），
+     底部 32px 是给「最近更新」卡片收口的呼吸位 —— 之前 padding-bottom 只有 4px，
+     卡片会直接顶在卡片下边缘上 */
+  padding: 0 24px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+/* 铺满首屏：卡片至少撑到导航以下的整屏高度，内容在中间垂直居中，
+   页脚自然落到下一屏（404 页内容本来就少，不撑满会显得整页空半截）。
+   60px 导航 + 44px 即刻横条 = 104px，扣掉才是真正的可视高度。 */
+#body-wrap.is-error-page .mint-container {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 60px - 44px);
+}
+#body-wrap.is-error-page .mint-content {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+#body-wrap.is-error-page .error-page { flex: 1 1 auto; }
+
+/* ---------- 插画在上、文案在下：插画吃满内容区宽度 ---------- */
+.error-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 插画按内容区整宽铺开（SVG 自身 ratio 2.24:1，会自动等比长高），
+   上限 1200px：再宽下去（1352）插画会涨到 604 高，文案就被挤出首屏了 */
+.error-art {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  min-width: 0;
+}
+.error-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* 暗色：插画本身是深蓝描边（#263D52），压在深色卡上会糊掉，
+   给它垫一块浅色底板，既保住对比度也不破坏整页的暗色调 */
+[data-theme="dark"] .error-art {
+  padding: 10px 14px;
+  border-radius: 24px;
+  background: linear-gradient(180deg, #F7F9FE 0%, #E9EEF7 100%);
+  box-shadow: 0 18px 44px -26px rgba(0, 0, 0, .85);
+}
+
+.error-copy {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.error-title {
+  margin: 0 0 12px;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: .5px;
+  color: var(--heo-fontcolor);
+}
+
+.error-desc {
+  margin: 0 auto;
+  max-width: 30em;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.95;
+}
+
+/* ---------- 三条出口按钮 ---------- */
+.error-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+.error-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color .2s, background .2s, border-color .2s, transform .2s, box-shadow .2s;
+}
+.error-btn i { font-size: 17px; line-height: 1; }
+.error-btn:hover {
+  color: var(--brand-deep);
+  border-color: var(--brand-soft-2);
+  background: var(--brand-soft);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(91, 87, 242, .45);
+}
+.error-btn--primary {
+  border-color: transparent;
+  background: var(--brand-grad);
+  color: #fff;
+}
+.error-btn--primary:hover {
+  color: #fff;
+  background: var(--brand-grad);
+  border-color: transparent;
+  box-shadow: 0 10px 22px -10px rgba(91, 87, 242, .7);
+}
+
+/* ---------- 最近更新：直接复用首页方块卡，三列 ---------- */
+/* 卡片区不再单独收窄（原来 max-width 880 → 1120），跟着 .error-page 的左右内边距
+   吃满内容区，三列卡片才不会两边各空出一大块 */
+.error-recent {
+  width: 100%;
+  max-width: none;
+  margin: 96px auto 0;
+  padding-top: 22px;
+  border-top: 1px dashed var(--line);
+  text-align: left;
+}
+/* 栏目标题条：左边「图标 + 最近更新」，右边「更多 →」链到归档 */
+.error-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+}
+.error-recent-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: var(--heo-fontcolor);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  line-height: 1.2;
+}
+/* 图标垫一个品牌色浅底方块，比纯文字更像「栏目头」 */
+.error-recent-title i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 17px;
+  line-height: 1;
+}
+.error-recent-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  color: var(--text-faint);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color .2s;
+}
+.error-recent-more i {
+  font-size: 16px;
+  transition: transform .2s;
+}
+.error-recent-more:hover { color: var(--brand); }
+.error-recent-more:hover i { transform: translateX(2px); }
+
+/* home-card.css 把规则挂在 #home-card-list 下（默认两列），
+   这里 (id + class) 提高一级特异性覆盖成三列，并跟着断点自己降列 —— 
+   否则高分选择器会连它的 2 列 / 1 列断点一起盖掉。 */
+#home-card-list.error-card-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 1023px) {
+  #home-card-list.error-card-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- 平板 ---------- */
+@media (max-width: 1023px) {
+  .error-title { font-size: 30px; }
+  .error-hero { gap: 8px; }
+}
+
+/* ---------- 手机：插画整宽，文案居中留在下方 ---------- */
+@media (max-width: 767px) {
+  .error-page { padding: 0 0 24px; }
+  .error-hero { gap: 10px; }
+  .error-art { max-width: none; }
+  .error-copy { max-width: none; }
+  .error-title { font-size: 25px; }
+  .error-desc { font-size: 13.5px; line-height: 1.9; }
+  .error-actions { margin-top: 18px; }
+  .error-btn { height: 35px; padding: 0 15px; font-size: 13px; }
+  .error-recent { margin-top: 30px; padding-top: 18px; }
+  #home-card-list.error-card-list { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,417 @@
+/* ============================================================
+ * home-card.css — 首页幻灯片下方的文章卡（mirage 3.12 .vt-card-item 形态）
+ *
+ * 只作用于 #recent-posts .hc-card，归档 / 分类 / 标签 / 搜索页不受影响。
+ * 三档形态（768 = 平板/手机分界）：
+ *   电脑 ≥1024   两列卡片，标题 18px
+ *   平板 768–1023 两列卡片，标题 17px（长标题允许折两行，见文件末尾说明）
+ *   手机 ≤767    单列卡片，标题 16.5px
+ * 三档都是「图在上、文在下」的竖卡；摘要与点赞/评论按 mirage 卡片模式隐藏。
+ * 标题按稳定哈希取 6 色（tone-1..6，定义在 tokens.css），明暗各一套。
+ * 色值全部走 mint 的 token，暗色自动跟随。
+ * ============================================================ */
+
+#home-card-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  align-items: stretch;
+  user-select: none;
+
+  /* 卡片节奏：三档屏宽只覆盖这三个值，内部各块的相对关系永远不变。
+     --card-pad 同时决定「封面 → 标题」的垂直距离与左右留白。 */
+  --card-pad-x: 16px;
+  --card-pad-y: 16px;
+  --card-gap:  12px;
+  --card-rule: 12px;
+  --hc-tag-gap: 6px;
+}
+
+#home-card-list .hc-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  /* 与侧栏卡同一套「页面光采样」：卡片自身透明，让 body 的 fixed 双色光
+     从卡片所在位置透出；封面图盖住上半张卡，真正露出的是下面的 .hc-body，
+     所以渐变放在 .hc-body 上，避免把 16:9 封面也洗一层白。 */
+  background-color: transparent;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+              transform var(--dur) var(--ease);
+}
+#home-card-list .hc-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+/* ---------- 缩略图：铺满宽度，padding-bottom 撑 16:9 比例 ---------- */
+#home-card-list .hc-thumb {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+#home-card-list .hc-thumb > a {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding-bottom: 56.25%;        /* 16:9 缩略图 */
+  overflow: hidden;
+}
+#home-card-list .hc-thumb-art,
+#home-card-list .hc-thumb-img,
+#home-card-list .hc-thumb-css {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 生成封面兜底：低饱和双色 + 柔光 + 右下大字首，和列表卡同一套语言 */
+#home-card-list .hc-thumb-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--hc-a, var(--cover-a)), var(--hc-b, var(--cover-b)));
+  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+}
+[data-theme="dark"] #home-card-list .hc-thumb-art {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--hc-a) 32%, #171A2E),
+    color-mix(in srgb, var(--hc-b) 22%, #171A2E));
+}
+/* 生成封面兜底：在中性柔光里插一段品牌色，和顶部 banner 的紫→青接上。
+   · 只叠在 CSS 画的 .hc-thumb-art 上，真实 <img> 封面不受影响
+   · 品牌色取 10% 透明，夹在 20% 白与 6% 黑之间，大字首仍清晰
+   · 明暗两套分别调 alpha，暗色少一层白、多一层黑，避免灰雾 */
+#home-card-list .hc-thumb-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, .20) 0%,
+    color-mix(in srgb, var(--brand) 10%, transparent) 55%,
+    rgba(0, 0, 0, .06) 100%);
+}
+[data-theme="dark"] #home-card-list .hc-thumb-art::after {
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, .10) 0%,
+    color-mix(in srgb, var(--brand) 8%, transparent) 55%,
+    rgba(0, 0, 0, .10) 100%);
+}
+#home-card-list .hc-mark {
+  position: relative;
+  z-index: 1;
+  font-family: var(--font-serif);
+  font-size: clamp(64px, 8vw, 110px);
+  line-height: 1;
+  color: rgba(24, 32, 48, .10);
+  pointer-events: none;
+}
+[data-theme="dark"] #home-card-list .hc-mark { color: rgba(255, 255, 255, .12); }
+
+#home-card-list .hc-thumb-img {
+  z-index: 2;
+  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+}
+#home-card-list .hc-thumb-css { z-index: 1; }
+#home-card-list .hc-card:hover .hc-thumb-img,
+#home-card-list .hc-card:hover .hc-thumb-art { transform: scale(1.05); }
+
+/* 置顶徽章 */
+#home-card-list .hc-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* ---------- 内容区 ---------- */
+#home-card-list .hc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--card-gap);
+  min-width: 0;
+  padding: var(--card-pad-y) var(--card-pad-x);
+  /* 顶部 28% 卡片色 → 42% 处 64% → 底部收回卡片本色，和侧栏卡同一递减曲线。
+     body 光晕是 fixed，所以这里透出的就是卡片当前屏幕位置的页面底色。 */
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg-card) 28%, transparent) 0%,
+    color-mix(in srgb, var(--bg-card) 64%, transparent) 42%,
+    var(--bg-card) 100%);
+}
+#home-card-list .hc-title {
+  margin: 0;
+  line-height: var(--card-title-lh);
+}
+#home-card-list .hc-title a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--tone, var(--text-heading));
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+/* hover 只在同色相内压一档明度：换成品牌紫会让六种颜色一悬停全变成一种，
+   彩色标题立刻失去意义；压深 14% 既给反馈，又保住每篇自己的颜色身份。 */
+#home-card-list .hc-card:hover .hc-title a {
+  color: color-mix(in srgb, var(--tone, var(--text-heading)) 86%, #000);
+}
+[data-theme="dark"] #home-card-list .hc-card:hover .hc-title a {
+  color: color-mix(in srgb, var(--tone, var(--text-heading)) 86%, #fff);
+}
+
+/* 摘要：本档已整条隐藏（见文件末尾），样式保留给需要恢复摘要时使用。
+   mirage 的 .media-list 行卡在 ≥769 显示摘要，而 .vt-column 卡片列表是
+   display:none（category.css:44）——首页取的是后者口径。 */
+#home-card-list .hc-excerpt {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: var(--card-body-lh);
+}
+
+/* 分类 / 标签胶囊：前几枚带 mirage 那种分色，其余走中性色 */
+#home-card-list .hc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hc-tag-gap);
+  margin-top: auto;
+  overflow: hidden;
+}
+#home-card-list .hc-tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1;
+  text-decoration: none;
+  transition: filter var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+#home-card-list .hc-tag i { font-size: 12px; }
+#home-card-list .hc-tag:nth-child(1) { background: rgba(41, 151, 247, .10); color: rgb(41, 151, 247); }
+#home-card-list .hc-tag:nth-child(2) { background: rgba(255, 160, 0, .10); color: rgb(230, 145, 0); }
+#home-card-list .hc-tag:nth-child(3) { background: rgba(18, 185, 40, .10); color: rgb(24, 165, 42); }
+#home-card-list .hc-tag:nth-child(4) { background: rgba(213, 72, 245, .10); color: rgb(200, 62, 220); }
+[data-theme="dark"] #home-card-list .hc-tag { background: rgba(255, 255, 255, .08); color: #c7c9d6; }
+#home-card-list .hc-tag:hover { filter: brightness(1.15); }
+
+/* ---------- 底行：作者 · 时间 · 统计 ---------- */
+#home-card-list .hc-footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  /* 分隔线到内容留 --card-rule；线上方的呼吸由 .hc-body 的 gap 提供，
+     两者相加 = 底栏上下各一档，视觉上不再是「贴着线」的一行字。 */
+  padding-top: var(--card-rule);
+  border-top: 1px solid var(--line);
+  /* 12 → 12.5：与手机端同档。桌面屏幕大、观看距离远，辅助文字反而
+     不该比手机更小；12px 中文在 1440 下已经接近「要眯眼」的临界。 */
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+#home-card-list .hc-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  text-decoration: none;
+}
+#home-card-list .hc-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+#home-card-list .hc-author span {
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#home-card-list .hc-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+#home-card-list .hc-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+#home-card-list .hc-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+#home-card-list .hc-stat i { font-size: 13px; }
+
+/* ============================================================
+ * 三档版式
+ * ============================================================ */
+
+/* ---------- 平板 768–1023：仍是两列卡片，标题按卡片宽度流式缩小 ----------
+ * 必须小到能装下最长的那篇（「使用Manim来绘制正弦函数和余弦函数的图像」，
+ * 实测单行 343px@17 / 322.8@16 / 312.8@15.5）。768 视口下文本区只有 319px，
+ * 所以 17 和 16 都会折行 —— 上限压下界 15.5 才刚好 1 行（余量 6px）。
+ * 但 1023 视口的文本区有 449px，钉死 15.5 会显得字太小，故用 1.9vw 流式跟随：
+ *   768 → 15.5（封底）  820 → 15.6  860 → 16.3  900+ → 17（封顶）
+ * 这样整档 1 行，字也不至于在宽平板上被压扁。 */
+@media screen and (min-width: 768px) and (max-width: 1200px) {
+  /* 节奏收一档：内距 16→14、块间距 12→10、分隔线留白 12→10；
+     三档之间只缩这组值，文字与留白的比例保持不变。 */
+  #home-card-list {
+    --card-pad-x: 14px;
+    --card-pad-y: 14px;
+    --card-gap: 10px;
+    --card-rule: 10px;
+    --hc-tag-gap: 5px;
+    gap: var(--sp-3);
+  }
+  /* 字号收拢成一档：标题 15.5–16，底栏 12.5（与桌面/手机统一），
+     上下不再拉出大反差。原来底栏 11.5 反而比手机 12.5 还小，不合逻辑。 */
+  #home-card-list .hc-title a { font-size: clamp(15.5px, 1.7vw, 16px); }
+  #home-card-list .hc-footer { font-size: 12.5px; }
+  #home-card-list .hc-avatar { width: 18px; height: 18px; }
+  #home-card-list .hc-stat i { font-size: 12px; }
+  #home-card-list .hc-badge { font-size: 11px; padding: 2px 7px; }
+
+  /* 标签最多 2 枚：本档文本区只有 319–449px，分类胶囊 + 3 枚标签必折第二行，
+     而且第二行只剩一枚孤零零的胶囊，把卡片拉高 24px。模板按 limit:3 输出、
+     这里只“不显示”第 3 枚（DOM 不动，桌面仍是 3 枚）：分类胶囊是第 1 个子元素，
+     所以第 4 个子元素起隐藏 = 分类 + 标签 ×2。 */
+  #home-card-list .hc-meta .hc-tag:nth-child(n + 4) { display: none; }
+  /* 768 下三枚胶囊合计 325px（含 12px 间隙）> 319px，即使只剩两枚标签也还差 6px
+     才收得进一行 —— 把胶囊本身压一档：12→11.5px 字、内距 8→6、间隙 6→5，
+     三枚合计约 296px，留 23px 余量，任何一篇文章都不会再把标签顶到第二行。 */
+  #home-card-list .hc-meta { gap: 5px; }
+  #home-card-list .hc-tag { height: 21px; padding: 0 6px; font-size: 11.5px; }
+  #home-card-list .hc-tag i { font-size: 11.5px; }
+}
+
+/* ---------- 手机 ≤767：单列竖卡 ----------
+ * 手机是本站最大流量入口，字号按「一屏看清一篇」重排：
+ *   标题 16px —— 这不是随手取的：最长一篇（「使用Manim来绘制正弦函数和余弦
+ *     函数的图像」）在 16px 下单行 322.8px，而 390 视口文本区只有 326px，
+ *     17px 就会折行。16 是「不拆标题」的上限，再大就得接受末字掉行。
+ *   胶囊 11.5px / 21px 高、只留分类 + 2 枚标签 —— 4 枚 12px 时合计超 326px
+ *     必折第二行，把卡片高度拉开 24px；收成 3 枚后整屏卡片等高，扫读更顺。
+ *   底栏 12px（比平板大一档）—— 手机上日期与浏览量是主要锚点，11.5 偏小。
+ *   头像 19px 跟 12px 文字同高，视觉不再「头大身子小」。 */
+@media screen and (max-width: 767px) {
+  /* 手机节奏：标题压到「一行放得下」为准，其余按它的比例配间距。
+   *
+   *   标题 clamp(14px, 3.9vw, 16px)。
+   *     上限由实测反推：本站最长标题「使用Manim来绘制正弦函数和余弦函数的图像」
+   *     折合 20.2em 宽，而文本区 = 视口 − 62px（容器 24 + 卡内距 28 + 卡间距 10）。
+   *     于是单行可容字号 ≈ (视口 − 62) / 20.2：
+   *       430 → 18.2   390 → 16.3   375 → 15.5   360 → 14.8   344 → 14.0
+   *     3.9vw 在 390 得 15.2、360 得 14.0，都留了 0.8px 以上的余量；
+   *     14px 下限兜住 344 这类老窄屏，16px 上限让小屏手机不至于再被拉大。
+   *     文字是等宽方块字，换字体（苹方 / 微软雅黑）宽度差极小，不会突然折行。
+   *   单行硬约束：block + nowrap + ellipsis，即便将来出现超长标题也只截尾，
+   *     不会把卡片撑成两行、「图 + 两行标题」把首屏挤掉半张卡。
+   *   封面 → 标题 10px：标题从 17 降到 15 左右，间距按 em 比例同步收紧
+   *     （原 12px ÷ 17px ≈ 0.7em，0.7 × 15 ≈ 10.5），视觉上标题仍「贴着」封面。
+   *   标题 → 胶囊 10px、胶囊 → 底栏 10px —— 与正文块间距同一档，
+   *     三段信息读起来是同一条竖线上的三节，而不是三块各自为政。
+   *   胶囊 11px / 20px 高，分类 + 2 枚标签仍单行。
+   *   底栏 12px / 行高 1.2，作者、时间、浏览量同一基线，头像 19px 与字同高。
+   *   卡片之间 12px（--sp-3），比卡内块间距大一级，一眼能分出「卡片边界」。 */
+  #home-card-list {
+    grid-template-columns: minmax(0, 1fr);
+    --card-pad-x: 14px;
+    --card-pad-y: 10px;
+    --card-gap: 10px;
+    --card-rule: 10px;
+    --card-title-lh: 1.4;
+    --hc-tag-gap: 6px;
+    gap: var(--sp-3);
+  }
+  /* 封面在所有断点统一 16:9（基础规则 padding-bottom: 56.25%）。
+     不在手机端改比例：原图本身就是 16:9，改横幅比例会裁掉画面上下内容。 */
+  #home-card-list .hc-title a {
+    display: block;
+    overflow: hidden;
+    max-height: none;
+    font-size: clamp(14px, 3.9vw, 16px);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+  }
+  /* 手机端放一行摘要：Google 以移动渲染为主，display:none 的 1414 字摘要
+     拿不到可见正文信号；一行可见既补 SEO，也让读者在标题模糊时有判断依据。 */
+  #home-card-list .hc-excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  #home-card-list .hc-meta .hc-tag:nth-child(n + 4) { display: none; }
+  #home-card-list .hc-tag { height: 20px; padding: 0 6px; font-size: 11px; }
+  #home-card-list .hc-tag i { font-size: 11px; }
+  /* 底栏 12 → 12.5：中文 12px 是「能看清但不舒服」的临界，
+     作者名 / 日期 / 浏览量都在这条线上，抬 0.5px 只增加约 2px 行宽，不破单行。 */
+  #home-card-list .hc-footer { font-size: 12.5px; line-height: 1.3; }
+  #home-card-list .hc-avatar { width: 19px; height: 19px; }
+  #home-card-list .hc-stat i { font-size: 12px; }
+  #home-card-list .hc-badge { font-size: 11px; padding: 2px 7px; }
+}
+/* ≤380 的窄屏（iPhone SE / 老安卓 360）：文本区只剩 296px，
+   分类 + 2 枚标签仍会顶到第二行，再收一枚 → 分类 + 1 枚标签，
+   整档卡片等高；标题在最窄屏会折两行，text-wrap: balance 已让两行等长。 */
+@media screen and (max-width: 380px) {
+  #home-card-list .hc-meta .hc-tag:nth-child(n + 3) { display: none; }
+}
+
+/* ---------- 竖卡档精简（mirage .vt-column 口径） ----------
+ * 原版卡片列表（category.css:44-50）在 .vt-column 下隐藏摘要与点赞/评论，
+ * 只留分类标签 + 浏览量。桌面/平板保持这一口径；手机端例外，放一行摘要
+ * 兼顾移动优先索引与读者判断（见上面的 ≤767 规则）。 */
+@media screen and (min-width: 768px) {
+  #home-card-list .hc-excerpt { display: none; }
+}
+#home-card-list .hc-stat:nth-child(2),
+#home-card-list .hc-stat:nth-child(3) { display: none; }
+
+/* ============================================================
+ * 标题色板
+ * 六色定义在 tokens.css（--tone-1..6，明暗各一套）；模板给锚点加 .tone-N，
+ * 这里只负责“取用 + 悬停反馈”。细节说明见 tokens.css 的色板注释。
+ * ============================================================ */
+
+

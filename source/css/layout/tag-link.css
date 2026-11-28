@@ -1,0 +1,107 @@
+/* ============================================================
+ * tag-link.css — 从 anzhiyu 移植的 {% link %} 卡片样式
+ * 配色改用 mint 的 token 变量，自动适配明/暗主题。
+ * 类名沿用安知鱼输出，历史文章无需改动。
+ * ============================================================ */
+
+#article-container .anzhiyu-tag-link {
+  margin: 1rem 0;
+}
+
+#article-container .tag-Link {
+  display: flex;
+  flex-direction: column;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  margin: 1rem 0;
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+
+#article-container a.tag-Link {
+  text-decoration: none;
+  color: inherit;
+}
+
+#article-container .tag-Link:hover {
+  border-color: var(--brand);
+  box-shadow: var(--shadow-pop);
+  transform: translateY(-2px);
+}
+
+#article-container .tag-Link .tag-link-tips {
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: 4px;
+  font-size: 12px;
+  font-weight: normal;
+  color: var(--text-muted);
+  transition: color .2s;
+}
+
+#article-container .tag-Link:hover .tag-link-tips {
+  color: var(--brand);
+}
+
+#article-container .tag-Link .tag-link-bottom {
+  display: flex;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-left {
+  width: 60px;
+  min-width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  background-color: var(--c-surface-2);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-left .tag-link-favicon {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-left i {
+  margin: auto;
+  font-size: 24px;
+  color: var(--text-muted);
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-right {
+  margin-left: 1rem;
+  max-width: calc(100% - 76px - 1rem);
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-right .tag-link-title {
+  font-size: 1rem;
+  line-height: 1.2;
+  color: var(--text-heading);
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-right .tag-link-sitename {
+  font-size: 0.7rem;
+  font-weight: normal;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+#article-container .tag-Link .tag-link-bottom .tag-link-arrow {
+  margin-left: auto;
+  font-size: 20px;
+  color: var(--text-faint);
+  transition: transform .2s, color .2s;
+}
+
+#article-container .tag-Link:hover .tag-link-bottom .tag-link-arrow {
+  color: var(--brand);
+  transform: translateX(3px);
+}

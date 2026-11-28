@@ -30,6 +30,21 @@ function registerCoverHelpers(hexo) {
     return coverTitleOf(hexo, post);
   });
 
+  /* 标题取色：按标题做稳定哈希，落到 1..N（默认 6）。
+   * 「随机」只体现在观感上——同一篇文章在首页第一屏、翻页后、换宽度、暗色模式
+   * 都是同一个色号，不会刷新一次换一个颜色，也不会让同一篇在列表里染两次色。
+   * 用 FNV-1a 而不是 *31：中文标题相邻字码位接近，*31 容易把相邻文章挤进同一格。 */
+  hexo.extend.helper.register('mint_title_tone', function (key, total) {
+    const n = Math.max(1, Number(total) || 6);
+    const s = String(key || '');
+    let hash = 2166136261;
+    for (let i = 0; i < s.length; i++) {
+      hash ^= s.charCodeAt(i);
+      hash = Math.imul(hash, 16777619) >>> 0;
+    }
+    return (hash % n) + 1;
+  });
+
   hexo.extend.helper.register('mint_has_cover', function (post, where) {
     return mintCoverOf(hexo, post, where).type !== 'none';
   });

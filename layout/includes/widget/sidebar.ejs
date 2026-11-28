@@ -181,52 +181,69 @@
   </section>
   <% } %>
 
-  <% if (widget === 'hotpost') { %>
+  <% if (widget === 'recentpost') { %>
   <%
     /* ============================================================
-     * 今日热门 — 1:1 复刻 blog.zhheo.com 的 .card-hotpost
-     * 没有阅读量统计时：置顶(top) 优先，其余按时间倒序；顺序可用 theme.hotpost.posts 手动指定
+     * 最近发布 — 复刻 blog.zhheo.com 的 .card-recent-post / .aside-list
+     * DOM 与原站一致：.thumbnail（缩略图）+ .content > .title / .article-recent_post_categories
+     * 取数按时间倒序，count: 0 = 全部；封面统一走 mint_cover(post,'aside')
      * ============================================================ */
-    var hp = theme.hotpost || {};
-    var hotPool = site.posts.sort('-date').toArray();
-    /* 对齐 Butterfly aside.card_recent_post.limit：0 = 显示全部 */
-    var hotLimit = Number(hp.count) === 0 ? hotPool.length : Math.max(1, Number(hp.count) || 5);
-    var hotPosts = [];
-    var findHot = function (key) {
-      var k = String(key);
-      for (var i = 0; i < hotPool.length; i++) {
-        var p = hotPool[i];
-        if (p.path === k || p.abbrlink === k || p.title === k) return p;
-        if (p.path && p.path.replace(/\.html$/, '') === k.replace(/\.html$/, '')) return p;
-      }
-      return null;
-    };
-    if (Array.isArray(hp.posts) && hp.posts.length) {
-      hp.posts.forEach(function (key) {
-        var hit = findHot(key);
-        if (hit && hotPosts.indexOf(hit) < 0 && hotPosts.length < hotLimit) hotPosts.push(hit);
-      });
-    } else {
-      hotPool.forEach(function (p) { if (p.top && hotPosts.length < hotLimit) hotPosts.push(p); });
-      hotPool.forEach(function (p) { if (hotPosts.length < hotLimit && hotPosts.indexOf(p) < 0) hotPosts.push(p); });
-    }
+    var rc = theme.recentpost || {};
+    var recentPool = site.posts.sort('-date').toArray();
+    var recentLimit = Number(rc.count) === 0 ? recentPool.length : Math.max(1, Number(rc.count) || 5);
+    var recentPosts = recentPool.slice(0, recentLimit);
+    /* 缩略图批量样式：容器级变量，一处配置驱动所有条目 */
+    var rcMeta = rc.meta || 'date';
+    var rcVars = '--rc-thumb-w:' + (rc.thumb_width || '8rem')
+      + ';--rc-thumb-ratio:' + (rc.thumb_ratio || '16 / 9')
+      + ';--rc-thumb-radius:' + (rc.thumb_radius || '8px')
+      + ';--rc-gap:' + (rc.thumb_gap || '12px')
+      + ';--rc-zoom:' + (rc.thumb_zoom || '1.12');
   %>
-  <% if (hotPosts.length) { %>
-  <section class="card-widget card-hotpost">
+  <% if (recentPosts.length) { %>
+  <section class="card-widget card-recent-post" style="<%= rcVars %>">
     <div class="item-headline">
-      <%# 原站用的是 heoblogIcon 的实心火苗 + Remix 的 arrow-right-up-line，这里直接用自托管 Remix 字体对齐 %>
-      <i class="ri-fire-fill" aria-hidden="true"></i>
-      <span><%= hp.title || '今日热门' %></span>
-      <a class="power-charge" href="<%= url_for(archiveRoot) %>" title="<%= hp.more_text || '更多' %>">
-        <%= hp.more_text || '更多' %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+      <i class="ri-history-line" aria-hidden="true"></i>
+      <span><%= rc.title || '最近发布' %></span>
+      <% if (rc.more_link !== false) { %>
+      <a class="power-charge" href="<%= url_for(rc.more_link || archiveRoot) %>" title="<%= rc.more_text || '更多' %>">
+        <%= rc.more_text || '更多' %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
       </a>
+      <% } %>
     </div>
-    <div id="card-hotpost">
-      <% hotPosts.forEach(function (p, i) { %>
-      <a class="hot-post-link" href="<%= url_for(p.path) %>" title="<%= p.title %>">
-        <span class="post-rank<%= i === 0 ? ' rank-1' : (i === 1 ? ' rank-2' : (i === 2 ? ' rank-3' : '')) %>" data-rank="<%= i + 1 %>"><%= i + 1 %></span>
-        <div class="post-title-container"><span class="post-title" title="<%= p.title %>"><%= p.title %></span></div>
-      </a>
+    <div class="aside-list">
+      <% recentPosts.forEach(function (p) { %>
+      <%
+        var rcCover = mint_cover(p, 'aside');
+        var rcTitle = mint_cover_title(p);
+        var rcColors = mint_cover_colors(rcTitle || p.title);
+        var rcMark = String(rcTitle || p.title || '').trim().charAt(0);
+        var rcErr = rcCover.errorImg ? url_for(rcCover.errorImg) : '';
+        var rcCat = (p.categories && p.categories.length) ? p.categories.first() : null;
+        var rcUrl = url_for(p.link || p.path);
+        var rcTone = mint_title_tone(p.title || '无标题', 6);  // 1..6，标题稳定交替色
+      %>
+      <div class="aside-list-item">
+        <a class="thumbnail" href="<%= rcUrl %>" title="<%= p.title %>" tabindex="-1" aria-hidden="true">
+          <% if (rcCover.type === 'img') { %>
+          <img src="<%= url_for(rcCover.value) %>" alt="" loading="lazy" decoding="async"
+               onerror="<% if (rcErr) { %>this.onerror=null;this.src='<%= rcErr %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
+          <% } else if (rcCover.type === 'css') { %>
+          <span class="thumbnail-css" style="background: <%= rcCover.value %>" aria-hidden="true"></span>
+          <% } else { %>
+          <span class="thumbnail-generated" style="--gen-a:<%= rcColors[0] %>;--gen-b:<%= rcColors[1] %>"><%= rcMark %></span>
+          <% } %>
+        </a>
+        <div class="content">
+          <a class="title tone-<%= rcTone %>" href="<%= rcUrl %>" title="<%= p.title %>"><%= p.title %></a>
+          <% if (rcMeta === 'date' || rcMeta === 'both') { %>
+          <time datetime="<%= date(p.date, 'YYYY-MM-DD') %>" title="发表于 <%= date(p.date, 'YYYY-MM-DD HH:mm') %>"><%= date(p.date, 'YYYY-MM-DD') %></time>
+          <% } %>
+          <% if ((rcMeta === 'category' || rcMeta === 'both') && rcCat) { %>
+          <a class="article-recent_post_categories" href="<%= url_for(rcCat.path) %>"><%= rcCat.name %></a>
+          <% } %>
+        </div>
+      </div>
       <% }); %>
     </div>
   </section>
@@ -242,7 +259,8 @@
      * ============================================================ */
     var catCfg = theme.category_card || {};
     var catList = site.categories.sort('-length').toArray();
-    var catLimit = Math.max(1, Number(catCfg.count) || 0);
+    /* count: 0 = 全部（此前写成 Math.max(1, count||0)，0 被抬成 1，只剩一个分类） */
+    var catLimit = Number(catCfg.count) || 0;
     if (catLimit > 0) catList = catList.slice(0, catLimit);
   %>
   <% if (catList.length) { %>
@@ -270,22 +288,43 @@
   <% if (widget === 'randompost') { %>
   <%
     /* ============================================================
-     * 随机推荐 — 复用「今日热门」的卡片骨架与条目样式
-     * 静态站没有服务端随机：模板只把文章池（默认最近 40 篇）序列化进 JSON，
-     * 由 js/randompost.js 在每次加载（刷新）时洗牌抽 count 条渲染
+     * 随机推荐 — 与「最近发布」共用缩略图列表样式
+     * 静态站没有服务端随机：模板把文章池（默认最近 40 篇，含封面信息）
+     * 序列化进 JSON，由 js/randompost.js 洗牌抽 count 条渲染成同一套 DOM
      * ============================================================ */
     var rp = theme.randompost || {};
     /* 对齐 Butterfly aside.card_recent_post.limit：0 = 显示全部 */
     var rpCount = Number(rp.count) === 0 ? site.posts.length : Math.max(1, Number(rp.count) || 5);
     var rpPoolSize = Math.max(rpCount, Number(rp.pool) || 40);
+    /* 缩略图样式沿用「最近发布」配置，两张卡片视觉统一 */
+    var rpStyle = theme.recentpost || {};
+    var rpVars = '--rc-thumb-w:' + (rpStyle.thumb_width || '8rem')
+      + ';--rc-thumb-ratio:' + (rpStyle.thumb_ratio || '16 / 9')
+      + ';--rc-thumb-radius:' + (rpStyle.thumb_radius || '8px')
+      + ';--rc-gap:' + (rpStyle.thumb_gap || '12px')
+      + ';--rc-zoom:' + (rpStyle.thumb_zoom || '1.12');
     var rpPool = site.posts.sort('-date').toArray().slice(0, rpPoolSize).map(function (p) {
-      var cat = (p.categories && p.categories.length) ? p.categories.first().name : '';
-      return { t: p.title, u: url_for(p.path), c: cat };
+      var cv = mint_cover(p, 'aside');
+      var cTitle = mint_cover_title(p);
+      var cs = mint_cover_colors(cTitle || p.title);
+      return {
+        t: p.title,
+        u: url_for(p.link || p.path),
+        d: date(p.date, 'YYYY-MM-DD'),
+        tone: mint_title_tone(p.title || '无标题', 6),
+        cv: {
+          type: cv.type,
+          value: cv.value,
+          err: cv.errorImg ? url_for(cv.errorImg) : '',
+          a: cs[0], b: cs[1],
+          m: String(cTitle || p.title || '').trim().charAt(0)
+        }
+      };
     });
     var rpJson = JSON.stringify(rpPool).replace(/</g, '\\u003c');
   %>
   <% if (rpPool.length) { %>
-  <section class="card-widget card-randompost">
+  <section class="card-widget card-randompost card-recent-post" style="<%= rpVars %>">
     <div class="item-headline">
       <i class="ri-shuffle-fill" aria-hidden="true"></i>
       <span><%= rp.title || '随机推荐' %></span>
@@ -293,7 +332,7 @@
         <%= rp.refresh_text || '换一批' %><i class="ri-refresh-line" aria-hidden="true"></i>
       </a>
     </div>
-    <div id="card-randompost" data-count="<%= rpCount %>"></div>
+    <div id="card-randompost" class="aside-list" data-count="<%= rpCount %>"></div>
     <script type="application/json" class="random-post-pool"><%- rpJson %></script>
   </section>
   <% } %>

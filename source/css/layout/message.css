@@ -1,0 +1,696 @@
+/* ============================================================
+ * message.css — 留言页（仅 /message/ 加载）
+ *
+ * 页面关掉侧栏（aside: false），正文吃满 1352，按编辑式版排：
+ *   #article-container.msg-page
+ *     .msg-hero       渐变描边的大卡：文案 + 双按钮 / 插画 + 实时条数
+ *     .msg-tips       三条须知，竖线分隔的横带（不用卡片，避免卡片海）
+ *     .msg-wall       编号栏目头 + 三列便利贴
+ *     .msg-compose    双栏卡：左侧说明与邮件，右侧 Twikoo 表单
+ *
+ * 层次靠三件事撑：渐变描边的「大件」、只用线的「带」、带色的「小件」；
+ * 颜色全部吃 tokens.css，深浅色自动跟随。
+ * ============================================================ */
+
+/* 独立页默认套一层白卡（.mint-page：48/56 内边距 + 底色），留言页要去掉外壳 */
+#article-container.msg-page {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 本页对 hidden 的兜底：.msg-btn / .msg-wall 都显式写了 display，
+   会盖过浏览器默认的 [hidden]{display:none}，这里统一拉回来 */
+.msg-page [hidden] { display: none !important; }
+
+.msg-page {
+  /* 便利贴六色：底 / 描边 / 顶条，浅色一套、暗色一套 */
+  --nb-1: #FCF2F7; --nb-1l: #F6DDE9; --nb-1b: linear-gradient(90deg, #F0508C, #FB923C);
+  --nb-2: #F0F2FE; --nb-2l: #DDE1F8; --nb-2b: linear-gradient(90deg, #5B57F2, #8B5CF6);
+  --nb-3: #EAF7F6; --nb-3l: #D2EDEB; --nb-3b: linear-gradient(90deg, #06B6D4, #38BDF8);
+  --nb-4: #FFF7EA; --nb-4l: #F6E5C9; --nb-4b: linear-gradient(90deg, #F59E0B, #FBBF24);
+  --nb-5: #F1F7EC; --nb-5l: #DCEBD2; --nb-5b: linear-gradient(90deg, #22C55E, #86EFAC);
+  --nb-6: #F4F1FB; --nb-6l: #E3DCF4; --nb-6b: linear-gradient(90deg, #8B5CF6, #C084FC);
+}
+[data-theme="dark"] .msg-page {
+  --nb-1: #241E32; --nb-1l: #3A2E4E; --nb-1b: linear-gradient(90deg, #F472B6, #FB923C);
+  --nb-2: #1E2140; --nb-2l: #323765; --nb-2b: linear-gradient(90deg, #8B87FF, #A78BFA);
+  --nb-3: #162C36; --nb-3l: #244653; --nb-3b: linear-gradient(90deg, #22D3EE, #60A5FA);
+  --nb-4: #241F15; --nb-4l: #3E3423; --nb-4b: linear-gradient(90deg, #FBBF24, #F59E0B);
+  --nb-5: #1A2A20; --nb-5l: #2A4433; --nb-5b: linear-gradient(90deg, #4ADE80, #22C55E);
+  --nb-6: #221E38; --nb-6l: #3A3358; --nb-6b: linear-gradient(90deg, #A78BFA, #C084FC);
+}
+
+/* ---------- 1. Hero ---------- */
+.msg-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+  align-items: center;
+  gap: 28px;
+  padding: 44px 48px;
+  border-radius: 24px;
+  background:
+    radial-gradient(110% 150% at 92% -18%, rgba(139, 92, 246, .17), transparent 58%),
+    radial-gradient(80% 120% at -8% 112%, rgba(6, 182, 212, .13), transparent 55%),
+    var(--bg-card);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* 左上点阵：给纯色底一点材质，遮罩让它往右下淡出 */
+.msg-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(var(--brand-rgb), .17) 1px, transparent 1px);
+  background-size: 15px 15px;
+  -webkit-mask-image: linear-gradient(118deg, #000 0%, transparent 56%);
+  mask-image: linear-gradient(118deg, #000 0%, transparent 56%);
+  opacity: .55;
+  pointer-events: none;
+}
+/* 渐变描边：1px，左上紫 → 中段青 → 右下几乎透明，卡片边缘因此「有光」 */
+.msg-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(150deg, rgba(139, 92, 246, .55), rgba(6, 182, 212, .34) 42%, rgba(91, 87, 242, .10) 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.msg-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px 5px 9px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  line-height: 1.6;
+}
+.msg-kicker i { font-size: 14px; }
+.msg-kicker-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .45;
+}
+
+.msg-hero-title {
+  margin: 18px 0 12px;
+  color: var(--text-heading);
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -1.1px;
+}
+/* 高亮词走品牌渐变：与导航、归档页的渐变字同一套 */
+.msg-hero-title em {
+  font-style: normal;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.msg-hero-desc {
+  margin: 0;
+  max-width: 36em;
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+
+.msg-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+.msg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 550;
+  line-height: 1;
+  text-decoration: none;
+  transition: transform .2s, box-shadow .25s, background .25s, border-color .25s, color .25s;
+}
+.msg-btn i { font-size: 16px; }
+.msg-btn--primary {
+  background: var(--brand-grad);
+  color: #fff;
+  box-shadow: 0 12px 26px -16px rgba(91, 87, 242, .95);
+}
+.msg-btn--primary:hover {
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px -14px rgba(91, 87, 242, 1);
+}
+.msg-btn--ghost {
+  border: 1px solid var(--line);
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+.msg-btn--ghost:hover {
+  color: var(--brand);
+  border-color: rgba(var(--brand-rgb), .34);
+  background: var(--brand-tint);
+}
+
+/* 右侧：插画 + 实时条数 */
+.msg-hero-side {
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.msg-art {
+  width: 100%;
+  max-width: 330px;
+}
+.msg-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.msg-art-envelope { animation: msg-float 6.4s ease-in-out infinite; }
+.msg-art-letter { animation: msg-float 6.4s ease-in-out infinite .7s; }
+.msg-art-plane {
+  transform-origin: 208px 40px;
+  animation: msg-plane 5.2s ease-in-out infinite;
+}
+@keyframes msg-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes msg-plane {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  50% { transform: translate(5px, -7px) rotate(-6deg); }
+}
+
+.msg-stat {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 15px 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-card) 76%, transparent);
+  backdrop-filter: blur(6px);
+}
+.msg-stat b {
+  color: var(--brand);
+  font-family: var(--font-mono);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.msg-stat span {
+  color: var(--text-faint);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+/* front-matter 里额外写的正文（一般不用） */
+.msg-extra {
+  margin-top: 20px;
+  padding: 22px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+}
+
+/* ---------- 2. 留言须知：只用线的横带 ---------- */
+.msg-tips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 26px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.msg-tip {
+  position: relative;
+  padding: 26px 28px;
+}
+/* 首尾列各留出与 hero 卡片相同的 48px 内边距：
+   图标和文案落在 hero 正文那一条竖线上，不再贴住横条外沿 */
+.msg-tip:first-child { padding-left: 48px; }
+.msg-tip:last-child { padding-right: 48px; }
+.msg-tip + .msg-tip { border-left: 1px solid var(--line); }
+
+.msg-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.msg-tip-ico {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--brand-soft);
+  /* 同色内描边：淡底在浅色页面容易糊成一片，一道细边就把色块形状立住 */
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
+  color: var(--brand);
+  font-size: 20px;
+  line-height: 1;
+}
+.msg-tip-ico i { font-size: 20px; line-height: 1; }
+.msg-tip--cyan .msg-tip-ico { background: var(--brand-soft-2); color: #0E9AAE; }
+.msg-tip--coral .msg-tip-ico { background: rgba(240, 80, 140, .1); color: var(--brand-pop); }
+[data-theme="dark"] .msg-tip--cyan .msg-tip-ico { color: #22D3EE; }
+
+.msg-tip-title {
+  color: var(--text-heading);
+  font-size: 15px;
+  font-weight: 600;
+}
+.msg-tip-desc {
+  margin: 12px 0 0 50px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+/* ---------- 栏目头（编号 + 标题 + 细线 + 右侧链接） ---------- */
+.msg-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.msg-sec-no {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: var(--brand-soft);
+  color: var(--brand-deep);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+.msg-sec-title {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.2px;
+  line-height: 1.4;
+}
+.msg-sec-rule {
+  flex: 1;
+  height: 1px;
+  margin: 0 2px;
+  background: linear-gradient(90deg, var(--line), transparent 88%);
+}
+.msg-sec-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 12px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .25s, border-color .25s, background .25s;
+}
+.msg-sec-more i { font-size: 13px; }
+.msg-sec-more:hover {
+  border-color: rgba(var(--brand-rgb), .34);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+.msg-sec-head--stack {
+  display: block;
+}
+.msg-sec-head--stack .msg-sec-no { margin-bottom: 12px; }
+.msg-sec-head--stack .msg-sec-title { font-size: 21px; }
+
+/* ---------- 3. 最近留言墙 ---------- */
+.msg-wall { margin-top: 38px; }
+.msg-wall[hidden] { display: none; }
+.msg-wall-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+/* 不满三张就把剩下的列交给现有卡片，不留空洞 */
+.msg-wall-list:has(> .msg-note:only-child) { grid-template-columns: 1fr; }
+.msg-wall-list:has(> .msg-note:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 便利贴：底色 + 3px 顶条 + 极小角度，hover 摆正 */
+.msg-note {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 17px 18px 14px;
+  border: 1px solid var(--nb-line);
+  border-radius: 14px;
+  background: var(--nb);
+  transform: rotate(var(--nb-rot, 0deg));
+  transition: transform .28s cubic-bezier(.22, .61, .36, 1), box-shadow .28s, border-color .28s;
+  /* backwards：延迟期间先隐身，动画结束后不保留 transform，hover 才能摆正 */
+  animation: msg-note-in .5s cubic-bezier(.22, .61, .36, 1) backwards;
+}
+@keyframes msg-note-in {
+  from { opacity: 0; transform: translateY(10px) rotate(0deg); }
+}
+.msg-note::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  border-radius: 14px 14px 0 0;
+  background: var(--nb-bar);
+}
+.msg-note:hover {
+  transform: rotate(0deg) translateY(-3px);
+  box-shadow: 0 18px 32px -26px rgba(22, 24, 47, .65);
+}
+.msg-note:nth-child(6n+1) { --nb: var(--nb-1); --nb-line: var(--nb-1l); --nb-bar: var(--nb-1b); --nb-rot: -.35deg; }
+.msg-note:nth-child(6n+2) { --nb: var(--nb-2); --nb-line: var(--nb-2l); --nb-bar: var(--nb-2b); --nb-rot: .3deg; }
+.msg-note:nth-child(6n+3) { --nb: var(--nb-3); --nb-line: var(--nb-3l); --nb-bar: var(--nb-3b); --nb-rot: .25deg; }
+.msg-note:nth-child(6n+4) { --nb: var(--nb-4); --nb-line: var(--nb-4l); --nb-bar: var(--nb-4b); --nb-rot: -.3deg; }
+.msg-note:nth-child(6n+5) { --nb: var(--nb-5); --nb-line: var(--nb-5l); --nb-bar: var(--nb-5b); --nb-rot: .35deg; }
+.msg-note:nth-child(6n)   { --nb: var(--nb-6); --nb-line: var(--nb-6l); --nb-bar: var(--nb-6b); --nb-rot: -.25deg; }
+
+.msg-note-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.msg-note-avatar {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(0, 0, 0, .06);
+  border-radius: 50%;
+  background: var(--bg-subtle);
+  object-fit: cover;
+}
+/* 没头像时用首字母色块顶上，不留破图 */
+.msg-note-avatar--text {
+  display: grid;
+  place-items: center;
+  color: var(--brand-deep);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  /* 便利贴本身带色，头像底用半透明白才融得进去 */
+  background: rgba(255, 255, 255, .72);
+}
+[data-theme="dark"] .msg-note-avatar--text {
+  color: var(--brand);
+  background: rgba(255, 255, 255, .07);
+}
+
+.msg-note-nick {
+  overflow: hidden;
+  color: var(--text-heading);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.msg-note-time {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: .2px;
+}
+.msg-note-text {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  color: var(--text-body);
+  font-size: 12.8px;
+  line-height: 1.75;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.msg-note-foot {
+  margin-top: auto;
+  padding-top: 2px;
+}
+.msg-note-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--brand);
+  font-size: 11.5px;
+  text-decoration: none;
+  opacity: .85;
+  transition: opacity .2s, gap .2s;
+}
+.msg-note-link:hover { gap: 5px; opacity: 1; }
+
+/* ---------- 4. 留言表单：左说明 + 右表单 ---------- */
+.msg-compose {
+  display: grid;
+  grid-template-columns: 336px minmax(0, 1fr);
+  margin-top: 38px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--bg-card);
+  overflow: hidden;
+}
+.msg-compose-side {
+  display: flex;
+  flex-direction: column;
+  padding: 30px 28px;
+  border-right: 1px solid var(--line);
+  background: linear-gradient(170deg, color-mix(in srgb, var(--brand) 7%, var(--bg-card)), var(--bg-card) 64%);
+}
+.msg-compose-note {
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+.msg-compose-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: 18px;
+}
+.msg-compose-item {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.msg-compose-item i {
+  margin-top: 2px;
+  color: var(--brand);
+  font-size: 14px;
+}
+.msg-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  /* 贴到左栏底部：右栏高时左栏不至于上重下空 */
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  text-decoration: none;
+  transition: color .25s, border-color .25s, background .25s;
+}
+.msg-mail i { font-size: 14px; color: var(--brand); }
+.msg-mail:hover {
+  border-color: rgba(var(--brand-rgb), .34);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.msg-compose-main {
+  min-width: 0;
+  padding: 26px 30px 12px;
+}
+.msg-compose-main .mint-comments {
+  margin-top: 0;
+  padding-top: 0;
+}
+.msg-compose-main .mint-comments-title { display: none; }
+.msg-compose-main .mint-comment-mount { min-height: 0; }
+
+/* Twikoo 外观收敛：输入框从 element-ui 的灰底方块换成主题的圆角面 */
+.msg-compose-main #twikoo { font-size: 13.5px; }
+.msg-compose-main #twikoo .el-input__inner {
+  height: 34px;
+  line-height: 34px;
+}
+.msg-compose-main #twikoo .el-textarea__inner,
+.msg-compose-main #twikoo .el-input__inner {
+  border: none;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  box-shadow: 0 0 0 1px var(--line) inset;
+  color: var(--text-body);
+  font-family: inherit;
+  transition: box-shadow .2s, background .2s;
+}
+.msg-compose-main #twikoo .el-textarea__inner:focus,
+.msg-compose-main #twikoo .el-input__inner:focus {
+  background: var(--bg-card);
+  box-shadow: 0 0 0 1.5px rgba(var(--brand-rgb), .55) inset;
+}
+.msg-compose-main #twikoo .tk-send,
+.msg-compose-main #twikoo .el-button--primary {
+  border-color: transparent;
+  border-radius: 10px;
+  background: var(--brand);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-weight: 500;
+}
+.msg-compose-main #twikoo .tk-send:hover,
+.msg-compose-main #twikoo .el-button--primary:hover {
+  background: var(--brand-deep);
+}
+.msg-compose-main #twikoo .tk-comment { border-color: var(--line); }
+.msg-compose-main #twikoo .tk-nick,
+.msg-compose-main #twikoo .tk-content { color: var(--text-body); }
+.msg-compose-main #twikoo .tk-time,
+.msg-compose-main #twikoo .tk-extra { color: var(--text-faint); }
+
+/* Twikoo 空态：默认只是一句居中灰字，这里给个虚线框，像一张等人写的便签 */
+.msg-compose-main #twikoo .tk-comments-no {
+  display: block;
+  margin: 16px 0 6px;
+  padding: 16px 14px;
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  background: var(--brand-tint);
+  color: var(--text-faint);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+/* 页脚署名压低存在感，别跟留言抢注意力 */
+.msg-compose-main #twikoo .tk-footer {
+  margin-top: 10px;
+  color: var(--text-faint);
+  font-size: 11px;
+  opacity: .6;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1240px) {
+  .msg-hero { grid-template-columns: minmax(0, 1fr) 300px; gap: 26px; padding: 38px 40px; }
+  .msg-art { max-width: 272px; }
+}
+
+@media (max-width: 1000px) {
+  .msg-hero { grid-template-columns: minmax(0, 1fr) 230px; gap: 20px; padding: 32px 28px; }
+  .msg-art { max-width: 210px; }
+  .msg-stat b { font-size: 18px; }
+  .msg-tip { padding: 18px 20px; }
+  .msg-wall-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .msg-compose { grid-template-columns: 1fr; }
+  .msg-compose-side {
+    padding: 24px 26px;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+  .msg-compose-main { padding: 22px 26px 10px; }
+}
+
+@media (max-width: 760px) {
+  .msg-tips {
+    grid-template-columns: 1fr;
+    border-bottom: none;
+  }
+  .msg-tip { padding: 16px 0; }
+  /* 单列堆叠后不再有并排的列，首尾那 48px 缩进要收回，否则第一条会凸出去 */
+  .msg-tip:first-child,
+  .msg-tip:last-child { padding-left: 0; padding-right: 0; }
+  .msg-tip + .msg-tip {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .msg-tip-desc { margin: 10px 0 0 50px; }
+  .msg-wall { margin-top: 30px; }
+  .msg-wall-list { grid-template-columns: 1fr; gap: 12px; }
+  .msg-note:nth-child(n) { --nb-rot: 0deg; }
+  .msg-compose { margin-top: 30px; border-radius: 18px; }
+}
+
+@media (max-width: 560px) {
+  .msg-hero {
+    display: block;
+    padding: 24px 20px;
+    border-radius: 18px;
+  }
+  /* 窄屏插画退到右上角做水印，不占一行高度 */
+  .msg-hero-side {
+    position: absolute;
+    top: 4px;
+    right: 0;
+    width: 118px;
+    opacity: .42;
+    pointer-events: none;
+  }
+  .msg-stat { display: none; }
+  .msg-hero-copy { position: relative; }
+  .msg-hero-title { margin-top: 14px; font-size: 25px; letter-spacing: -.4px; }
+  .msg-hero-desc { font-size: 13px; }
+  .msg-hero-actions { margin-top: 20px; gap: 8px; }
+  .msg-btn { height: 38px; padding: 0 15px; font-size: 12.5px; }
+  .msg-tips { margin-top: 20px; }
+  .msg-sec-title { font-size: 17px; }
+  .msg-sec-head--stack .msg-sec-title { font-size: 19px; }
+  .msg-compose-side { padding: 20px; }
+  .msg-compose-main { padding: 18px 18px 8px; }
+}
+
+/* 系统开了「减少动态效果」就全部静止：插画不飘、便签不逐张入场 */
+@media (prefers-reduced-motion: reduce) {
+  .msg-art-envelope,
+  .msg-art-letter,
+  .msg-art-plane { animation: none; }
+  .msg-note { animation: none; }
+  .msg-btn:hover { transform: none; }
+  .msg-note:hover { transform: rotate(0deg); }
+}

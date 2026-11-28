@@ -1,0 +1,317 @@
+/* ============================================================
+ * fclite.css — 轻量朋友圈 / 「🎣 钓鱼」
+ * 对齐 blog.anheyu.com/fcircle 的版面：页头大图 → 钓鱼提示卡 → 两列文章卡。
+ * 配色全部走 tokens.css 的变量，深浅色自动跟随，不写死第二套颜色。
+ * ============================================================ */
+
+/* ---------- 页头 ---------- */
+/* 文字布局对齐 anzhiyu 的 fcirclePage：
+   .card-content 是 flex 列 → kicker+大字在顶部，.content-bottom 用 margin-top:auto
+   把 tips 推到左下，按钮 absolute 固定在右下，两者共用一条底线。
+   --fclite-hero-h / --fclite-shade 由 _config.yml 的 friends_link.banner 注入。 */
+.fclite-hero {
+  position: relative;
+  height: var(--fclite-hero-h, 304px);
+  margin: 0 0 28px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--brand-grad-deep);
+  box-shadow: var(--shadow-card);
+}
+.fclite-hero-img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 左深右浅：底图再亮也能托住白字；shade 可在 yml 里调 */
+.fclite-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg,
+    rgba(8, 9, 24, var(--fclite-shade, .42)) 0%,
+    rgba(8, 9, 24, calc(var(--fclite-shade, .42) * .45)) 55%,
+    rgba(8, 9, 24, .06) 100%);
+  pointer-events: none;
+}
+.fclite-hero-content {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 24px clamp(22px, 3.4vw, 40px) 26px;
+  color: #fff;
+}
+.fclite-hero-top { display: flex; flex-direction: column; gap: 6px; }
+.fclite-hero-kicker {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .1em;
+  color: rgba(255, 255, 255, .82);
+}
+.fclite-hero-title {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 36px);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+}
+.fclite-hero-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+}
+.fclite-hero-tips {
+  margin: 0;
+  /* 给右下角按钮留位置，长文案折行也不会压到按钮上 */
+  max-width: calc(100% - 160px);
+  font-size: 13px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, .82);
+}
+.fclite-hero-btn {
+  position: absolute;
+  right: clamp(22px, 3.4vw, 40px);
+  bottom: 24px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, .3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .16);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .25s ease, transform .25s ease;
+}
+.fclite-hero-btn svg { width: 16px; height: 16px; flex: 0 0 auto; }
+.fclite-hero-btn:hover { background: rgba(255, 255, 255, .28); transform: translateY(-1px); color: #fff; }
+
+/* ---------- 🎣 钓鱼 ---------- */
+.fishing { margin: 0 0 30px; }
+.fishing-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 12px;
+}
+.fishing-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fishing-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+.fishing-head h2 span { font-size: 17px; }
+.fishing-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: transform .5s ease, color .25s ease, background .25s ease;
+}
+.fishing-refresh svg { width: 15px; height: 15px; }
+.fishing-refresh:hover { color: var(--brand); background: var(--bg-subtle); }
+.fishing-all {
+  flex: 0 0 auto;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color .25s ease;
+}
+.fishing-all:hover { color: var(--brand); }
+
+.fishing-card {
+  padding: 18px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-body);
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+.fishing-card b { color: var(--text-heading); font-weight: 600; }
+.fishing-link {
+  color: var(--brand);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(var(--brand-rgb), .4);
+}
+.fishing-link:hover { color: var(--brand-deep); border-bottom-color: var(--brand-deep); }
+.fishing-error { color: var(--brand-pop); }
+
+/* ---------- 🐟 朋友圈 ---------- */
+.fclite-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.fclite-section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+.fclite-section-head h2 span { font-size: 17px; }
+.fclite-section-note { font-size: 12px; color: var(--text-faint); text-align: right; }
+
+.fclite-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.fclite-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 152px;
+  padding: 18px 20px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.fclite-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(var(--brand-rgb), .28);
+  box-shadow: var(--shadow-card-hover);
+}
+.fclite-card-title {
+  color: var(--text-heading);
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  transition: color .25s ease;
+}
+.fclite-card-title:hover { color: var(--brand); }
+.fclite-card-sum {
+  margin: 8px 0 16px;
+  color: var(--text-muted);
+  font-size: 12.8px;
+  line-height: 1.75;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fclite-card-sum.is-empty { color: var(--text-faint); font-style: italic; }
+.fclite-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+}
+.fclite-author {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 3px 11px 3px 3px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  text-decoration: none;
+  transition: color .25s ease;
+}
+a.fclite-author:hover { color: var(--brand); }
+.fclite-avatar {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-card);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.fclite-author-name {
+  min-width: 0;
+  max-width: 150px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fclite-date { flex: 0 0 auto; font-size: 11.5px; color: var(--text-faint); }
+.fclite-date::before { content: '•'; margin-right: 5px; }
+
+.fclite-more-wrap { display: flex; justify-content: center; margin: 24px 0 6px; }
+.fclite-more-btn {
+  padding: 9px 24px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .25s ease, color .25s ease, transform .25s ease;
+}
+.fclite-more-btn span { color: var(--text-faint); font-size: 12px; margin-left: 4px; }
+.fclite-more-btn:hover { border-color: rgba(var(--brand-rgb), .4); color: var(--brand); transform: translateY(-1px); }
+.fclite-end { font-size: 12.5px; color: var(--text-faint); }
+.fclite-empty {
+  grid-column: 1 / -1;
+  padding: 30px 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-card);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+.fclite-empty code { font-size: 12px; word-break: break-all; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 999px) {
+  /* min() 保证 yml 里配的高度也能生效，只是不再超过平板档上限 */
+  .fclite-hero { height: min(var(--fclite-hero-h, 304px), 240px); }
+  .fclite-hero-content { padding: 20px 26px 22px; }
+  .fclite-hero-btn { bottom: 20px; right: 26px; }
+  .fclite-card { padding: 16px 17px 13px; }
+}
+@media (max-width: 689px) {
+  .fclite-hero { height: min(var(--fclite-hero-h, 304px), 210px); margin-bottom: 22px; border-radius: 16px; }
+  .fclite-hero-content { padding: 18px 18px 18px; }
+  .fclite-hero-title { font-size: 26px; }
+  .fclite-hero-kicker { font-size: 11px; }
+  .fclite-hero-tips { max-width: calc(100% - 118px); font-size: 12px; }
+  .fclite-hero-btn { height: 32px; padding: 0 12px; bottom: 16px; right: 18px; font-size: 12px; }
+  .fclite-hero-btn svg { width: 14px; height: 14px; }
+  .fishing { margin-bottom: 24px; }
+  .fishing-card { padding: 14px 16px; font-size: 12.8px; }
+  .fclite-grid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .fclite-card { min-height: 0; }
+  .fclite-section-note { font-size: 11px; }
+}

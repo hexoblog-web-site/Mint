@@ -1,0 +1,29 @@
+<%
+  /* 「🎣 钓鱼」：友情链接页 / 朋友圈页共用（对齐 blog.anheyu.com 的 random-post-container）。
+     数据由 fclite.js 从 beacon 的 moments.json 拉全量文章后随机抽一篇，所以两个页面只请求一次。
+     allText / allHref 由调用方传，友链页跳朋友圈、朋友圈页跳全部友链。 */
+  var fishAllText = typeof allText === 'undefined' ? '全部友链' : allText;
+  var fishAllHref = typeof allHref === 'undefined' ? '/friends/' : allHref;
+  var flCfg = theme.friends_link || {};
+  var fishApi = String(flCfg.private_api_url || '').trim();
+  // 后端 posts 参数上限 100；多拉一些，钓鱼才有得随机，列表也能翻页
+  if (fishApi && fishApi.indexOf('posts=') < 0) {
+    fishApi += (fishApi.indexOf('?') < 0 ? '?' : '&') + 'posts=100';
+  }
+%>
+<section class="fishing" id="mint-fishing"
+         data-moments-api="<%= fishApi %>"
+         data-moments-page="<%= Number(flCfg.page_turning_number) || 12 %>"
+         data-moments-limit="<%= flCfg.post_limit_enable === false ? 'false' : 'true' %>"
+         data-moments-error-img="<%= flCfg.error_img || '' %>">
+  <div class="fishing-head">
+    <div class="fishing-head-left">
+      <h2><span aria-hidden="true">🎣</span> 钓鱼</h2>
+      <button type="button" class="fishing-refresh" id="fishing-refresh" aria-label="换一篇" title="换一篇">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"></path><path d="M3 21v-5h5"></path></svg>
+      </button>
+    </div>
+    <a class="fishing-all" href="<%= url_for(fishAllHref) %>"><%= fishAllText %> <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="fishing-card" id="fishing-result" aria-live="polite">钓鱼中…</div>
+</section>

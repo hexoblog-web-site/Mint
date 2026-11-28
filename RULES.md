@@ -54,10 +54,10 @@
 layout/*.ejs                     页面级模板（index/post/page/archive/category/tag/layout）—— 留根，不可移走
 layout/includes/head/           head.ejs（样式入口）、scripts.ejs（脚本入口）
 layout/includes/structure/      header / home_banner / footer
-layout/includes/widget/         sidebar（首页/内容页共用）/ post_card / cover / pagination / toc / essay_bar
+layout/includes/widget/         sidebar（首页/内容页共用）/ post_card / cover / pagination / toc / essay_bar / category_index / tag_index / breadcrumb
 layout/includes/overlay/        console / search_modal / comments
 source/css/base/                tokens / icons / file-icons / main / highlight / scrollbar / responsive
-source/css/layout/              list / cards / banner / footer / essay / post
+source/css/layout/              list / cards / banner / footer / essay / post / home-card / archive / flink / taxonomy-page / category-index / tag-index / breadcrumb
 source/css/nav/                 导航专用（既有分组，保持）
 source/js/core/                 main / sidebar / nav
 source/js/modules/              banner / list / cards / randompost / footer / essay / search / post
@@ -77,6 +77,8 @@ scripts/renderer/              ejs_include.js（EJS include filename 补丁，�
 - `include()` 按 `filename` 相对解析，同目录内可用 `./xxx`，跨目录一律写 `includes/<分组>/<文件>`。
 - **脚本文件名用一个单词表示这一层做的动作/角色，不要重复领域词**：领域由所属目录与文件头注释表达。封面领域三层即 `filters/normalize.js` / `common/resolver.js` / `helpers/view.js`。
 - **列表类页面复用同一套卡片组件，不复制实现**：首页与分类页都用 `includes/widget/post_card.ejs` + `includes/widget/pagination.ejs`，差异只在「是否 include 幻灯片」「是否带归档标题」。新增同类页面只写页面级模板里的 include 组合，不要另写一套 DOM。
+- **「总览页」与「列表页」是两种页面，不共用组件**：`/categories/`、`/tags/` 这类**总览页**（type 由 front-matter 指定、内容是分类/标签本身而不是文章）走 `page.ejs` 的 type 分支 + 各自 widget；`/categories/xxx/` 这类**列表页**才用 `post_card.ejs` + `pagination.ejs`。总览页的专属 CSS 只在 `head.ejs` 里按 `page.type` 条件加载，不塞进 `main.css`，避免全站多背一份选择器。
+- **页面级开关优先于主题级配置**：要「只让某一页没有侧栏」，写 front-matter `aside: false`，不要去改 `theme.layout.sidebar`（那会连累全站）。判定逻辑集中在 `layout.ejs` 顶部，新增同类页面级开关照此办理，不要让单个页面模板自己去判断骨架。
 - **同一组件的多实例要区分配色时，用容器级变量覆盖，不写第二套选择器**：色阶与文字色只在 `base/tokens.css` 定义（`:root` 给兜底，各实例容器覆盖 `--rank-N` / `--rank-ink`），组件规则一律写 `var(--rank-N)`。热门与随机推荐的序号即此模式：模板与 `randompost.js` 零改动，JS 动态重建 DOM 后颜色仍随容器继承。新增同色系组件照此办理，禁止在组件 CSS 里硬编码第二份色值。
 - **分页路径必须补 `pagination_dir`**：`hexo-pagination` 给的 `page.base` 只到列表根（首页 `''`、分类 `categories/manim/`），不含 `format` 里的 `page/` 段。`pagination.ejs` 统一用 `page.base + config.pagination_dir + '/'` 拼页码链接，否则分类/标签/归档的分页全指向 404；首页 base 为空时仍退回 `/page/`。
 

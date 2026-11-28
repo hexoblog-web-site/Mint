@@ -124,10 +124,12 @@
 
     </div>
 
-    <!-- 底部：四个圆形开关 -->
+    <!-- 底部：四个圆形开关（无侧栏的页面隐藏「收起侧栏」，按钮点了没对象） -->
     <div class="button-group">
       <div class="console-btn-item" data-console-action="dark"><button class="darkmode_switchbutton" type="button" aria-label="切换深浅色" title="切换深浅色"><i class="ri-moon-clear-fill"></i></button></div>
+      <% if (typeof sidebarMode === 'undefined' || sidebarMode !== 'none') { %>
       <div class="console-btn-item" data-console-action="aside"><button class="asideSwitch" type="button" aria-label="收起侧栏" title="收起侧栏"><i class="ri-side-bar-fill"></i></button></div>
+      <% } %>
       <div class="console-btn-item" data-console-action="totop"><button class="totopbtn" type="button" aria-label="回到顶部" title="回到顶部"><i class="ri-arrow-up-line"></i></button></div>
       <div class="console-btn-item" data-console-action="random"><button class="randombtn" type="button" aria-label="随机文章" title="随机文章"><i class="ri-dice-line"></i></button></div>
     </div>

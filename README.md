@@ -47,6 +47,7 @@ themes/mint/
 ├─ RULES.md                    # ★ 借鉴 Butterfly 的开发规则（新增内容前先读）
 ├─ layout/
 │  ├─ layout.ejs               # 总骨架：header / essay_bar / main / sidebar / footer / console / scripts
+│  │                            #   侧栏三级判定：layout.sidebar → page.aside → layout: page-full
 │  ├─ index.ejs                # 首页（幻灯片 + 列表 + 分页）
 │  ├─ post.ejs / page.ejs / archive.ejs / category.ejs / tag.ejs   ← 页面级模板，必须留根
 │  └─ includes/                # 组件模板（按职责分组，页面级模板不可移入）
@@ -54,12 +55,17 @@ themes/mint/
 │     ├─ structure/  header.ejs  home_banner.ejs  footer.ejs
 │     ├─ widget/     sidebar.ejs  post_card.ejs  cover.ejs
 │     │              pagination.ejs  toc.ejs  essay_bar.ejs
+│     │              category_index.ejs（分类总览页）  tag_index.ejs（标签总览页）
+│     │              breadcrumb.ejs（面包屑，全站自动层级）
 │     └─ overlay/    console.ejs  search_modal.ejs  comments.ejs
 ├─ source/
 │  ├─ css/
 │  │   ├─ base/     tokens.css（所有变量） icons.css file-icons.css main.css
 │  │   │            highlight.css scrollbar.css responsive.css
 │  │   ├─ layout/   list.css cards.css banner.css footer.css essay.css post.css
+│  │   │            taxonomy-page.css（/categories/ 与 /tags/ 共用页头+统计）
+│  │   │            category-index.css  tag-index.css（两页各自的卡片层）
+│  │   │            breadcrumb.css（面包屑，非首页加载）
 │  │   └─ nav/      导航专用 6 个（既有分组，保持）
 │  ├─ js/
 │  │   ├─ core/     main.js sidebar.js nav.js
@@ -92,6 +98,9 @@ themes/mint/
 | `cover` | 统一生成封面（写 `cover_title` 即出图，无需作图） | 差异化能力 |
 | `sidebar_widgets` | **侧栏组件顺序表**，见下表 | 增删排序只改这里 |
 | `randompost` / `category_card` | 随机推荐 / 分类卡参数 | |
+| `breadcrumb` | 面包屑（按页面自动生成层级） | 见 §6.8 |
+| `category_index` | **分类总览页** `/categories/`（页头面板 + 统计胶囊 + 每分类最新 N 篇） | 见 §6.5 |
+| `tag_index` | **标签总览页** `/tags/`（同款骨架，2 列卡片 + 每标签最新 N 篇） | 见 §6.6 |
 | `wechat` / `hotpost` / `tag_cloud` / `webinfo` | 四张 zhheo 风格侧栏卡 | |
 | `author_card` | 做客卡片（图全在 `images/`） | |
 | `features` | 暗色/本地搜索/目录/代码复制/字数/相关/回顶/TOC/RSS | |
@@ -118,6 +127,19 @@ sidebar_widgets:
 ```
 
 > 早期「站内搜索」侧栏组件已**移除**，搜索改走导航条放大镜的全屏面板（`search.js` + `/search.json`）。
+
+### 侧栏开关：三级判定（`layout.ejs`）
+优先级从高到低，前一级命中就不再往下看：
+
+| 级别 | 写法 | 效果 |
+|---|---|---|
+| ① 页面 front-matter | `aside: false` 或 `layout: page-full` | 该页**无侧栏**，内容独占整行（`data-sidebar="none"`） |
+| ② 页面 front-matter | `aside: true` | 强制出侧栏（全局设 `none` 时也能单页开） |
+| ③ 主题配置 | `_config.yml` → `layout.sidebar` | `right` / `left` / `none`，全站默认 |
+
+- 命中 `none` 时：不输出 `<aside class="mint-sidebar">`、`.mint-container` 输出 `data-sidebar="none"`（`main.css` 已有单列栅格）、中控台里的「收起侧栏」按钮也一并隐藏（`console.ejs` 收 `sidebarMode` 入参）。
+- `sidebar.js` 找不到 `.mint-sidebar` 会直接 `return`，无侧栏页面不会报错。
+- 当前 `source/categories/index.md` 与 `source/tags/index.md` 都写了 `aside: false`，所以这两个总览页天然无侧栏。
 
 ---
 
@@ -172,14 +194,86 @@ sidebar_widgets:
 - 篇数默认藏起来，**鼠标滑过该分类时**在右侧浮出（`opacity:0; translateX(4px)` → hover 显现）；**触屏**（`@media (hover:none)`）常显篇数。
 - 配置：`category_card.title / more_text / count`（0 = 全部，按篇数倒序）。
 
-### 6.5 随机推荐（`randompost`）— 静态站无服务端的随机方案
+### 6.5 分类总览页 `/categories/`（`category_index`）— 对齐 blog.zhheo.com
+结构：
+1. **页面通栏** `.mint-page-head`（公共组件 `page-head.css` + `page_head.ejs`，渲染在导航下方）：左边「🏠 首页 › 分类」，右边统计胶囊。标题默认取页面 `title`（分类），`category_index.title` 只用来覆盖文案、`{count}` 换成分类数；原来那句 48px 的「查看不同领域的 N 个分类。」已删除。
+2. **统计胶囊** `.tag-page-stats`：分类 / 文章 / 标签，挂在面板右侧，透明胶囊 + hover 浮白卡（`show_stats: false` 关）。
+3. **分类卡** `.category-list-item`：左侧 140px 竖标（图标 + 名称 + 篇数），右侧 **2 列网格**列出该分类最新 `posts_per_category`（默认 8）篇标题；手机竖标转横向铺满、标题转单列。
+
+- **无侧栏**：靠 `source/categories/index.md` 的 front-matter `aside: false`，**不动全局 `layout.sidebar`**。
+- **数据**：`site.categories` 原生遍历，`c.posts` 按 `date` 毫秒值倒序取前 N（不用 Warehouse 的 `'-date'` 链式语法，避免 Query 被改写）；排序 `sort: count`（篇数降序，同 zhheo）/ `name`；`show_empty: false` 默认隐藏 0 篇分类。
+- **落地文件**：`layout/includes/widget/category_index.ejs`、`source/css/layout/category-index.css`（仅本页加载）、`page.ejs` 的 `page.type === 'categories'` 分支、`head.ejs` 条件挂载。
+- ⚠️ 分类页**不再渲染** `post-header`（通用标题），也不 include 通用面包屑：标题与路径都在导航下方的通栏里，唯一的 `h1` 由面包屑的 `big` 模式给出。
+
+### 6.6 标签总览页 `/tags/`（`tag_index`）— 对齐 blog.zhheo.com
+与分类总览页共用**页面通栏 + 统计胶囊**（`page-head.css` / `page_head.ejs` + `taxonomy-page.css`），卡片层各自独立。差异是为「50 个标签」这个体量做的，别把两页抄成一份：
+
+| | 分类页 | 标签页 |
+|---|---|---|
+| 卡片容器 | **单列** flex | **2 列** grid |
+| 竖标宽度 | 140px | 120px |
+| 右侧标题 | **2 列** grid，8 条 | **单列** flex，3 条 |
+| 统计顺序 | 分类 / 文章 / 标签 | 标签 / 文章 / 分类（当前页排最前） |
+
+- **标签名允许两行**（`-webkit-line-clamp: 2`）：zhheo 原版是单行 ellipsis，因为它标签名只有 2-4 字；本站有「Manim边学边做」「坐标系与函数」这类，单行会被截成「Manim边...」等于没信息。实测两端 50 个名字零截断。手机竖标保持 88px（收到 76px 时「Manim边学边做」两行放不下，换来的 12px 只够标题多 1 个字）。
+- **数据**：复用 `mint_tags`（`limit: 0` + `orderby: length`，已处理空标签与排序），拿不到 helper 时退回 `site.tags`；`t.posts` 同样按 `date` 倒序取前 `posts_per_tag`。
+- **落地文件**：`layout/includes/widget/tag_index.ejs`、`source/css/layout/tag-index.css`、`page.ejs` 的 `page.type === 'tags'` 分支、`head.ejs` 条件挂载。
+- ⚠️ `page.ejs` 的面包屑要同时排除 `categories` 与 `tags`：两页的「首页 › 标签」已经在通栏里，再渲染通用面包屑会重复。
+
+### 6.7 随机推荐（`randompost`）— 静态站无服务端的随机方案
 静态站没有服务端随机，方案分两步：
 1. **构建期**：`sidebar.ejs` 把最近 `pool`（默认 40）篇文章序列化为 JSON，嵌入 `<script type="application/json" class="random-post-pool">`（`<` 已转义为 `\u003c` 防注入），字段 `{t,u,c}`（标题/链接/分类）。
 2. **前端**：`randompost.js` 每次加载（含刷新）用 Fisher–Yates 洗牌抽 `count`（默认 5）条，渲染成与「今日热门」完全相同的条目结构；点右上角「换一批」就地重抽（排除与当前批完全相同的组合，最多重试 3 次），图标带旋转动画 `rp-spin`。
 - 文本一律走 `textContent`，标题含 `< > &` 也不破版。
 - 配置：`randompost.title / count / pool / refresh_text`。
 
-### 6.6 做客卡片 / 时间卡 / 倒计时 / 岁月日历
+### 6.8 面包屑导航（`breadcrumb`）— 对齐 mirage 的 `get_breadcrumbs()`
+信息架构照搬 mirage：「首页 › 分类 › 正文」，但正文层用**真实文章标题**（mirage 写死泛称 Content），并且分类名可点回该分类归档。
+
+| 页面 | 输出层级 | 位置 |
+|---|---|---|
+| 文章 | 首页 › 分类 › 分类名 › 标题 | `#post` 白卡内、正文之前（带 `--divider` 底部细分线） |
+| 分类详情 | 首页 › 分类 › 分类名 | **页面通栏**（`big` 模式，末项即 h1） |
+| 标签详情 | 首页 › 标签 › 标签名 | 同上 |
+| 归档 | 首页 › 归档 [› 年份] | 同上 |
+| 分类 / 标签总览 | 首页 › 分类 / 标签 | 同上 |
+| 独立页 | 首页 › 标题 | `.mint-page` 顶部 |
+| 首页、/page/N/、友链、朋友圈 | **不渲染** | — |
+
+- **两种形态**：普通模式（13.5px 胶囊链）用于文章页与独立页；`big` 模式把**末项升格成 `<h1 class="mint-page-head-title">`**（22px/700），用于导航下方那条页面通栏——`首页 › 分类` 里的「分类」既是面包屑的当前位置，也是页面唯一的标题，不再另写一份图标 + 箭头 + h1。
+- **视觉**：起点「首页」是全条唯一的品牌色胶囊（`--brand-tint` 底 + 房子图标，hover 变实心 `--brand` + 白字浮起）；中间层纯文字、hover 浮淡紫底；当前项 `--c-heading` 加粗 + 省略号。全部走 tokens，暗色与四种品牌色自动跟随。
+- **两个坑**：
+  1. 分隔符是 `.mint-breadcrumb__item + .mint-breadcrumb__item::before` 伪元素，**不能做成独立节点**——flex-wrap 换行时独立的分隔符会单独留在行尾变成孤箭头。
+  2. 容器**必须用 `div[role=list]` 而不是 `ol/li`**：`markdown.css` 的 `#article-container ... ol:not(li ol)` 会给任何 `ol` 套上「卡片底 + 01/02 编号 + 竖线」的正文列表样式，面包屑会被整片污染。
+- **移动端**：文章页隐藏最后一项（标题就在下方 `h1`），收成「首页 › 分类 › 分类名」，倒数第二层提成当前项样式，避免折行与半截标题。
+- **落地文件**：`layout/includes/widget/breadcrumb.ejs`（`divider` / `big` / `titleOverride` 三个可选参数）、`source/css/layout/breadcrumb.css`（`head.ejs` 里非首页加载）。通栏之外只剩 `post.ejs` / `page.ejs` 各一行 include。
+
+### 6.8.1 页面通栏 `page-head.css` — 归档 / 分类总览 / 标签总览 / 分类标签详情共用
+
+```
+导航条（全宽 60px）
+┌──────────────────────────────────────────────────────────────┐
+│ [🏠 首页] › 分类                      📁 11   📄 264   🏷 50 │   ← 通栏：与内容区同宽，圆角卡片
+└──────────────────────────────────────────────────────────────┘
+正文
+```
+
+**为什么单独占一行**：页头原先跟列表挤在同一块白卡里（总览页）或散成「面包屑 / 标题 / 年份长条」三段（归档页）。单独成条后，路径与标题合并在一条横线上（见 §6.8 的 `big` 模式），右侧信息区靠右，页面结构变成「导航 / 页面条 / 正文」三层。
+
+| 层 | 做法 |
+|---|---|
+| 容器 | `.mint-page-head`：`width: calc(100% - 48px)`、`max-width: calc(--container - 48px)`、`margin:16px auto 0`。**不能铺满视口**——整条顶到屏幕边缘会越过内容边界，与下方列表左右都错位 |
+| 内容 | `.mint-page-head__inner`：flex、`gap:12px 20px`、`padding:14px 22px`；`flex-wrap` 让窄屏右侧信息能整段落到第二行 |
+| 面包屑 | 直接 include `breadcrumb.ejs`（`big:true`）。**不是另写一套**：起点「首页」复用 `is-home` 胶囊，箭头复用 `.item + .item::before`（这里放大到 7px/2px 配 22px 标题），末项由组件输出 h1 |
+| 标题 | 就是面包屑末项，样式 `.mint-page-head-title`：22px / 700 / `letter-spacing:.5px`（中文两字标题在 22px/700 下容易糊成一块，Mint 的封面标题同样加字距）。**不能叫 `.archive-title`**——那是列表卡标题（18px/600 + `margin-bottom:12px`），同名规则会把页头 h1 整条覆盖掉（实测踩过） |
+| 右侧区 | 各页自己放，统一 `margin-left:auto` 靠右：归档页是年份胶囊 + 计数，总览页是统计胶囊（分类/文章/标签），详情页是「共 N 篇」 |
+| 正文衔接 | `#body-wrap.has-page-head .mint-container` 的 `padding-top` 从 `--gap-section`(60/32) 收到 16px；分类/标签总览页的 `.mint-page` 白卡同时去掉（`.has-tax-index`），否则列表会被两层内距往里挤两圈 |
+
+- **年份页** `/archives/2024/`：面包屑自动变成「首页 › 归档 › 2024」，「归档」可点回总览；右侧仍是年份胶囊（当前年高亮）+「共 264 篇，2026 年 86 篇」。
+- `<768px`：padding 收 `12px 16px`，标题 20px；归档页的 `.archive-filter` 用 `order:3` + `width:100%` 换到第二行横向滚动，绝不折行把条撑高。
+- **落地文件**：`layout/includes/widget/page_head.ejs`（三行式：`[🏠] › 标题` + 右侧按页面类型分支）、`source/css/layout/page-head.css`（`head.ejs` 里归档 / 总览 / 分类标签详情五类页面加载，须排在 `breadcrumb.css` 之后）、`source/css/layout/archive.css`（只剩 `.archive-filter` / `.archive-count`）、`source/css/layout/taxonomy-page.css`（只剩统计胶囊）。原来各页模板里的 `header.mint-page-head` 结构、`h1.mint-page-head-title` 全部删除。
+
+### 6.9 做客卡片 / 时间卡 / 倒计时 / 岁月日历
 早期 1:1 复刻 `blog.cancin.cn`，数据全部本地生成；图都在 `source/images/`（`author-cover.svg` / `avatar.*` / `icon-*.svg` / `QEhcc.webp`）。换图直接替换同名文件。
 
 ---

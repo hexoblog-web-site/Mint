@@ -100,9 +100,9 @@ function external(link) { return /^https?:/.test(link || ''); }
     <% groups.forEach(function (g) { %>
     <div class="footer-group">
       <div class="footer-title-group">
-        <h3 class="footer-title"><%= g.title %></h3>
+        <h2 class="footer-title"><%= g.title %></h2>
         <% if (g.random) { %>
-        <a class="random-friends-btn" href="<%= url_for(g.random_link || '/links/') %>"
+        <a class="random-friends-btn" href="<%= url_for(g.random_link || '/friends/') %>"
            title="换一批友情链接"><i class="ri-refresh-line" aria-hidden="true"></i></a>
         <% } %>
       </div>
@@ -112,7 +112,7 @@ function external(link) { return /^https?:/.test(link || ''); }
            <% if (external(l.link)) { %>target="_blank" rel="noopener external nofollow noreferrer"<% } %>><%= l.title || l.name %></a>
         <% }); %>
         <% if (g.more) { %>
-        <a class="footer-item" href="<%= url_for(g.more.link || '/links/') %>"
+        <a class="footer-item" href="<%= url_for(g.more.link || '/friends/') %>"
            title="<%= g.more.title || g.more.name || '更多' %>"><%= g.more.title || g.more.name || '更多' %></a>
         <% } %>
       </div>

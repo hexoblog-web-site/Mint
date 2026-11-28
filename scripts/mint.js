@@ -15,6 +15,7 @@
  */
 const registerTags = require('./helpers/tags');
 const registerCoverHelpers = require('./helpers/view');
+const registerCoverColorHelpers = require('./helpers/cover_color');
 const registerContentHelpers = require('./helpers/content');
 const registerAssetHelpers = require('./helpers/asset');
 const registerQrHelper = require('./helpers/qr');
@@ -23,10 +24,14 @@ const registerCoverFilter = require('./filters/normalize');
 const registerMathFilter = require('./filters/math');
 const registerSearchIndex = require('./generators/search_index');
 const registerPostLinks = require('./generators/post_links');
+const registerMemosPager = require('./generators/memos_pager');
+const registerConfigLayers = require('./events/init');   // 配置分层：default → 主题 yml → _config.mint.yml
+const registerCoverColorWarm = require('./events/cover_colors'); // before_generate：封面主色预热
 
 const REGISTRARS = [
   registerTags,            // mint_tags
   registerCoverHelpers,    // mint_cover / mint_has_cover / mint_cover_title / mint_cover_colors
+  registerCoverColorHelpers, // mint_cover_color / mint_cover_color_vars（hover 取封面主色）
   registerContentHelpers,  // mint_strip / mint_wordcount / mint_total_words / mint_reading_time / mint_excerpt
   registerAssetHelpers,    // mint_asset_v
   registerQrHelper,        // qr_pack（分享海报的二维码点阵）
@@ -35,6 +40,9 @@ const REGISTRARS = [
   registerMathFilter,      // after_post_render（$$ / $ 公式 → katex HTML）
   registerSearchIndex,     // mint_search_index
   registerPostLinks,       // mint_post_links
+  registerMemosPager,      // mint_memos_pager（/memos/page/2/ …）
+  registerConfigLayers,    // before_generate：三层配置合并 + comments.use 规范化
+  registerCoverColorWarm,  // before_generate：封面主色预热（sharp 批量取色 → .mint-cache）
 ];
 
 function registerMint(hexo) {

@@ -1,0 +1,81 @@
+<%#
+  标签总览页（/tags/）：结构对齐 blog.zhheo.com/tags/
+    ① 大字页头  「查看不同领域的 N 个标签。」
+    ② 统计胶囊   标签 / 文章 / 分类（顺序与分类总览页相反：当前页排最前）
+    ③ 标签卡片   2 列网格；每张卡左侧标签竖标（图标+名+篇数），
+                 右侧单列该标签最新 N 篇标题（zhheo 是 3 条）
+
+  与分类总览页的差异（别把两页抄成一份）：
+    - 分类页卡片是**单列 flex**、右侧标题**双列**、每分类 8 条；
+    - 标签页卡片是**双列 grid**、右侧标题**单列**、每标签 3 条。
+  因为标签有 50 个、分类只有 11 个：分类够宽能塞双列标题，标签必须先保证卡片密度。
+%>
+<%
+  var tiCfg = theme.tag_index || {};
+  var perTag = Number(tiCfg.posts_per_tag);
+  if (!isFinite(perTag) || perTag < 0) perTag = 3;        // 0 = 不限
+  var showEmpty = tiCfg.show_empty === true;
+  var sortBy = String(tiCfg.sort || 'count').toLowerCase();
+  var tagIcon = tiCfg.icon || 'ri-price-tag-3-fill';
+
+  function tagCount(t) {
+    if (typeof t.length === 'number') return t.length;
+    if (t.posts && typeof t.posts.length === 'number') return t.posts.length;
+    return 0;
+  }
+
+  /* 标签列表：优先复用 mint_tags（纯数据 helper，已处理空标签与排序语义），
+     拿不到 helper 时退回 site.tags 原生遍历，保证模板永不因缺 helper 空掉。 */
+  var allTags;
+  if (typeof mint_tags === 'function') {
+    allTags = mint_tags({ limit: 0, orderby: (sortBy === 'name' ? 'name' : 'length') });
+  } else {
+    allTags = (site.tags && typeof site.tags.toArray === 'function')
+      ? site.tags.toArray()
+      : (site.tags || []);
+    allTags = allTags.slice().sort(function (a, b) { return tagCount(b) - tagCount(a); });
+  }
+
+  var tags = allTags.filter(function (t) { return showEmpty || tagCount(t) > 0; });
+
+  /* 每个标签取最新 N 篇：按 date 毫秒值倒序，不用 Warehouse 的 '-date' 链式语法 */
+  function latestPosts(t, n) {
+    var raw = t.posts;
+    var list = (raw && typeof raw.toArray === 'function') ? raw.toArray() : (raw || []);
+    list = list.slice().sort(function (a, b) {
+      var ta = a && a.date ? a.date.valueOf() : 0;
+      var tb = b && b.date ? b.date.valueOf() : 0;
+      return tb - ta;
+    });
+    return n > 0 ? list.slice(0, n) : list;
+  }
+
+%>
+
+<% if (tags.length === 0) { %>
+<p class="tag-list-empty">还没有任何标签。</p>
+<% } else { %>
+<div class="tag-list">
+  <% tags.forEach(function (t) { %>
+  <% var posts = latestPosts(t, perTag); var cnt = tagCount(t); %>
+  <div class="tag-list-item">
+    <a class="tag-list-tag" href="<%= url_for(t.path) %>" title="<%= t.name %>">
+      <i class="<%= tagIcon %> tag-list-tag-icon" aria-hidden="true"></i>
+      <span class="tag-list-tag-name"><%= t.name %></span>
+      <span class="tag-list-tag-count"><%= cnt %></span>
+    </a>
+    <div class="tag-list-posts">
+      <% if (posts.length === 0) { %>
+      <span class="tag-list-empty">暂无文章</span>
+      <% } else { %>
+      <% posts.forEach(function (p) { %>
+      <a class="tag-list-post" href="<%= url_for(p.path) %>" title="<%= p.title %>">
+        <span class="tag-list-post-title"><%= p.title %></span>
+      </a>
+      <% }); %>
+      <% } %>
+    </div>
+  </div>
+  <% }); %>
+</div>
+<% } %>

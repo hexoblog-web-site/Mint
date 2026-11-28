@@ -1,19 +1,89 @@
-<% var c = theme.comments || {}; %>
-<% if (c.enabled) { %>
+<%
+  /* 通用评论区容器：comments.use 决定启用哪几套系统（最多两套，第一套默认显示）。
+     具体 SDK 加载与 init 交给 source/js/modules/comments.js，这里只输出容器和配置 JSON。
+     page.comments: false 可单独关掉某页；分类/标签/归档聚合页默认不显示。 */
+  var c = theme.comments || {};
+  var rawUse = c.use || [];
+  var use = (Array.isArray(rawUse) ? rawUse : String(rawUse).split(/[,，\s]+/))
+    .map(function (s) { return String(s).trim(); })
+    .filter(function (s) { return !!s; })
+    .slice(0, 2);
+  var aggregate = ['categories', 'tags', 'archives'].indexOf(String(page.type || '')) > -1;
+  var show = page.comments !== false && use.length > 0 && !aggregate;
+  var titleOn = (typeof showTitle !== 'undefined') && showTitle === true;
+
+  var mounts = {
+    Twikoo: 'twikoo',
+    Waline: 'waline-wrap',
+    Valine: 'vcomment',
+    Artalk: 'artalk-wrap',
+    Giscus: 'giscus-wrap',
+    Utterances: 'utterances-wrap',
+    Gitalk: 'gitalk-container',
+    Disqus: 'disqus_thread',
+    Disqusjs: 'disqusjs',
+    Livere: 'lv-container',
+    Remark42: 'remark42',
+    'Facebook Comments': 'fb-comments'
+  };
+
+  /* JSON 放进 <script type="application/json"> 时，值里若含 </script> 会截断脚本；
+     用 String.fromCharCode(92) 拼出反斜杠，绕开 shell/模板的转义歧义。 */
+  var bs = String.fromCharCode(92);
+  function safeJson(o) {
+    return JSON.stringify(o)
+      .replace(/</g, bs + 'u003c')
+      .replace(/>/g, bs + 'u003e')
+      .replace(/&/g, bs + 'u0026');
+  }
+  var cfg = {
+    use: use,
+    mounts: mounts,
+    lazyload: c.lazyload === true,
+    text: c.text !== false,
+    count: c.count === true,
+    card_post_count: c.card_post_count === true,
+    path: '/' + String(page.path || ''),
+    cdn: theme.cdn || {},
+    valine: theme.valine || {},
+    waline: theme.waline || {},
+    twikoo: theme.twikoo || {},
+    artalk: theme.artalk || {},
+    giscus: theme.giscus || {},
+    disqus: theme.disqus || {},
+    disqusjs: theme.disqusjs || {},
+    livere: theme.livere || {},
+    gitalk: theme.gitalk || {},
+    utterances: theme.utterances || {},
+    remark42: theme.remark42 || {},
+    facebook_comments: theme.facebook_comments || {}
+  };
+%>
+<% if (show) { %>
 <section class="mint-comments" id="comments">
-  <h2 class="section-title">评论</h2>
-  <% if (c.provider === 'twikoo' && c.twikoo_env_id) { %>
-  <div id="twikoo"></div>
-  <script defer src="https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js" onload="twikoo.init({envId:'<%= c.twikoo_env_id %>',el:'#twikoo'})"></script>
-  <% } else if (c.provider === 'giscus' && c.giscus_repo && c.giscus_repo_id) { %>
-  <script src="https://giscus.app/client.js"
-    data-repo="<%= c.giscus_repo %>"
-    data-repo-id="<%= c.giscus_repo_id %>"
-    data-category="<%= c.giscus_category || 'General' %>"
-    data-category-id="<%= c.giscus_category_id || '' %>"
-    data-mapping="pathname" data-theme="light" crossorigin="anonymous" async></script>
-  <% } else if (c.custom_html) { %>
-  <%- c.custom_html %>
+  <% if (titleOn) { %><h2 class="mint-comments-title">评论</h2><% } %>
+
+  <% if (use.length > 1) { %>
+  <div class="mint-comment-switch" role="tablist" aria-label="切换评论系统">
+    <% use.forEach(function (name, i) { %>
+    <button type="button" class="mint-comment-switch-btn<%= i === 0 ? ' is-active' : '' %>"
+            role="tab" aria-selected="<%= i === 0 %>" data-comment-switch="<%= name %>"><%= cfg.text ? name : (i === 0 ? '评论一' : '评论二') %></button>
+    <% }); %>
+  </div>
   <% } %>
+
+  <% if (cfg.twikoo && cfg.twikoo.visitor === true && use.indexOf('Twikoo') > -1) { %>
+  <p class="mint-comment-visitor">本文已有 <span id="twikoo_visitors">…</span> 位访客</p>
+  <% } %>
+
+  <% use.forEach(function (name, i) { %>
+  <div class="mint-comment-pane" data-comment="<%= name %>"<%= i > 0 ? ' hidden' : '' %>>
+    <div class="mint-comment-mount" id="<%= mounts[name] || ('comment-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-')) %>"></div>
+  </div>
+  <% }); %>
+
+  <% if (c.custom_html) { %><div class="mint-comment-custom"><%- c.custom_html %></div><% } %>
+
+  <script type="application/json" id="mint-comments-config"><%- safeJson(cfg) %></script>
 </section>
 <% } %>

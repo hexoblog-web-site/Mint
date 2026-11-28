@@ -7,13 +7,20 @@
  *     .home-center-left
  *       .home-center-banner         幻灯片舞台（绝对定位叠放，opacity 切换）
  *         .home-center-banner-item  每张：封面层 + 蒙版层 + 主题色
- *       .home-center-title          左下角标题 + ★标签 + 指示点 + 右下角左右箭头
+ *       .home-center-title          左下角标题 + 简介 + ★标签 + 指示点 + 左右箭头
  *
- * 内容来源：默认取最新 count 篇；theme.home_banner.posts 可手动指定顺序。
- * 配色：底色取文章 main_color，底部 120px 的渐变蒙版同色，把白色标题托起来。
+ * 内容来源优先级：
+ *   1) theme.home_banner.slides —— yml 里显式给 title / cover / excerpt / link，
+ *      留空的字段可用 post 或 link 反查文章自动补全
+ *   2) theme.home_banner.posts  —— 指定文章顺序
+ *   3) 以上都空 —— 置顶 + 最新 count 篇
+ *
+ * 封面：图片路径走 <img>（onerror 换 cover.error_img）；CSS 渐变值走背景；
+ *       都没有时用 hb-art 生成封面。主题色取 main_color，底部蒙版同色托住白字。
  * ============================================================ */
 var hb = theme.home_banner || {};
 var slides = [];
+var hex6 = function (v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; };
 
 var isFirstPage = (typeof is_home === 'function' && is_home()) && Number(page.current || 1) === 1;
 if (hb.enable !== false && isFirstPage) {
@@ -21,66 +28,132 @@ if (hb.enable !== false && isFirstPage) {
   var limit = Math.max(1, Number(hb.count) || 5);
 
   var matchPost = function (key) {
-    var k = String(key);
+    var k = String(key || '').replace(/^\//, '').replace(/\.html$/, '');
+    if (!k) return null;
     for (var i = 0; i < pool.length; i++) {
       var p = pool[i];
       if (p.path === k || p.abbrlink === k || p.title === k) return p;
-      if (p.path && p.path.replace(/\.html$/, '') === k.replace(/\.html$/, '')) return p;
+      if (p.path && p.path.replace(/^\//, '').replace(/\.html$/, '') === k) return p;
     }
     return null;
   };
 
-  if (Array.isArray(hb.posts) && hb.posts.length) {
+  // 把一张「源」规整成模板需要的五个字段
+  var normalize = function (title, cover, excerpt, link, color) {
+    return {
+      title: String(title || '无标题'),
+      cover: String(cover || ''),
+      excerpt: String(excerpt || ''),
+      link: String(link || '#'),
+      color: hex6(color) || '#425aef'
+    };
+  };
+  // 模式 1：yml 显式幻灯片
+  if (Array.isArray(hb.slides) && hb.slides.length) {
+    hb.slides.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var linked = String(s.link || s.post || '');
+      var post = (s.post ? matchPost(s.post) : null) || matchPost(linked);
+      var title = s.title || (post && post.title) || '无标题';
+      var cover = s.cover || (post && post.cover) || '';
+      var excerpt = s.excerpt || (post && mint_excerpt(post, 60)) || '';
+      var link = s.link || (post && url_for(post.link || post.path)) || '#';
+      var color = s.color || (post && post.main_color);
+      slides.push(normalize(title, cover, excerpt, link, color));
+    });
+  } else if (Array.isArray(hb.posts) && hb.posts.length) {
+    // 模式 2：按 yml 指定的文章顺序
     hb.posts.forEach(function (key) {
       var hit = matchPost(key);
-      if (hit && slides.indexOf(hit) < 0) slides.push(hit);
+      if (hit && !slides.some(function (s) { return s.link === url_for(hit.link || hit.path); })) {
+        slides.push(normalize(
+          hit.title,
+          hit.cover,
+          mint_excerpt(hit, 60),
+          url_for(hit.link || hit.path),
+          hit.main_color
+        ));
+      }
     });
   } else {
-    // 没有手动指定：置顶的排前面，其余按时间倒序补齐
-    pool.forEach(function (p) { if (p.top && slides.length < limit) slides.push(p); });
-    pool.forEach(function (p) { if (slides.length < limit && slides.indexOf(p) < 0) slides.push(p); });
+    // 模式 3：置顶优先 + 最新补齐
+    var picked = [];
+    pool.forEach(function (p) { if (p.top && picked.length < limit) picked.push(p); });
+    pool.forEach(function (p) { if (picked.length < limit && picked.indexOf(p) < 0) picked.push(p); });
+    picked.forEach(function (p) {
+      slides.push(normalize(
+        p.title,
+        p.cover,
+        mint_excerpt(p, 60),
+        url_for(p.link || p.path),
+        p.main_color
+      ));
+    });
   }
-  slides = slides.slice(0, limit);
+  slides = slides.slice(0, Math.max(slides.length, 1));
 }
 
-var hex6 = function (v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; };
+// 图片路径 / 远程图 → <img>；其它（linear-gradient、颜色值）→ 走 CSS 背景
+var isImageCover = function (v) {
+  var s = String(v || '').trim();
+  return /^https?:\/\//i.test(s) || /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i.test(s);
+};
+var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-error.jpg');
 %>
 <% if (slides.length) { %>
+<%# 页面级顶部色带：铺在导航条与正文背后，切换幻灯片时 JS 把当前主题色写进来。
+    这是 zhheo「--current-banner-theme 写 html 根」的同款效果 —— 颜色改变的是
+    导航下方那一整片页面背景，而不是藏在幻灯片卡片背后的光晕。 %>
+<div class="home-top-tint" id="home_top_tint" aria-hidden="true"
+     style="background-color:<%= slides[0].color %>30"></div>
 <div class="home-center" id="home-center" data-interval="<%= Number(hb.interval) || 0 %>">
   <div class="home-center-content">
     <div class="home-center-left">
       <div class="home-center-banner">
-        <% slides.forEach(function (post, i) { %>
+        <% slides.forEach(function (s, i) { %>
         <%
-          var href = url_for(post.link || post.path);
-          var title = post.title || '无标题';
-          var color = hex6(post.main_color) || '#425aef';
-          var colors = mint_cover_colors(mint_cover_title(post) || title);
+          var color = s.color;
+          var cover = s.cover;
+          var colors = mint_cover_colors(s.title);
         %>
-        <div class="home-center-banner-item<%= i === 0 ? ' active' : '' %> has-banner-cover"
+        <div class="home-center-banner-item<%= i === 0 ? ' active' : '' %>"
              data-index="<%= i %>"
-             data-link="<%= href %>"
-             data-title="<%= title %>"
+             data-color="<%= color %>"
+             data-link="<%= s.link %>"
+             data-title="<%= s.title %>"
+             data-excerpt="<%= s.excerpt %>"
              style="--home-center-theme:<%= color %>;--home-center-theme-op:<%= color %>23;--home-center-theme-half:<%= color %>80;--home-center-theme-op-deep:<%= color %>dd;background-color:<%= color %>">
           <div class="home-center-cover">
-            <div class="home-center-cover-img hb-art" style="--gen-a:<%= colors[0] %>;--gen-b:<%= colors[1] %>" role="img" aria-label="<%= title %>">
+            <% if (isImageCover(cover)) { %>
+            <div class="home-center-cover-img is-image" role="img" aria-label="<%= s.title %>">
+              <img src="<%= url_for(cover) %>" alt="<%= s.title %> 封面图" loading="<%= i === 0 ? 'eager' : 'lazy' %>" decoding="async"
+                   onerror="this.onerror=null;this.src='<%= errImg %>'">
+            </div>
+            <% } else if (cover) { %>
+            <div class="home-center-cover-img is-css" style="background:<%= cover %>" role="img" aria-label="<%= s.title %>"></div>
+            <% } else { %>
+            <div class="home-center-cover-img hb-art" style="--gen-a:<%= colors[0] %>;--gen-b:<%= colors[1] %>" role="img" aria-label="<%= s.title %>">
               <span class="hb-art-deco hb-art-deco--a" aria-hidden="true"></span>
               <span class="hb-art-deco hb-art-deco--b" aria-hidden="true"></span>
             </div>
+            <% } %>
           </div>
           <div class="home-center-mask" aria-hidden="true"></div>
         </div>
         <% }); %>
       </div>
       <div class="home-center-title">
-        <a href="<%= url_for(slides[0].link || slides[0].path) %>" title="<%= slides[0].title %>"><%= slides[0].title %></a>
+        <a href="<%= slides[0].link %>" title="<%= slides[0].title %>"><%= slides[0].title %></a>
+        <% if (slides.some(function (s) { return s.excerpt; })) { %>
+        <p class="home-center-excerpt"><%= slides[0].excerpt %></p>
+        <% } %>
         <div class="home-center-title-bottom">
           <div class="home-center-title-left">
             <div class="home-center-title-tag">
               <span class="mico" data-ico="star" aria-hidden="true"></span><%= hb.label || '全站推荐' %>
             </div>
             <div class="home-center-indicators">
-              <% slides.forEach(function (post, i) { %>
+              <% slides.forEach(function (s, i) { %>
               <span class="home-center-indicator<%= i === 0 ? ' active' : '' %>" data-index="<%= i %>" role="button" tabindex="0" aria-label="第 <%= i + 1 %> 张"></span>
               <% }); %>
             </div>

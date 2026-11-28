@@ -7,10 +7,10 @@
  * 表格结构一律不动（把 pre 包 div 会拆散单元格布局）。
  *
  * 两种折叠互不干扰：
- *   is-closed    点标题栏箭头 —— 整块收起，只留标题栏（手动、记住状态在 DOM 上）
+ *   is-closed    点工具条右侧箭头 —— 整块收起，只留工具条（手动、状态记在 DOM 上）
  *   has-expand   行数超过 10 行 —— 默认只露前 10 行（空行也计入），
- *                底部盖一层渐变遮罩 + 「展开全部 N 行」按钮；
- *                点开后按钮变「收起代码」，可反复切换
+ *                底部盖一条渐隐栏 + 一颗呼吸箭头（结构照 anzhiyu）；
+ *                点开后箭头翻 180°，可反复切换
  *
  * 复制：只取 .code pre 的文本，绝不带进行号。
  * ============================================================ */
@@ -31,7 +31,12 @@
 
   function langOf(fig) {
     var m = (fig.className || '').match(/highlight\s+([A-Za-z0-9+#-]+)/);
-    var raw = m ? m[1].toLowerCase() : 'code';
+    var raw = m ? m[1].toLowerCase() : '';
+    /* plaintext 不是语言，是 Hexo 对「没写语言的围栏」的默认填充。
+       站点里这类块多是目录树、ASCII 示意图、GeoGebra 中文指令，
+       显示成 TEXT 只会误导，直接不渲染语言名。 */
+    if (!raw || raw === 'plaintext' || raw === 'plain' || raw === 'text' ||
+        raw === 'txt' || raw === 'nohighlight') return '';
     return LANG[raw] || raw.toUpperCase();
   }
 
@@ -57,9 +62,13 @@
     toggle.setAttribute('aria-label', '折叠代码');
     toggle.innerHTML = '<i class="ri-arrow-down-s-line"></i>';
 
-    var lang = document.createElement('span');
-    lang.className = 'code-lang';
-    lang.textContent = langOf(fig);
+    var name = langOf(fig);
+    var lang = null;
+    if (name) {
+      lang = document.createElement('span');
+      lang.className = 'code-lang';
+      lang.textContent = name;
+    }
 
     var copy = document.createElement('button');
     copy.type = 'button';
@@ -68,7 +77,7 @@
     copy.innerHTML = '<i class="ri-file-copy-line"></i>';
 
     bar.appendChild(toggle);
-    bar.appendChild(lang);
+    if (lang) bar.appendChild(lang);
     bar.appendChild(copy);
     fig.insertBefore(bar, fig.firstChild);
 
@@ -83,7 +92,14 @@
 
     copy.addEventListener('click', function () {
       var pre = fig.querySelector('.code pre') || fig.querySelector('pre');
-      var text = pre ? pre.textContent.replace(/\n$/, '') : '';
+      /* Hexo highlight 用 <br> 分行，pre.textContent 里没有 \n —— 直接复制会
+       * 把整段粘成一行。按 .line 逐行取再 join('\n') 才还原换行与缩进。
+       * 折叠态下 table 是 display:none，此时 innerText 会是空串，所以不用 innerText。 */
+      var lineEls = fig.querySelectorAll('.code .line');
+      var text = lineEls.length
+        ? Array.prototype.map.call(lineEls, function (el) { return el.textContent; }).join('\n')
+        : (pre ? pre.textContent.replace(/\n$/, '') : '');
+      text = text.replace(/\n+$/, '');
       if (!text) return;
       var ok = function () {
         copy.classList.add('is-done');
@@ -140,15 +156,14 @@
     btn.className = 'code-expand-btn';
     btn.setAttribute('aria-expanded', 'false');
 
+    /* 安知鱼的结构：展开条里只有一颗箭头，不带文案 —— 文案塞进 aria-label / title，
+     * 视觉上靠 CSS 的呼吸动画提示可点。收起态与展开态是同一颗箭头转 180°，
+     * 所以这里只需要换 aria 文案，不用管 DOM 结构。 */
     function paint(open) {
-      if (open) {
-        btn.innerHTML = '<span class="code-expand-inner"><i class="ri-arrow-up-double-line"></i>收起代码</span>';
-        btn.setAttribute('aria-label', '收起代码');
-      } else {
-        btn.innerHTML = '<span class="code-expand-inner"><i class="ri-arrow-down-double-line"></i>展开全部' +
-          (lines ? ' ' + lines + ' 行' : '') + '</span>';
-        btn.setAttribute('aria-label', '展开全部代码');
-      }
+      var label = open ? '收起代码' : '展开全部 ' + lines + ' 行';
+      btn.innerHTML = '<i class="ri-arrow-down-s-line"></i>';
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
     }
     paint(false);
 

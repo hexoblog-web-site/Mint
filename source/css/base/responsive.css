@@ -1,38 +1,62 @@
-/* 中屏收一点侧栏，避免列表被挤得过窄；1400 以上仍是 393 原尺寸 */
-@media (max-width: 1240px) {
-  :root {
-    --sidebar-w: 300px;
-  }
+/* ============================================================
+ * 断点体系（2026-11-24 收敛）
+ *   桌面 ≥1201 ｜ 平板 768–1200 ｜ 手机 ≤767
+ *   480 / 380 只作手机内部细档（小屏字号），不构成第四套布局。
+ * 之前 689 / 767 / 768 / 999 / 1023 / 1024 / 1199 / 1240 混用，
+ * 767 与 768 相差 1px，769 会同时落在平板块与手机块的缝里。
+ * ============================================================ */
 
-  /* 侧栏 300 时岁月日历的 6 列只有 41px 宽，14px 的「十一月」会折成两行、
-     撑破 45px 的格子；降到 12px 正好放得下（仍在可读范围内） */
-  .card-archive-calendar-month-item { font-size: 12px; }
-}
-
-@media (max-width: 999px) {
+/* ---------- 中屏收紧（原 ≤1240 与 ≤999 两块合并） ---------- */
+@media (max-width: 1200px) {
   :root {
     --header-h: 70px;
     --gap-section: 40px;
   }
 
-
-  .mint-container[data-sidebar] { grid-template-columns: minmax(0, 1fr); }
-  .mint-sidebar { display: none; }
-  .mint-post, .mint-page { padding: 34px 30px; }
+  /* 侧栏整段隐藏后 TOC 无处安放，平板 / 手机都不再显示 */
   .mint-toc { display: none; }
+
+  /* 岁月日历 6 列在窄格里放不下 14px 的「十一月」，降到 12px */
+  .card-archive-calendar-month-item { font-size: 12px; }
 }
 
-@media (max-width: 689px) {
+/* ---------- 窄桌面 1201–1400：侧栏收到 300 ----------
+ * 侧栏 393 在 1201 宽时会把正文压到 663px，比平板的 728 还窄 —— 一跨过
+ * 1200 反而「越宽越挤」。这一段把侧栏收到 300，正文回到 758 以上，
+ * 1440 起再回 393。日历 6 列在 300 格子里只有 41px，字号降到 12px。 */
+@media (min-width: 1201px) and (max-width: 1400px) {
+  :root { --sidebar-w: 300px; }
+  .card-archive-calendar-month-item { font-size: 12px; }
+}
+
+/* ---------- 平板 768–1200：单列 + 隐藏侧栏 ----------
+ * 旧版把侧栏挪到正文底部排成两列网格，读者滚到一半会突然遇到三张卡片，
+ * 既不是桌面也不是手机。平板以「读」为主：侧栏整段隐藏，正文限宽 776
+ * （见 post.css 的 ≤1200 块，那里后加载才压得住 #post 的 944）。
+ * 自定义页 .mint-page 在这里直接限宽。 */
+@media (min-width: 768px) and (max-width: 1200px) {
+  .mint-container[data-sidebar] { grid-template-columns: minmax(0, 1fr); }
+  .mint-content { order: 1; }
+  .mint-sidebar { display: none; }
+  .mint-page {
+    max-width: 776px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ---------- 手机 ≤767：单列满宽（原 ≤767 与 ≤689 两块合并） ---------- */
+@media (max-width: 767px) {
+  .mint-container[data-sidebar] { grid-template-columns: minmax(0, 1fr); }
+  .mint-sidebar { display: none; }
+
   :root {
     --gap-section: 32px;
     --fs-card-title: 18px;
     --fs-h1: 25px;
   }
 
-  .mint-container { padding: 0 16px; }
-
-
-  .mint-post, .mint-page { padding: 24px 18px; }
+  .mint-page { padding: 24px 18px; }
   .post-header { margin-bottom: 28px; }
   .post-body { font-size: 15px; }
   .post-body h2 { font-size: 21px; }
@@ -41,6 +65,14 @@
 
   .mint-footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 0; }
   .back-to-top { right: 14px; bottom: 14px; }
+}
+
+/* ---------- 小手机 ≤480：容器左右收到 16，把宽度还给正文 ----------
+ * 这条原本混在「≤689」里，导致 690–767 的容器也跟着变 16，
+ * 出现「手机正文比 768 平板还宽」的倒挂。收到 480 之后，
+ * 767→768 的正文宽度是单调递减的。 */
+@media (max-width: 480px) {
+  .mint-container { padding: 0 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -9,7 +9,9 @@
   if (!header || !nav) return;
 
   var percentEl = document.getElementById('percent');
+  var progressBar = document.getElementById('nav-progress-bar');
   var backHome = nav.querySelector('.back-home-button');
+  /* 吸顶阈值：滚动超过这个高度导航条才切到 fixed 态 */
   var FIX_AT = 40;
 
   function scrollTop() {
@@ -30,9 +32,13 @@
       header.classList.toggle('nav-visible', y < lastY - 2);
     }
     lastY = y;
+    var total = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = total > 0 ? Math.min(1, Math.max(0, y / total)) : 0;
     if (percentEl) {
-      var total = document.documentElement.scrollHeight - window.innerHeight;
-      percentEl.textContent = total > 0 ? Math.min(100, Math.round((y / total) * 100)) : 0;
+      percentEl.textContent = Math.round(ratio * 100);
+    }
+    if (progressBar) {
+      progressBar.style.width = (ratio * 100) + '%';
     }
   }
 
@@ -49,38 +55,51 @@
   window.addEventListener('resize', onResize);
   onResize();
 
-  /* apps 宫格：桌面 hover / 触屏点击都由 .active 控制
-   * 离场不是立刻关，而是延迟 220ms 再关：图标和下拉面板之间有一段空白，
-   * 鼠标往下移的过程中会短暂落到「既不在按钮、也不在面板」的位置，
-   * 立即 remove 会让面板在移过去的路上就消失，根本点不到里面的条目。
-   * 延迟期间如果重新进入按钮或面板，定时器会被取消。 */
+  /* apps 宫格：默认露出 M 徽标，hover 只把图标换成四叶花瓣；
+   * 面板只由点击 / Enter / 空格切 .active 展开，避免鼠标扫过就弹菜单。
+   * 离场延迟 220ms 再关：图标和面板之间有一段空白，鼠标往下移时会短暂
+   * 落到「既不在按钮、也不在面板」的位置，立即 remove 会来不及点条目。 */
   if (backHome) {
     var hoverable = window.matchMedia('(hover: hover)').matches;
     var closeTimer = null;
 
+    backHome.setAttribute('aria-haspopup', 'true');
+    backHome.setAttribute('aria-expanded', 'false');
+
     function openBackHome() {
       if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
       backHome.classList.add('active');
+      backHome.setAttribute('aria-expanded', 'true');
     }
     function closeBackHome(delay) {
       if (closeTimer) clearTimeout(closeTimer);
       closeTimer = setTimeout(function () {
         closeTimer = null;
         backHome.classList.remove('active');
+        backHome.setAttribute('aria-expanded', 'false');
       }, delay == null ? 220 : delay);
+    }
+    function toggleBackHome() {
+      if (backHome.classList.contains('active')) closeBackHome(0);
+      else openBackHome();
     }
 
     if (hoverable) {
-      backHome.addEventListener('mouseenter', openBackHome);
-      backHome.addEventListener('mouseleave', function () { closeBackHome(220); });
+      backHome.addEventListener('mouseleave', function () {
+        if (backHome.classList.contains('active')) closeBackHome(220);
+      });
     }
     backHome.addEventListener('click', function (e) {
       if (e.target.closest('.back-menu-list-groups')) return;
       e.preventDefault();
-      if (backHome.classList.contains('active')) {
+      toggleBackHome();
+    });
+    backHome.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        toggleBackHome();
+      } else if (e.key === 'Escape' && backHome.classList.contains('active')) {
         closeBackHome(0);
-      } else {
-        openBackHome();
       }
     });
   }
@@ -88,6 +107,7 @@
   document.addEventListener('click', function (e) {
     if (backHome && backHome.classList.contains('active') && !backHome.contains(e.target)) {
       backHome.classList.remove('active');
+      backHome.setAttribute('aria-expanded', 'false');
     }
     if (nav.classList.contains('nav-open') && !nav.contains(e.target)) {
       nav.classList.remove('nav-open');
@@ -96,14 +116,32 @@
 
   /* 随机文章：首次点击才拉取索引 */
   var postLinks = null;
+  var linksUrl = nav.getAttribute('data-links-url') || '/post-links.json';
+
+  function fetchLinks() {
+    fetch(linksUrl, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (list) {
+        if (Array.isArray(list) && list.length) postLinks = list;
+      })
+      .catch(function () { /* 静默失败，不打断阅读 */ });
+  }
+
+  /* 空闲时预取索引（2.3KB）：否则首次点击要先等 fetch 回来，
+     这两三百毫秒里按钮毫无反应，像点了没生效。失败就等点击时再试。 */
+  if (window.requestIdleCallback) {
+    window.requestIdleCallback(fetchLinks, { timeout: 3000 });
+  } else {
+    setTimeout(fetchLinks, 1500);
+  }
+
   function goRandom() {
     var jump = function (list) {
       if (!list || !list.length) return;
       window.location.href = list[Math.floor(Math.random() * list.length)];
     };
     if (postLinks) return jump(postLinks);
-    var url = (nav.getAttribute('data-links-url') || '/post-links.json');
-    fetch(url, { credentials: 'same-origin' })
+    fetch(linksUrl, { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (list) { postLinks = list; jump(list); })
       .catch(function () { /* 静默失败，不打断阅读 */ });

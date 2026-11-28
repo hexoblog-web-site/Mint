@@ -26,8 +26,28 @@
   overflow: hidden;
 }
 
+/* ---------- 页面级顶部色带：切换幻灯片时改变导航下方整片背景色 ----------
+ * 这就是 zhheo「--current-banner-theme 写 html 根」的同款效果：
+ * 主题色不再藏在幻灯片卡片背后（那样被 overflow:hidden 裁掉、根本看不见），
+ * 而是一条铺满视口、位于导航与正文背后的色带。JS 切换时改它的 background-color，
+ * 色带用 mask 从上往下淡出，只在页面顶部染一层淡淡的当前主题色。 */
+.home-top-tint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 480px;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 100%);
+  transition: background-color .5s ease;
+}
+[data-theme="dark"] .home-top-tint { opacity: .7; }
+
 .home-center-left {
   position: relative;
+  z-index: 1;
   flex: 1 1 0%;
   height: 100%;
   overflow: hidden;
@@ -69,6 +89,17 @@
   width: 100%;
   height: 100%;
 }
+/* yml 里给了真实封面图：<img> 铺满裁切，与生成封面同一位置 */
+.home-center-cover-img.is-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+}
+.home-center-banner-item:hover .home-center-cover-img.is-image img { transform: scale(1.03); }
+.home-center-cover-img.is-css { background-size: cover; background-position: center; }
 
 /* 统一生成封面（本站没有真实配图）：低饱和双色 + 两个柔和光斑 + 一层斜向薄纱，
    底部再叠同色蒙版把白色标题托起来 —— 观感与原站「图 + 主题色渐变」一致 */
@@ -125,19 +156,21 @@
 }
 .home-center-banner-item:hover .hb-art { transform: scale(1.03); }
 
-/* ---------- 底部蒙版：原站用主题色渐变 + 16px 模糊，把标题压成白色可读 ---------- */
+/* ---------- 底部蒙版：只留一层薄薄的深色渐变托住白字 ----------
+ * 之前叠了两层（::after 深蓝 + 这里 44% 高的主题色渐变），把封面下半幅
+ * 压得又暗又浑，这就是「底部糊得厉害」的来源。现在只留这一层 30% 高的
+ * 中性深色渐变：够白字读，又不过度遮盖封面。主题色改由页面顶部色带表达。 */
 .home-center-mask {
   position: absolute;
   left: 0;
   bottom: 0;
   z-index: 2;
   width: 100%;
-  height: 120px;
-  background: linear-gradient(to top, var(--home-center-theme, var(--accent)) 0, transparent 100%);
-  -webkit-backdrop-filter: blur(16px) saturate(1.2);
-          backdrop-filter: blur(16px) saturate(1.2);
-  -webkit-mask-image: linear-gradient(to top, #000 0, transparent 100%);
-          mask-image: linear-gradient(to top, #000 0, transparent 100%);
+  height: 30%;
+  background: linear-gradient(to top,
+    rgba(8, 14, 36, .62) 0%,
+    rgba(8, 14, 36, .28) 48%,
+    transparent 100%);
   pointer-events: none;
 }
 
@@ -164,6 +197,19 @@
   line-height: 1.4;
   pointer-events: auto;
   transition: color .3s;
+}
+
+/* 幻灯片简介：标题与「★ 标签」之间，单行截断，白字半透明 */
+.home-center-excerpt {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, .82);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .28);
+  pointer-events: none;
 }
 
 .home-center-title-bottom {
@@ -246,7 +292,7 @@
 .home-center-banner-arrow:active { transform: scale(.8); }
 
 /* ---------- 响应式 ---------- */
-@media screen and (max-width: 1024px) {
+@media screen and (max-width: 1200px) {
   .home-center-content { height: 260px; }
   .home-center-title > a { font-size: 22px; }
   .home-center-title { left: 24px; bottom: 24px; width: calc(100% - 48px); max-width: calc(100% - 48px); }
@@ -267,5 +313,5 @@
   .home-center-banner-arrow { display: none; }
   .home-center-indicator { width: 6px; height: 6px; }
   .home-center-indicator.active { width: 20px; }
-  .home-center-mask { height: 96px; }
+  .home-center-mask { height: 34%; }
 }

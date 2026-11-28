@@ -1,7 +1,12 @@
-<%# 分类页：与首页共用同一套双列列表卡 + 分页 + 侧栏，只是不渲染幻灯片 %>
-<div id="recent-posts" class="recent-posts">
-  <% page.posts.forEach(function (post, index) { %>
-  <%- include('includes/widget/post_card', { post: post, index: index }) %>
+<%# 面包屑与标题已上移成导航下方的通栏（layout/includes/widget/page_head.ejs） %>
+<%# 分类页：栏目头图（复刻 itlaoli 的 .catetop-list）+ 首页那套方块列表卡。 %>
+<%# 头图组件与标签页共用 term_banner.ejs，按 page.category / page.tag 自行取数。 %>
+<%# 卡片两处共用同一个 #home-card-list 容器 id —— home-card.css 的全部规则都挂在 %>
+<%# 这个 id 下，换 id 就得复制一份样式，所以这里刻意保持同名（同页只有一个列表）。 %>
+<%- include('includes/widget/term_banner') %>
+<div id="home-card-list" class="home-card-list">
+  <% page.posts.forEach(function (post) { %>
+  <%- include('includes/widget/home_card', { post: post }) %>
   <% }); %>
 </div>
 <%- include('includes/widget/pagination') %>

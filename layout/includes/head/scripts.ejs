@@ -12,17 +12,56 @@
 <script src="<%= assetJs('/js/core/main.js') %>" defer></script>
 <script src="<%= assetJs('/js/core/sidebar.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/banner.js') %>" defer></script>
+<% if (typeof is_home === 'function' && is_home()) { %>
+<script src="<%= assetJs('/js/modules/home-card.js') %>" defer></script>
+<% } %>
 <script src="<%= assetJs('/js/modules/list.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/cards.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/randompost.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/footer.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/essay.js') %>" defer></script>
+<% if (page.layout === 'memos') { %>
+<script src="<%= assetJs('/js/modules/memos.js') %>" defer></script>
+<% } %>
+<% if (page.layout === 'message') { %>
+<script src="<%= assetJs('/js/modules/message.js') %>" defer></script>
+<% } %>
 <script src="<%= assetJs('/js/modules/search.js') %>" defer></script>
 <script src="<%= assetJs('/js/core/nav.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/code.js') %>" defer></script>
+<% if (page.layout === 'about') { %>
+<script src="<%= assetJs('/js/modules/about_skills.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/about_stats.js') %>" defer></script>
+<% } %>
 <% if ((typeof is_post === 'function' && is_post()) || page.layout === 'post') { %>
-<script src="<%= assetJs('/js/modules/post.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/dialog.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/poster.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/randomjump.js') %>" defer></script>
+<% } %>
+<%
+  var cmtRaw = (theme.comments && theme.comments.use) || [];
+  var cmtOn = Array.isArray(cmtRaw) ? cmtRaw.length > 0 : String(cmtRaw).trim().length > 0;
+%>
+<% if (cmtOn) { %>
+<script src="<%= assetJs('/js/modules/comments.js') %>" defer></script>
+<% } %>
+<%
+  // 互动统计：beacon 的 e.js —— 上报 pv、批量取点赞数，页面上没有相关元素就什么都不做
+  var engageCfg = theme.engage || {};
+  var engageServer = engageCfg.server ? String(engageCfg.server).replace(/\/+$/, '') : '';
+%>
+<% if (engageCfg.enable !== false && engageServer) { %>
+<script src="<%= engageServer %>/e.js" data-server="<%= engageServer %>" defer></script>
+<% } %>
+<%
+  // 首页方块卡的评论数：DOM 里带 data-twikoo-count，走轻量计数脚本（与归档页同口径）
+  var hcCmtUse = (theme.comments && theme.comments.use) || [];
+  var hcUseTwikoo = Array.isArray(hcCmtUse)
+    ? hcCmtUse.some(function (n) { return /^twikoo$/i.test(String(n)); })
+    : /twikoo/i.test(String(hcCmtUse));
+%>
+<% if (((typeof is_home === 'function' && is_home()) || (typeof is_post === 'function' && is_post())) && hcUseTwikoo) { %>
+<script id="mint-twikoo-count" type="application/json"><%- JSON.stringify({ envId: (theme.twikoo && theme.twikoo.envId) || '' }) %></script>
+<script src="<%= assetJs('/js/modules/twikoo_count.js') %>" defer></script>
 <% } %>
 <% if (theme.inject && theme.inject.bottom) { %><%- theme.inject.bottom %><% } %>

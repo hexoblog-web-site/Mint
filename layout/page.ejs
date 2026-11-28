@@ -6,16 +6,131 @@
   var pageLayout = String(page.layout || '').trim();
   var isFlink = ['link', 'links', 'flink'].indexOf(pageType) > -1 ||
     ['link', 'links', 'flink'].indexOf(pageLayout) > -1;
+  var isFriends = pageType === 'friends' || pageLayout === 'friends';
   // BF flink.pug 的顺序是「先友链卡、后正文」；想反过来把 links.content_first 设 true
   var flinkCfg = theme.links || {};
   var flinkContentFirst = flinkCfg.content_first === true;
+  var flCfg = theme.friends_link || {};
+  var flOn = flCfg.enable === true;
+  /* 朋友圈页头全部走 friends_link.banner；留空的字段回退到原版 top_* 字段 */
+  var flBanner = flCfg.banner || {};
+  var flBannerOn = flBanner.enable !== false;
+  var flHeroBg = flBanner.background || flCfg.top_background || '';
+  var flHeroTips = flBanner.tips || flCfg.top_tips || '';
+  var flHeroKicker = flBanner.kicker || '';
+  var flHeroTitle = flBanner.title || page.title;
+  var flHeroH = Number(flBanner.height) > 0 ? Number(flBanner.height) : 304;
+  var flHeroShade = (function (v) {
+    var n = Number(v); return isFinite(n) && n >= 0 && n <= 1 ? n : .42;
+  })(flBanner.shade);
+  var flHeroBtnText = flBanner.button_text || '';
+  var flHeroBtnUrl = flBanner.button_url || '/friends/';
+%>
+<%
+  /* 友链页顶部 banner，对齐 blog.anheyu.com/link 的 flink_top：
+     第一行「小字 + 大字标语（渐变字）」在左、「随机访问 / 申请友链」两个按钮在右；
+     第二行是两排横向滚动的大圆头像墙。
+     开了 banner 就由它的 h1 接管页面标题，普通大标题不再重复渲染。
+     头像墙数据由 mint-flink.js 拉到友链后填充，拉不到整块隐藏。 */
+  var flinkBanner = (theme.links && theme.links.banner) || {};
+  var flinkBannerOn = isFlink && flinkBanner.enable !== false;
+  var flinkBannerApply = flinkCfg.apply && flinkCfg.apply.enable !== false;
 %>
 <article class="mint-page" id="article-container">
+  <%# 友链 / 朋友圈自带 hero 头图，面包屑会悬空；
+      分类 / 标签总览页的「首页 › 分类」已经并进了自己的标题面板（page-head.css），
+      再渲染一条就会重复，所以这三类都不渲染通用面包屑 %>
+  <% var pageTypeStr = String(page.type || '').trim(); %>
+  <% var isTaxonomyIndex = pageTypeStr === 'categories' || pageTypeStr === 'tags'; %>
+  <% if (!isFlink && !isFriends && !isTaxonomyIndex) { %>
+  <%- include('includes/widget/breadcrumb') %>
+  <% } %>
+  <% if (flinkBannerOn) { %>
+  <div class="flink-hero">
+    <% if (flinkBanner.image) { %>
+    <img class="flink-hero-img" src="<%= url_for(flinkBanner.image) %>" alt="" aria-hidden="true" decoding="async">
+    <% } %>
+    <div class="flink-hero-head">
+      <div class="flink-hero-main">
+        <% if (flinkBanner.kicker) { %><span class="flink-hero-kicker"><%= flinkBanner.kicker %></span><% } %>
+        <h1 class="flink-hero-title"><%= flinkBanner.title || page.title %></h1>
+        <% if (flinkBanner.subtitle) { %><p class="flink-hero-sub"><%= flinkBanner.subtitle %></p><% } %>
+      </div>
+      <% if (flinkBanner.random_text || (flinkBanner.apply_text && flinkBannerApply)) { %>
+      <div class="flink-hero-actions">
+        <% if (flinkBanner.random_text) { %>
+        <button type="button" class="flink-hero-btn flink-hero-btn--ghost" id="flink-shuffle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+          <span><%= flinkBanner.random_text %></span>
+        </button>
+        <% } %>
+        <% if (flinkBanner.apply_text && flinkBannerApply) { %>
+        <a class="flink-hero-btn" href="#mint-flink-apply" id="flink-to-apply">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span><%= flinkBanner.apply_text %></span>
+        </a>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+    <% if (flinkBanner.avatar_wall !== false) { %>
+    <div class="flink-hero-wall" aria-hidden="true">
+      <div class="flink-hero-row" data-flink-wall="left"></div>
+      <div class="flink-hero-row" data-flink-wall="right"></div>
+    </div>
+    <% } %>
+  </div>
+  <% } else if (isFriends && flOn && flBannerOn) { %>
+  <% /* 页头文字布局 1:1 对齐 anzhiyu 的 fcirclePage：
+        左上 kicker + 大字标题；左下 tips（content-bottom margin-top:auto）；右下按钮。
+        height / shade 由 yml 传进 CSS 变量，换图不用改 CSS。 */ %>
+  <div class="fclite-hero" style="--fclite-hero-h:<%= flHeroH %>px;--fclite-shade:<%= flHeroShade %>">
+    <% if (flHeroBg) { %>
+    <img class="fclite-hero-img" src="<%= url_for(flHeroBg) %>" alt="" aria-hidden="true" decoding="async">
+    <% } %>
+    <div class="fclite-hero-content">
+      <div class="fclite-hero-top">
+        <% if (flHeroKicker) { %><span class="fclite-hero-kicker"><%= flHeroKicker %></span><% } %>
+        <h1 class="fclite-hero-title"><%= flHeroTitle %></h1>
+      </div>
+      <% if (flHeroTips || flHeroBtnText) { %>
+      <div class="fclite-hero-bottom">
+        <% if (flHeroTips) { %><p class="fclite-hero-tips"><%= flHeroTips %></p><% } %>
+      </div>
+      <% } %>
+    </div>
+    <% if (flHeroBtnText) { %>
+    <a class="fclite-hero-btn" href="<%= url_for(flHeroBtnUrl) %>">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M14.5 9.5 9.5 14.5"></path><path d="M10 9.5h4.5V14"></path></svg>
+      <span><%= flHeroBtnText %></span>
+    </a>
+    <% } %>
+  </div>
+  <% } else if (pageType !== 'categories' && pageType !== 'tags') { %>
   <header class="post-header">
     <h1 class="post-title"><%= page.title %></h1>
   </header>
+  <% } %>
 
-  <% if (isFlink) { %>
+  <% if (isFriends) { %>
+  <% if (!flOn) { %>
+  <p class="fclite-empty">朋友圈尚未开启：把主题配置 <code>friends_link.enable</code> 设为 <code>true</code>。</p>
+  <% } else { %>
+  <% /* 朋友圈页的「钓鱼」按钮指向友链列表 /links/：这一页自己没有友链列表，
+        再看一遍本页就是死链；传错参数会让「全部友链」原地跳转。 */ %>
+  <%- include('includes/widget/fishing', { allText: '全部友链', allHref: '/links/' }) %>
+  <div class="fclite-section-head">
+    <h2><span aria-hidden="true">🐟</span> 朋友圈</h2>
+    <span class="fclite-section-note" id="mint-moments-count"></span>
+  </div>
+  <div class="fclite-grid" id="mint-moments"></div>
+  <div class="fclite-more-wrap" id="mint-moments-more"></div>
+  <script src="<%= url_for(flCfg.fclite_js_url || 'js/fclite.js') %>" defer></script>
+  <% } %>
+
+  <% } else if (isFlink) { %>
+  <% /* 「钓鱼」在友链页也放一份，跟目标站 link 页一致；数据源与朋友圈页共用 */ %>
+  <% if (flOn) { %><%- include('includes/widget/fishing', { allText: '朋友圈', allHref: '/friends/' }) %><% } %>
   <% if (flinkContentFirst) { %><div class="post-body"><%- page.content %></div><% } %>
   <%
     /* 运行时拉取：配置了 theme.links.api_url 就由浏览器直接 fetch（对接 beacon-monitor 的
@@ -24,30 +139,50 @@
     var flinkRandom = (theme.links && theme.links.random) ? 'true' : 'false';
   %>
   <% if (flinkApi) { %>
-  <div class="flink" id="mint-flink" data-flink-api="<%= flinkApi %>" data-flink-random="<%= flinkRandom %>"></div>
+  <%
+    /* 申请表单：数据落 beacon 的 /api/e/friend-apply（POST），读完即进待审队列。
+       endpoint 留空则由 mint-flink.js 从 api_url 推导，少写一处配置。 */
+    var flinkApply = flinkCfg.apply || {};
+    var flinkApplyOn = flinkApply.enable !== false;
+  %>
+  <div class="flink" id="mint-flink"
+       data-flink-api="<%= flinkApi %>"
+       data-flink-random="<%= flinkRandom %>"
+       data-flink-apply="<%= flinkApply.endpoint || '' %>"
+       data-flink-apply-on="<%= flinkApplyOn ? 'true' : 'false' %>"
+       data-flink-apply-title="<%= flinkApply.title || '申请友链' %>"
+       data-flink-apply-note="<%= flinkApply.note || '' %>"
+       data-flink-apply-foot="<%= flinkApply.footnote || '' %>"
+       data-flink-apply-site-name="<%= (flinkApply.site && flinkApply.site.name) || '' %>"
+       data-flink-apply-site-url="<%= (flinkApply.site && flinkApply.site.url) || '' %>"
+       data-flink-apply-site-desc="<%= (flinkApply.site && flinkApply.site.desc) || '' %>"
+       data-flink-apply-site-avatar="<%= (flinkApply.site && flinkApply.site.avatar) || '' %>"></div>
   <script src="<%= url_for('js/mint-flink.js') %>" defer></script>
   <% } else { %>
   <%- include('includes/widget/flink') %>
   <% } %>
   <% if (!flinkContentFirst) { %><div class="post-body flink-content"><%- page.content %></div><% } %>
+  <% if (flinkApi && flinkApplyOn) { %>
+  <%# 表单放在正文之后：免责声明 / 申请须知先读完，再落笔填表 %>
+  <div class="flink-apply-card" id="mint-flink-apply"></div>
+  <% } %>
+  <% if (flOn) { %><script src="<%= url_for(flCfg.fclite_js_url || 'js/fclite.js') %>" defer></script><% } %>
 
   <% } else if (page.type === 'categories') { %>
-  <div class="taxonomy-list">
-    <% site.categories.forEach(function (c) { %>
-    <a href="<%= url_for(c.path) %>"><%= c.name %><span><%= (c.posts && c.posts.length) || 0 %> 篇</span></a>
-    <% }); %>
-  </div>
+  <%# 分类总览页：结构对齐 blog.zhheo.com/categories/ —— 大字页头 + 统计胶囊 +
+      分类卡（左侧分类竖标，右侧该分类最新 N 篇）。数据、排序、条数全走
+      includes/widget/category_index.ejs，样式 css/layout/category-index.css 仅本页加载。 %>
+  <%- include('includes/widget/category_index') %>
 
   <% } else if (page.type === 'tags') { %>
-  <div class="taxonomy-cloud">
-    <% mint_tags({ limit: 0 }).forEach(function (t) { %>
-    <a href="<%= url_for(t.path) %>"><%= t.name %><span><%= (t.posts && t.posts.length) || 0 %></span></a>
-    <% }); %>
-  </div>
+  <%# 标签总览页：结构对齐 blog.zhheo.com/tags/ —— 大字页头 + 统计胶囊 +
+      标签卡（2 列网格，左侧标签竖标，右侧该标签最新 N 篇）。与分类总览页
+      共用页头/统计骨架（taxonomy-page.css），卡片层各自独立。 %>
+  <%- include('includes/widget/tag_index') %>
 
   <% } else { %>
   <div class="post-body"><%- page.content %></div>
   <% } %>
 
-  <%- include('includes/overlay/comments') %>
+  <%- include('includes/overlay/comments', { showTitle: true }) %>
 </article>

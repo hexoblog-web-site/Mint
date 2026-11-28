@@ -78,8 +78,12 @@ ul, ol { padding-left: 1.4em; }
    「min(顶部留白, 视口高 - 侧栏内容高 - 底部留白)」算出并写进 --sidebar-follow-top，
    纯 CSS 做不到随高度自适应；这样既不会把底部卡片永久藏起来，也没有内部滚动条。
    align-self: start 必须加：否则 grid item 被拉伸成主内容等高，负 top 就会算错。
-   ≤999px 时侧栏隐藏（responsive.css），故只在 ≥1000px 生效。 */
-@media (min-width: 1000px) {
+   ≤1199px 时侧栏排到正文下方并改 2 列平铺（responsive.css），不再是 sticky
+   竖栏，故 sticky 只在 ≥1200px 生效；若下界仍是 1025，1025–1199 这段「侧栏已回
+   右侧、正文只剩 660–760px」会把首页双列卡压到 323–360px，22 字标题被迫折行
+   （实测 1025 一处就有 7/14 篇折行）。门槛提到 1200 后，侧栏回归时正文仍有
+   832px 以上，双列卡 404px 起步，标题回到一行。 */
+@media (min-width: 1201px) {
   .mint-sidebar {
     position: sticky;
     top: var(--sidebar-follow-top, 66px);
@@ -204,15 +208,7 @@ ul, ol { padding-left: 1.4em; }
 .mint-comments { margin-top: 48px; padding-top: 8px; }
 
 /* ---------- 归档 / 分类 / 标签页 ---------- */
-.mint-archive { background: var(--bg-card); box-shadow: var(--shadow-card); border-radius: var(--radius-sm); padding: 36px 40px; }
-.archive-header { display: flex; align-items: baseline; gap: 16px; margin-bottom: 20px; }
-.archive-header h1 { margin: 0; font-size: 26px; }
-.archive-header span { font-size: 13px; color: var(--text-muted); }
-.archive-year { margin: 28px 0 8px; font-size: 18px; font-weight: 500; color: var(--text-heading); }
-.archive-item { display: flex; align-items: baseline; gap: 20px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--text-body); }
-.archive-item:last-child { border-bottom: 0; }
-.archive-date { flex: 0 0 86px; font-family: var(--font-mono); font-size: 12px; color: var(--text-faint); }
-.archive-title { min-width: 0; }
+/* 归档页样式见 css/layout/archive.css（仅归档页加载，列表项对齐 zhheo） */
 
 .taxonomy-list { display: grid; gap: 10px; }
 .taxonomy-list a { display: flex; justify-content: space-between; padding: 12px 16px; background: var(--bg-subtle); border-radius: var(--radius-sm); font-size: 15px; }

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 4 20 18" width="27" height="27" focusable="false">
+  <defs>
+    <linearGradient id="mintBackMGrad" x1="3" y1="4" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A78BFA"/>
+      <stop offset=".48" stop-color="#5B57F2"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="mintBackMShine" x1="3" y1="4" x2="15" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <polygon points="3,21 3,5 9,5 12,12 15,5 21,5 21,21 17,21 17,11 13.6,17 10.4,17 7,11 7,21"
+           fill="url(#mintBackMGrad)"/>
+  <polygon points="3,21 3,5 9,5 12,12 15,5 21,5 21,21 17,21 17,11 13.6,17 10.4,17 7,11 7,21"
+           fill="url(#mintBackMShine)" opacity=".26"/>
+  <polyline points="3,5 9,5 12,12 15,5 21,5" fill="none" stroke="#fff" stroke-opacity=".55"
+            stroke-width=".9" stroke-linejoin="round"/>
+  <polyline points="7,21 7,11 10.4,17 13.6,17 17,11 17,21" fill="none" stroke="#0B1020"
+            stroke-opacity=".16" stroke-width=".8" stroke-linejoin="round"/>
+</svg>

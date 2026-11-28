@@ -1,10 +1,10 @@
 /* ============================================================
  * randompost.js — 侧栏「随机推荐」
  *
- * 静态站没有服务端随机：sidebar.ejs 只把文章池（默认最近 40 篇）
+ * 静态站没有服务端随机：sidebar.ejs 把文章池（默认最近 40 篇，含封面）
  * 序列化进 <script type="application/json" class="random-post-pool">，
- * 这里在每次加载（含刷新）时洗牌抽 N 条，渲染成与「今日热门」
- * 完全相同的条目结构（.hot-post-link > .post-rank + .post-title-container）。
+ * 这里在每次加载（含刷新）时洗牌抽 N 条，渲染成与「最近发布」
+ * 完全相同的缩略图条目结构（.aside-list-item > .thumbnail + .content）。
  *
  * 点右上角「换一批」可以就地再抽一次，会排除与当前这批完全相同的组合。
  * 文本一律走 textContent，不拼 innerHTML —— 标题里带 < > & 也不会破版。
@@ -35,34 +35,72 @@
     return true;
   }
 
+  /* 与「最近发布」一致的缩略图DOM：img / css 渐变 / 生成字三种封面 */
+  function makeThumb(it) {
+    var a = document.createElement('a');
+    a.className = 'thumbnail';
+    a.href = it.u;
+    a.title = it.t;
+    a.tabIndex = -1;
+    a.setAttribute('aria-hidden', 'true');
+
+    var cv = it.cv || {};
+    if (cv.type === 'img' && cv.value) {
+      var img = document.createElement('img');
+      img.src = cv.value;
+      img.alt = '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      if (cv.err) {
+        img.onerror = function () { this.onerror = null; this.src = cv.err; };
+      } else {
+        img.onerror = function () { this.onerror = null; this.style.display = 'none'; };
+      }
+      a.appendChild(img);
+    } else if (cv.type === 'css' && cv.value) {
+      var css = document.createElement('span');
+      css.className = 'thumbnail-css';
+      css.style.background = cv.value;
+      css.setAttribute('aria-hidden', 'true');
+      a.appendChild(css);
+    } else {
+      var gen = document.createElement('span');
+      gen.className = 'thumbnail-generated';
+      gen.style.setProperty('--gen-a', cv.a || '#888');
+      gen.style.setProperty('--gen-b', cv.b || '#555');
+      gen.textContent = cv.m || (it.t || '').trim().charAt(0);
+      a.appendChild(gen);
+    }
+    return a;
+  }
+
   function render(box, items) {
     var frag = document.createDocumentFragment();
 
-    items.forEach(function (it, i) {
-      var a = document.createElement('a');
-      a.className = 'hot-post-link';
-      a.href = it.u;
-      a.title = it.t;
-
-      var rank = document.createElement('span');
-      rank.className = 'post-rank';
-      rank.setAttribute('data-rank', String(i + 1));
-      rank.textContent = String(i + 1);
+    items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'aside-list-item';
 
       var cont = document.createElement('div');
-      cont.className = 'post-title-container';
+      cont.className = 'content';
 
-      /* 对齐 Butterfly 的 a.title(href title=title)：标题元素自带 title，
-         单行截断后 hover 由浏览器原生提示完整标题 */
-      var title = document.createElement('span');
-      title.className = 'post-title';
+      /* 标题走 tone-N 交替色，与「最近发布」同一套色板 */
+      var title = document.createElement('a');
+      title.className = 'title tone-' + (it.tone || 1);
+      title.href = it.u;
       title.title = it.t;
       title.textContent = it.t;
-
       cont.appendChild(title);
-      a.appendChild(rank);
-      a.appendChild(cont);
-      frag.appendChild(a);
+
+      var time = document.createElement('time');
+      time.dateTime = it.d || '';
+      time.title = '发表于 ' + (it.d || '');
+      time.textContent = it.d || '';
+      cont.appendChild(time);
+
+      row.appendChild(makeThumb(it));
+      row.appendChild(cont);
+      frag.appendChild(row);
     });
 
     box.textContent = '';

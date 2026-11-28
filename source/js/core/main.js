@@ -120,5 +120,23 @@
     });
   }
 
+  /* 跨 1200 断点换挡柔化
+   * 侧栏在这一档显隐，主列宽度只能从 944 硬切到 838（−106px）——
+   * 这是结构切换，clamp 连续化救不了。退而求其次：只在「真正跨过断点」
+   * 的瞬间给主列和侧栏各一个 340ms 的位移淡入，把瞬移读成「让位」。
+   * 用 matchMedia 而不是 resize：刷新、滚动、普通拖拽都不会误触发。 */
+  if (window.matchMedia) {
+    var bpWatch = window.matchMedia('(min-width: 1201px)');
+    var flipTimer = 0;
+    var onBreakpointFlip = function () {
+      if (!doc.querySelector('#content-inner.post-layout')) return;
+      root.classList.add('bp-flip');
+      clearTimeout(flipTimer);
+      flipTimer = setTimeout(function () { root.classList.remove('bp-flip'); }, 380);
+    };
+    if (bpWatch.addEventListener) bpWatch.addEventListener('change', onBreakpointFlip);
+    else if (bpWatch.addListener) bpWatch.addListener(onBreakpointFlip);
+  }
+
   /* 搜索面板已独立成 search.js（全屏 #heosearch），这里不再处理 */
 })();

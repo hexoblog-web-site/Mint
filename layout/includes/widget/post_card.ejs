@@ -40,6 +40,9 @@ var isNewest = index === 0 && Number(page.current || 1) === 1;
       <a class="article-title" href="<%= href %>" title="<%= title %>"><%= title %></a>
     </div>
     <div class="article-meta-wrap">
+      <% if (theme.comments && theme.comments.card_post_count === true) { %>
+      <span class="mint-card-comment-count"><i class="ri-chat-3-line"></i><span data-comment-count-path="<%= href %>">0</span></span>
+      <% } %>
       <span class="article-meta">
         <% tagList.forEach(function (t) { %>
         <a class="article-meta__tags" href="<%= url_for(t.path) %>"><%= t.name %></a>

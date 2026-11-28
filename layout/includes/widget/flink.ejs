@@ -18,7 +18,7 @@ var flinkErrImg = flinkCfg.error_img ? url_for(flinkCfg.error_img) : url_for('/i
 var flinkApply = flinkCfg.apply_text || '';
 %>
 <% if (!flinkGroups.length) { %>
-<p class="flink-empty">还没有添加友链。数据放在 <code>source/_data/link.yml</code>，或在本页 front-matter 里用 <code>flink_url</code> 指向一个 JSON。</p>
+<p class="flink-empty">还没有友链数据。常规做法是在主题 <code>_config.yml</code> 的 <code>links.api_url</code> 指向一个 JSON 接口（页面打开时由浏览器拉取，站长增删友链不用重新构建）；也可以用 <code>source/_data/link.yml</code> 或本页 front-matter 的 <code>flink_url</code> 做构建期数据源。</p>
 <% } else { %>
 <div class="flink">
   <% flinkGroups.forEach(function (group) { %>

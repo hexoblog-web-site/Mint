@@ -1,8 +1,49 @@
 <%
   var isPostPage = (typeof is_post === 'function' && is_post()) || page.layout === 'post';
-  // 首页与分类页都带「即刻」横条；带横条的页面同时用 home-first-page 收掉容器顶部留白
-  var showEssayBar = !isPostPage &&
-    ((typeof is_home === 'function' && is_home()) || typeof page.category !== 'undefined');
+  // 即刻横条只在首页出现（404 页也带上，给走失的访客一条「随便看看」的路）。
+  // 分类详情页（page.category）原来也带：但它是「目录型」页面，横条夹在通栏和
+  // 分类目录之间，把「这个分类下有哪些文章」这条阅读动线打断了，已移除。
+  var showEssayBar = !isPostPage && (
+    (typeof is_home === 'function' && is_home()) ||
+    String((page && page.layout) || '') === '404'
+  );
+
+  /* ---------- 侧栏三级判定 ----------
+   * 1) 全局：_config.yml 的 layout.sidebar（left | right | none）
+   * 2) 页面：front-matter 的 aside（true / false，Butterfly 惯例）
+   * 3) 页面：front-matter 的 layout === 'page-full'（等价 aside: false）
+   * front-matter 优先级最高：分类总览这类要「内容独占整行」的页面写 aside: false 即可，
+   * 不必为了一个页面把全站侧栏关掉。aside 缺省时完全回落到全局配置。
+   * 注意 YAML 里 true/false 会解析成布尔；写成字符串 "false" 也一并认。 */
+  var cfgSidebar = String((theme.layout && theme.layout.sidebar) || 'right').toLowerCase();
+  if (['left', 'right', 'none'].indexOf(cfgSidebar) < 0) cfgSidebar = 'right';
+  var pageAside = page.aside;
+  var sidebarMode = cfgSidebar;
+  var asideOff = pageAside === false || pageAside === 'false' || page.layout === 'page-full';
+  var asideOn = pageAside === true || pageAside === 'true';
+  if (asideOff) sidebarMode = 'none';
+  else if (asideOn) sidebarMode = (cfgSidebar === 'none') ? 'right' : cfgSidebar;
+
+  /* ---------- 页面通栏 ----------
+   * 归档 / 分类总览 / 标签总览 / 分类详情 / 标签详情：页头都是
+   * 「🏠 首页 › 层级…  + 右侧信息」的一条横条，整条上移到站点导航下方、
+   * 撑满视口成为通栏，正文从下面开始。
+   * 文章页有 480 头图，面包屑留在内容区，不做通栏。
+   * 友链 / 朋友圈、文章推荐页的 hero 在白卡内，通栏独立于导航下方一行，不冲突。
+   * !page.category / !page.tag：Hexo 的分类/标签详情页不会带 type，
+   * 这里再挡一道，避免将来给详情页写 type 时误判成总览页。 */
+  var headPageType = String((page && page.type) || '').trim();
+  var isTaxIndexPage = (headPageType === 'categories' || headPageType === 'tags') &&
+    !page.category && !page.tag;
+  var isFlinkType = ['link', 'links', 'flink'].indexOf(headPageType) > -1;
+  var isFriendsType = headPageType === 'friends';
+  var isErrorPage = String((page && page.layout) || '') === '404';
+  // 微语页：页头同样走通栏（首页 › 微语 + 共 N 条），正文是单列说说卡
+  var isMemosPage = String((page && page.layout) || '') === 'memos';
+  var showPageHead = isTaxIndexPage ||
+    (typeof is_archive === 'function' && is_archive()) ||
+    !!page.category || !!page.tag ||
+    headPageType === 'recommend' || isFlinkType || isFriendsType || isMemosPage;
 %>
 <!DOCTYPE html>
 <html lang="<%= config.language || 'zh-CN' %>">
@@ -10,9 +51,10 @@
 <%- include('includes/head/head') %>
 </head>
 <body>
-<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %>">
+<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %><%= showPageHead ? ' has-page-head' : '' %><%= isTaxIndexPage ? ' has-tax-index' : '' %><%= isErrorPage ? ' is-error-page' : '' %>">
 <a class="skip-link" href="#main">跳至内容</a>
 <%- include('includes/structure/header') %>
+<% if (showPageHead) { %><%- include('includes/widget/page_head') %><% } %>
 <% if (showEssayBar) { %><%- include('includes/widget/essay_bar') %><% } %>
 <div id="main-container">
   <main id="main" class="site-main" tabindex="-1">
@@ -20,9 +62,9 @@
       <%# 文章页：1:1 复刻 zhheo 内容页，自带头图 + 1032/298 双栏骨架 %>
       <%- body %>
     <% } else { %>
-      <div class="mint-container" data-sidebar="<%= (theme.layout && theme.layout.sidebar) || 'right' %>">
+      <div class="mint-container" data-sidebar="<%= sidebarMode %>">
         <section class="mint-content"><%- body %></section>
-        <% if (!theme.layout || theme.layout.sidebar !== 'none') { %>
+        <% if (sidebarMode !== 'none') { %>
         <%- include('includes/widget/sidebar') %>
         <% } %>
       </div>
@@ -31,7 +73,7 @@
   <%- include('includes/structure/footer') %>
 </div>
 </div>
-<%- include('includes/overlay/console') %>
+<%- include('includes/overlay/console', { sidebarMode: sidebarMode }) %>
 <%- include('includes/overlay/search_modal') %>
 <%- include('includes/head/scripts') %>
 </body>

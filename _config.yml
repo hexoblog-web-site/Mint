@@ -1,12 +1,7 @@
-# ============================================================
-# Mint / 绿芥末  ·  Hexo theme
-# 站点需安装 hexo-renderer-ejs（Hexo 7 默认不自带）
-# 视觉基线：单一色相（H 205-221deg）+ 高调明度 + 3% 点睛蓝
-# 所有色值集中在 source/css/tokens.css，改配色只动那一个文件
-# 零构建链：EJS + 原生 CSS + 原生 JS，不依赖任何第三方 Hexo 插件
-# ============================================================
+# Mint / 绿芥末 · Hexo theme
+# 需 hexo-renderer-ejs；配色统一在 source/css/tokens.css
 
-# ---------- 站点头部 ----------
+# 站点头部
 site:
   logo_text:                       # 留空则使用站点 config.title
   subtitle:                        # 留空则使用站点 config.subtitle
@@ -14,9 +9,6 @@ site:
   favicon: /images/favicon.svg
 
 navbar:
-  # 导航条已 1:1 换成 blog.zhheo.com 的那套（#nav / #nav-left / #nav-middle / #nav-right）
-  # 菜单项、宫格 apps 分组都写死在 layout/_partials/header.ejs 里，改内容请改那个文件
-  # 下面这份 menu 保留给旧模板/自定义 include 用，新导航不再读取
   menu:
     首页: /
     生活·见闻:
@@ -31,8 +23,7 @@ navbar:
   show_dark_toggle: true
   sticky: false
 
-# ---------- 中控台（点导航栏右上「中控台」按钮弹出） ----------
-# 结构/样式 1:1 复刻 blog.zhheo.com 的 #console，数据全部来自本地站点
+# 中控台
 console:
   avatar:                          # 留空用 author_card.avatar → /images/avatar.svg
   greeting:                        # 留空 = Hi，我是<作者>
@@ -41,54 +32,122 @@ console:
   about_text: 关于本站
   show_metrics: true               # 顶部四项：文章总数 / 标签数 / 运行天数 / 最近更新
   recent_count: 12                 # 「最近文章」条数
-  featured: []                     # 「必看文章」填标题或路径；留空则用 top/sticky，再退回最早 N 篇
+  featured: []                     # 留空自动取
   featured_count: 10
   tag_count: 12                    # 「热门标签」条数
 
-# ---------- 布局 ----------
+# 文章推荐页（导航「友链 → 文章推荐」映射的页面 /recommend/）
+recommend:
+  title: 文章推荐
+  description: 精心挑选的文章，按推荐顺序排列。
+  featured: []                     # 手动指定文章（标题或路径），留空自动取置顶文章
+  featured_count: 15               # 兜底条数：无置顶时取最早 N 篇（教程站＝入门序列）
+
+# 布局
 layout:
-  container_width: 1400px           # 与导航 #nav-inner 同宽（1400 − 48 = 1352 内容区）
+  container_width: 1400px           # 与导航同宽
   header_height: 120px
   sidebar: right                   # right | left | none
-  sidebar_width: 393px              # 1352 − 列表 944 − 15 间距；列表宽度不变，余量给侧栏
+  sidebar_width: 393px              # 侧栏宽度
   content_gap: 60px
 
-  # 列表卡：桌面端（≥1025）1:1 复刻 blog.zhheo.com 的双列卡片（封面在上 + 分类/标题/标签/时间）
-  # ★ 平板 768–1024 仍是「缩略图与文字左右交替」、手机 ≤767 上图下文单列，
-  #   两者都写在 source/css/list.css 末尾的 media query 里，不影响桌面这一档
-  excerpt_length: 84               # 仅平板/手机档用得到（桌面卡片不显示摘要）
+  excerpt_length: 84               # 仅平板/手机
   show_excerpt: true
 
-# ---------- 首页幻灯片（1:1 复刻 blog.zhheo.com 的 home-center-banner） ----------
-# 结构：一张 12px 圆角的大横幅，左下角是标题 +「★ 标签」+ 指示点，右下角是左右箭头
-# 配色：幻灯片的底色取文章的 main_color，底部 120px 有同色渐变蒙版把白色标题托起来
-# 内容：默认取最新的 count 篇文章；写 posts 可手动指定（填 abbrlink / 文章路径 / 标题都行）
+# 面包屑导航（首页不显示；文章/独立页/归档/分类/标签页自动生成层级）
+breadcrumb:
+  enable: true
+  home_text: 首页
+  category_text: 分类
+  tag_text: 标签
+
+# 关于页（source/about/index.md 里 layout: about）
+# 页面结构 / 样式在 layout/about.ejs + css/layout/about.css，本段只管文案与数据。
+# 站点数据（文章数 / 分类数 / 标签数 / 运行天数）与十年之约进度都是实时算的，不用手填。
+about:
+  subtitle: 用代码画数学，用动画讲清楚
+  profile:
+    name: Manim 边学边做
+    desc: 「边学边做」是这儿唯一的方法论：不先啃完文档，挑一个想看的画面，边查 API 边把它画出来。写下来的每一篇都是当时真实的摸索过程——踩过的坑、绕过的弯、最后跑通的那几行代码，都留在里面。
+    avatar: /images/avatar.jpg
+    # icon 可选：book / sprout / code / pen / leaf / user / bars / calendar / folder / tag / file / smile / mail / feed / rss / link / map
+    tags:
+      - { text: 独立博客, icon: book }
+      - { text: 数学动画, icon: sprout }
+      - { text: 技术笔记, icon: code }
+      - { text: 边学边做, icon: pen }
+  story:
+    title: 关于我
+    paragraphs:
+      - 我不是数学老师，也不是科班出身的设计师，只是喜欢「抽象的东西动起来」的样子。第一次看到 Manim 把一个公式拆成一步步动画时，那种「原来可以这样讲」的震动，到现在还记得。
+      - 学的过程并不顺。文档是英文的，参数多到记不住，一个场景报错十几次是常事。最开始只能照着别人的代码改数字，改到画面动起来就算成功；后来才慢慢能自己搭结构、算坐标、调时间轴。真正难的不是 API，是「怎么把一个数学概念讲明白」。
+      - 这个站就是那段时间的笔记本，顺手也记一些 GeoGebra 的用法——它和 Manim 是两种节奏：一个在纸上推演，一个在时间轴上演出。两边来回切换，反而更容易想清楚一件事该怎么拆。
+      - 没有宏大的目标，也不打算写成教程书。只是把学会的东西整理成别人能看懂的样子——能教给别人的知识，才算真的学会了。如果某篇刚好帮你省下半天，那它就值得被写下来。
+    sign: ——— 谢谢你来读这些笔记。
+  covenant:
+    title: 十年之约
+    note: 不定目标，只定日子，写满十年。
+    start: 2024-07-28        # 站内第一篇文章的日期
+    target: 2034-07-28
+    # 里程碑：写年份会在当年自动点亮，写「启程」永远点亮，「…」是省略号
+    milestones: [启程, 2026, 2028, "…", 2034]
+    quote: “ 认真记下的每一篇，都是留给以后自己的礼物。 ”
+  timeline:
+    title: 建站历程
+    items:
+      - { date: 2026-11-15, text: 主题样式整体重做：首页、列表与内容页统一到 mint，新增标签页头图 }
+      - { date: 2026-11-15, text: 友链独立成 /links/，加申请表单与头像墙 }
+      - { date: 2026-11-06, text: 新增「微语」与「留言」两个页面 }
+      - { date: 2026-10-09, text: 朋友圈页上线，聚合友链站点的最新文章 }
+      - { date: 2024-07-28, text: 写下第一篇 GeoGebra 笔记，站点开始运转 }
+  stats:
+    title: 站点数据
+  reader:
+    title: 关于读者
+    paragraphs:
+      - 感谢每一个认真读到这里的人。你的停留、留言和回访，都会让这个小站变得更有温度。
+      - 这里不追求喧闹，只希望成为一处可以慢下来读几行字的地方。若某篇文章刚好与你相遇，那就是很好的缘分。
+  contacts_title: 联系与足迹
+  contacts:
+    - { icon: mail, title: 邮箱联系, text: hello@manimblog.cn, link: "mailto:hello@manimblog.cn" }
+    - { icon: rss, title: RSS, text: 订阅我的最新文章, link: /atom.xml }
+    - { icon: map, title: 站点地图, text: 查看全部页面, link: /sitemap.xml }
+    - { icon: link, title: 友链, text: 看看同路人, link: /links/ }
+
+# 首页幻灯片
 home_banner:
   enable: true
-  count: 5
-  interval: 5000                   # 自动轮播间隔（毫秒），设为 0 关闭自动轮播
+  count: 5                         # slides 留空时自动取的最多张数
+  interval: 5000                   # 毫秒；0 关闭
   label: 全站推荐                  # 标题下方「★ xxx」里的文字
-  posts:                           # 例：- a4ed18ea  /  - articles/a4ed18ea.html
-    # - a4ed18ea
+  # 手动幻灯片：以下四项都可显式给出，留空的字段从 post 指向的文章自动取。
+  # cover 支持图片路径（走 <img> + 破图兜底）或 CSS 渐变值（走背景）。
+  slides:
+    - title: GeoGebra 动态几何入门：让图形动起来
+      cover: /uploads/allimg/2026/0918/20260918113248541.jpg
+      excerpt: 从建一个可拖动的点开始，走一遍动态几何的完整思路。
+      link: /articles/geodyn001.html
+      color: "#2b6cb0"                 # 主题色：顶部光晕与底部蒙版随切换联动
+    - title: Manim 入门第三篇：中文、字体与公式排版
+      cover: /uploads/litimg/2026/0918/20261110202544000.jpg
+      excerpt: 中文文字用 Text，公式用 MathTex，两种字体各司其职。
+      link: /articles/8036bb38.html
+      color: "#7048e8"
+    - title: Manim API 官方介绍汇总
+      cover: /uploads/litimg/2026/1005/20261005120000000.jpg
+      excerpt: 把 Manim Community 各 API 的官方说明汇总到一处，随用随查。
+      link: /articles/manim-api-reference.html
+      color: "#0c8599"
+  posts:                           # slides 留空时：指定文章路径；再留空自动取最新
 
-# ---------- 统一封面（本主题的差异化能力） ----------
-# 作者无需作图：文章 front-matter 写 cover_title 即自动生成 16:9 封面
-# 低饱和双色 + 居中衬线标题 + 单个小图形，全站图像语法一致
-# ---------- 缩略图 / 封面：逻辑 1:1 对齐 Butterfly 5.7.2 ----------
-# 字段分工：cover = 列表/侧栏/归档缩略图（唯一入口）；top_img = 文章页头图；
-#           pagination_cover = 上/下篇封面；cover: false = 单篇显式关闭封面
-# cover 是图片路径 → <img>；是 CSS 值（#fff / linear-gradient(...)）→ background
-# 没写 cover → default_cover 兜底；default_cover 留空 → 不补图（no-cover 纯文字卡）
+# 封面
 cover:
   index_enable: true               # 首页 / 列表卡
   aside_enable: true               # 侧栏「最新文章」、相关推荐
   archives_enable: true            # 归档 / 分类 / 标签列表
-  default_cover:                   # 字符串或数组；数组随机且避免连续重复；留空 = 不补图
-    # - /images/cover-1.jpg
-    # - /images/cover-2.jpg
-  error_img: /images/cover-error.jpg    # 破图替换（onerror 只换一次，防死循环）
-  generated_fallback: true         # Mint 特有：无图且未配 default_cover 时画主题生成封面
-                                   # 设为 false = 严格 Butterfly 语义（无封面 → 纯文字卡）
+  default_cover:                   # 留空不补图
+  error_img: /images/cover-error.jpg    # 破图兜底
+  generated_fallback: true         # 无图时生成封面
   use_post_title_when_empty: true
   title_font: serif
   show_decoration: true
@@ -100,88 +159,105 @@ cover:
     - ["#FAEEDA", "#E1F5EE"]
     - ["#EEEDFE", "#E6F1FB"]
 
-# ---------- 侧栏组件（可自由增删、排序） ----------
-# profile / timecard / countdown / archive_calendar 为 1:1 复刻 blog.cancin.cn 的卡片
-# 其余为纯文字组件，可按需保留
+# 侧栏组件
 sidebar_widgets:
-  - profile
-  - wechat            # 公众号订阅（1:1 复刻 zhheo 的 #card-wechat）
-  - timecard
-  - countdown
-  - archive_calendar
-  - hotpost           # 今日热门（编号榜单）
+  - profile           # 作者卡片（保留）
+  - timecard          # 日历卡：今日日期/农历（保留）
+  - recentpost        # 最近发布（缩略图列表，替换原「今日热门」）
   - randompost        # 随机推荐（借热门框架，刷新换 5 篇）
   - tags              # 标签云（1:1 复刻 zhheo 的 card-home-tags）
   - categories        # 分类（借热门框架，双列 + hover 显示篇数）
   - webinfo           # 网站统计（1:1 复刻 zhheo 的 card-webinfo）
+# 已移除：wechat（公众号订阅）、countdown（倒计时）、archive_calendar（文章归档日期表）
 
-# ---------- 侧栏整体跟随滚动 ----------
-# 10 张卡作为一个整体跟随页面滚动：先随文档滚，滚到侧栏自身底部时吸住不放，
-# 直到接近页脚才释放。不会像「整栏固定」那样让底部卡片永远看不到，也没有内部滚动条。
-# top_offset：吸住时距视口顶的留白（导航条高度）；bottom_gap：距视口底的留白。
-# enable: false 即关闭跟随（侧栏恢复普通文档流）。
+# 侧栏跟随滚动
 sidebar_follow:
   enable: true
   top_offset: 66
   bottom_gap: 20
 
-# ---------- 侧栏「随机推荐」 ----------
-# 静态站没有服务端随机：构建时把文章池（pool 篇）写进页面，
-# js/randompost.js 每次加载洗牌抽 count 条；点「换一批」就地重抽
+# 随机推荐
 randompost:
   title: 随机推荐
-  count: 10           # 显示几条（对齐 Butterfly aside.limit；0 = 显示全部）
+  count: 5            # 显示几条（对齐 Butterfly aside.limit；0 = 显示全部）；缩略图样式，与最近发布统一
   pool: 40            # 参与抽样的文章池（按时间倒序取前 N 篇）
   refresh_text: 换一批
 
-# ---------- 侧栏「分类」 ----------
+# 分类卡
 category_card:
   title: 分类
   more_text: 全部
   count: 0            # 显示多少个分类（按篇数倒序），0 = 全部
 
-# ---------- 侧栏「公众号订阅」 ----------
-# 一条 60px 高的绿色渐变横条，整条可点；样式照抄 blog.zhheo.com 的 #card-wechat
+# 分类 / 标签详情页的栏目头图（term_banner.ejs）
+# 版式：照片铺满 + 底部深色渐变 + 玻璃条（栏目名 + 篇数 + 描述）
+# 换图有三条路，优先级从高到低：
+#   ① source/_data/categories.yml | tags.yml 里单个栏目的 `image:`
+#   ② 下面这两个键
+#   ③ 内置兜底 /images/category-banner.jpg
+category_banner:
+  image: /images/category-banner.jpg
+tag_banner:
+  image: /images/category-banner.jpg
+
+# 分类总览页 /categories/（结构对齐 blog.zhheo.com/categories/）
+# 页面本身不显示侧栏：由 source/categories/index.md 的 front-matter `aside: false` 控制，
+# 不需要为了这一页改全局 layout.sidebar。
+category_index:
+  title:                             # 页头标题文案，留空 = 页面标题「分类」；{count} 换成分类数
+  show_stats: true                   # 顶部统计胶囊：分类数 / 文章数 / 标签数
+  posts_per_category: 8              # 每个分类列最新几条标题（0 = 全部）
+  sort: count                        # count = 按篇数降序 | name = 按名称排序
+  show_empty: false                  # 0 篇的分类是否也列出来
+  icon: ri-folder-3-fill             # 分类竖标图标（remixicon 类名，见 remixicon.com）
+
+# 标签总览页 /tags/（结构对齐 blog.zhheo.com/tags/）
+# 同样靠 source/tags/index.md 的 front-matter `aside: false` 关侧栏。
+# 与分类页的形态差异：这里是 2 列卡片、竖标 120px、每个标签只列 3 条。
+tag_index:
+  title:                             # 页头标题文案，留空 = 页面标题「标签」；{count} 换成标签数
+  show_stats: true                   # 顶部统计胶囊：标签数 / 文章数 / 分类数
+  posts_per_tag: 3                   # 每个标签列最新几条标题（0 = 全部）
+  sort: count                        # count = 按篇数降序 | name = 按名称排序
+  show_empty: false                  # 0 篇的标签是否也列出来
+  icon: ri-price-tag-3-fill          # 标签竖标图标（remixicon 类名）
+
+# 公众号订阅
 wechat:
   title: 公众号订阅
   link: /atom.xml                  # 点整条去哪儿：RSS / 公众号介绍页 / 任意链接
   subtitle: 扫码关注，第一时间收到更新   # 悬浮提示（title），留空用 title
 
-# ---------- 侧栏「今日热门」（1:1 复刻 blog.zhheo.com 的 card-hotpost） ----------
-# 没有统计插件时默认按「置顶(top) → 最新」取；接了阅读量统计后可以用 posts 手动指定顺序
-hotpost:
-  title: 今日热门
-  count: 10           # 显示几条（对齐 Butterfly aside.limit；0 = 显示全部）
+# 最近发布（侧栏缩略图列表）
+recentpost:
+  title: 最近发布
+  count: 5            # 显示几条；0 = 显示全部
+  # 缩略图批量样式：一处修改，列表内所有条目同步生效
+  thumb_width: 9rem    # 缩略图宽度，任意 CSS 长度（9rem = 144px，占侧栏约 37%）
+  thumb_ratio: 16 / 9  # 宽高比，高度自动计算
+  thumb_radius: 8px   # 圆角
+  thumb_gap: 12px     # 缩略图与文字间距
+  thumb_zoom: 1.12    # hover 图片呼吸放大峰值，1 = 不呼吸
+  meta: date          # 标题下方小字：date / category / both / none（对齐 wsxsb 显示日期）
+  more_link: /archives/   # 右上角「更多↗」去向；设 false 则不显示
   more_text: 更多
-  posts:                           # 手动指定榜单，填 abbrlink / 文章路径 / 标题均可
-    # - a4ed18ea
 
-# ---------- 侧栏「标签云」（1:1 复刻 zhheo 的 card-home-tags） ----------
+# 标签云
 tag_cloud:
   title: 标签
   more_text: 更多
   count: 9                         # 显示多少个标签（按文章数倒序）
 
-# ---------- 侧栏「网站统计」（1:1 复刻 zhheo 的 card-webinfo） ----------
+# 网站统计
 webinfo:
   title: 网站统计
   more_text: 更多
   more_link: /archives/            # 右上角「更多」去哪儿，留空则不显示
   start_date: 2026-01-01           # 建站日期，用来算「建站天数」
   comments: 0                      # 评论总数；填 0 则这一行不显示
-  rows:                            # 也可以完全自定义行，填了就覆盖上面四项
-    # - name: 文章总数
-    #   value: auto
+  rows:                            # 填了覆盖默认四项
 
-# ---------- 侧栏「做客卡片」 ----------
-# 卡片里用到的图 / 图标全部在 themes/mint/source/images/ 下，换图直接替换同名文件即可：
-#   author-cover.svg   卡片顶部背景（95px 高的横幅，640×190）
-#   avatar.svg         头像
-#   icon-github.svg    Follow 按钮图标
-#   icon-mail.svg      Email 按钮图标
-#   icon-rss.svg       右上角展开后的 RSS 图标
-#   icon-more.svg      右上角 ⋮ 按钮
-#   icon-check.svg     头像右下角的蓝勾
+# 作者卡片
 author_card:
   avatar: /images/avatar.jpg
   cover: /images/QEhcc.webp  # 卡片顶部背景图；留空则退回主题渐变
@@ -190,18 +266,17 @@ author_card:
   github: https://github.com/      # Follow 按钮，留空则只显示 Email
   email: hello@manimblog.cn        # Email 按钮（mailto），留空则只显示 Follow
   social:                          # 卡片右上角 ⋮ 展开的联系方式
-    - icon: /images/icon-github.svg  # 可以写 /images/*.svg，也可以写 ri-github-fill 这类字体图标
+    - icon: /images/icon-github.svg  # 图片路径或图标类名
       title: GitHub
       link: https://github.com/
     - icon: /images/icon-rss.svg
       title: RSS
       link: /atom.xml
 
-# 春节倒计时卡片的标题
 countdown:
   title: 距离春节
 
-# ---------- 功能开关 ----------
+# 功能开关
 features:
   dark_mode: true                  # 跟随系统 + 手动切换 + localStorage 记忆
   local_search: true               # 自带 generator 生成 /search.json
@@ -213,8 +288,7 @@ features:
   post_nav: true
   rss: true
 
-# ---------- 搜索（点导航栏放大镜弹出全屏面板） ----------
-# 面板结构/样式 1:1 复刻 blog.zhheo.com 的 #heosearch，检索走本地 /search.json
+# 搜索
 search:
   title: 搜索
   placeholder: 输入关键词搜索
@@ -222,65 +296,176 @@ search:
   limit: 10                        # 结果最多返回多少条
   excerpt_length: 120              # 索引里每条摘要截断字数
 
-# ---------- 文章页 ----------
+# 文章页
 post:
   toc_depth: 3
   license: 本文采用 CC BY-NC-SA 4.0 许可
   updated_badge: true
 
-  # 赞赏弹窗：点版权卡「打赏作者」弹出支付宝 / 微信两张二维码
-  #   alipay / wechat  任意图片路径（png / jpg / webp / svg 都行），换成自己的收款码即可
-  #                    默认两张是占位图，图上写着要替换的文件名
-  #   text             弹窗顶部那句说明
-  #   不想用弹窗就写 `reward: false` —— 按钮退回跳转 /about/
   reward:
     enable: true
     alipay: /images/reward-alipay.svg
     wechat: /images/reward-wechat.svg
     text: 若本文对你有帮助，可以请作者喝杯咖啡 ☕
 
-  # 订阅弹窗：点「订阅」弹出 RSS 地址 + 一键复制
   subscribe:
     rss: /atom.xml
 
-# ---------- 评论（通用插槽，不内置任何一家 SDK） ----------
-comments:
-  enabled: false
-  provider: custom                 # twikoo | giscus | utterances | custom
-  twikoo_env_id:
-  giscus_repo:
-  giscus_repo_id:
-  giscus_category:
-  giscus_category_id:
-  custom_html:                     # provider=custom 时原样注入，请自行确保内容可信
+# 归档页
+archives:
+  cover_enable: true               # 列表项左侧缩略图
+  filter_enable: true              # 顶部年份筛选
+  excerpt: true                    # 列表项摘要
+  tags: true                       # 分类 / 标签胶囊
+  author: true                     # 底部作者
+  stats_enable: true               # 底部浏览量 / 点赞 / 评论
 
-# ---------- 友链页（/links/） ----------
-# 数据契约 1:1 对齐 Butterfly flink 页，数据源按优先级三级兜底：
-#   1) 页面 front-matter 的 flink_url  → 指向站内 JSON（构建期读取，相对 source/）
-#   2) source/_data/link.yml           → Butterfly 标准位置（推荐）
-#   3) 下面的 groups                   → mint 旧格式，仅为兼容保留
-# link.yml 结构（class_name / class_desc / link_list，字段同 Butterfly）：
-#   - class_name: 推荐              # 组名，自动生成 #flink-推荐 锚点
-#     class_desc: 优秀博主          # 组描述，可省
-#     flink_style: flexcard         # flexcard = 16:9 站点截图卡；省略 / anzhiyu = 横条卡
-#     hundredSuffix: ""             # 远程头像的尺寸后缀（AnZhiYu 兼容字段），本地图不拼
-#     link_list:
-#       - name: 示例站点
-#         link: https://example.com
-#         avatar: /images/avatar.svg
-#         descr: 一处安静的角落
-#         siteshot: /uploads/site.jpg   # 截图卡用；缺省则画首字渐变，不请求第三方截图服务
-#         color: vip                    # vip / speed 预设徽章，或直接写色值当背景
-#         tag: 技术                     # 徽章文字；不写 color 则为常规徽章
+# 互动统计（beacon engage）
+engage:
+  enable: true                     # 引入 e.js：pv 上报 + 批量取点赞数
+  server: https://beacon.manimblog.cn
+
+# 评论
+comments:
+  use: Twikoo                      # 最多两套，逗号分隔；第一个为默认显示
+  text: true                       # 切换按钮旁显示系统名
+  lazyload: false                  # 评论区进入视口才加载
+  count: false                     # 文章头图显示评论数
+  card_post_count: false           # 首页卡片显示评论数
+  custom_html:                     # 原样注入，内容需可信
+
+# Valine / https://valine.js.org
+valine:
+  appId:
+  appKey:
+  pageSize: 10
+  avatar: mp
+  lang: zh-CN
+  placeholder:
+  guest_info: nick,mail,link
+  recordIP: false
+  serverURLs:
+  bg:
+  emojiCDN:
+  enableQQ: true
+  requiredFields: nick,mail
+  visitor: false
+  master:
+  friends:
+  tagMeta: 博主,小伙伴,访客
+  option:
+
+# Waline / https://waline.js.org
+waline:
+  serverURL:
+  bg:
+  pageview: false
+  meta_css: false
+  imageUploader: true
+  option:
+
+# Twikoo / https://github.com/imaegoo/twikoo
+twikoo:
+  envId: https://twikoo.manimblog.cn
+  region:
+  visitor: false
+  option:
+
+# Artalk / https://artalk.js.org
+artalk:
+  server:
+  site:
+  visitor: false
+  vote: false
+  option:
+
+# Giscus / https://giscus.app
+giscus:
+  repo:
+  repo_id:
+  category_id:
+  light_theme: light
+  dark_theme: dark
+  js:
+  option:
+
+# Disqus / https://disqus.com
+disqus:
+  shortname:
+  apikey:
+
+# DisqusJS / https://github.com/SukkaW/DisqusJS
+disqusjs:
+  shortname:
+  apikey:
+  option:
+
+# Livere / https://www.livere.com
+livere:
+  uid:
+
+# Gitalk / https://github.com/gitalk/gitalk
+gitalk:
+  client_id:
+  client_secret:
+  repo:
+  owner:
+  admin:
+  option:
+
+# Utterances / https://utteranc.es
+utterances:
+  repo:
+  issue_term: pathname
+  light_theme: github-light
+  dark_theme: photon-dark
+  js:
+  option:
+
+# Remark42 / https://remark42.com
+remark42:
+  host:
+  siteId:
+  option:
+
+# Facebook Comments / https://developers.facebook.com
+facebook_comments:
+  app_id:
+  user_id:
+  pageSize: 10
+  order_by: social
+  lang: zh_CN
+
+# 友链页
 links:
-  random: false            # true = 每次构建打乱组内顺序（BF 的 page.random）
-  content_first: false     # false = 友链卡在上、正文在下（BF 顺序）；true 反转
+  banner:
+    enable: true
+    kicker: 友情链接                    # 大标语上方的小字，留空不显示
+    title: 与数百名博主无限进步          # 大字标语；留空则用页面标题
+    subtitle:                          # 留空不显示
+    avatar_wall: true                  # 右侧头像滚动墙（拉不到数据时自动隐藏）
+    random_text: 随机访问               # 按钮一：随机跳一位站长，留空不显示
+    apply_text: 申请友链                # 按钮二：跳到本页表单，留空不显示
+    image:                             # 留空用渐变底
+
+  random: false            # 打乱组内顺序
+  content_first: false     # true 则正文在前
   error_img: /images/avatar.svg   # 头像破图兜底
-  # 运行时数据源：留空 = 走构建期 link.yml / flink_url；填了就由浏览器直接 fetch 友链
-  # 当前对接 beacon-monitor：https://beacon.manimblog.cn/api/e/link.json
   api_url: https://beacon.manimblog.cn/api/e/link.json
-  apply_text:              # 所有组下方的补充文案，留空不显示
-  groups:                  # 仅在没有 link.yml / flink_url 时兜底
+
+  apply:
+    enable: true
+    endpoint: ''
+    title: 申请友链
+    note: ''
+    site:
+      name: Manim边学边做
+      url: https://www.manimblog.cn
+      desc: Manim 中文动画教程与数学可视化实战
+      avatar: /images/avatar.jpg
+    footnote: 友链外链统一带 rel="nofollow"，不影响贵站权重；「推荐」分组留给参与开发、提供灵感或捐助过本站的博主。
+  apply_text:              # 留空不显示
+  groups:                  # 兜底数据
     - name: 友人
       items:
         - name: 示例站点
@@ -288,64 +473,118 @@ links:
           desc: 一处安静的角落
           avatar: /images/avatar.svg
 
-# ---------- 即刻（导航条下方的轮播横条，1:1 复刻 blog.anheyu.com 的 EssayBar） ----------
-# 出现在首页与分类页。每条一段短文字，纵向轮播；点整条 / 右侧箭头都跳到 link。
+# Lite朋友圈配置
+friends_link:
+  enable: true
+  fclite_css_url: /css/fclite.css            # CSS
+  fclite_js_url: /js/fclite.js               # JS
+  private_api_url: https://beacon.manimblog.cn/api/e/moments.json   # 取 JSON 的接口
+  page_turning_number: 48                    # 每页条数
+  post_limit_enable: true                   # 条数开关：false = 一次显示全部文章
+  error_img: /images/avatar.jpg              # 头像破图兜底
+
+  # 页头 banner
+  banner:
+    enable: true
+    kicker: 友链                        # 留空不显示
+    title: 朋友圈                       # 留空用页面标题
+    tips: 订阅友链最新文章               # 留空不显示
+    background: /images/flink-banner.svg   # 留空用渐变底
+    height: 304                        # 桌面高度 px
+    shade: 0.42                        # 压暗 0~1
+    button_text: 友情链接                # 留空不显示
+    button_url: /friends/              # 按钮链接
+
+  top_background: /images/flink-banner.svg
+  top_tips: 订阅友链最新文章
+
+# 即刻（导航条下方的滚动短句条）
+# 数据优先读 source/_data/essay.yml → source/_data/vignette.yml（微语页那份）
+# → 下面的 items（仅在上面两份都没有时兜底）
 essay:
   enable: true
-  title: 即刻短文           # 左侧手写体 logo 的 title / 无障碍标签
-  link: /archives/          # 有即刻页就改成 /essay/
-  interval: 5000            # 每条停留多少毫秒再翻下一行
+  title: 即刻短文           # 左上角文字
+  link: /memos/             # 点横条去哪：微语页
+  count: 10                 # 从微语数据里取最新几条
+  interval: 5000            # 毫秒
   items:
     - 快写一首情歌，雅俗共赏～
     - 深圳欢乐谷是真好玩!!!
 
-# ---------- 页脚（1:1 复刻 blog.zhheo.com 的 #footer） ----------
-# 结构：#footer_deal（8 圆钮 + 居中头像）→ #heo-footer（9 列）→ #footer-bar（浅灰底栏）
-# 目标站没有运行时间挂牌，也没有 shields 徽章，这两块已从模板移除。
+# 微语 / 说说（/memos/）
+# 模板 layout/memos.ejs，样式 css/layout/memos.css，脚本 js/modules/memos.js
+# 分页：真路由静态分页，第 2..N 页由 scripts/generators/memos_pager.js 生成 /memos/page/N/
+# 数据源：source/_data/vignette.yml（顶层是列表）
+#   每条 title / date / author{name,avatar} / content / images(0/2/4)
+memos:
+  title: 微语               # 只在页面 front-matter 没写 title 时兜底
+  page_size: 8              # 每页几条，其余翻页看（第 1 页 source/memos/index.md，其余 /memos/page/N/）
+  author:
+    name:                     # 留空取 config.author
+    avatar: /images/avatar.jpg  # 条目里没写头像时的兜底
+
+# 留言页（/message/）
+# 模板 layout/message.ejs，样式 css/layout/message.css，脚本 js/modules/message.js
+# 评论区仍走 theme.comments（当前是 Twikoo）；「最近有人说过」直接读 Twikoo 的
+# 最新留言，没部署好或跨域失败就整段不出现，页面其余部分照常。
+message:
+  hero:
+    title: 别客气，
+    highlight: 随便说点什么        # 高亮词，渲染成品牌渐变字
+    desc: 教程卡住了、想要某个效果、发现一处错别字，或者只是路过想打个招呼 —— 都写在这儿。我不一定秒回，但每一条都会看。
+    button: 写一条留言              # 主按钮文案
+  wall: true                       # 最近留言墙开关
+  wall_count: 6                    # 拉几条，最多 12
+  mail: hello@manimblog.cn         # 表单左侧的邮件兜底，留空取 _config.yml 的 email
+  form_notes:                      # 表单左侧三条说明
+    - 支持 Markdown 与代码块
+    - 邮箱只用来显示头像，不会公开
+    - 不想公开？直接发邮件给我
+  tips:                            # 留言须知，可增删；tone 决定图标底色 brand / cyan / coral
+    - icon: ri-chat-3-fill
+      title: 提问题
+      tone: brand
+      desc: 把 Manim 版本、报错原文、想做的效果说清楚，比一句「跑不起来」有用一百倍。
+    - icon: ri-cup-fill
+      title: 聊点别的
+      tone: cyan
+      desc: 这里不只有 Manim。动画、数学、你正在折腾的东西，都可以拿来聊。
+    - icon: ri-shield-check-fill
+      title: 别发广告
+      tone: coral
+      desc: 外链引流、纯表情刷屏会被折叠，不对人，只对内容。
+
+# 页脚
 footer:
   since: 2026
   copyright_holder:                # 留空取 config.author
-  icp:                             # 例：京ICP备xxxxxxxx号-1（留空则不显示备案行）
+  icp:                             # 留空不显示
   police:                          # 公安备案，例：京公网安备11011402054421号
-  status_text: 所有业务正常          # 绿点状态灯文字，留空则不显示
+  status_text: 所有业务正常          # 留空不显示
   show_powered_by: true
 
-  # ---------- 上班摸鱼 #workboard（源自 AnZhiYu，素材在 source/images/） ----------
-  # 挂牌子在 #footer_deal 与 #heo-footer 之间，不改动下方徽章 / 底栏的 40px 留白。
-  # launch_time 必须带时区（ISO 8601），避免 new Date("MM/DD/YYYY") 的歧义解析。
+  # 上班摸鱼
   runtime:
     enable: true
-    launch_time: "2026-01-01T00:00:00+08:00"   # 建站时间，与站点 since: 2026 对齐
-    work_start: 9                              # 上班时段 [9, 18)，本地时间
+    launch_time: "2024-08-15T00:00:00+08:00"   # 建站时间（与 about 页站点数据保持一致）
+    work_start: 9                              # 上班时段
     work_end: 18
-    # 原版 runtime.css 写的是 div#runtime，而脚本生成的是 <span id="runtime">，
-    # 胶囊样式其实从未生效 → 默认 false 才是 1:1；true 切回黑底胶囊观感。
     capsule: false
-    # 上班挂牌 2026-11-14 配套重绘：与下班牌共用左段（站名不动），右段冷色「上班中」。
-    # 原「安知鱼-上班摸鱼中.svg」保留未删，改回路径即可回退。
     work_img: /images/mint-onwork.svg
     work_description: 数学动画引擎上班中
-    # 下班挂牌 2026-11-14 重绘：两段式徽章，站名「数学动画引擎」+「下班啦」，
-    # 与页脚 5 枚 shields 徽章同族；ASCII 文件名避免中文路径编码。原素材保留未删，改回路径即可回退。
     offduty_img: /images/mint-offduty.svg
     offduty_description: 数学动画引擎下班啦
 
-  # ---------- 徽章区 #ghbdages（5 枚本地 shields SVG，零外部图片请求） ----------
-  # 页脚重写成 zhheo 版时这一段被漏掉了，导致 source/images/ 下 5 枚徽章一直没被引用。
-  # shields 填主题 source/ 下的路径（模板用 url_for 解析，支持子路径部署）；
-  # 想换图案或文案，直接替换同名 SVG 即可，不需要改模板。
-  # 注：Theme / CDN / Source 三枚是早期沿用 AnZhiYu 的历史素材，图案文字与本站实际
-  #     （Mint 主题、自建服务器）不完全一致，故 message 用中性描述，不写死不实信息。
+  # 页脚徽章
   bdageitem:
     enable: true
     list:
       - { link: "https://hexo.io/", shields: /images/Frame-Hexo.svg, message: 博客框架 Hexo }
-      - { link: /about/, shields: /images/Theme-AnZhiYu-2E67D3.svg, message: 主题徽章（AnZhiYu 素材） }
+      - { link: /about/, shields: /images/Theme-Mint.svg, message: 主题徽章（Mint） }
       - { link: "https://www.dogecloud.com/", shields: /images/CDN-多吉云-3693F3.svg, message: CDN 徽章（多吉云素材） }
       - { link: "https://github.com/", shields: /images/Source-Github.svg, message: 源码托管徽章（GitHub 素材） }
       - { link: "https://creativecommons.org/licenses/by-nc-sa/4.0/", shields: /images/Copyright-BY-NC-SA.svg, message: 知识共享 BY-NC-SA 4.0 }
 
-  # 8 个深底圆钮：左 4 + 中间 50×50 头像 + 右 4；头像点击回顶，icon 为本地 Remix 类名
   socialBar:
     enable: true
     left:
@@ -355,11 +594,10 @@ footer:
       - { icon: ri-dribbble-line, link: "https://dribbble.com/", title: Dribbble }
     right:
       - { icon: ri-github-line, link: "https://github.com/", title: GitHub }
-      - { icon: ri-global-line, link: /links/, title: 站点导航 }
+      - { icon: ri-global-line, link: /friends/, title: 站点导航 }
       - { icon: ri-rss-line, link: /atom.xml, title: RSS }
       - { icon: ri-arrow-up-line, link: "#top", title: 回到顶部 }
-  # 9 列链接分组（目标站：软件/产品/设计/开发/生活/服务/聚合/协议/友链）
-  # random 会在标题右侧加刷新按钮，more 会在列尾加「更多」
+  # 页脚链接分组：精简为 5 组 + 友链 = 6 组，链接全部指向站点真实页面
   groups:
     - title: 教程
       links:
@@ -368,28 +606,14 @@ footer:
         - { name: 标签, link: /tags/ }
     - title: 入门
       links:
-        - { name: 环境搭建, link: /categories/Manim/ }
-        - { name: 第一个动画, link: /archives/ }
-    - title: 设计
-      links:
-        - { name: 动画曲线, link: /tags/数学动画/ }
-        - { name: 配色方案, link: /tags/设计/ }
-        - { name: 排版规范, link: /archives/ }
-        - { name: 素材库, link: /archives/ }
-    - title: 开发
-      links:
-        - { name: Hexo 魔改, link: /tags/Hexo/ }
-        - { name: 前端笔记, link: /tags/前端/ }
-        - { name: 脚本工具, link: /archives/ }
-    - title: 生活
-      links:
-        - { name: 我的装备, link: /about/ }
-        - { name: 随想, link: /archives/ }
-        - { name: 视频剪辑, link: /archives/ }
+        - { name: Manim 基础, link: /tags/Manim中的基础/ }
+        - { name: 动画效果, link: /tags/Manim中的动画效果/ }
+        - { name: 文本公式, link: /tags/Manim中的文本/ }
+        - { name: 函数图像, link: /tags/Manim中的函数图像/ }
     - title: 服务
       links:
         - { name: 关于本站, link: /about/ }
-        - { name: 留言板, link: /about/ }
+        - { name: 留言板, link: /message/ }
     - title: 聚合
       links:
         - { name: 站点地图, link: /sitemap.xml }
@@ -398,8 +622,8 @@ footer:
         - { name: 标签云, link: /tags/ }
     - title: 协议
       links:
-        - { name: 隐私协议, link: /about/ }
-        - { name: Cookies, link: /about/ }
+        - { name: 隐私协议, link: /privacy/ }
+        - { name: Cookies, link: /cookies/ }
         - { name: 版权协议, link: "https://creativecommons.org/licenses/by-nc-nd/4.0/" }
     - title: 友链
       random: true
@@ -407,21 +631,30 @@ footer:
         - { name: Manim 社区, link: "https://www.manim.community/" }
         - { name: Hexo, link: "https://hexo.io/" }
         - { name: 多吉云, link: "https://www.dogecloud.com/" }
-      more: { name: 更多, link: /links/ }
-  # 底栏右侧快捷链接（目标站：留言 / 订阅 / 打赏 / 主题 / 举报与反馈 + CC 图标组）
+      more: { name: 更多, link: /friends/ }
   bar_links:
-    - { name: 留言, link: /about/ }
+    - { name: 留言, link: /message/ }
     - { name: 订阅, link: /atom.xml }
     - { name: 打赏, link: /about/ }
     - { name: 主题, link: /archives/ }
     - { name: 举报与反馈, link: "mailto:hello@manimblog.cn" }
 
-# ---------- 第三方资源（默认全关，保持零外部依赖） ----------
+# 第三方资源
 cdn:
   mathjax: false
   mermaid: false
+  twikoo:                          # 评论系统 SDK，留空用内置 CDN
+  valine:
+  waline_js:
+  waline_css:
+  artalk_js:
+  artalk_css:
+  gitalk_js:
+  gitalk_css:
+  disqusjs_js:
+  disqusjs_css:
 
-# ---------- 自定义注入（原样输出，请自行确保内容可信） ----------
+# 自定义注入
 inject:
   head:
   bottom:

@@ -2,7 +2,7 @@
  * essay.css — 导航条下方的「即刻」横条
  * 1:1 复刻 blog.anheyu.com 首页的 EssayBar（Next.js CSS Modules）
  * 几何值照抄原站：
- *   容器 50px 高 / 8px 16px 内边距 / 30px 单条高度
+ *   容器 44px 高 / 6px 16px 内边距 / 30px 单条高度
  *   条目 1rem · 700 · 行高 30px，位移 1s
  *   圆角不用原站的 12px，改跟列表卡同值（--radius-card）
  * 配色接到导航条同一套 --heo-* 变量上（原站的 --card / --border /
@@ -17,17 +17,24 @@
      - 视口更窄时是 calc(100% - 3rem)，与 .mint-container 的 24px 内边距同步
      用 min() 就不需要再写断点，改 --container 时也不会脱节 */
   max-width: min(calc(var(--container) - 3rem), calc(100% - 3rem));
-  height: 50px;
+  /* 44px = 导航胶囊高，与面包屑条、导航三段胶囊严格同高 */
+  height: 44px;
   margin: 0 auto;
-  padding: 8px 16px;
+  padding: 6px 16px;
   display: flex;
   align-items: center;
   font-weight: 700;
   color: var(--heo-fontcolor);
-  background: linear-gradient(100deg, #F2EFFE 0%, #FFFFFF 42%, #E9FAFD 100%);
+  /* 玻璃拟态：与导航胶囊同一套材质（半透明渐变 + blur + 玻璃阴影）。
+     渐变保留紫 → 青，78% 不透明度透出页面底，blur 才有内容可糊 */
+  background: linear-gradient(100deg,
+    color-mix(in srgb, var(--brand-soft) 78%, transparent) 0%,
+    color-mix(in srgb, var(--brand-soft-2) 78%, transparent) 100%);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
   border: 1px solid var(--heo-card-border);
   border-radius: var(--radius-card);
-  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, .05);
+  box-shadow: var(--heo-shadow-glass), var(--heo-glass-inset-shadow);
   transition: .3s;
 }
 
@@ -91,25 +98,22 @@
 .essayMoreBtn:hover { color: var(--heo-lighttext); transform: translate(4px); }
 
 /* 窄视口时靠上面的 min() 自动收缩，不再需要 --container 断点 */
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .essay-bar-wrapper { padding: 0 1rem; }
   .essayMoreBtn { font-size: 1.125rem; }
 }
 /* ≤689 时 .mint-container 的内边距收成 16px，横条跟着收，
    否则手机上横条会比下面的列表卡窄出 8px，三条边对不齐 */
-@media (max-width: 689px) {
+@media (max-width: 767px) {
   .essay-bar-wrapper { max-width: calc(100% - 2rem); }
 }
 
 /* 带即刻条的页面（首页 / 分类页）：即刻条 → 内容不要空出 60px
    .mint-container 通用的 padding-top 取 --gap-section(60px)，是给「没有即刻条」的
-   页面拉开与固定导航的距离用的；导航下已经有了 50px 高的即刻横条，
+   页面拉开与固定导航的距离用的；导航下已经有了 44px 高的即刻横条，
    两者叠加会把内容推远一整格（实测 60px 空白）。
    只作用于带即刻条的页面，收到 10px —— 与 .home-center 的 margin-bottom 同节奏；
    归档 / 标签 / 文章页的 60px 留白完全不动。 */
 #body-wrap.home-first-page .mint-container { padding-top: 10px; }
 
-/* Aurora 暗色：横条渐变翻成深色品牌面 */
-[data-theme="dark"] .essay-bar-wrapper {
-  background: linear-gradient(100deg, #221F4A 0%, #171A2E 42%, #123B48 100%);
-}
+/* Aurora 暗色：brand-soft/brand-soft-2 与玻璃阴影变量随 tokens.css 自动翻转，无需再写一套 */

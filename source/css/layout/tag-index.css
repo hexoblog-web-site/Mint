@@ -1,0 +1,146 @@
+/* ============================================================
+ * 标签总览页 /tags/ —— 卡片层
+ * 结构 1:1 对齐 blog.zhheo.com/tags/（tags.css）。
+ * 页头与统计胶囊是公共骨架，见 taxonomy-page.css。
+ *
+ * 形态与分类页相反：
+ *   - 卡片 **2 列 grid**（标签有 50 个，单列要滚很久）
+ *   - 竖标 120px（比分类窄 20px）
+ *   - 右侧标题 **单列 flex**，每标签 3 条（卡片只有半宽，双列会全是省略号）
+ * ============================================================ */
+
+.mint-page .tag-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: .4rem;
+}
+.mint-page .tag-list-item {
+  display: flex;
+  min-width: 0;
+  gap: 14px;
+  padding: 16px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+.mint-page .tag-list-item:hover {
+  border-color: rgba(var(--brand-rgb), .35);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 左侧竖标：图标 → 标签名 → 篇数 */
+.mint-page .tag-list-tag {
+  flex: 0 0 auto;
+  width: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mint-page .tag-list-tag:hover {
+  background: rgba(var(--brand-rgb), .1);
+  color: var(--brand);
+}
+.tag-list-tag-icon {
+  font-size: 24px;
+  line-height: 1;                  /* 图标字体默认继承 1.65 行高，会把竖标撑高 */
+  color: var(--brand);
+}
+.tag-list-tag-name {
+  max-width: 100%;
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  /* zhheo 原版是单行 ellipsis，因为它的标签名只有 2-4 字（教程/设计/开发）。
+     本站标签名到 「Manim边学边做」「坐标系与函数」 这种长度，单行会被截成
+     「Manim边...」，等于没有信息。这里允许两行，超过两行才省略。 */
+  white-space: normal;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tag-list-tag-count {
+  font-size: .78em;
+  color: var(--text-muted);
+  opacity: .9;
+}
+
+/* 右侧文章标题：单列，每标签 3 条 */
+.mint-page .tag-list-posts {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mint-page .tag-list-post {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--c-text);
+  font-size: .92em;
+  line-height: 1.4;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mint-page .tag-list-post:hover {
+  background: rgba(var(--brand-rgb), .08);
+  color: var(--brand);
+}
+.mint-page .tag-list-post::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: .35;
+}
+.tag-list-post-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mint-page .tag-list-empty {
+  padding: 8px;
+  font-size: .9em;
+  color: var(--text-faint);
+  opacity: .8;
+}
+
+/* ---------- 响应式 ---------- */
+/* 中屏：两列在 1000px 左右每张卡只剩 330px，竖标缩到 96px 给标题让位 */
+@media screen and (max-width: 1200px) {
+  .mint-page .tag-list-item { gap: 12px; padding: 14px; }
+  .mint-page .tag-list-tag { width: 96px; padding: 12px 10px; }
+  .mint-page .tag-list-tag-name { font-size: 1em; }
+}
+
+/* 手机：单列。竖标保持 88px —— 实测收到 76px 时「Manim边学边做」在 60px 内
+   两行放不下（名字被截），换来的 12px 只够标题多 1 个字，不划算。 */
+@media screen and (max-width: 767px) {
+  .mint-page .tag-list { grid-template-columns: minmax(0, 1fr); }
+  .mint-page .tag-list-item { gap: 12px; padding: 14px; }
+  .mint-page .tag-list-tag { width: 88px; padding: 12px 10px; }
+  .mint-page .tag-list-tag-icon { font-size: 20px; }
+}

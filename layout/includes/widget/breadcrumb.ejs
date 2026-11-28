@@ -1,0 +1,108 @@
+<%
+/* ============================================================
+ * breadcrumb.ejs — 全站面包屑
+ * 信息架构参考 mirage 的 get_breadcrumbs()（首页 › 分类 › 正文），
+ * 视觉走 Mint：品牌色起点胶囊 + chevron 分隔 + 长标题省略。
+ *
+ *   文章     首页 › 分类 › <分类名> › <标题>
+ *   分类详情 首页 › 分类 › <分类名>
+ *   标签详情 首页 › 标签 › <标签名>
+ *   归档     首页 › 归档 [› <年份>]
+ *   独立页   首页 › <标题>
+ *   总览页   首页 › 分类 / 标签
+ *
+ * 首页不渲染。include 时传 locals divider 为 true，给文章页加底部细分线。
+ * 开关：_config.yml 的 breadcrumb.enable
+ * ============================================================ */
+var bcCfg = theme.breadcrumb || {};
+var bcItems = [];
+var bcKind = 'page';
+var bcOn = bcCfg.enable !== false && !(typeof is_home === 'function' && is_home());
+
+if (bcOn) {
+  var catDir = url_for('/' + (config.category_dir || 'categories') + '/');
+  var tagDir = url_for('/' + (config.tag_dir || 'tags') + '/');
+  var arcDir = url_for('/' + (config.archive_dir || 'archives') + '/');
+  var catLabel = bcCfg.category_text || '分类';
+  var tagLabel = bcCfg.tag_text || '标签';
+
+  /* 图标只给起点「首页」：中间层全是文字，层级靠位置和分隔符表达，不做图标堆砌 */
+  var mk = function (text, url) {
+    return { text: String(text == null ? '' : text), url: url || '', icon: '' };
+  };
+
+  var pType = String(page.type || '').trim();
+  var isPostPage = (typeof is_post === 'function' && is_post()) || page.layout === 'post';
+
+  bcItems.push({ text: bcCfg.home_text || '首页', url: config.root || '/', icon: 'ri-home-4-fill' });
+
+  if (isPostPage) {
+    bcKind = 'post';
+    /* 取第一个分类：分类名链到该分类归档，保留「分类」总览层便于回退 */
+    var firstCat = null;
+    if (page.categories && typeof page.categories.forEach === 'function') {
+      page.categories.forEach(function (c) { if (!firstCat) firstCat = c; });
+    }
+    if (firstCat) {
+      bcItems.push(mk(catLabel, catDir));
+      bcItems.push(mk(firstCat.name, url_for(firstCat.path)));
+    }
+    bcItems.push(mk(page.title));
+  } else if (page.category) {
+    bcKind = 'category';
+    bcItems.push(mk(catLabel, catDir));
+    bcItems.push(mk(page.category));
+  } else if (page.tag) {
+    bcKind = 'tag';
+    bcItems.push(mk(tagLabel, tagDir));
+    bcItems.push(mk(page.tag));
+  } else if (typeof is_archive === 'function' && is_archive()) {
+    bcKind = 'archive';
+    bcItems.push(mk(page.title || '归档', page.year ? arcDir : ''));
+    if (page.year) bcItems.push(mk(page.year));
+  } else if (pType === 'categories') {
+    bcKind = 'taxonomy';
+    bcItems.push(mk(catLabel, ''));
+  } else if (pType === 'tags') {
+    bcKind = 'taxonomy';
+    bcItems.push(mk(tagLabel, ''));
+  } else {
+    bcItems.push(mk(page.title));
+  }
+}
+
+var bcDivider = (typeof divider !== 'undefined') && divider;
+var bcBig = (typeof big !== 'undefined') && big;
+/* 通栏可以传 titleOverride 改写末项文案（总览页的 category_index.title / tag_index.title），
+   不传就用本组件按页面数据算出来的层级 */
+var bcTitleOverride = (typeof titleOverride !== 'undefined' && titleOverride) ? String(titleOverride) : '';
+if (bcTitleOverride && bcItems.length) bcItems[bcItems.length - 1].text = bcTitleOverride;
+%>
+<% if (bcItems.length) { %>
+<%# 用 div + role=list 而不是 ol/li：markdown.css 的 ol:not(li ol) 会给任何 ol
+    套上「卡片底 + 01/02 编号 + 竖线」的正文列表样式，面包屑会被整片污染。 %>
+<nav class="mint-breadcrumb<%= bcDivider ? ' mint-breadcrumb--divider' : '' %>" aria-label="面包屑导航" data-kind="<%= bcKind %>">
+  <div class="mint-breadcrumb__list" role="list">
+    <% bcItems.forEach(function (it, i) { %>
+    <span class="mint-breadcrumb__item" role="listitem">
+      <% if (it.url && i < bcItems.length - 1) { %>
+      <a class="mint-breadcrumb__link<%= i === 0 ? ' is-home' : '' %>" href="<%= it.url %>">
+        <% if (it.icon) { %><i class="mint-breadcrumb__icon <%= it.icon %>" aria-hidden="true"></i><% } %>
+        <span class="mint-breadcrumb__text"><%= it.text %></span>
+      </a>
+      <% } else if (bcBig && i === bcItems.length - 1) { %>
+      <%# 通栏模式：末项就是页面标题，直接出 h1，不再另写一份标题 %>
+      <h1 class="mint-breadcrumb__current mint-page-head-title" aria-current="page">
+        <span class="mint-breadcrumb__text"><%= it.text %></span>
+      </h1>
+      <% } else { %>
+      <span class="mint-breadcrumb__current" aria-current="page">
+        <% if (it.icon) { %><i class="mint-breadcrumb__icon <%= it.icon %>" aria-hidden="true"></i><% } %>
+        <span class="mint-breadcrumb__text"><%= it.text %></span>
+      </span>
+      <% } %>
+    </span>
+    <% }); %>
+  </div>
+</nav>
+<% } %>

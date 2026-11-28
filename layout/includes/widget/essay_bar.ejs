@@ -2,16 +2,55 @@
   /* ============================================================
    * 即刻横条 —— 1:1 复刻 blog.anheyu.com 首页导航条下方的 EssayBar
    * 结构、类名与原站一致（原站是 Next.js CSS Modules，这里去掉哈希后缀）
-   * 数据来自 _config.yml 的 essay.items，不请求任何外部接口
+   *
+   * 数据三级来源，站内数据优先（与 Sugar / 安知鱼的取数顺序一致）：
+   *   1) source/_data/essay.yml    { home_essay: true, essay_list: [{ content, date, image }] }
+   *   2) source/_data/vignette.yml 微语页（/memos/）那份数据，按日期倒序取最新 count 条
+   *   3) theme.essay.items         兜底示例文案
+   * 这样首页横条和 /memos/ 说的是同一批话，不用两边各维护一份。
    * ============================================================ */
   var cfg = theme.essay || {};
-  var raw = Array.isArray(cfg.items) ? cfg.items : [];
-  var items = raw.map(function (it) {
-    if (typeof it === 'string') return { text: it, link: '' };
-    it = it || {};
-    return { text: it.text || '', link: it.link || '' };
-  }).filter(function (it) { return it.text; });
-  var fallback = cfg.link || '/archives/';
+  var data = (site && site.data) || {};
+  var count = parseInt(cfg.count, 10);
+  if (!(count > 0)) count = 10;
+  var items = [];
+
+  /* 横条只有一行 30px，长句会被省略号切掉；先压到 ~60 字，
+     宽屏能整句读完，窄屏再交给 CSS 的 text-overflow 兜底 */
+  function clip(t) {
+    var s = String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.length > 60 ? s.slice(0, 60) + '…' : s;
+  }
+
+  (Array.isArray(data.essay) ? data.essay : []).forEach(function (group) {
+    if (!group || group.home_essay === false) return;
+    (group.essay_list || []).forEach(function (it) {
+      if (!it || !it.content) return;
+      items.push({ text: clip(it.content) + (it.image ? ' [图片]' : (it.video ? ' [视频]' : '')), link: it.link || '' });
+    });
+  });
+
+  if (!items.length && Array.isArray(data.vignette)) {
+    data.vignette.slice().sort(function (a, b) {
+      var ka = String((a && a.date) || '').replace(/\D/g, '');
+      var kb = String((b && b.date) || '').replace(/\D/g, '');
+      return kb.localeCompare(ka);
+    }).slice(0, count).forEach(function (it) {
+      if (!it || !it.content) return;
+      var imgs = (it.images || []).filter(Boolean);
+      items.push({ text: clip(it.content) + (imgs.length ? ' [图片]' : ''), link: '' });
+    });
+  }
+
+  if (!items.length) {
+    (Array.isArray(cfg.items) ? cfg.items : []).forEach(function (it) {
+      if (typeof it === 'string') { if (it) items.push({ text: it, link: '' }); return; }
+      it = it || {};
+      if (it.text) items.push({ text: it.text, link: it.link || '' });
+    });
+  }
+
+  var fallback = cfg.link || '/memos/';
   var title = cfg.title || '即刻短文';
   var interval = Number(cfg.interval) > 0 ? Number(cfg.interval) : 5000;
 %>
@@ -29,7 +68,7 @@
       </div>
     </a>
   </div>
-  <a class="essayMoreBtn" href="<%= url_for(fallback) %>" title="查看全文" aria-label="查看全文">
+  <a class="essayMoreBtn" href="<%= url_for(fallback) %>" title="查看全部微语" aria-label="查看全部微语">
     <span class="mico" data-ico="arrow-circle-right" aria-hidden="true"></span>
   </a>
 </div>

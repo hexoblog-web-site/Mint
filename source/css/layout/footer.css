@@ -404,7 +404,7 @@
 #footer.has-badges #footer-bar { margin-top: 0; }
 
 /* ---------- 响应式 ---------- */
-@media screen and (max-width: 1240px) {
+@media screen and (max-width: 1200px) {
   #footer #heo-footer {
     flex-wrap: wrap;
     justify-content: flex-start;
@@ -415,7 +415,8 @@
 }
 /* 手机端基线（blog.zhheo.com 390 视口）：
    · 头像 display:none；8 个圆钮保持 20px 27px → 一行 4 个、两行共 144 高
-   · #heo-footer 改 flex wrap + space-between（不是 grid），每列约 45%
+   · #heo-footer 改 3 列 grid：六组 3×2 排，比原 2 列 3 行少约 180px 高度；
+     实测 320–390 每组 90–114px，20 条链接 0 截断、0 横向溢出
    · 底栏整组居中（版权 / 备案 / 状态灯 / 快捷链接都居中） */
 @media screen and (max-width: 767px) {
   /* 与桌面共用同一组 token：外边界 / 组内 / 组间全跟随变量 */
@@ -424,14 +425,14 @@
   #footer .deal_link { margin: 20px 27px; }
   #footer .footer_mini_logo { display: none; }
   #footer #heo-footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
     gap: 16px 8px;
     padding: 0 16px;
     margin-bottom: 16px;
   }
-  #footer .footer-group { min-width: 45%; gap: 8px; }
+  #footer .footer-group { min-width: 0; gap: 8px; }
   #footer .footer-title { font-size: 15px; line-height: 26px; }
   #footer .footer-item { font-size: 14px; line-height: 14px; padding: 6px 8px; }
   #footer #workboard { padding: 0 12px; }

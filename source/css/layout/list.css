@@ -37,7 +37,7 @@
   max-width: calc(50% - 5px);
   height: fit-content;
   background: var(--bg-card);
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
@@ -147,7 +147,7 @@
 @media screen and (min-width: 768px) {
   #recent-posts .mint-cover-mark { font-size: 130px; }   /* 平板档（封面 42% 宽） */
 }
-@media screen and (min-width: 1025px) {
+@media screen and (min-width: 1201px) {
   #recent-posts .mint-cover-mark { font-size: 200px; bottom: -16%; } /* 桌面档（467×210） */
 }
 
@@ -255,7 +255,7 @@
  * 只看 nth-child 奇偶：第 1 张图在左、第 2 张图在右，与桌面/手机互不干扰。
  * 这一段是平板的专属节点，改成单列或改成别的排法只动这里。
  */
-@media screen and (min-width: 768px) and (max-width: 1024px) {
+@media screen and (min-width: 768px) and (max-width: 1200px) {
   #recent-posts { gap: 20px; }
 
   #recent-posts .recent-post-item {
@@ -391,6 +391,17 @@
 #pagination .pagination_tips_prev { margin-right: -32px; }
 #pagination .extend.next:hover .pagination_tips_next { margin-left: 2px; opacity: 1; }
 #pagination .extend.prev:hover .pagination_tips_prev { margin-right: 2px; opacity: 1; }
+
+/* 首/末页的禁用占位：首屏没有「上一页」、末页没有「下一页」。
+ * 需求是「对称」而不是「少一个」——所以尾巴照旧：80×40 胶囊、同样的描边、
+ * 同样的阴影、同样的位置，只有箭头颜色掉到 --text-faint。
+ * 一旦把边框/阴影也去掉，左右两端就会一实一虚，比缺一块更扎眼。 */
+#pagination .extend.disabled {
+  color: var(--text-faint);
+  cursor: default;
+  /* 挡住 hover，避免禁用态还滑出「上页 / 下页」的提示 */
+  pointer-events: none;
+}
 
 /* 跳转页：40×40 圆按钮，hover / 聚焦时展开成 100px 输入框 */
 #pagination .toPageGroup {

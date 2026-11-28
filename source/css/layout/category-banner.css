@@ -1,0 +1,121 @@
+/* ============================================================
+ * category-banner.css — 分类 / 标签详情页的栏目头图
+ *
+ * 两页共用同一套 .cat-banner 类名（模板为 term_banner.ejs），
+ * 版式数据一致，所以不拆第二份样式。
+ *
+ * 复刻 itlaoli.com 的 .catetop-list（实测值，1440 视口 / 内容列 858）：
+ *   容器   858 × 256，圆角 8px
+ *   照片   background-size: cover，position 50% 50%
+ *   遮罩   linear-gradient(rgba(35,41,50,0), rgba(35,41,50,.6))
+ *   玻璃条 858 × 87，padding 15px，background rgba(255,255,255,.2)
+ *   标题   21px / 500 / #fff，计数 sup 0.75em / margin 0 5px
+ *   描述   14px / 20px，margin-top 5px
+ *   手机   高 188，标题 17.5px，描述 13px / 18.57px，玻璃条 98 高（描述两行）
+ *
+ * 断点策略与原站一致：不是等比缩放，而是「桌面/平板定高 256、手机定高 188」。
+ * 照片靠 cover 自己裁，文字靠行数控制高度，这样三档的视觉重量接近。
+ * ============================================================ */
+
+.cat-banner {
+  position: relative;
+  /* 与下方卡片间隙对齐：home-card-list 的 gap 是 --sp-4 */
+  margin: 0 0 var(--sp-4);
+  height: 256px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  /* 隔离层叠上下文，避免照片的 hover 缩放把下面的卡片盖住 */
+  isolation: isolate;
+  background: var(--bg-subtle);
+}
+
+.cat-banner__bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 50% 50%;
+  background-repeat: no-repeat;
+  transition: transform .6s var(--ease);
+}
+/* 只给指针设备加缩放：触屏上 hover 会「粘住」在半张图上 */
+@media (hover: hover) and (pointer: fine) {
+  .cat-banner:hover .cat-banner__bg { transform: scale(1.03); }
+}
+
+/* 底部压深：上面全透，下面 .6 —— 保证玻璃条里的白字在亮色照片上也够清 */
+.cat-banner__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(23, 26, 46, 0) 0%, rgba(23, 26, 46, .62) 100%);
+}
+
+.cat-banner__info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 14px 15px 13px;
+  background: rgba(255, 255, 255, .20);
+  /* 玻璃条自己再压一层极淡的深色，让它在亮照片（天空、白墙）上也有边 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+  color: #fff;
+}
+
+.cat-banner__title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
+}
+.cat-banner__title strong { font-weight: 500; }
+
+/* 计数：原站是 <sup> 0.75em + margin 0 5px，这里用 flex 的 gap 代替 margin，
+   并把基线抬起来一点，视觉上是「manim ⁶⁹」而不是「manim69」 */
+.cat-banner__count {
+  font-size: .75em;
+  font-weight: 500;
+  line-height: 1;
+  color: rgba(255, 255, 255, .82);
+  transform: translateY(-.18em);
+}
+
+.cat-banner__desc {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, .92);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+  /* 桌面一行、手机两行；再长就截断，避免把玻璃条撑高破了定高 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+}
+
+/* ---------- 平板 ---------- */
+@media screen and (min-width: 768px) and (max-width: 1200px) {
+  .cat-banner { height: 240px; }
+}
+
+/* ---------- 手机：定高 188，标题与描述各收一档 ---------- */
+@media screen and (max-width: 767px) {
+  .cat-banner {
+    height: 188px;
+    margin-bottom: 12px;
+  }
+  .cat-banner__info { padding: 14px 14px 12px; }
+  .cat-banner__title { font-size: 17.5px; }
+  .cat-banner__desc {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.43;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}

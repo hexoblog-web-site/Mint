@@ -16,9 +16,15 @@
   overflow: hidden;
   margin: 0 0 15px;            /* 原站 --card-gap: 15px */
   padding: 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--card-line);
   border-radius: var(--radius-card);   /* 与列表卡同圆角（原站 13px） */
-  background: var(--bg-card);
+  /* 背景色不自己定：保持透明，让 body 的 fixed 双色光从卡片所在位置透出来；
+     再叠一层自上而下递增的卡片色，形成「页面底色 → 卡片底色」的自然递减。 */
+  background-color: transparent;
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg-card) 28%, transparent) 0%,
+    color-mix(in srgb, var(--bg-card) 64%, transparent) 42%,
+    var(--bg-card) 100%);
   box-shadow: var(--w-shadow);
   transition: .3s;
 }
@@ -28,6 +34,12 @@
 .mint-sidebar .card-times div {
   color: var(--text-heading);
 }
+
+/* ---------- 侧栏卡片底：采样页面当前位置的光 ----------
+ * body 的两团 radial-gradient 是 background-attachment: fixed，卡片背景透明时，
+ * 透出来的就是「这张卡所在屏幕位置」的页面底色，不会每张卡各画一套光源。
+ * 外壳那层 28%→64%→92% 的 --bg-card 渐变负责收边：像一束光从页面底色里
+ * 透上来，到卡片下缘自然落回卡片本色。明暗两套由 --bg-card 自动跟随。 */
 
 /* ============================================================
  * ① 做客卡片
@@ -236,8 +248,12 @@
 
 /* ============================================================
  * ② 日期卡
+ * 与作者卡等高 200px。内部改 flex 均匀铺开，取代原来的绝对定位堆叠：
+ * 无论当月是 5 行还是 6 行数据，都自动均分行高把卡片填满，
+ * 既不留白也不溢出，放到任何宽度、任何位置都成立。
  * ============================================================ */
-#card-widget-calendar .item-content { display: flex; }
+#card-widget-calendar { height: 200px; }
+#card-widget-calendar .item-content { display: flex; height: 100%; }
 
 #calendar-area-left { width: 45%; }
 #calendar-area-right { width: 55%; }
@@ -251,70 +267,89 @@
   padding: 4px;
 }
 
-/* 左栏（第 N 周 / 大号日期 / 公历 / 农历）必须左对齐。
- * 原来跟右栏一样 align-items:center，在 320 宽的卡里居中后左右只差 4px 不明显；
- * 侧栏放宽到 393 后左栏变成 167px，居中所产生的留白涨到 28px，
- * 而右侧小月历的最后一列只留 21px，左比右多缩进 18px，看起来很歪。
- * 左对齐 + padding-left:10px 后，左边文字正好落在距卡边 21px，
- * 与右侧末列 21px、与作者卡按钮的 21px 完全一条线。
- * 注意：日期/公历/农历三行是 position:absolute，它们停在「静态位置」，
- * 所以改 align-items 会一起跟着左移。 */
+/* 左栏（第 N 周 / 大号日期 / 公历 / 农历）四段 flex 均匀分布。
+   position:relative 只为右侧那条渐隐分隔线做定位基准。 */
 #calendar-area-left {
+  position: relative;
   align-items: flex-start;
-  padding-left: 10px;
+  justify-content: space-between;
+  padding: 6px 4px 6px 12px;
+  box-sizing: border-box;
 }
-
-#calendar-main { width: 100%; }
-
-#calendar-week {
-  display: flex;
-  align-items: center;
-  height: 1.2rem;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-#calendar-date {
+/* 左栏右缘一条上下渐隐的细线，把「今日」与月历轻轻分开；
+   不用硬边框，符合主题「层次靠明度差、不靠描边」的基调。 */
+#calendar-area-left::after {
+  content: '';
   position: absolute;
-  top: calc(50% - 2.1rem);
+  top: 8%; right: 18px; bottom: 8%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line) 35%, var(--line) 65%, transparent);
+}
+
+/* 周次胶囊：浅品牌底 + 品牌字，小而精，替代原来的一行裸字 */
+#calendar-week {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+/* 大日期：Aurora 品牌渐变文字，整张卡的视觉焦点。
+   字号仍由 JS 按一位/两位设为 64/48px；渐变走主题变量，明暗自动适配。
+   只比左对齐缩进一小段（margin-left），不是整块居中——居中会右移太多，
+   与左侧胶囊/公历/农历的左基线拉太开。 */
+#calendar-date {
   display: flex;
   align-items: center;
+  align-self: flex-start;
+  margin-left: 18px;
+  flex: 0 0 auto;
   height: 3rem;
   font-size: 64px;
   font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 3px;
-  color: var(--cal-blue);
+  letter-spacing: 2px;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 #calendar-lunar,
 #calendar-solar {
-  position: absolute;
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   height: 1rem;
   font-size: 12px;
 }
-#calendar-solar { bottom: 2.1rem; }
-#calendar-lunar { bottom: 1rem; color: rgba(var(--op-rgb), .4); }
+#calendar-lunar { color: rgba(var(--op-rgb), .4); }
 
-/* 七列小月历：6 行 × 7 格，格子 1rem、行高 1.2rem */
-.calendar-rh,
-.calendar-r0,
-.calendar-r1,
-.calendar-r2,
-.calendar-r3,
-.calendar-r4,
-.calendar-r5 {
+/* 七列小月历：表头 + 5~6 行，行高由 flex 均分卡片高度，格子随行高放大 */
+#calendar-main {
   display: flex;
-  height: 1.2rem;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
 }
-.calendar-d0,
-.calendar-d1,
-.calendar-d2,
-.calendar-d3,
-.calendar-d4,
-.calendar-d5,
-.calendar-d6 {
+#calendar-main > div {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+#calendar-main .calendar-d0,
+#calendar-main .calendar-d1,
+#calendar-main .calendar-d2,
+#calendar-main .calendar-d3,
+#calendar-main .calendar-d4,
+#calendar-main .calendar-d5,
+#calendar-main .calendar-d6 {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -324,17 +359,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 1rem;
-  height: 1rem;
+  width: min(1.4rem, 70%);
+  aspect-ratio: 1;
   border-radius: 50%;
-  font-size: 12px;
-  line-height: 12px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-body);
+  transition: background .25s var(--ease), color .25s var(--ease);
 }
-#calendar-main a.now {
-  background: var(--cal-blue);
-  color: var(--on-cal);
-}
+/* 表头：日/六（周末）用主题点缀色 brand-pop 区分，工作日保持弱化 */
 #calendar-main .calendar-rh a { color: rgba(var(--op-rgb), .4); }
+#calendar-main .calendar-rh .calendar-d0 a,
+#calendar-main .calendar-rh .calendar-d6 a { color: var(--brand-pop); }
+/* 今日：品牌渐变实心圆 + 一层柔和光晕（半透明同色描边，非投影），比纯色更精致 */
+#calendar-main a.now {
+  background: var(--brand-grad);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), .14);
+}
+/* 其它日期轻悬停反馈，纯 CSS，不改变布局 */
+@media (hover: hover) {
+  #calendar-main a:not(.now):hover { background: var(--brand-tint); color: var(--brand); }
+}
 
 /* ============================================================
  * ③ 春节倒计时
@@ -575,6 +622,7 @@ progress {
 }
 
 .card-hotpost .item-headline,
+.card-recent-post .item-headline,
 .card-home-tags .item-headline,
 .card-webinfo .item-headline,
 .card-categories .item-headline,
@@ -589,6 +637,7 @@ progress {
   font-weight: 700;
 }
 .card-hotpost .item-headline > i,
+.card-recent-post .item-headline > i,
 .card-home-tags .item-headline > i,
 .card-webinfo .item-headline > i,
 .card-categories .item-headline > i,
@@ -598,6 +647,7 @@ progress {
   color: var(--text-heading);
 }
 .card-hotpost .item-headline > span:not(.mico),
+.card-recent-post .item-headline > span:not(.mico),
 .card-home-tags .item-headline > span:not(.mico),
 .card-webinfo .item-headline > span:not(.mico),
 .card-categories .item-headline > span:not(.mico),
@@ -608,6 +658,7 @@ progress {
 
 /* 右上角「更多↗」：只有 hover 才出现浅色胶囊底 */
 .card-hotpost .power-charge,
+.card-recent-post .power-charge,
 .card-home-tags .power-charge,
 .card-webinfo .power-charge,
 .card-categories .power-charge,
@@ -625,6 +676,7 @@ progress {
   transition: background .3s var(--ease), color .3s var(--ease);
 }
 .card-hotpost .power-charge > i,
+.card-recent-post .power-charge > i,
 .card-home-tags .power-charge > i,
 .card-webinfo .power-charge > i,
 .card-categories .power-charge > i,
@@ -633,6 +685,7 @@ progress {
   line-height: 1;
 }
 .card-hotpost .power-charge:hover,
+.card-recent-post .power-charge:hover,
 .card-home-tags .power-charge:hover,
 .card-webinfo .power-charge:hover,
 .card-categories .power-charge:hover,
@@ -682,8 +735,9 @@ progress {
   line-height: 1;
   transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
 }
-/* 序号 1–10 各一个底色：取容器继承来的 --rank-N，热门/随机两套色阶由 tokens.css 定义。
-   白字，暗色同样适用；第 11 条及以后自动落回上面的浅槽样式。 */
+/* 递增序号色阶：第 N 条取容器上的 --rank-N，热门/随机各一套。
+   颜色不同、排布效果一致（逐条递增变色）；第 11 条及以后回落上方中性浅槽。
+   两套色阶定义在 tokens.css 的 .card-hotpost / .card-randompost 上。 */
 .post-rank[data-rank="1"]  { border-color: var(--rank-1); background: var(--rank-1); color: var(--rank-ink); }
 .post-rank[data-rank="2"]  { border-color: var(--rank-2); background: var(--rank-2); color: var(--rank-ink); }
 .post-rank[data-rank="3"]  { border-color: var(--rank-3); background: var(--rank-3); color: var(--rank-ink); }
@@ -868,9 +922,11 @@ progress {
 
 
 /* ============================================================
- * 分类卡 — 借「今日热门」的卡片骨架，列表改成两列
- *   条目：flex + 两端对齐 / 30 高 / 6px 圆角
- *   篇数：默认 opacity 0 + 右移 4px，鼠标滑过该分类才浮出
+ * 分类卡 — 与「标签卡」同构的胶囊流，只换色系与前缀来区分语义
+ *   形状/字号/圆角/高度/内边距全部对齐 .card-tag-cloud a（999 胶囊、13.6px、27 行高）
+ *   标签 = 关键词（品牌淡紫底 + ＃前缀）｜分类 = 结构入口（中性底 + 品牌小圆点）
+ *   篇数常显（与标签一致），hover 同样走品牌渐变实底
+ *   刻意不用 2 列宫格：3 个分类在宫格里会留一个空位，流式排布更紧凑、也更像标签
  * ============================================================ */
 .card-widget.card-categories {
   display: flex;
@@ -879,56 +935,67 @@ progress {
   padding: 8px 12px;
 }
 .card-categories .category-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  padding: 4px 0 6px;
+  padding: 6px 2px 4px;
 }
 .card-categories .category-link {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  max-width: 100%;
   min-width: 0;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 8px;
+  box-sizing: border-box;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
   color: var(--text-body);
-  font-size: 14px;
-  line-height: 1;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  font-size: 13.6px;
+  line-height: 27px;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+/* 前缀小圆点：分类的「结构」语义标记，尺寸/取色与正文表格首列圆点同源 */
+.card-categories .category-link::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: .5;
+  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
 }
 .card-categories .category-link:hover {
-  background: var(--accent);
+  border-color: transparent;
+  background: var(--brand-grad);
+  box-shadow: var(--shadow-card);
   color: var(--on-accent);
 }
+.card-categories .category-link:hover::before { background: var(--on-accent); opacity: .9; }
 .card-categories .category-name {
   overflow: hidden;
   min-width: 0;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-/* 篇数：平时藏起来，滑过整条时淡入（纯 CSS，无 JS） */
+/* 篇数：与标签的 .tagsPageCount 同参数，常显，不再 hover 才浮出 */
 .card-categories .category-count {
   flex: none;
-  padding-left: 4px;
-  font-size: 12px;
+  margin-left: 4px;
+  font-size: 11.2px;
   font-variant-numeric: tabular-nums;
-  opacity: 0;
-  transform: translateX(4px);
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  line-height: 1;
+  opacity: .6;
+  transition: opacity var(--dur) var(--ease);
 }
-.card-categories .category-link:hover .category-count {
-  opacity: .85;
-  transform: translateX(0);
-}
-/* 触屏没有 hover：篇数常显，避免信息丢失 */
-@media (hover: none) {
-  .card-categories .category-count { opacity: .6; transform: none; }
-}
+.card-categories .category-link:hover .category-count { opacity: .95; }
 
 /* ============================================================
  * 随机推荐 — 与「今日热门」共用条目样式（.hot-post-link），这里只补容器
+ * 列表结构与热门完全一致：同样的 4px 行间距、同样的 25px 序号圆 + 暖色阶
  * ============================================================ */
 .card-widget.card-randompost {
   display: flex;
@@ -936,10 +1003,129 @@ progress {
   gap: 8px;
   padding: 8px 12px;
 }
-#card-randompost { display: flex; flex-direction: column; }
-.card-randompost .hot-post-link { cursor: pointer; }
+/* 缩略图列表：与「最近发布」的 .aside-list 同节奏（gap 8px） */
+#card-randompost { display: flex; flex-direction: column; gap: 8px; }
 
 /* 「换一批」点一下让图标转一圈，给即时反馈 */
 .card-randompost .power-charge > i { display: inline-block; }
 .card-randompost .power-charge.is-spin > i { animation: rp-spin .6s var(--ease); }
 @keyframes rp-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+ * 最近发布 — 复刻 blog.zhheo.com 的 .card-recent-post / .aside-list
+ * 原站实测（1rem = 20px）：卡片 padding .4rem .6rem；列表 gap 8；
+ *   条目 padding 2px 6px 8px / 圆角 12；缩略图 2.1em 方正 / 圆角 8 +
+ *   radial mask，图放大 140% object-fit:cover；标题 2 行加粗，分类 12px·.6。
+ * 色值与 hover 接 Mint token，不写死原站颜色。
+ * ============================================================ */
+.mint-sidebar .card-widget.card-recent-post {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.card-recent-post .aside-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card-recent-post .aside-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rc-gap, 12px);
+  min-width: 0;
+  padding: 2px 6px 8px;
+  border-radius: 12px;
+  color: var(--text-body);
+  cursor: pointer;
+  transition: transform .3s var(--ease);
+}
+/* 无紫色背景：hover 只保留图片呼吸 + 标题变色反馈 */
+.card-recent-post .aside-list-item:hover {
+  background: transparent;
+  color: inherit;
+}
+/* 缩略图：尺寸/圆角由容器变量统一控制（_config.yml → recentpost.thumb_*） */
+.card-recent-post .aside-list-item .thumbnail {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--rc-thumb-w, 8rem);
+  aspect-ratio: var(--rc-thumb-ratio, 16 / 9);
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: var(--rc-thumb-radius, 8px);
+}
+.card-recent-post .aside-list-item .thumbnail img,
+.card-recent-post .aside-list-item .thumbnail-css,
+.card-recent-post .aside-list-item .thumbnail-generated {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  transition: transform .45s var(--ease);
+}
+/* 图片呼吸：滑过时持续循环缩放，幅度由 --rc-zoom 控制 */
+@keyframes rc-thumb-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(var(--rc-zoom, 1.12)); }
+}
+.card-recent-post .aside-list-item:hover .thumbnail img,
+.card-recent-post .aside-list-item:hover .thumbnail-css,
+.card-recent-post .aside-list-item:hover .thumbnail-generated {
+  animation: rc-thumb-breathe 2s var(--ease) infinite;
+}
+/* 无封面时的生成缩略图，沿用全站封面配色 */
+.card-recent-post .aside-list-item .thumbnail-generated {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--gen-a), var(--gen-b));
+  color: var(--cover-title);
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-recent-post .aside-list-item .content {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+}
+.card-recent-post .aside-list-item .content .title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 8px;
+  color: var(--tone, var(--text-heading));   /* tone-N 交替色，稳定哈希 */
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  transition: color .3s var(--ease);
+}
+/* 标题只变颜色，不缩放 */
+.card-recent-post .aside-list-item .article-recent_post_categories,
+.card-recent-post .aside-list-item time {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: .6;
+  transition: color .3s var(--ease), opacity .3s var(--ease);
+}
+.card-recent-post .aside-list-item time {
+  font-size: .75rem;
+  font-weight: 400;
+}
+.card-recent-post .aside-list-item:hover .title {
+  color: var(--accent-hover);
+}
+.card-recent-post .aside-list-item:hover .article-recent_post_categories,
+.card-recent-post .aside-list-item:hover time {
+  opacity: .9;
+}

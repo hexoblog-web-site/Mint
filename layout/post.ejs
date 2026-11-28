@@ -12,10 +12,14 @@
  *       .post-bottom-tools / #pagination / .relatedPosts / #post-comment
  *     .mint-sidebar            393（复用 includes/widget/sidebar.ejs，与首页同款组件/同宽）
  *
- * 样式：source/css/layout/post.css   脚本：source/js/modules/post.js
+ * 样式：source/css/layout/post.css（无独立脚本：头图语音朗读已移除）
  * 首页 / 归档完全不动：layout.ejs 只在 is_post() 时走这套骨架；两侧共用同一份 sidebar_widgets。
  * ============================================================ */
 var postCfg = theme.post || {};
+var cmtCfg = theme.comments || {};
+var cmtRawUse = cmtCfg.use || [];
+var commentOn = page.comments !== false &&
+  (Array.isArray(cmtRawUse) ? cmtRawUse.length > 0 : String(cmtRawUse).trim().length > 0);
 /* 三按钮弹窗的数据源。
  * reward 兼容两种写法：`reward: false` 关掉弹窗（按钮退回跳 /about/）、
  * `reward: { enable: true, alipay: ... }` 开启。 */
@@ -24,6 +28,11 @@ var rewardOn = postCfg.reward !== false && rewardCfg.enable !== false;
 var rewardAlipay = rewardCfg.alipay || '/images/reward-alipay.svg';
 var rewardWechat = rewardCfg.wechat || '/images/reward-wechat.svg';
 var rewardText = rewardCfg.text || '若本文对你有帮助，可以请作者喝杯咖啡 ☕';
+/* 点赞：走 beacon 的 e.js（[data-engage] 元素由它渲染计数与"再点取消"）。
+   没有配置 engage.server 就不出这个按钮，免得点了没反应。 */
+var engageCfg = theme.engage || {};
+var engageOn = engageCfg.enable !== false && !!engageCfg.server;
+var engagePath = url_for(page.path);
 var subCfg = (postCfg.subscribe && typeof postCfg.subscribe === 'object') ? postCfg.subscribe : {};
 var rssPath = subCfg.rss || '/atom.xml';
 /* 复制给用户贴进阅读器的必须是绝对地址：url_for 出来是 /atom.xml，
@@ -51,12 +60,28 @@ var heroBg = heroIsImg
       ? heroRaw
       : 'linear-gradient(135deg, ' + heroColors[0] + ', ' + heroColors[1] + ')');
 
+/* 右上角封面缩略卡（对齐 blog.zhheo.com 的 .post-cover-aside）：
+ * 复用主题统一封面链 mint_cover(page,'aside')，与侧栏/相关推荐同源。
+ * 有图 → img 可点击查看大图；css 渐变 / 生成字 → 兜底展示。 */
+var asideCover = mint_cover(page, 'aside');
+var asideCoverUrl = asideCover.type === 'img' ? url_for(asideCover.value) : '';
+var asideCoverCss = asideCover.type === 'css' ? asideCover.value : '';
+var asideCoverColors = mint_cover_colors(page.title);
+var asideCoverMark = String(page.title || '').trim().charAt(0);
+var asideCoverErr = asideCover.errorImg ? url_for(asideCover.errorImg) : '';
+
 var wordCount = mint_wordcount(page.content);
 var readMin = mint_reading_time(page.content);
 
+/* 头图标签行要能点：分类必须带上自己的 path，所以存对象而不是只存名字。
+   catNames 仍然保留（右侧封面卡的 __label 与相关推荐逻辑都在用）。 */
+var catList = [];
 var catNames = [];
 if (page.categories && typeof page.categories.forEach === 'function') {
-  page.categories.forEach(function (c) { catNames.push(c.name); });
+  page.categories.forEach(function (c) {
+    catList.push({ name: c.name, path: c.path });
+    catNames.push(c.name);
+  });
 }
 /* 取数统一走 mint_tags；返回原始 tag 对象，篇数用 t.length（与 BF cloudTags 一致） */
 var tagList = mint_tags({ source: page.tags });
@@ -72,6 +97,10 @@ var coverOf = function (p) {
   return 'linear-gradient(135deg, ' + cc[0] + ', ' + cc[1] + ')';
 };
 
+/* 相关推荐只取 2 篇（对齐参考站「同类内容」的单列 2 张）。
+   双列 4 张小卡的问题是：第 2 行往往是「标签匹配不到、按时间补位」的
+   无关文章，读者看到 4 张里 2 张不相关比只看到 2 张相关更差。
+   卡高从 112 提到 200 后，2 张 ≈ 4 张小卡的高度，但标题能放到 18px/4 行。 */
 var related = [];
 site.posts.sort('-date').forEach(function (p) {
   if (related.length >= 2 || p.path === page.path) return;
@@ -86,16 +115,22 @@ if (related.length < 2) {
     if (related.length < 2 && p.path !== page.path && related.indexOf(p) === -1) related.push(p);
   });
 }
-var nextPost = page.next || page.prev || null;
+/* 上一篇 = 更新的一篇（page.prev）、下一篇 = 更早的一篇（page.next） */
+var prevPost = page.prev || null;
+var nextPost = page.next || null;
 %>
 <div class="post-hero" style="background-image: <%- heroBg %>">
   <div class="post-hero__inner">
     <div id="post-info">
       <div id="post-firstinfo">
         <div class="meta-firstline">
-          <a class="post-meta-original" href="<%= url_for('/') %>">原创</a>
-          <% catNames.slice(0, 2).forEach(function (n) { %>
-          <span class="post-meta-categories"><%= n %></span>
+          <%# 手机端已删掉正文上方那条面包屑（它是窄屏唯一的层级回退路径），
+              于是把这一行的两粒胶囊补成导航：第一粒「首页」回站点首页，
+              第二粒是分类链接，正好接回面包屑原先承担的「回首页 / 进分类」。
+              桌面端面包屑也早已隐藏，所以两端行为一致。 %>
+          <a class="post-meta-original" href="<%= url_for('/') %>" title="返回首页"><i class="ri-home-4-fill"></i>首页</a>
+          <% catList.slice(0, 2).forEach(function (c) { %>
+          <a class="post-meta-categories" href="<%= url_for(c.path) %>" title="进入分类：<%= c.name %>"><%= c.name %></a>
           <% }); %>
         </div>
       </div>
@@ -103,27 +138,62 @@ var nextPost = page.next || page.prev || null;
       <div id="post-meta">
         <div class="meta-secondline">
           <span class="post-meta-item"><i class="ri-calendar-todo-fill"></i><%= date(page.date, 'YYYY-MM-DD') %></span>
-          <button class="post-meta-item post-meta-ttstime" type="button" data-action="tts-play" title="点击播放全文朗读">
-            <span class="tts-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-            <i class="ri-play-fill"></i>
-          </button>
-          <% if (catNames.length) { %><span class="post-meta-item"><i class="ri-apps-2-fill"></i><%= catNames[0] %></span><% } %>
-          <span class="post-meta-item"><i class="ri-book-2-fill"></i><%= wordCount %> 字</span>
+          <%# 阅读数：走 beacon 的 e.js 只读计数（data-engage-count="pv"），
+              与首页卡片、归档页的「浏览量」同一个接口同一个 key。
+              原来这里是分类名，但分类在第一行 .meta-firstline 已经出现过一次，
+              同一行重复显示既占位又没增量信息，换成阅读数更有用。 %>
+          <% if (engageOn) { %>
+          <span class="post-meta-item" title="阅读数"><i class="ri-eye-fill"></i><span data-engage-count="pv" data-engage-path="<%= engagePath %>">0</span></span>
+          <% } %>
+          <%# 字数与「N 分钟」是同一件事的两种说法，手机端只保留更能指导阅读决策的
+              预估时间，这一项在 ≤768 隐藏（post.css 的 .post-meta-words）；桌面端照常显示。 %>
+          <span class="post-meta-item post-meta-words"><i class="ri-book-2-fill"></i><%= wordCount %> 字</span>
           <span class="post-meta-item"><i class="ri-time-fill"></i><%= readMin %> 分钟</span>
-          <span class="post-meta-item"><i class="ri-chat-3-fill"></i>0</span>
+          <span class="post-meta-item"><i class="ri-chat-3-fill"></i><% if (commentOn && cmtCfg.count === true) { %><span id="twikoo-count">0</span><% } else { %>0<% } %></span>
         </div>
       </div>
     </div>
     <div class="post-cover-aside">
-      <div class="post-cover-aside__label"><%= catNames[0] || '文章' %></div>
-      <div class="post-cover-aside__title"><%= page.title %></div>
-      <img class="post-cover-aside__avatar" src="<%= url_for(avatar) %>" alt="<%= authorName %>">
+      <% if (asideCoverUrl) { %>
+      <a class="post-cover-aside-link" href="<%= asideCoverUrl %>" target="_blank" rel="noopener" title="查看封面大图">
+        <img class="post-cover-aside-img" src="<%= asideCoverUrl %>" alt="cover" fetchpriority="high" decoding="async"
+             onerror="<% if (asideCoverErr) { %>this.onerror=null;this.src='<%= asideCoverErr %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
+      </a>
+      <% } else if (asideCoverCss) { %>
+      <div class="post-cover-aside-css" style="background: <%= asideCoverCss %>" role="img" aria-label="文章封面"></div>
+      <% } else { %>
+      <div class="post-cover-aside-generated" style="--gen-a:<%= asideCoverColors[0] %>;--gen-b:<%= asideCoverColors[1] %>" role="img" aria-label="文章封面"><%= asideCoverMark %></div>
+      <% } %>
     </div>
   </div>
+  <%# ---------- 头图底部波浪 ----------
+       移植自 anzhiyu 主题的 dynamicEffect.postTopWave（layout/includes/header/index.pug:32-41
+       + source/css/_layout/head.styl:655-710）。
+       原理：一条 path 定义波形，g 内 4 个 <use> 各错开 y 偏移 0/3/5/7，
+       靠不同的 animation-duration（7/10/13/20s）与负 delay 形成视差错速，
+       看起来像 4 层浪叠在一起朝同一方向推。
+       fill 取页面底色 --c-bg：浪是「页面底从图里漫上来」，不是装饰色块，
+       所以颜色必须等于下方内容区的底色，换成任何主题色都会露出色带。
+       aria-hidden：纯装饰，不进阅读顺序与无障碍树。 %>
+  <section class="post-hero-wave" aria-hidden="true">
+    <svg class="post-hero-wave__svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+      <defs>
+        <path id="mint-hero-wave-path" d="M -160 44 c 30 0 58 -18 88 -18 s 58 18 88 18 s 58 -18 88 -18 s 58 18 88 18 v 44 h -352 Z"></path>
+      </defs>
+      <g class="post-hero-wave__parallax">
+        <use href="#mint-hero-wave-path" x="48" y="0"></use>
+        <use href="#mint-hero-wave-path" x="48" y="3"></use>
+        <use href="#mint-hero-wave-path" x="48" y="5"></use>
+        <use href="#mint-hero-wave-path" x="48" y="7"></use>
+      </g>
+    </svg>
+  </section>
 </div>
 
 <div id="content-inner" class="layout post-layout">
   <div id="post">
+
+    <%- include('includes/widget/breadcrumb', { divider: true }) %>
 
     <article id="article-container" class="post-body post-content"><%- page.content %></article>
 
@@ -134,13 +204,21 @@ var nextPost = page.next || page.prev || null;
         <div class="post-copyright__desc"><%= authorDesc %></div>
       </div>
       <div class="post-tools">
+        <% if (engageOn) { %>
+        <button class="post-tools-btn post-tools-btn--like" type="button"
+                data-engage="like" data-engage-path="<%= engagePath %>" aria-label="点赞这篇文章">
+          <i class="post-like-off ri-heart-3-line" aria-hidden="true"></i>
+          <i class="post-like-on ri-heart-3-fill" aria-hidden="true"></i>
+          <span data-engage-count="like" data-engage-path="<%= engagePath %>">0</span>
+        </button>
+        <% } %>
         <% if (rewardOn) { %>
         <button class="post-tools-btn post-tools-btn--reward" type="button" data-modal-open="reward"><i class="ri-hand-heart-fill"></i><span>打赏作者</span></button>
         <% } else { %>
         <a class="post-tools-btn post-tools-btn--reward" href="<%= url_for('/about/') %>"><i class="ri-hand-heart-fill"></i><span>打赏作者</span></a>
         <% } %>
-        <button class="post-tools-btn post-tools-btn--subscribe" type="button" data-modal-open="subscribe"><i class="ri-plant-fill"></i><span>订阅</span></button>
-        <button class="post-tools-btn post-tools-btn--share" type="button" data-modal-open="share"><i class="ri-share-forward-box-fill"></i><span>分享</span></button>
+        <button class="post-tools-btn post-tools-btn--subscribe" type="button" data-modal-open="subscribe"><i class="ri-plant-fill"></i><span>订阅本站</span></button>
+        <button class="post-tools-btn post-tools-btn--share" type="button" data-modal-open="share"><i class="ri-share-forward-box-fill"></i><span>分享本文</span></button>
       </div>
       <div class="post-copyright__notice">
         主观感受，仅供参考。本文采用 <%= postCfg.license || 'CC BY-NC-SA 4.0' %> 协议，
@@ -151,36 +229,64 @@ var nextPost = page.next || page.prev || null;
     <div class="post-bottom-tools">
       <div class="post-tools-left">
         <% tagList.forEach(function (t) { %>
-        <a class="post-tag" href="<%= url_for(t.path) %>"><%= t.name %> <em><%= t.length %></em></a>
+        <a class="post-tag" href="<%= url_for(t.path) %>"><i class="ri-price-tag-3-fill"></i><span><%= t.name %></span><em><%= t.length %></em></a>
         <% }); %>
       </div>
       <div class="post-tools-right"><a href="<%= url_for('/about/') %>">反馈与投诉</a></div>
     </div>
 
-    <% if (nextPost) { %>
+    <% if (prevPost || nextPost) { %>
     <nav id="pagination" class="pagination-post">
-      <a class="pagination-post__card" href="<%= url_for(nextPost.path) %>" style="background-image: <%- coverOf(nextPost) %>">
-        <span class="pagination-post__label">下一篇</span>
-        <strong class="pagination-post__title"><%= nextPost.title %></strong>
-        <i class="ri-arrow-right-line"></i>
-      </a>
+      <div class="pagination-post__surface">
+        <% if (prevPost) { %>
+        <a class="pagination-post__item pagination-post__item--prev<%= nextPost ? '' : ' pagination-post__item--single' %>" href="<%= url_for(prevPost.path) %>">
+          <span class="pagination-post__bg" aria-hidden="true" style="background-image: <%- coverOf(prevPost) %>"></span>
+          <span class="pagination-post__body">
+            <span class="pagination-post__label">上一篇</span>
+            <strong class="pagination-post__title"><%= prevPost.title %></strong>
+          </span>
+        </a>
+        <% } %>
+        <% if (nextPost) { %>
+        <a class="pagination-post__item pagination-post__item--next<%= prevPost ? '' : ' pagination-post__item--single' %>" href="<%= url_for(nextPost.path) %>">
+          <span class="pagination-post__bg" aria-hidden="true" style="background-image: <%- coverOf(nextPost) %>"></span>
+          <span class="pagination-post__body">
+            <span class="pagination-post__label">下一篇</span>
+            <strong class="pagination-post__title"><%= nextPost.title %></strong>
+          </span>
+        </a>
+        <% } %>
+      </div>
     </nav>
     <% } %>
 
     <div class="relatedPosts">
-      <div class="headline"><span>喜欢这篇文章的人也看了</span><a href="<%= url_for('/archives/') %>">随便逛逛 <i class="ri-arrow-right-s-line"></i></a></div>
+      <div class="headline"><span class="headline-title"><i class="ri-star-fill"></i>喜欢这篇文章的人也看了</span><a class="headline-shuffle" href="<%= url_for('/archives/') %>" data-random-jump data-random-current="<%= url_for(page.path) %>" title="随机打开一篇文章">随便逛逛</a></div>
       <div class="relatedPosts-list">
-        <% related.forEach(function (p) { %>
-        <a class="relatedPosts-item" href="<%= url_for(p.path) %>">
-          <div class="relatedPosts-cover" style="background-image: <%- coverOf(p) %>"><span><%= p.title %></span></div>
+        <% related.forEach(function (p) { var relColor = mint_cover_color_vars(p); %>
+        <a class="relatedPosts-item" href="<%= url_for(p.path) %>"<%- relColor ? ' style="' + relColor + '"' : '' %>>
+          <div class="relatedPosts-cover" style="background-image: <%- coverOf(p) %>"></div>
           <div class="relatedPosts-info">
             <strong><%= p.title %></strong>
-            <span><%= date(p.date, 'YYYY-MM-DD') %></span>
           </div>
         </a>
         <% }); %>
       </div>
     </div>
+    <%
+      /* ============================================================
+       * 「随便逛逛」随机跳转池
+       * 静态站没有服务端可以随机，模板把全部文章路径序列化进 JSON，
+       * 由 js/modules/randomjump.js 在点击时抽一条（排除当前页）。
+       * 89 篇约 2.3KB，gzip 后不到 1KB；比点击时再 fetch 一次更快，
+       * 也不受 HTTP 缓存策略影响。无 JS 时回落到 href 的归档页。
+       * ============================================================ */
+      var rjPool = site.posts.toArray().filter(function (p) {
+        return p.published !== false && p.layout !== 'page';
+      }).map(function (p) { return url_for(p.path); });
+      var rjJson = JSON.stringify(rjPool).replace(/</g, '\\u003c');
+    %>
+    <script type="application/json" class="random-jump-pool"><%- rjJson %></script>
 
     <div id="post-comment">
       <div class="comment-head">
@@ -188,7 +294,7 @@ var nextPost = page.next || page.prev || null;
         <span class="comment-privacy">文明发言，理性交流</span>
       </div>
       <div class="comment-wrap">
-        <% if (theme.comments && theme.comments.enabled) { %>
+        <% if (commentOn) { %>
           <%- include('includes/overlay/comments') %>
         <% } else { %>
           <div class="comment-empty">评论区暂未开放</div>

@@ -52,12 +52,25 @@ nums = nums.filter(function (n, idx) { return n >= 1 && n <= total && nums.index
       <div class="pagination_tips_prev">上页</div>
       <span class="mico" data-ico="arrow-left" aria-hidden="true"></span>
     </a>
+    <% } else { %>
+    <%# 第 1 页没有上一页：用同尺寸的禁用占位撑住左侧，只靠颜色深浅区分可用/不可用。
+        不是链接也不是按钮，不可聚焦、aria-hidden 不进无障碍树，纯视觉对称。
+        用 div 而非 span —— 内层 .pagination_tips_prev 是 block，span>div 属非法嵌套。 %>
+    <div class="extend prev disabled" aria-hidden="true">
+      <div class="pagination_tips_prev">上页</div>
+      <span class="mico" data-ico="arrow-left"></span>
+    </div>
     <% } %>
     <% if (cur < total) { %>
     <a class="extend next" rel="next" href="<%= pageUrl(cur + 1) %>" aria-label="下一页">
       <div class="pagination_tips_next">下页</div>
       <span class="mico" data-ico="arrow-right" aria-hidden="true"></span>
     </a>
+    <% } else { %>
+    <span class="extend next disabled" aria-hidden="true">
+      <div class="pagination_tips_next">下页</div>
+      <span class="mico" data-ico="arrow-right"></span>
+    </span>
     <% } %>
     <div class="toPageGroup">
       <input id="toPageText" type="text" inputmode="numeric" maxlength="<%= String(total).length %>"

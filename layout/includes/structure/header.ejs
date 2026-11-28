@@ -11,8 +11,31 @@
         <div id="toggle-menu">
           <a class="site-page" rel="nofollow" href="javascript:void(0);" title="菜单" role="button" data-action="toggle-menu"><i class="ri-menu-5-fill"></i></a>
         </div>
-        <div class="back-home-button">
-          <i class="back-home-button-icon ri-apps-2-fill"></i>
+        <div class="back-home-button" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="打开快捷菜单">
+          <span class="back-home-logo" aria-hidden="true">
+            <svg viewBox="2 4 20 18" width="27" height="27" focusable="false">
+              <defs>
+                <linearGradient id="mintBackMGrad" x1="3" y1="4" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#A78BFA"/>
+                  <stop offset=".48" stop-color="#5B57F2"/>
+                  <stop offset="1" stop-color="#06B6D4"/>
+                </linearGradient>
+                <linearGradient id="mintBackMShine" x1="3" y1="4" x2="15" y2="20" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#fff" stop-opacity=".85"/>
+                  <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <polygon points="3,21 3,5 9,5 12,12 15,5 21,5 21,21 17,21 17,11 13.6,17 10.4,17 7,11 7,21"
+                       fill="url(#mintBackMGrad)"/>
+              <polygon points="3,21 3,5 9,5 12,12 15,5 21,5 21,21 17,21 17,11 13.6,17 10.4,17 7,11 7,21"
+                       fill="url(#mintBackMShine)" opacity=".26"/>
+              <polyline points="3,5 9,5 12,12 15,5 21,5" fill="none" stroke="#fff" stroke-opacity=".55"
+                        stroke-width=".9" stroke-linejoin="round"/>
+              <polyline points="7,21 7,11 10.4,17 13.6,17 17,11 17,21" fill="none" stroke="#0B1020"
+                        stroke-opacity=".16" stroke-width=".8" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <i class="back-home-button-icon ri-apps-2-fill" aria-hidden="true"></i>
           <div class="back-menu-list-groups">
             <div class="back-menu-list-group">
               <div class="back-menu-list-title">博客</div>
@@ -52,10 +75,12 @@
             <a class="back-menu-bottom-btn" href="https://zhheo.com/" rel="external nofollow" target="_blank"><img class="back-menu-bottom-btn-icon" src="<%= url_for('/images/backmenu/8DSTSS20990281646044689944.PNG') %>" alt="返回主站图标"><span class="back-menu-bottom-btn-text">更多我的项目</span></a>
           </div>
         </div>
+        <% if (typeof is_home === 'function' && is_home()) { %><h1 class="nav-site-h1"><% } %>
         <a id="site-name" href="<%= root %>" title="<%= config.title %>" aria-label="返回主页">
           <span class="nav-site-text"><%= config.title %></span>
           <i class="ri-home-5-fill nav-site-home" aria-hidden="true"></i>
         </a>
+        <% if (typeof is_home === 'function' && is_home()) { %></h1><% } %>
       </div>
 
       <div id="page-name"><a id="page-name-text" title="返回顶部"><%= page.title || config.title %></a></div>
@@ -73,23 +98,26 @@
           <div class="menus_item">
             <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 专栏</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
             <ul class="menus_item_child">
-              <li><a class="site-page child" href="/categories/我的项目/"><i class="fa-fw ri-apps-2-fill"></i><span> 我的项目</span></a></li>
-              <li><a class="site-page child" href="/categories/经验分享/"><i class="fa-fw ri-lightbulb-fill"></i><span> 经验分享</span></a></li>
-              <li><a class="site-page child" href="/categories/软件推荐/"><i class="fa-fw ri-download-cloud-fill"></i><span> 软件推荐</span></a></li>
+              <li><a class="site-page child" href="<%= url_for('/categories/manim/') %>"><i class="fa-fw ri-movie-2-fill"></i><span> Manim</span></a></li>
+              <li><a class="site-page child" href="<%= url_for('/categories/geogebra/') %>"><i class="fa-fw ri-compasses-2-fill"></i><span> GeoGebra</span></a></li>
+              <li><a class="site-page child" href="<%= url_for('/categories/博客设置/') %>"><i class="fa-fw ri-settings-3-line"></i><span> 博客设置</span></a></li>
             </ul>
           </div>
           <div class="menus_item">
             <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 友链</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
             <ul class="menus_item_child">
-              <li><a class="site-page child" target="_blank" rel="noopener external nofollow" href="https://sky.zhheo.com"><i class="fa-fw ri-rss-fill"></i><span> 文章推荐</span></a></li>
+              <li><a class="site-page child" href="<%= url_for('/recommend/') %>"><i class="fa-fw ri-rss-fill"></i><span> 文章推荐</span></a></li>
               <li><a class="site-page child" href="<%= url_for('/links/') %>"><i class="fa-fw ri-group-fill"></i><span> 友链列表</span></a></li>
+              <% if (theme.friends_link && theme.friends_link.enable === true) { %>
+              <li><a class="site-page child" href="<%= url_for('/friends/') %>"><i class="fa-fw ri-newspaper-line"></i><span> 朋友圈</span></a></li>
+              <% } %>
             </ul>
           </div>
           <div class="menus_item">
             <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 我的</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
             <ul class="menus_item_child">
               <li><a class="site-page child" href="<%= url_for('/equipment/') %>"><i class="fa-fw ri-device-fill"></i><span> 我的装备</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/stats/') %>"><i class="fa-fw ri-bar-chart-fill"></i><span> 数据统计</span></a></li>
+              <li><a class="site-page child" href="<%= url_for('/memos/') %>"><i class="fa-fw ri-chat-quote-fill"></i><span> 博主微语</span></a></li>
               <li><a class="site-page child" href="<%= url_for('/about/') %>"><i class="fa-fw ri-contacts-fill"></i><span> 关于本站</span></a></li>
             </ul>
           </div>
@@ -114,5 +142,6 @@
         </div>
       </div>
     </div>
+    <div class="nav-progress" aria-hidden="true"><span class="nav-progress__bar" id="nav-progress-bar"></span></div>
   </nav>
 </header>

@@ -13,8 +13,11 @@
 #nav .site-page,
 #nav a { color: var(--heo-fontcolor); }
 #nav .menus_item_child a,
-#nav .back-menu-item,
-#nav .back-menu-list-title { color: var(--heo-fontcolor); }
+#nav .back-menu-item { color: var(--heo-fontcolor); }
+/* 回主页宫格的分组标题（博客/应用/服务/表情）沿用原站的 --heo-secondtext
+   灰色小字——上面这条兜底曾把它一起染成正文深色，原版的层次感就没了。
+   这里显式还原，颜色/字号全部跟随原站变量，不写死值。 */
+#nav .back-menu-list-title { color: var(--heo-secondtext); font-weight: 400; }
 
 /* 原站用 Font Awesome 的 .fa-fw 给图标定宽，这里补一条等价规则 */
 .fa-fw { display: inline-block; width: 1.28571429em; text-align: center; }
@@ -37,6 +40,22 @@
   align-items: center;
   gap: 2px;
   transition: var(--t);
+}
+
+/* 下拉菜单按钮高亮：上面给 button 设的 background:transparent 会把原站
+   `.page .menus_item.menus_item-open>button.site-page` 的紫底盖掉，结果
+   color 变白、背景仍透明 → 白字压在白色导航胶囊上，鼠标滑过时文字消失。
+   这里把 open / hover 两态的「品牌底 + 白字」补回来（深色主题跟随 heo 变量）。 */
+#nav .menus_item.menus_item-open > button.site-page,
+#nav .menus_item:hover > button.site-page {
+  color: var(--heo-card-bg);
+  background: var(--heo-main);
+  box-shadow: var(--heo-shadow-main);
+}
+[data-theme="dark"] #nav .menus_item.menus_item-open > button.site-page,
+[data-theme="dark"] #nav .menus_item:hover > button.site-page {
+  background: var(--heo-lighttext);
+  color: var(--heo-card-bg);
 }
 
 /* UA 默认的 <button> 边框是 `border: 2px outset`——黑色 outset 在深色底上会渲染成
@@ -210,6 +229,17 @@ html.console-lock body { overflow: hidden; }
 /* 原站「#site-name:after」是字体里的 HEO 标志，改成自绘 SVG 后关掉它 */
 #nav #site-name:after { content: none !important; }
 
+/* 首页把可见的站点名提升为 h1，补齐「h1 → h2」标题层级。
+   这里只重置浏览器默认样式，#site-name 的既有规则全部继续生效，视觉零变化。 */
+#nav #nav-left > .nav-site-h1 {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  line-height: 1;
+}
+
 /* 导航左侧品牌位：站点名 ⇄ 小房子 交替。
  * 常态显示 config.title 的汉字；鼠标移上去汉字淡出、房子淡入，
  * 沿用原站「标志 / 房子」互换的思路（原站用的是 heoblogIcon 字体，
@@ -226,8 +256,9 @@ html.console-lock body { overflow: hidden; }
   border-radius: var(--radius-card);
   overflow: hidden;
 }
+/* 与中部导航 .site-page 完全同款：字号 .78em（≈16.2px）+ 700 字重 */
 #nav #site-name .nav-site-text {
-  font-size: 15px;
+  font-size: .78em;
   font-weight: 700;
   line-height: 1;
   letter-spacing: .2px;
@@ -299,6 +330,65 @@ a.console_switchbutton i[class^="ri-"] {
   border-radius: var(--radius-card);
 }
 
+/* ---------- 左上角 M 徽标 ⇄ 四叶花瓣 ----------
+ * 默认露出 branded 大写 M；hover / 键盘聚焦时 M 旋出、ri-apps-2-fill 旋入。
+ * 点击由 nav.js 切 .active 展开原来的 back-menu-list-groups：hover 只换图标，
+ * 不再顺手展开面板。按钮仍是 35×35 圆形，和原来的宫格按钮完全同尺寸。
+ * 用 grid 两层叠放而不是 absolute，避免给按钮加 position:relative ——
+ * 下拉面板和「鼠标桥」都靠 #nav-left 当包含块，加了会整体错位。 */
+@media (min-width: 768px) {
+  #page-header #nav .back-home-button {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .back-home-button .back-home-logo,
+  .back-home-button .back-home-button-icon {
+    grid-area: 1 / 1;
+    transition: opacity .24s var(--ease), transform .34s var(--ease), filter .34s var(--ease);
+  }
+  .back-home-button .back-home-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    transform: scale(1) rotate(0);
+    pointer-events: none;
+  }
+  .back-home-button .back-home-logo svg {
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(91, 87, 242, .35));
+  }
+  #page-header #nav .back-home-button i.back-home-button-icon {
+    font-size: 22px;
+    line-height: 1;
+  }
+  .back-home-button .back-home-button-icon {
+    opacity: 0;
+    transform: scale(.55) rotate(-35deg);
+  }
+  .back-home-button:hover .back-home-logo,
+  .back-home-button:focus-visible .back-home-logo,
+  .back-home-button.active .back-home-logo {
+    opacity: 0;
+    transform: scale(.6) rotate(18deg);
+    filter: blur(2px);
+  }
+  .back-home-button:hover .back-home-button-icon,
+  .back-home-button:focus-visible .back-home-button-icon,
+  .back-home-button.active .back-home-button-icon {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+  .back-home-button:focus-visible {
+    box-shadow: 0 0 0 2px var(--brand);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .back-home-button .back-home-logo,
+    .back-home-button .back-home-button-icon { transition: none; }
+  }
+}
+
 /* ---------- 宫格下拉：补一条鼠标「桥」 ----------
  * 宫格按钮高 35px（在 44px 的 #nav-left 里垂直居中，即 4.5–39.5px），
  * 下拉面板从 #nav-left 的 55px 处开始，中间约 15px 的空白既不属于按钮
@@ -334,4 +424,147 @@ a.console_switchbutton i[class^="ri-"] {
 @media (min-width: 690px) and (max-width: 767px) {
   #page-header #nav #nav-inner { padding: 0 24px; }
   #page-header #nav #nav-right { margin-right: 24px; }
+}
+
+/* ============ 手机端导航条：左端对齐 + 图标/站点名放大 ============
+ *
+ * 1) 左端对齐
+ *    页面内容的左基线是 x=16（面包屑图标、栏目 banner、列表卡片全在这条线上），
+ *    而汉堡图标因为按钮居中，实际落在 x=23 —— 比内容基线右了 7px。
+ *    实测链路：nav-inner padding 16 → nav-left 有 1px 边框 → 按钮 x=17
+ *    → 35px 按钮里 25px 图标居中再偏移 5px = 22。
+ *    把 nav-left 整体左移 6px（不是把负边距加在按钮上：
+ *    nav-left 是 overflow:hidden，按钮负边距会被裁掉图标左边一截），
+ *    图标左边界正好落回 16。
+ *
+ * 2) 图标 22 → 25
+ *    22px 在 35px 按钮里四边各留 6.5px，视觉偏轻；
+ *    25px 留 5px，仍是安全内距，三条横线更实。
+ *
+ * 3) 站点名 14 → 16
+ *    ≤767 原来压到 14px 是为了和右侧工具栏抢宽度，
+ *    但站点名上限只有 130px，14px 下「Manim边学边做」已经占 104px，
+ *    一调大就会被省略号截掉。所以字号和 max-width 必须一起放：
+ *    16px 约 119px 宽，上限放到 160px（内宽 140px）才放得下。
+ *    左移 6px 后站点名 x=46，右边界约 185，离右侧工具栏(288)还有 100px，不挤。 */
+@media screen and (max-width: 767px) {
+  /* 汉堡图标的光学对齐（按笔画，不按矩形）。
+   *
+   * 像素实测：面包屑条左边缘在 CSS x=16.0，
+   * 而 ri-menu-5-fill 在 26px 的字框里，笔画只占中间 18px
+   * （左右各 4px 内空白），所以按矩形居中时三条横线从 18.5 才开始 ——
+   * 视觉上就是「没顶到左边」。
+   *
+   * 两个动作配合：
+   *   1) nav-left 只左移 5px，让 35px 按钮的左边缘落在 x=12（热区位置正常）；
+   *   2) 图标在按钮内改成左对齐，不再吃那 4.5px 的居中偏移。
+   * 于是 rect.x = 12，笔画左端 = 12 + 4 = 16，与面包屑条/栏目图/卡片同一条竖线。
+   * 比「整块继续往左推 9.5px」更好：按钮不会贴到屏幕边缘，热区位置不变。 */
+  #page-header #nav #nav-left { margin-left: -5px; }
+  #page-header #nav #toggle-menu .site-page { justify-content: flex-start; }
+  #page-header #nav #toggle-menu .site-page i,
+  #page-header #nav #nav-right .nav-button > a i { font-size: 25px; }
+  #nav #site-name { max-width: 160px; }
+  #nav #site-name .nav-site-text { font-size: 16px; }
+  /* hover 时替换站点名的房子图标同步放大一号，不然 16px 文字切到 18px 图标会显小 */
+  #nav #site-name .nav-site-home { font-size: 20px; }
+}
+
+/* ============================================================
+ * 滚动后：导航整条铺一层实底，三段胶囊浮在实底之上。
+ * 未滚动时 #nav 保持透明（胶囊悬浮在页面底色上），滚到 nav-fixed 才出白条，
+ * 与安知鱼滚动后「平铺白条」一致；这里的胶囊不动，仍是玻璃材质。
+ * 颜色取 --bg-card：亮色 = 纯白 #fff，暗色 = 深色卡 #171A2E，随主题翻转。
+ * nav-mint.css 在 nav-base.css 之后加载，同特异性下本规则覆盖 base 的
+ * `#page-header #nav{background:transparent}`；transition 沿用 #nav 的 var(--t)，
+ * 白条会随滚动平滑淡入。
+ * ============================================================ */
+/* 白底走独立伪元素的 opacity 过渡：不直接改 #nav 的 background，
+   避免它和 absolute→fixed 的位置突变纠缠导致过渡生硬或闪断。
+   .45s 淡入 / 淡出，来回切页顶与正文都平滑。 */
+#nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bg-card);
+  box-shadow: 0 1px 0 var(--line), 0 6px 16px -8px rgba(0, 0, 0, .12);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity .45s ease;
+}
+#page-header.nav-fixed #nav::before { opacity: 1; }
+/* 内容与进度条要压在白底伪元素之上 */
+#nav #nav-inner { position: relative; z-index: 1; }
+
+/* 非文章页：滚动后中部保持四段菜单（文库 / 专栏 / 友链 / 我的）。
+   原主题吸顶时会把 .menus_items 收起、换成 #page-name 页面名胶囊；
+   但首页的页面名就是站点名，和左侧 site-name 重复，收起后中间只剩一个空胶囊。
+   文章页仍保留「滚动后显示文章标题」的原行为，只对非文章页改。 */
+#body-wrap:not(.post-page) #page-header.nav-fixed #nav div.menus_items {
+  top: 0;
+  transform: scale(1);
+  opacity: 1;
+}
+#body-wrap:not(.post-page) #page-header.nav-fixed #page-name {
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+/* 滚动后胶囊融进白条：去掉玻璃壳（阴影 / blur / ::before 半透明渐变），
+   只留文字与图标坐在实底上。列与非滚动态不同的三组：nav-left、nav-right、page-name，
+   以及滚动态出现的 menus_items（nav-visible / 非文章页常显）。全部保持原位、只脱掉外壳。
+   特异性对齐 nav-base.css 里的对应规则（含 dark / nav-visible 两支），确保覆盖。 */
+#page-header.nav-fixed #nav #nav-left,
+#page-header.nav-fixed #nav #nav-right,
+#page-header.nav-fixed #page-name,
+#page-header.nav-fixed.nav-visible #nav div.menus_items,
+#body-wrap:not(.post-page) #page-header.nav-fixed #nav div.menus_items {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+[data-theme="dark"] #page-header.nav-fixed #nav #nav-left,
+[data-theme="dark"] #page-header.nav-fixed #nav #nav-right,
+[data-theme="dark"] #page-header.nav-fixed #page-name,
+[data-theme="dark"] #page-header.nav-fixed.nav-visible #nav div.menus_items,
+[data-theme="dark"] #body-wrap:not(.post-page) #page-header.nav-fixed #nav div.menus_items {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  border-color: transparent;
+}
+/* ::before 是胶囊那层半透明白渐变，滚动态把它藏掉 */
+#page-header.nav-fixed #nav #nav-left::before,
+#page-header.nav-fixed #nav #nav-right::before,
+#page-header.nav-fixed #page-name::before,
+#page-header.nav-fixed.nav-visible #nav div.menus_items::before,
+#body-wrap:not(.post-page) #page-header.nav-fixed #nav div.menus_items::before {
+  opacity: 0;
+}
+
+/* 阅读进度条：贴在导航条底边，走主题紫 → 青品牌渐变，宽度由 nav.js 按滚动比例驱动。
+   只在滚动后可见（未滚动时 nav 透明，条子也没必要出现），用 opacity 平滑切换。 */
+.nav-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity .3s;
+}
+#page-header.nav-fixed .nav-progress { opacity: 1; }
+.nav-progress__bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--brand-grad);
+  transition: width .1s linear;
 }

@@ -1,0 +1,63 @@
+<%
+/* ============================================================
+ * term_banner.ejs — 分类 / 标签详情页共用的栏目头图
+ *
+ *   ┌───────────────────────────────┐
+ *   │  照片（cover，铺满）            │
+ *   │  ↓ 底部压一层深色渐变            │
+ *   │ ┌───────────────────────────┐ │
+ *   │ │ manim ⁶⁹                   │ │  ← 半透明玻璃条
+ *   │ │ 分类 / 标签描述…            │ │
+ *   │ └───────────────────────────┘ │
+ *   └───────────────────────────────┘
+ *
+ * 两个详情页版式完全相同，唯一差别是数据来源：
+ *   分类 → page.category + _data/categories.yml
+ *   标签 → page.tag      + _data/tags.yml
+ * 所以合并成一个组件，避免两份 95% 相同的模板各自漂移。
+ *
+ * 图源优先级（三级回落，改哪一级都不用动模板）：
+ *   ① _data/categories.yml | tags.yml 里该栏目的 image 字段（一栏一图）
+ *   ② 主题 _config.yml 的 category_banner.image / tag_banner.image
+ *   ③ /images/category-banner.jpg（兜底，与分类页原来的默认图同一张）
+ *
+ * 标题为什么不是 h1：本页的 h1 已经是面包屑末项（breadcrumb.ejs 的 big 模式），
+ * 这里再出 h1 会变成一页两个主标题。用 p + strong 只承担视觉。
+ * ============================================================ */
+var tbIsTag = !(page && page.category) && !!(page && page.tag);
+var tbName = String((page && (page.category || page.tag)) || '');
+
+/* 配置：分类与标签各留一个键，方便分别换图 */
+var tbCfg = (tbIsTag ? (theme.tag_banner || {}) : (theme.category_banner || {})) || {};
+
+/* 栏目数据表：图与描述都从这里取 */
+var tbData = (site && site.data) || {};
+var tbMap = (tbIsTag ? (tbData.tags || {}) : (tbData.categories || {})) || {};
+var tbEntry = tbMap[tbName] || {};
+
+var tbImg = tbEntry.image || tbCfg.image || '/images/category-banner.jpg';
+
+/* 总数：page.posts 只是当前分页的 20 篇，真实总数查站点分类/标签集合 */
+var tbCount = (page && page.posts && page.posts.length) || 0;
+try {
+  var tbTerm = tbIsTag
+    ? site.tags.findOne({ name: tbName })
+    : site.categories.findOne({ name: tbName });
+  if (tbTerm && tbTerm.length) tbCount = tbTerm.length;
+} catch (e) { /* 拿不到就用当前页篇数 */ }
+
+var tbDesc = tbEntry.desc || '';
+%>
+<section class="cat-banner" aria-label="<%= tbName %> 栏目介绍">
+  <div class="cat-banner__bg" aria-hidden="true"
+       style="background-image: url('<%= url_for(tbImg) %>')"></div>
+  <div class="cat-banner__veil" aria-hidden="true"></div>
+  <div class="cat-banner__info">
+    <p class="cat-banner__title">
+      <strong><%= tbName %></strong><sup class="cat-banner__count"><%= tbCount %></sup>
+    </p>
+    <% if (tbDesc) { %>
+    <p class="cat-banner__desc"><%= tbDesc %></p>
+    <% } %>
+  </div>
+</section>

@@ -1,0 +1,49 @@
+<%#
+  404.ejs — 错误页（source/404.md → layout: 404）
+
+  结构：左插画 / 右文案（窄屏上下堆叠）+ 底部「最近更新」快捷入口。
+  插画是 /images/404.svg（带动画的独立 SVG，动画样式内嵌在该文件里），
+  版面样式在 css/layout/error.css，该样式只在 404 页加载（head.ejs 按 page.layout === '404' 判定）。
+  出去的路留了两条：回首页 / 随机一篇，避免访客卡在死路上。
+%>
+<%
+  var errRecent = site.posts.sort('-date').limit(6).toArray();
+%>
+<article class="mint-page error-page" id="article-container">
+  <div class="error-hero">
+    <div class="error-art">
+      <img src="<%= url_for('/images/404.svg') %>" alt="404 页面走丢了" width="560" height="250" loading="eager" decoding="async">
+    </div>
+    <div class="error-copy">
+      <h1 class="error-title">页面走丢了</h1>
+      <p class="error-desc">
+        你访问的地址不存在，或者它已经被移动到别处。可以先回首页，也可以直接搜一下你想看的内容。
+      </p>
+      <div class="error-actions">
+        <a class="error-btn error-btn--primary" href="<%= url_for('/') %>">
+          <i class="ri-home-5-line" aria-hidden="true"></i><span>返回首页</span>
+        </a>
+        <a class="error-btn" href="javascript:void(0);" rel="nofollow" data-action="random">
+          <i class="ri-dice-line" aria-hidden="true"></i><span>随便看看</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <%# 最近更新：直接复用首页那套方块卡（includes/widget/home_card.ejs），
+      容器 id 保持 #home-card-list —— home-card.css 的全部规则都挂在这个 id 下；
+      三列排布由 error.css 的 .error-card-list 覆盖（首页是两列）。 %>
+  <% if (errRecent.length) { %>
+  <section class="error-recent">
+    <div class="error-recent-head">
+      <h2 class="error-recent-title"><i class="ri-time-line" aria-hidden="true"></i>最近更新</h2>
+      <a class="error-recent-more" href="<%= url_for('/archives/') %>" title="查看全部文章"><span>更多</span><i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>
+    </div>
+    <div id="home-card-list" class="home-card-list error-card-list">
+      <% errRecent.forEach(function (post) { %>
+      <%- include('includes/widget/home_card', { post: post }) %>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+</article>
