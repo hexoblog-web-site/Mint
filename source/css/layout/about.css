@@ -110,10 +110,6 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
   .az-about .about-module__omGEuW__personalityImage{grid-column:1;grid-row:3;width:clamp(120px,32vw,168px)}
 }
 @media (max-width:768px){.az-about .about-module__omGEuW__postTips{left:auto}}
-.az-about .about-module__omGEuW__myphoto{justify-content:center;align-items:center;width:39%;height:60%;min-height:240px;display:flex;position:relative;overflow:hidden}
-@media (max-width:768px){.az-about .about-module__omGEuW__myphoto{width:100%}}
-.az-about .about-module__omGEuW__myphoto:hover img{transition:transform 2s ease-out;transform:scale(1.1)}
-.az-about .about-module__omGEuW__myphoto img{object-fit:cover;min-width:100%;position:absolute;transition:transform 2s ease-out}
 .az-about .about-module__omGEuW__maxim{flex-direction:column;justify-content:center;align-items:flex-start;width:39%;font-size:36px;font-weight:700;line-height:1.1;display:flex}
 @media (max-width:768px){.az-about .about-module__omGEuW__maxim{width:100%}}
 .az-about .about-module__omGEuW__buff{color:var(--az-fg);background:var(--az-card);flex-direction:column;flex:2;justify-content:center;align-items:flex-start;width:59%;min-height:200px;font-size:36px;font-weight:700;line-height:1.1;display:flex}
@@ -298,7 +294,6 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 @media (prefers-reduced-motion: reduce){.az-about .az-skill-track{animation:none}}
 
 /* 其余主板块：高度与字号同步缩放 */
-.az-about .about-module__omGEuW__myphoto{aspect-ratio:auto;height:clamp(140px,calc(var(--az-unit)*15),240px);min-height:0}
 .az-about .about-module__omGEuW__gameYuanshen,
 .az-about .about-module__omGEuW__comicContent{aspect-ratio:auto;height:clamp(180px,calc(var(--az-unit)*18.75),300px);min-height:0}
 .az-about .about-module__omGEuW__buff{min-height:clamp(150px,calc(var(--az-unit)*12.5),200px);font-size:clamp(22px,calc(var(--az-unit)*2.25),36px);justify-content:center}
@@ -547,8 +542,36 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 /* 页面主标题改为 h1 后保持原有视觉 */
 .az-about h1.about-module__omGEuW__authorTitle{font-weight:700;line-height:1;text-align:center;color:var(--az-fg)}
 
+/* 网站架构：四段链路，技术型排版 */
+.az-about .az-arch-card{display:flex;flex-direction:column;justify-content:space-between;gap:calc(var(--az-unit)*.75)}
+.az-about .az-arch-core{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:calc(var(--az-unit)*.75);margin-top:calc(var(--az-unit)*.5)}
+.az-about .az-arch-unit{display:flex;flex-direction:column;gap:2px;min-width:0}
+.az-about .az-arch-unit:last-of-type{align-items:flex-end;text-align:right}
+.az-about .az-arch-unit:last-of-type .az-arch-name::after{margin-left:auto}
+.az-about .az-arch-role{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:10px;letter-spacing:.18em;color:var(--az-muted-fg)}
+.az-about .az-arch-name{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;font-size:clamp(24px,calc(var(--az-unit)*2.1),34px);font-weight:600;line-height:1.15;letter-spacing:-.01em;color:var(--az-fg)}
+.az-about .az-arch-name::after{content:"";display:block;width:26px;height:2px;margin-top:calc(var(--az-unit)*.5);border-radius:2px;background:var(--az-primary)}
+.az-about .az-arch-note{font-size:max(11.5px,calc(var(--az-unit)*.75));line-height:1.6;color:var(--az-muted-fg)}
+.az-about .az-arch-sep{display:flex;align-items:center;justify-content:center;color:var(--az-primary);opacity:.55}
+.az-about .az-arch-sep svg{width:26px;height:26px}
+.az-about .az-arch-lead{margin:calc(var(--az-unit)*.75) 0 0;font-size:max(11.5px,calc(var(--az-unit)*.75));line-height:1.7;color:var(--az-muted-fg)}
+
+/* 我的项目 + 最近在整改的事儿：并排一行，卡片各按内容取高，长短自然交错 */
+.az-about .az-split-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--az-unit)*.625);width:100%;align-items:start;margin-top:calc(var(--az-unit)*.625 + .5rem)}
+.az-about .az-split-row>.about-module__omGEuW__item{margin-top:0;flex:none;width:100%;height:auto}
+
 /* 我的项目 */
 .az-about .az-project-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--az-unit)*.75);margin-top:calc(var(--az-unit)*1.25)}
+/* 两项项目卡在半栏里上下排，描述保持一行 */
+.az-about .az-split-row .az-project-grid{grid-template-columns:minmax(0,1fr)}
+/* 并排时项目卡与右侧整改卡等高，两行项目均分剩余高度；图标随之放大 */
+.az-about .az-split-row>.az-project-card{align-self:stretch;display:flex;flex-direction:column}
+.az-about .az-split-row>.az-project-card .az-project-grid{flex:1 1 auto;align-content:center;grid-auto-rows:auto}
+.az-about .az-split-row .az-project-item{align-items:center;padding:calc(var(--az-unit)*1.125) calc(var(--az-unit)*1.125)}
+.az-about .az-split-row .az-project-icon{width:calc(var(--az-unit)*3);height:calc(var(--az-unit)*3);border-radius:calc(var(--az-unit)*.6875)}
+.az-about .az-split-row .az-project-icon svg{width:calc(var(--az-unit)*1.75);height:calc(var(--az-unit)*1.75)}
+.az-about .az-split-row .az-project-name{font-size:calc(var(--az-unit)*1)}
+.az-about .az-split-row .az-project-desc{font-size:max(12.5px,calc(var(--az-unit)*.84375))}
 .az-about .az-project-item{display:flex;align-items:flex-start;gap:calc(var(--az-unit)*.75);padding:calc(var(--az-unit)*.875);border:1px solid var(--az-border);border-radius:10px;background:var(--az-card);text-decoration:none;color:inherit;transition:border-color .25s ease,transform .25s ease}
 .az-about a.az-project-item:hover{border-color:var(--az-primary);transform:translateY(-2px)}
 .az-about .az-project-icon{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:calc(var(--az-unit)*2.25);height:calc(var(--az-unit)*2.25);border-radius:8px;background:color-mix(in srgb,var(--az-primary) 10%,transparent);color:var(--az-primary-strong)}
@@ -570,8 +593,8 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .az-now-desc{font-size:max(12px,calc(var(--az-unit)*.8125));line-height:1.7;color:var(--az-muted-fg)}
 .az-about .az-now-date{flex:0 0 auto;padding-top:2px;font-size:12px;line-height:1.5;color:var(--az-muted-fg);font-variant-numeric:tabular-nums;white-space:nowrap}
 
-/* 心路历程：正文限宽，长段落不再一行六十余字 */
-.az-about .az-aboutme-body{max-width:860px;margin-inline:auto}
+/* 心路历程：正文通栏，与卡片头左缘对齐 */
+.az-about .az-aboutme-body{max-width:none;margin-inline:0}
 
 /* 站长推荐摘要：固定高度硬裁改为两行 clamp，省略号由浏览器补 */
 .az-about .az-rec-item .entry-excerpt{height:auto;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -592,6 +615,7 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 @media (max-width:991px){
   .az-about .az-recommend-list{margin-left:0;margin-right:0}
   .az-about .az-recommend-list>.col-lg-6,.az-about .az-recommend-list>.col-lg-12{padding-left:0;padding-right:0}
+  .az-about .az-split-row{grid-template-columns:minmax(0,1fr)}
 }
 
 /* 平板竖屏（561-768）：联系卡保持 2 列、十年之约保持 3 列、头像标签恢复 */
@@ -605,15 +629,15 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 
 /* 手机：照片不再单独占一条，避免变成无意义的横条 */
 @media (max-width:768px){
-  .az-about .about-module__omGEuW__myphoto{display:none}
   .az-about .az-project-grid{grid-template-columns:1fr}
+  .az-about .az-split-row{gap:1rem;margin-top:1rem}
+}
+
+/* 手机窄屏：整改列表改为日期另起一行，避免标题被挤成两行 */
+@media (max-width:560px){
   .az-about .az-now-date{padding-top:0}
   .az-about .az-now-item{flex-direction:column;gap:2px}
   .az-about .az-now-item::before{bottom:calc(var(--az-unit)*-.625)}
-}
-
-@media (max-width:560px){
-  .az-about .az-aboutme-body{max-width:100%}
 }
 
 /* 平板竖屏：推荐卡缩略图与字号恢复桌面规格，避免小图配长文 */

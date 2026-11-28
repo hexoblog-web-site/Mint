@@ -140,7 +140,23 @@
           <div class="about-module__omGEuW__personalityImage"><img alt="人格" src="/medias/anheyu/f3ee544695d2.svg">
           </div>
         </div>
-        <div class="about-module__omGEuW__item about-module__omGEuW__myphoto"><img alt="照片" src="/medias/anheyu/996adf3ed724.jpg">
+        <div class="about-module__omGEuW__item az-arch-card">
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 12 8 4.5 8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 16.5 8 4.5 8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2>网站架构</h2><span>能静态就不查库</span>
+          </div>
+          <div class="az-arch-core">
+            <div class="az-arch-unit">
+              <span class="az-arch-role">构建</span>
+              <strong class="az-arch-name">hexo</strong>
+              <span class="az-arch-note">Markdown → 静态 HTML</span>
+            </div>
+            <div class="az-arch-sep" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="az-arch-unit">
+              <span class="az-arch-role">运行时</span>
+              <strong class="az-arch-name">node</strong>
+              <span class="az-arch-note">统计 / 评论 / 探活</span>
+            </div>
+          </div>
+          <p class="az-arch-lead">前台只有静态文件，服务都放在后台。</p>
         </div>
       </div>
       </div>
@@ -321,6 +337,36 @@
           </div>
         </div>
       </div>
+      <div class="az-split-row">
+          <div class="about-module__omGEuW__item about-module__omGEuW__single az-project-card">
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2>我的项目</h2><span>动手做出来的才算数</span>
+            </div>
+            <div class="az-project-grid">
+              <a class="az-project-item" href="https://github.com/hexoblog-web-site/Mint" target="_blank" rel="noopener noreferrer">
+                <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.5 7.2 12 11.6l7.5-4.4M12 11.6V21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+                <span class="az-project-body"><span class="az-project-name">Mint 主题<span class="az-project-state">开源</span></span><span class="az-project-desc">本站正在用的 Hexo 主题，关于页、文章卡与暗色模式都在这里持续打磨。</span></span>
+              </a>
+              <a class="az-project-item" href="https://beacon.manimblog.cn" target="_blank" rel="noopener noreferrer">
+                <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="11" width="3.2" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="11.4" y="7" width="3.2" height="10" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="16.8" y="13" width="3.2" height="4" rx="1" stroke="currentColor" stroke-width="1.6"/></svg></span>
+                <span class="az-project-body"><span class="az-project-name">Beacon 统计<span class="az-project-state">自建</span></span><span class="az-project-desc">自己写的访问统计与服务监控，PV、点赞和站点状态在一块看。</span></span>
+              </a>
+            </div>
+          </div>
+          <div class="about-module__omGEuW__item about-module__omGEuW__single az-now-card">
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><h2>最近在整改的事儿</h2><span>手上的活儿，摊开给你看</span>
+            </div>
+            <ol class="az-now-list">
+              <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">关于页整体重构</span><span class="az-now-desc">把十几个模块重新排序，删掉从模板搬来的示例数据，换成本站真实内容。</span></span><time class="az-now-date">2026-11</time>
+              </li>
+              <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">全站标题样式收口</span><span class="az-now-desc">以「内容导航」为基准，统一每个卡片的图标、字号与分隔线。</span></span><time class="az-now-date">2026-11</time>
+              </li>
+              <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">平板与手机断点修正</span><span class="az-now-desc">照片卡、联系卡、十年之约在窄屏的挤压与错位逐个收掉。</span></span><time class="az-now-date">2026-11</time>
+              </li>
+              <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">行距与留白统一</span><span class="az-now-desc">全页每行间距归到 18px，卡片内边距按同一套刻度走。</span></span><time class="az-now-date">2026-11</time>
+              </li>
+            </ol>
+          </div>
+      </div>
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__single az-recommend-card">
           <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>精选文章</h2><span>挑几篇还算用心的</span>
@@ -368,46 +414,6 @@
             <% }); %>
           </div>
         </div>
-      <div class="about-module__omGEuW__authorContent">
-        <div class="about-module__omGEuW__item about-module__omGEuW__single az-project-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2>我的项目</h2><span>动手做出来的才算数</span>
-          </div>
-          <div class="az-project-grid">
-            <a class="az-project-item" href="/" target="_blank" rel="noopener noreferrer">
-              <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="m10 9 5 3-5 3V9Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-              <span class="az-project-body"><span class="az-project-name">Manim 边学边做<span class="az-project-state">持续更新</span></span><span class="az-project-desc">用 Manim 把公式和几何做成看得懂的画面，配上图文步骤，边学边记。</span></span>
-            </a>
-            <a class="az-project-item" href="/categories/manim/" target="_blank" rel="noopener noreferrer">
-              <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5a2.5 2.5 0 0 1 2.5 2V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-              <span class="az-project-body"><span class="az-project-name">边学边做 Manim 系列<span class="az-project-state">连载中</span></span><span class="az-project-desc">从文本对象到动画效果，按能跑通的顺序拆开讲，每篇都带可复用代码。</span></span>
-            </a>
-            <a class="az-project-item" href="/categories/geogebra/" target="_blank" rel="noopener noreferrer">
-              <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-              <span class="az-project-body"><span class="az-project-name">GeoGebra 交互课件<span class="az-project-state">更新中</span></span><span class="az-project-desc">把几何结论做成能拖动验证的课件，学生自己动手比看图更有效。</span></span>
-            </a>
-            <div class="az-project-item az-project-item--static">
-              <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H8l-4 2 1.2-4.2A8 8 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-              <span class="az-project-body"><span class="az-project-name">数学动画引擎<span class="az-project-state az-project-state--muted">公众号</span></span><span class="az-project-desc">长视频和成片发布在这里，和站内教程互相补位。</span></span>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="about-module__omGEuW__authorContent">
-        <div class="about-module__omGEuW__item about-module__omGEuW__single az-now-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><h2>最近在整改的事儿</h2><span>手上的活儿，摊开给你看</span>
-          </div>
-          <ol class="az-now-list">
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">关于页整体重构</span><span class="az-now-desc">把十几个模块重新排序，删掉从模板搬来的示例数据，换成本站真实内容。</span></span><time class="az-now-date">2026-11</time>
-            </li>
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">全站标题样式收口</span><span class="az-now-desc">以「内容导航」为基准，统一每个卡片的图标、字号与分隔线。</span></span><time class="az-now-date">2026-11</time>
-            </li>
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">平板与手机断点修正</span><span class="az-now-desc">照片卡、联系卡、十年之约在窄屏的挤压与错位逐个收掉。</span></span><time class="az-now-date">2026-11</time>
-            </li>
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">行距与留白统一</span><span class="az-now-desc">全页每行间距归到 18px，卡片内边距按同一套刻度走。</span></span><time class="az-now-date">2026-11</time>
-            </li>
-          </ol>
-        </div>
-      </div>
       <div class="az-comments-row"><%- include('includes/overlay/comments', { showTitle: true }) %>
       </div>
     </div>
