@@ -21,22 +21,26 @@
 
   /* 卡片节奏：三档屏宽只覆盖这三个值，内部各块的相对关系永远不变。
      --card-pad 同时决定「封面 → 标题」的垂直距离与左右留白。 */
-  --card-pad-x: 16px;
   --card-pad-y: 16px;
   --card-gap:  12px;
   --card-rule: 12px;
   --hc-tag-gap: 6px;
+  /* 封面白边：卡片内衬一圈，封面像「压在白卡纸上」，不再顶到卡边。
+     参照线上列表卡：卡内 20px 内衬；封面圆角按 12px 外框内收两档取 10px。 */
+  --hc-card-pad: 20px;
 }
 
 #home-card-list .hc-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  /* 封面四周留白由卡片内衬提供，正文区不再各自留左右 padding */
+  padding: var(--hc-card-pad);
   overflow: hidden;
-  /* 与侧栏卡同一套「页面光采样」：卡片自身透明，让 body 的 fixed 双色光
-     从卡片所在位置透出；封面图盖住上半张卡，真正露出的是下面的 .hc-body，
-     所以渐变放在 .hc-body 上，避免把 16:9 封面也洗一层白。 */
-  background-color: transparent;
+  /* 与线上列表卡一致：整卡落在 --bg-card 的实底上。这层实底同时就是
+     封面的「白色底片」——内衬露出来的部分全是它，半透明会让页面光晕
+     从底片里透出来，白边就不白了。 */
+  background-color: var(--bg-card);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -49,11 +53,13 @@
   transform: translateY(-2px);
 }
 
-/* ---------- 缩略图：铺满宽度，padding-bottom 撑 16:9 比例 ---------- */
+/* ---------- 缩略图：内衬里的 16:9，自带圆角 ---------- */
 #home-card-list .hc-thumb {
   position: relative;
   width: 100%;
   overflow: hidden;
+  /* 嵌在 12px 圆角的卡片里，取小两档做「内圆角」，与外框保持同心 */
+  border-radius: calc(var(--radius-card) - 2px);
   background: var(--bg-subtle);
 }
 #home-card-list .hc-thumb > a {
@@ -147,13 +153,9 @@
   flex-direction: column;
   gap: var(--card-gap);
   min-width: 0;
-  padding: var(--card-pad-y) var(--card-pad-x);
-  /* 顶部 28% 卡片色 → 42% 处 64% → 底部收回卡片本色，和侧栏卡同一递减曲线。
-     body 光晕是 fixed，所以这里透出的就是卡片当前屏幕位置的页面底色。 */
-  background-image: linear-gradient(180deg,
-    color-mix(in srgb, var(--bg-card) 28%, transparent) 0%,
-    color-mix(in srgb, var(--bg-card) 64%, transparent) 42%,
-    var(--bg-card) 100%);
+  /* 左右内衬已由卡片统一给，正文只要上下呼吸；底部同样交给卡内衬，
+     所以这里只留上沿，封面到正文的距离仍由 --card-pad-y 决定。 */
+  padding: var(--card-pad-y) 0 0;
 }
 #home-card-list .hc-title {
   margin: 0;
@@ -293,7 +295,7 @@
   /* 节奏收一档：内距 16→14、块间距 12→10、分隔线留白 12→10；
      三档之间只缩这组值，文字与留白的比例保持不变。 */
   #home-card-list {
-    --card-pad-x: 14px;
+    --hc-card-pad: 14px;
     --card-pad-y: 14px;
     --card-gap: 10px;
     --card-rule: 10px;
@@ -352,7 +354,7 @@
    *   卡片之间 12px（--sp-3），比卡内块间距大一级，一眼能分出「卡片边界」。 */
   #home-card-list {
     grid-template-columns: minmax(0, 1fr);
-    --card-pad-x: 14px;
+    --hc-card-pad: 14px;
     --card-pad-y: 10px;
     --card-gap: 10px;
     --card-rule: 10px;
