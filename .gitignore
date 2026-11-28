@@ -6,3 +6,6 @@ node_modules/
 
 # 文章插图与媒体（118MB，随站点内容走，不随主题进仓库）
 source/uploads/
+
+# 正文插图（随站点内容走，不进主题仓库；站点端 source/medias 同份）
+source/medias/
