@@ -10,6 +10,16 @@
 
 ---
 
+## 📷 部分功能展示
+
+一张图看全主题：首页 Banner 与双列封面卡片、侧栏卡片组（最新评论 / 网站统计）、文章页吸顶目录、Twikoo 评论区、归档页时间轴。
+
+![Mint 主题功能展示](docs/screenshots/preview.png)
+
+> 仿安知鱼主题的多设备展示图。展示图采用**浅青蓝 → 浅紫 → 浅青**三色渐变背景，Banner 取薄荷绿 `#3EC87C` 帧——与「Mint（绿芥末）」定位和蓝绿色系最契合，推荐作为默认展示配色。单屏素材见 `docs/screenshots/clean/`（绿色帧为 `01-hero-green.png`、`mobile-green.png`），合成源文件 `device_preview.html`。
+
+---
+
 ## 💻 安装
 
 在博客根目录里安装最新版【推荐】：
@@ -59,14 +69,6 @@ hexo clean && hexo g
 - ✅ 图片灯箱、封面主色提取
 - ✅ 自定义 CDN 静态资源
 - ✅ 零构建链：EJS + 原生 CSS/JS，改样式即改即见
-
-## 📷 部分功能展示
-
-一张图看全主题：首页 Banner 与双列封面卡片、侧栏卡片组（最新评论 / 网站统计）、文章页吸顶目录、Twikoo 评论区、归档页时间轴。
-
-![Mint 主题功能展示](docs/screenshots/preview.png)
-
-> 仿安知鱼主题的多设备展示图。展示图采用**浅青蓝 → 浅紫 → 浅青**三色渐变背景，Banner 取薄荷绿 `#3EC87C` 帧——与「Mint（绿芥末）」定位和蓝绿色系最契合，推荐作为默认展示配色。单屏素材见 `docs/screenshots/clean/`（绿色帧为 `01-hero-green.png`、`mobile-green.png`），合成源文件 `device_preview.html`。
 
 ---
 
