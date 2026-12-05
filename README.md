@@ -511,7 +511,7 @@ hexo clean && hexo g
 
 改完这些 CSS 后执行 `hexo clean && hexo g` 更新内容 hash，浏览器才会重新拉取。
 
-> 关于页模板里引用了 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg` 与 `/images/manim.jpg` 等装饰图，主题包未自带。这些是**站点素材**，需要放到站点根目录的 `source/images/about/` 与 `source/images/` 下（构建后才会输出到 `/images/...`），不是放进 `themes/mint/source/`。也可以直接改 `layout/about.ejs` 指向自己的图片。
+> **图片归置规则**：主题调用的所有图片统一放在 `themes/mint/source/images/`，构建后输出到 `/images/...`。关于页的 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg`、`/images/hexo-official.svg` 与 `/images/manim.jpg` 已随主题自带，不用再往站点 `source/images/` 里放。要替换就改主题目录里的同名文件。
 
 **关于页内容数据源**：所有页面文案、图片路径与联系方式已迁到站点 `source/_data/about.yml`，Hexo 自动加载为 `site.data.about`；`layout/about.ejs` 通过 `A(path, fallback)` 读取，字段缺失时回退内置默认值。主题配置 `themes/mint/_config.yml` 不再存放页面正文，换主题或升级主题时内容不会丢。
 
@@ -702,7 +702,7 @@ contact:
 
 **关于页「博客介绍」**：`layout/about.ejs` 的 `az-mission-card` 标题读取 `site.data.about.blog.title`，副标题读取 `config.description`（无则回退 `config.subtitle`），正文由 `config.title`、`config.keywords`、`site.posts` / `site.categories` 数量拼出，改 `_config.yml` 后重新生成即可同步。
 
-**关于页「社区推荐」**：`az-community-card` 指向 Hexo 官网 `https://hexo.io/zh-cn/`，封面用 `source/images/hexo-official.svg`（需放到站点 `source/images/`）。
+**关于页「社区推荐」**：`az-community-card` 指向 Hexo 官网 `https://hexo.io/zh-cn/`，封面用主题自带的 `themes/mint/source/images/hexo-official.svg`。
 
 **关于页「内容导航」动态调用**：`layout/about.ejs` 顶部从 `site.categories` 按文章数降序取前 4 个分类（副标题显示篇数），从 `site.posts` 随机取 3 篇文章（副标题显示所属分类与日期）。均为构建时生成，每次 `hexo g` 随机文章会变化；完全无硬编码分类/文章 ID，新增文章后自动纳入。
 
@@ -711,7 +711,7 @@ contact:
 ## 7. 自定义外观
 
 1. **主题色**：只改 `source/css/base/tokens.css`，色相、圆角、阴影、明暗两套变量都在里面；侧栏/页脚组件不要自己硬编码颜色。
-2. **图片素材**：替换 `source/images/` 下同名文件即可（作者头像、封面兜底图、徽章、打赏码等），不用改模板。
+2. **图片素材**：主题调用的图片统一在 `themes/mint/source/images/`，替换同名文件即可（作者头像、封面兜底图、徽章、打赏码等），不用改模板。文章正文的图片走 `public/uploads/`，不放在 `source/` 下。
 3. **夜间模式**：`features.dark_mode` 开启后跟随系统 + 手动切换 + 记忆。
 4. **第三方资源**：`cdn` / `inject` 段默认全关；需要统计或额外脚本时再开，主题本体零外部请求。
 5. **资源缓存**：`scripts/helpers/asset.js` 给 CSS/JS 自动加内容 md5 参数，改完文件跑一次 `hexo g` 浏览器就会重拉，无需硬刷。
