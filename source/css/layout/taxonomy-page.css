@@ -1,0 +1,71 @@
+/* ============================================================
+ * taxonomy-page.css — 分类总览 / 标签总览的公共骨架
+ *
+ *   ① 页面通栏  → 公共组件 page-head.css（「[🏠] › 分类 / 标签」）
+ *   ② 统计胶囊  → .tag-page-stats / .tag-page-stat（本文件）
+ *
+ * 卡片层各页独立：category-index.css（分类卡）/ tag-index.css（标签卡）。
+ * 只在 page.type 为 categories / tags 时加载，不进 main.css。
+ * ============================================================ */
+
+/* ---------- 统计胶囊：页面通栏右端 ----------
+ * 原先是嵌在 48px 大字标题下面的独立白色浮起条（自己带底色、描边、投影）；
+ * 大字标题取消后，它收进 .mint-page-head 右端，去掉底色与阴影。
+ *
+ * 图标不用品牌色：三个亮紫图标 = 三个抢眼的点，会和左侧「首页」胶囊的紫
+ * 争视觉锚点，整条变成「紫点紫点紫点 + 一个大黑标题」。
+ * 常态降到 --text-faint 当纯符号用，hover 才亮起 —— 层级交给数字。 */
+.mint-page-head .tag-page-stats {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  /* 右 -9px 抵消末项内距：让「50」的右边缘与左端「首页」胶囊的左边缘
+     距通栏两侧同为 22px，整条左右留白才是对称的（否则右边缩进 31px，视觉右偏） */
+  margin: 0 -9px 0 auto;
+  padding: 0;
+}
+.mint-page-head .tag-page-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mint-page-head .tag-page-stat:hover { background: var(--bg-card); }
+.mint-page-head .tag-page-stat i {
+  font-size: 14px;
+  line-height: 1;
+  color: var(--text-faint);
+  transition: color var(--dur) var(--ease);
+}
+.mint-page-head .tag-page-stat:hover i { color: var(--brand); }
+/* 数字比面包屑高半档、字重加一档：整条通栏里「数字才是信息」，图标只是它的注脚 */
+.mint-page-head .tag-page-stat b {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 窄屏：胶囊字号收一档，仍与标题同行 ---------- */
+@media screen and (max-width: 767px) {
+  .mint-page-head .tag-page-stat { gap: 4px; padding: 5px 7px; }
+  .mint-page-head .tag-page-stat i { font-size: 13px; }
+  .mint-page-head .tag-page-stat b { font-size: 13px; }
+}
+/* ≤480：360/375/390 这一档下「首页›分类」加三项统计正好把 296px 撑满，
+   标题和第一个图标之间只剩 14px，读起来是硬挤；换成两行又只剩统计孤零零
+   贴右下、左边空一大片。窄屏页头的职责是「我在哪」，不是「有多少」——
+   统计降级隐藏，下方的分类卡里每个数字都在，信息不缺。
+   断点 480 而非 400：481 起「标题 143 + 统计 200 + 间距 20」= 363，
+   可用宽 417，刚好单行放得下；400~480 这段会顶到 nowrap 的边上。
+   归档页不适用：年份胶囊是控件，不是元信息，必须留。 */
+@media screen and (max-width: 480px) {
+  .mint-page-head .tag-page-stats { display: none; }
+}

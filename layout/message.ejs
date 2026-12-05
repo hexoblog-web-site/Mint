@@ -1,0 +1,176 @@
+<%
+/* ============================================================
+ * message.ejs — 留言页（/message/）
+ *
+ * 由 source/message/index.md 的 layout: message 触发。
+ * 页面关掉侧栏（front-matter aside: false），正文吃满 1352，按编辑式版排：
+ *
+ *   1. .msg-hero      渐变描边的信箱头图：kicker / 大标题 / 说明 / 双按钮
+ *                     + 右侧插画与实时留言数
+ *   2. .msg-tips      三条须知，竖线分隔的横带（不再是一排卡片，避免「卡片海」）
+ *   3. .msg-wall      「01 最近有人说过」——Twikoo 实时数据，三列便签；拉不到整段隐藏
+ *   4. .msg-compose   「02 写下你的留言」——左说明右表单的双栏卡
+ *
+ * 文案 / 条数 / 开关都在主题 _config.yml 的 message 段；
+ * 样式 css/layout/message.css，脚本 js/modules/message.js。
+ * ============================================================ */
+var msgCfg = theme.message || {};
+var msgHero = msgCfg.hero || {};
+var msgTwikoo = theme.twikoo || {};
+
+var msgTips = Array.isArray(msgCfg.tips) && msgCfg.tips.length ? msgCfg.tips : [
+  { icon: 'ri-question-answer-line', title: '提问题', tone: 'brand',
+    desc: '把 Manim 版本、报错原文、想做的效果写清楚，比一句「跑不起来」有用一百倍。' },
+  { icon: 'ri-cup-line', title: '聊点别的', tone: 'cyan',
+    desc: '这里不只有 Manim。动画、数学、你正在折腾的东西，都可以拿来聊。' },
+  { icon: 'ri-shield-check-line', title: '别发广告', tone: 'coral',
+    desc: '外链引流、纯表情刷屏会被折叠，不对人，只对内容。' }
+];
+
+var msgWallOn = msgCfg.wall !== false;
+var msgWallCount = Number(msgCfg.wall_count) > 0 ? Math.min(Number(msgCfg.wall_count), 12) : 6;
+
+var msgTitle = msgHero.title || '别客气，';
+var msgHighlight = msgHero.highlight || '随便说点什么';
+var msgDesc = msgHero.desc || '教程卡住了、想要某个效果、发现一处错别字，或者只是路过想打个招呼 —— 都写在这儿。我不一定秒回，但每一条都会看。';
+var msgBtn = msgHero.button || '写一条留言';
+var msgMail = msgCfg.mail || config.email || 'hello@manimblog.cn';
+
+/* 表单左侧的三条说明，配置里可替换 */
+var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length ? msgCfg.form_notes : [
+  '支持 Markdown 与代码块',
+  '邮箱只用来显示头像，不会公开',
+  '不想公开？直接发邮件给我'
+];
+%>
+<article class="mint-page msg-page" id="article-container"
+         data-twikoo-env="<%= msgTwikoo.envId || '' %>"
+         data-wall-count="<%= msgWallCount %>">
+
+  <%# ---------- 1. Hero ---------- %>
+  <section class="msg-hero">
+    <div class="msg-hero-copy">
+      <span class="msg-kicker">
+        <i class="ri-mail-open-line" aria-hidden="true"></i>GUESTBOOK
+        <span class="msg-kicker-sep" aria-hidden="true"></span>留言板
+      </span>
+      <h1 class="msg-hero-title"><%= msgTitle %><em><%= msgHighlight %></em></h1>
+      <p class="msg-hero-desc"><%= msgDesc %></p>
+      <div class="msg-hero-actions">
+        <a class="msg-btn msg-btn--primary" href="#msg-compose">
+          <i class="ri-quill-pen-line" aria-hidden="true"></i><%= msgBtn %>
+        </a>
+        <a class="msg-btn msg-btn--ghost" href="#msg-wall" id="msg-peek" hidden>
+          看看别人说了什么<i class="ri-arrow-down-line" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+
+    <div class="msg-hero-side">
+      <%# 信封 + 探出的信纸 + 纸飞机：纯线条，颜色吃主题变量，暗色自动跟随 %>
+      <div class="msg-art" aria-hidden="true">
+        <svg viewBox="0 0 260 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="msgLetter" x1="70" y1="56" x2="196" y2="122" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#425AEF"/><stop offset="1" stop-color="#8FA4F8"/>
+            </linearGradient>
+            <linearGradient id="msgPlane" x1="200" y1="26" x2="234" y2="58" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#425AEF"/><stop offset="1" stop-color="#FF7C7C"/>
+            </linearGradient>
+            <radialGradient id="msgGlow" cx="0" cy="0" r="1" gradientTransform="translate(130 112) rotate(90) scale(104)">
+              <stop stop-color="#425AEF" stop-opacity=".18"/><stop offset="1" stop-color="#425AEF" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <circle cx="130" cy="112" r="104" fill="url(#msgGlow)"/>
+
+          <g class="msg-art-letter">
+            <rect x="70" y="50" width="120" height="66" rx="8"
+                  transform="rotate(-4 130 83)" fill="var(--bg-card)" stroke="url(#msgLetter)" stroke-width="1.7"/>
+            <g stroke="url(#msgLetter)" stroke-width="1.7" stroke-linecap="round" opacity=".55">
+              <path d="M87 72h62" transform="rotate(-4 130 83)"/>
+              <path d="M87 85h79" transform="rotate(-4 130 83)"/>
+              <path d="M87 98h47" transform="rotate(-4 130 83)"/>
+            </g>
+          </g>
+
+          <g class="msg-art-envelope">
+            <rect x="52" y="92" width="164" height="84" rx="12"
+                  fill="var(--bg-card)" stroke="var(--brand)" stroke-width="2.1"/>
+            <path d="M52 104l82 50 82-50" stroke="var(--brand)" stroke-width="2.1" stroke-linejoin="round" opacity=".9"/>
+            <path d="M52 165l58-38M216 165l-58-38" stroke="var(--brand)" stroke-width="1.4" stroke-linecap="round" opacity=".32"/>
+          </g>
+
+          <path d="M198 44c-19 4-32 17-35 32" stroke="var(--brand-2)" stroke-width="1.5"
+                stroke-linecap="round" stroke-dasharray="2 6" opacity=".6"/>
+          <g class="msg-art-plane">
+            <path d="M198 30l30-12-10 29-8-10-12-7z" fill="url(#msgPlane)"/>
+            <path d="M198 30l30-12-18 19z" fill="#fff" fill-opacity=".45"/>
+          </g>
+
+          <%# 两颗装饰星点，让画面有远近层次 %>
+          <circle cx="228" cy="152" r="2.4" fill="var(--brand-3)" opacity=".5"/>
+          <circle cx="40" cy="66" r="3.2" fill="var(--brand-2)" opacity=".28"/>
+        </svg>
+      </div>
+
+      <div class="msg-stat">
+        <b id="msg-count">—</b>
+        <span>条留言<br>等你补上</span>
+      </div>
+    </div>
+  </section>
+
+  <%# 页面正文（front-matter 里若写了内容，留在 hero 之后） %>
+  <% if (page.content && String(page.content).trim()) { %>
+  <div class="msg-extra post-body"><%- page.content %></div>
+  <% } %>
+
+  <%# ---------- 2. 留言须知 ---------- %>
+  <div class="msg-tips">
+    <% msgTips.forEach(function (t, i) { %>
+    <div class="msg-tip msg-tip--<%= t.tone || 'brand' %>">
+      <div class="msg-tip-head">
+        <span class="msg-tip-ico"><i class="<%= t.icon || 'ri-chat-3-line' %>" aria-hidden="true"></i></span>
+        <b class="msg-tip-title"><%= t.title || '' %></b>
+      </div>
+      <p class="msg-tip-desc"><%= t.desc || '' %></p>
+    </div>
+    <% }); %>
+  </div>
+
+  <%# ---------- 3. 最近留言墙（数据由 message.js 拉，拉不到就整段不出现） ---------- %>
+  <% if (msgWallOn) { %>
+  <section class="msg-wall" id="msg-wall" hidden>
+    <div class="msg-sec-head">
+      <span class="msg-sec-no" aria-hidden="true">01</span>
+      <h2 class="msg-sec-title">最近有人说过</h2>
+      <span class="msg-sec-rule" aria-hidden="true"></span>
+      <a class="msg-sec-more" href="#msg-compose">去写一条<i class="ri-arrow-right-line" aria-hidden="true"></i></a>
+    </div>
+    <div class="msg-wall-list" id="msg-wall-list"></div>
+  </section>
+  <% } %>
+
+  <%# ---------- 4. 留言表单 ---------- %>
+  <section class="msg-compose" id="msg-compose">
+    <div class="msg-compose-side">
+      <div class="msg-sec-head msg-sec-head--stack">
+        <span class="msg-sec-no" aria-hidden="true">02</span>
+        <h2 class="msg-sec-title">写下你的留言</h2>
+      </div>
+      <p class="msg-compose-note">不用想开场白，想到什么写什么。看到会回，慢一点别催。</p>
+      <div class="msg-compose-list">
+        <% msgFormNotes.forEach(function (n) { %>
+        <span class="msg-compose-item"><i class="ri-check-line" aria-hidden="true"></i><span><%= n %></span></span>
+        <% }); %>
+      </div>
+      <a class="msg-mail" href="mailto:<%= msgMail %>">
+        <i class="ri-mail-send-line" aria-hidden="true"></i><%= msgMail %>
+      </a>
+    </div>
+    <div class="msg-compose-main">
+      <%- include('includes/overlay/comments') %>
+    </div>
+  </section>
+</article>

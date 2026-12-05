@@ -1,0 +1,84 @@
+<%#
+  分类总览页（/categories/）：大字页头 + 统计胶囊 + 分类列表
+    ① 大字页头  「查看不同领域的 N 个分类。」
+    ② 统计胶囊   分类 / 文章 / 标签
+    ③ 分类卡片   左侧分类竖标（图标+名+篇数），右侧该分类最新 N 篇标题（双列，默认 8 条）
+
+  数据全部走 Hexo 原生 site.categories，不依赖任何前端请求。
+  所有开关/文案/条数都在 _config.yml 的 category_index 段，模板里不写死。
+%>
+<%
+  var ciCfg = theme.category_index || {};
+  var perCat = Number(ciCfg.posts_per_category);
+  if (!isFinite(perCat) || perCat < 0) perCat = 8;      // 0 = 不限（显示全部）
+  var showEmpty = ciCfg.show_empty === true;
+  var sortBy = String(ciCfg.sort || 'count').toLowerCase();
+  var catIcon = ciCfg.icon || 'ri-folder-3-fill';
+
+  /* 取分类列表 ------------------------------------------------------------
+   * Hexo 的 site.categories 是 Query，toArray() 后自己排：
+   *   count  → 篇数降序，同篇数按名称（大分类在最上面）
+   *   name   → 按名称本地化排序
+   * 空分类默认隐藏：写着 0 篇却点进去是空列表，没有意义。 */
+  var allCats = (site.categories && typeof site.categories.toArray === 'function')
+    ? site.categories.toArray()
+    : (site.categories || []);
+
+  function catPostCount(c) {
+    var p = c.posts;
+    if (!p) return 0;
+    if (typeof p.length === 'number') return p.length;
+    return (typeof p.count === 'number') ? p.count : 0;
+  }
+
+  var cats = allCats.filter(function (c) {
+    return showEmpty || catPostCount(c) > 0;
+  });
+  cats.sort(sortBy === 'name'
+    ? function (a, b) { return String(a.name).localeCompare(String(b.name), 'zh-CN'); }
+    : function (a, b) { return catPostCount(b) - catPostCount(a); });
+
+  /* 每个分类取最新 N 篇 ---------------------------------------------------
+   * c.posts 同样可能是 Query（有 toArray）也可能是普通数组，两种都兼容。
+   * 排序用 date 毫秒值倒序，不用 Warehouse 的 '-date' 语法，
+   * 避免模板里 c.posts 被链式查询改写后影响后面再取一次的场景。 */
+  function latestPosts(c, n) {
+    var raw = c.posts;
+    var list = (raw && typeof raw.toArray === 'function') ? raw.toArray() : (raw || []);
+    list = list.slice().sort(function (a, b) {
+      var ta = a && a.date ? a.date.valueOf() : 0;
+      var tb = b && b.date ? b.date.valueOf() : 0;
+      return tb - ta;
+    });
+    return n > 0 ? list.slice(0, n) : list;
+  }
+
+%>
+
+<% if (cats.length === 0) { %>
+<p class="category-list-empty">还没有任何分类。</p>
+<% } else { %>
+<div class="category-list">
+  <% cats.forEach(function (c) { %>
+  <% var posts = latestPosts(c, perCat); var cnt = catPostCount(c); %>
+  <div class="category-list-item">
+    <a class="category-list-category" href="<%= url_for(c.path) %>" title="<%= c.name %>">
+      <i class="<%= catIcon %> category-list-category-icon" aria-hidden="true"></i>
+      <span class="category-list-category-name"><%= c.name %></span>
+      <span class="category-list-category-count"><%= cnt %></span>
+    </a>
+    <div class="category-list-posts">
+      <% if (posts.length === 0) { %>
+      <span class="category-list-empty">暂无文章</span>
+      <% } else { %>
+      <% posts.forEach(function (p) { %>
+      <a class="category-list-post" href="<%= url_for(p.path) %>" title="<%= p.title %>">
+        <span class="category-list-post-title"><%= p.title %></span>
+      </a>
+      <% }); %>
+      <% } %>
+    </div>
+  </div>
+  <% }); %>
+</div>
+<% } %>

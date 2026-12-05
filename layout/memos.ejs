@@ -1,0 +1,167 @@
+<%
+/* ============================================================
+ * memos.ejs — 微语 / 说说（/memos/）
+ *
+ * 数据源：source/_data/vignette.yml（顶层是列表）
+ *   每条 title / date / author{name,avatar} / content / images(0/2/4)
+ * 没有该文件时回退到 theme.memos.items（_config.yml 里手写的两三条）
+ *
+ * 版面：通栏（面包屑 + 「共 40 条」）→ 单列说说卡 → 分页条
+ *   卡片挂在页面底上（不套白卡），与归档页的列表卡同一层；
+ *   头像 / 姓名 / 日期 一行，标题一行，正文，图片网格，底部胶囊 + 点赞
+ *
+ * 分页是「真路由」静态分页（与首页同一套 #pagination 组件）：
+ *   第 1 页 = 本文件（source/memos/index.md）
+ *   第 2..N 页 = scripts/generators/memos_pager.js 生成的 /memos/page/N/
+ *
+ * 三件套：
+ *   模板 layout/memos.ejs        （本文件）
+ *   样式 source/css/layout/memos.css
+ *   脚本 source/js/modules/memos.js
+ * ============================================================ */
+var mmCfg = theme.memos || {};
+
+var mmAuthor = (mmCfg.author || {});
+var mmName = mmAuthor.name || config.author || '';
+var mmAvatarFallback = mmAuthor.avatar || '/images/avatar.jpg';
+
+/* 每页多少条：由 scripts/generators/memos_pager.js 按同一个 page_size 切页，
+   两处口径必须一致，否则第 2 页会和第 1 页对不上 */
+var mmPer = parseInt(mmCfg.page_size, 10);
+if (!(mmPer > 0)) mmPer = 8;
+
+/* ------------------------------------------------------------------
+ * 数据源：source/moments/*.md（front-matter 写 layout: moment）
+ *
+ * 这些是 Hexo 的 page，不是 post —— 所以首页、归档、RSS、分类计数
+ * 全都不会出现它们，但它们各自有地址，卡片可以点进去看全文。
+ * ------------------------------------------------------------------ */
+var mmRaw = ((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
+  return p && String(p.layout || '') === 'moment';
+});
+
+/* Date → { iso, text }：卡片和 <time datetime> 都用这个 */
+function mmFmtDate(d) {
+  if (!d) return { iso: '', text: '' };
+  var dt = new Date(d);
+  if (isNaN(dt.getTime())) return { iso: '', text: '' };
+  var iso = dt.getFullYear() + '-' +
+    ('0' + (dt.getMonth() + 1)).slice(-2) + '-' +
+    ('0' + dt.getDate()).slice(-2);
+  return { iso: iso, text: iso };
+}
+
+/* 正文（HTML）→ 纯文字摘要：微语卡里只放前 N 字，剩下的交给详情页 */
+function mmExcerpt(html, n) {
+  var s = String(html || '')
+    .replace(/<pre[\s\S]*?<\/pre>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+var mmList = mmRaw.map(function (p) {
+  var plain = mmExcerpt(p.content, 100000);
+  var cover = String(p.cover || '').trim();
+  return {
+    title: p.title || '',
+    excerpt: mmExcerpt(p.content, 112),
+    bodyLen: plain.length,
+    time: Math.max(1, Math.round(plain.length / 400)),
+    author: mmName,
+    avatar: mmAvatarFallback,
+    date: mmFmtDate(p.date),
+    tag: String(p.kind || '').trim(),
+    place: String(p.place || '').trim(),
+    url: url_for(p.path),
+    images: cover ? [cover] : [],
+    no: 0
+  };
+});
+
+/* 按日期倒序（同一天保持原顺序），最新的在最上面 */
+mmList.sort(function (a, b) {
+  if (!a.date.iso || !b.date.iso) return 0;
+  return a.date.iso < b.date.iso ? 1 : (a.date.iso > b.date.iso ? -1 : 0);
+});
+mmList.forEach(function (it, i) { it.no = i + 1; });
+
+/* 静态分页：第 1 页是本文件（source/memos/index.md），第 2..N 页由
+   scripts/generators/memos_pager.js 生成的真路由 /memos/page/N/ 承接。
+   翻页是真跳转，所以每页只渲染自己那几条，页码也能被分享和收录。 */
+var mmTotal = Math.max(1, Math.ceil(mmList.length / mmPer));
+var mmCur = Math.min(Math.max(1, Number(page.current || page.memos_page || 1) || 1), mmTotal);
+var mmStart = (mmCur - 1) * mmPer;
+var mmPage = mmList.slice(mmStart, mmStart + mmPer);
+%>
+<% if (!mmList.length) { %>
+<div class="mint-page">
+  <p class="memos-empty">还没有微语。在 <code>source/moments/</code> 里新建一个 .md，front-matter 写 <code>layout: moment</code>，重新生成就会出现。</p>
+</div>
+<% } else { %>
+<div class="memos-page" id="memos-page">
+  <ol class="memos-list" id="memos-list">
+    <% mmPage.forEach(function (it, i) { %>
+    <%
+      var n = it.images.length;
+      var gcls = 'memos-gallery memos-gallery--' + (n === 1 ? 'one' : (n === 3 ? 'three' : (n > 4 ? 'more' : String(n))));
+      var capText = it.title || '';
+    %>
+    <li class="memos-item">
+      <header class="memos-head">
+        <img class="memos-avatar" src="<%= url_for(it.avatar) %>" alt="<%= it.author %>" width="38" height="38" loading="lazy"
+             onerror="this.onerror=null;this.src='<%= url_for(mmAvatarFallback) %>'">
+        <div class="memos-byline">
+          <span class="memos-author"><%= it.author %></span>
+          <time class="memos-ago" datetime="<%= it.date.iso %>"><%= it.date.text %></time>
+          <% if (it.tag) { %><span class="memos-tag memos-tag--<%= it.tag %>"><%= it.tag %></span><% } %>
+        </div>
+        <span class="memos-no" aria-hidden="true">No.<%= ('0' + it.no).slice(-2) %></span>
+      </header>
+
+      <% if (it.title) { %>
+      <h2 class="memos-title"><a href="<%= it.url %>"><%= it.title %></a></h2>
+      <% } %>
+
+      <% if (it.excerpt) { %>
+      <p class="memos-text"><%= it.excerpt %></p>
+      <% } %>
+
+      <% if (n) { %>
+      <div class="<%= gcls %>" data-count="<%= n %>">
+        <% it.images.forEach(function (src, k) { %>
+        <a class="memos-shot" href="<%= url_for(src) %>" data-index="<%= k %>" title="点击查看大图">
+          <img src="<%= url_for(src) %>" alt="<%= it.title || '微语配图' %>" loading="lazy" decoding="async">
+          <% if (n === 1 && capText) { %><span class="memos-shot-cap"><%= capText.length > 56 ? capText.slice(0, 56) + '…' : capText %></span><% } %>
+        </a>
+        <% }); %>
+      </div>
+      <% } %>
+
+      <footer class="memos-foot">
+        <span class="memos-pill"><i class="ri-time-line" aria-hidden="true"></i><time datetime="<%= it.date.iso %>"><%= it.date.text %></time></span>
+        <% if (n) { %>
+        <span class="memos-pill memos-pill--img"><i class="ri-image-line" aria-hidden="true"></i><%= n %> 张图</span>
+        <% } %>
+        <a class="memos-readmore" href="<%= it.url %>">阅读全文<i class="ri-arrow-right-line" aria-hidden="true"></i></a>
+        <button type="button" class="memos-like" data-key="<%= it.date.iso %>-<%= it.no %>" aria-pressed="false" title="喜欢这条">
+          <i class="ri-heart-3-line" aria-hidden="true"></i><span class="memos-like-count">0</span>
+        </button>
+      </footer>
+    </li>
+    <% }); %>
+  </ol>
+
+  <%# 分页条：与首页 / 分类页同一个组件（includes/widget/pagination.ejs）。
+      page.base 指回列表根 /memos/，第 1 页就不会跳到 /page/1/。 %>
+  <%- include('includes/widget/pagination', { page: { current: mmCur, total: mmTotal, base: '/memos/' } }) %>
+
+  <%# 评论与文章页同一套；source/memos/index.md 写了 comments: false 就不渲染 %>
+  <% if (page.comments !== false) { %>
+  <%- include('includes/overlay/comments', { showTitle: true }) %>
+  <% } %>
+</div>
+<% } %>

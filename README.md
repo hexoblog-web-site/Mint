@@ -1,0 +1,387 @@
+# Mint（绿芥末）· Hexo 主题使用说明
+
+> **版本** v0.2.0 ｜ **要求** Hexo ≥ 6 / Node ≥ 18 ｜ **本机** Hexo 8.1.2 + Node v22.23.4
+>
+> 定位：**单一蓝绿色相、零构建链**的 Hexo 主题。EJS 模板 + 原生 CSS/JS，不跑 webpack / postcss。
+> 自带首页幻灯片与双列卡片、侧栏卡片组、文章页、归档/分类/标签、友链页、本地搜索、数学公式、代码块、打赏/订阅/分享海报、完整页脚。
+>
+> 本文按**实际下载到的主题文件**编写（2026-12-04 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
+
+---
+
+## 1. 安装与启用
+
+### 1.1 获取主题
+
+```bash
+cd /c/hexo
+git clone https://github.com/hexoblog-web-site/Mint.git themes/mint
+```
+
+本机网络下 `git clone` 传大文件会卡住，改用镜像下载 zip 后解压到 `themes/mint` 即可（见 §10）。**zip 方式没有 `.git` 目录**，以后更新主题需重新下载覆盖，不能 `git pull`。
+
+### 1.2 安装依赖（关键）
+
+主题的 `package.json` 没有声明运行时依赖，但 `scripts/` 会直接 `require` 以下模块。**必须在站点根目录安装**，否则执行 `hexo g` 时报错 `Cannot find module 'katex'`：
+
+```bash
+cd /c/hexo
+npm install --save katex ejs hexo-util jpeg-js js-yaml pngjs qrcode
+npm install --save hexo-renderer-ejs   # 若尚未安装
+```
+
+| 模块 | 用途 |
+|------|------|
+| `katex` | 构建期渲染 `$…$` / `$$…$$` 公式（§5.6） |
+| `ejs` | 模板渲染；`hexo-renderer-ejs` 交给 Hexo 调用 |
+| `hexo-util` / `js-yaml` | 路径、配置等工具函数 |
+| `jpeg-js` / `pngjs` | 处理封面图片尺寸与主色 |
+| `qrcode` | 分享海报的二维码构建期编码（§5.8） |
+
+### 1.3 启用主题
+
+编辑**站点根目录** `C:\hexo\_config.yml`：
+
+```yaml
+theme: mint
+public_dir: public
+```
+
+主题自身配置在 `themes/mint/_config.yml`，**不要混淆**：站点配置管 URL/标题/部署，主题配置管外观与功能。
+
+### 1.4 验证安装
+
+```bash
+cd /c/hexo
+hexo clean && hexo generate
+```
+
+看到正常生成、无 `Cannot find module` / `No layout` 报错即成功；再执行 `hexo server` 打开 `http://localhost:4000` 预览。
+
+---
+
+## 2. 主题目录速查
+
+```
+themes/mint/
+├─ _config.yml              # ★ 主题全部配置，改外观先读这个
+├─ layout/
+│  ├─ layout.ejs            # 全站骨架：header / main / sidebar / footer / console / scripts
+│  ├─ index.ejs             # 首页
+│  ├─ post.ejs              # 文章页
+│  ├─ page.ejs              # 独立页（关于/友链/推荐/留言/动态…）
+│  ├─ archive.ejs / category.ejs / tag.ejs / 404.ejs
+│  ├─ about.ejs / recommend.ejs / memos.ejs / message.ejs / moment.ejs
+│  └─ includes/
+│     ├─ head/              # head.ejs（样式入口）、scripts.ejs（脚本入口）
+│     ├─ structure/         # header、home_banner、footer
+│     ├─ widget/            # sidebar、home_card、post_card、cover、breadcrumb、
+│     │                     # page_head、category_index、tag_index、flink、toc…
+│     └─ overlay/           # console、search_modal、comments
+├─ source/
+│  ├─ css/base/tokens.css   # ★ 所有颜色/圆角/阴影变量，改主题色只动这里
+│  ├─ css/layout/           # 各页面样式
+│  ├─ css/vendor/           # 自托管 KaTeX 样式与字体（离线可用）
+│  ├─ js/core/ js/modules/  # 原生 JS 交互
+│  ├─ images/ fonts/ lib/   # 本地素材，不依赖外部 CDN
+└─ scripts/                 # Hexo 扩展（构建期）
+   ├─ mint.js               # 注册总线
+   ├─ generators/           # search.json、post-links.json、memos 分页
+   ├─ helpers/              # 封面色、摘要、资源指纹、二维码等
+   ├─ filters/              # 公式渲染、封面归一化
+   └─ events/ common/ renderer/ tag/
+```
+
+> 改样式后记得 `hexo clean && hexo g`：主题会给静态资源 URL 加内容 md5 参数（`mint_asset_v`），重新生成才会换指纹、避开浏览器缓存。
+
+---
+
+## 3. 日常命令
+
+```bash
+cd /c/hexo
+
+hexo g        # 生成到 public/
+hexo s        # 本地预览，http://localhost:4000
+hexo clean    # 清 public/ 缓存；模板/样式改不动时先执行
+hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
+```
+
+本机只有 `_config.yml` 一份站点配置，**不要带 `--config _config.mint-test.yml`** 之类的参数（那是原作者多主题调试环境的文件，本机不存在）。
+
+---
+
+## 4. 主题配置（`themes/mint/_config.yml`）
+
+### 4.1 配置分组
+
+| 配置段 | 作用 |
+|--------|------|
+| `site` | logo 文字/图片、副标题、favicon |
+| `navbar` | 导航菜单（支持二级下拉）、搜索开关、夜间模式按钮、吸顶 |
+| `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签 |
+| `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
+| `layout` | 容器宽度、侧栏位置/宽度、内容间距、列表摘要长度 |
+| `breadcrumb` | 面包屑开关与样式 |
+| `home_banner` | 首页幻灯片：张数、轮播间隔、手动指定文章/图片/渐变 |
+| `cover` | 封面自动补图、破图兜底、配色方案 |
+| `sidebar_widgets` | **侧栏卡片顺序表**，增删排序只改这里 |
+| `sidebar_follow` | 侧栏跟随滚动的偏移与底部留白 |
+| `randompost` / `recentpost` / `category_card` | 随机推荐、最近发布、分类卡参数 |
+| `category_index` / `tag_index` | 分类/标签总览页的统计胶囊与每类文章数 |
+| `tag_cloud` / `webinfo` / `author_card` | 标签云、网站统计、作者卡 |
+| `features` | 功能总开关：夜间模式、本地搜索、TOC、代码复制、字数、相关推荐、回顶、RSS |
+| `search` | 搜索面板标题、占位符、结果条数与摘要长度 |
+| `post` | 目录深度、版权文案、打赏码、RSS 地址 |
+| `archives` | 归档页封面、年份筛选、摘要、统计 |
+| `comments` + 各服务商段 | 评论系统选择（Twikoo / Waline / Artalk / Giscus / Disqus 等） |
+| `links` / `friends_link` | 友链页数据、版式、申请加入配置 |
+| `essay` / `memos` / `message` | 即刻条、动态页、留言页 |
+| `footer` | 页脚：社交圆钮、链接分组、徽章、版权/备案、运行时间 |
+| `cdn` / `inject` | 第三方资源与 head/body 注入（默认全关） |
+
+### 4.2 常用示例
+
+**导航菜单**（`navbar.menu`，键为显示名，值为路径；嵌套一层即二级下拉）：
+
+```yaml
+navbar:
+  menu:
+    首页: /
+    教程:
+      Hexo 入门: /categories/Hexo/
+      Manim: /categories/Manim/
+    关于: /about/
+  show_search: true
+  show_dark_toggle: true
+```
+
+**侧栏卡片**（`sidebar_widgets`，按列表顺序渲染；注释掉某一行即隐藏）：
+
+```yaml
+sidebar_widgets:
+  - profile        # 作者卡
+  - timecard       # 日历卡
+  - recentpost     # 最近发布（缩略图列表）
+  - randompost     # 随机推荐
+  - tags           # 标签云
+  - categories     # 分类
+  - webinfo        # 网站统计
+```
+
+**功能开关**（`features`）：
+
+```yaml
+features:
+  dark_mode: true       # 跟随系统 + 手动切换 + localStorage 记忆
+  local_search: true    # 构建期生成 /search.json
+  toc: true
+  code_copy: true
+  wordcount: true       # 主题自带，无需 hexo-wordcount 插件
+  related_posts: true
+  back_to_top: true
+  post_nav: true
+  rss: true
+```
+
+**评论**（默认 Twikoo，填自己的 envId 即可；`comments.use` 支持逗号分隔多套并带切换按钮）：
+
+```yaml
+comments:
+  use: Twikoo
+twikoo:
+  envId: https://twikoo.manimblog.cn
+```
+
+> 评论 SDK 已改为 **CDN 加载**（Twikoo v1.6.44）：主源 `registry.npmmirror.com`，依次回退 unpkg / jsdelivr。`source/lib/twikoo.all.min.js` 不再随主题打包，主题体积因此减少约 596 KB。
+>
+> 主题用构建期生成的 `/search.json` 做本地搜索，**不需要** `hexo-generator-search`；字数统计也由主题 helper 提供。本机额外装了这两个插件，产出的 `search.xml` 不参与主题搜索，留着不影响使用。
+
+---
+
+## 5. 页面与功能
+
+### 5.1 首页
+
+- **幻灯片**：`home_banner.enable` 控制；`slides` 里手动指定标题/封面/摘要/链接/主题色，留空则按 `posts` 或最新文章自动取。`interval: 0` 关闭自动轮播。
+- **列表卡**：双列封面卡，桌面两列、平板两列、手机单列；封面比例 16:9，无封面时按 `cover.generated_fallback` 自动生成。
+- **即刻条**：`essay` 配置开启后，在首页导航下方显示横条。
+
+### 5.2 文章页
+
+头图 + 标题 + 标签/日期/字数等 meta 胶囊；正文白卡内依次是正文、版权/作者卡、标签工具条、上一篇/下一篇、相关推荐、评论区。支持：
+
+- 目录（TOC）与代码复制
+- 阅读时长与字数（主题自带 helper）
+- 正文朗读（浏览器 Web Speech API）
+- 打赏 / 订阅 / 分享三个弹窗（收款码与 RSS 地址在 `post.reward` / `post.subscribe`）
+
+### 5.3 归档 / 分类 / 标签
+
+主题自带 `archive.ejs`、`category.ejs`、`tag.ejs`，以及分类/标签**总览页**组件。需要在站点 `source/` 下自己建对应页面（见 §6.2），总览页建议加 `aside: false` 让内容独占整行。归档页支持年份筛选。
+
+### 5.4 友链页
+
+在 `source/links/index.md` 写 `type: links`（也认 `link` / `flink`），数据放 `source/_data/link.yml`。支持截图卡与横条卡两种版式、头像破图兜底、随机排序、申请加入入口，详见 `_config.yml` 的 `links` 段。
+
+### 5.5 本地搜索
+
+`features.local_search: true` 时，构建期自动生成 `search.json`；点导航放大镜打开全屏搜索面板，可配置标题、占位符、每栏条数、结果上限与摘要长度。
+
+### 5.6 数学公式
+
+`scripts/filters/math.js` 采用两阶段渲染：渲染前把 `$…$` / `$$…$$` 换成占位符，渲染后用 KaTeX 转静态 HTML。资源自托管在 `source/css/vendor/`，**零 CDN、零运行时 JS**。
+
+- 行内公式 `$` 后与闭 `$` 前不能有空白，`$5 元` 不会被误判。
+- 文章 front-matter 写 `math: false` 可整篇关闭。
+- 渲染失败会回退原文，不会吞内容。
+- ⚠️ `hexo server` 的内存缓存不会重跑前置过滤器；以 `hexo g` 产物为准，热更新需重启 server。若 `db.json` 缓存导致渲染管线跳过，删掉 `db.json` 再生成。
+
+### 5.7 代码块
+
+`figure.highlight` 顶部由 JS 注入标题栏：折叠箭头 + 语言名 + 复制按钮。超过 10 行默认折叠，可展开。支持折叠状态记忆。
+
+### 5.8 分享海报
+
+分享弹窗左侧直接生成成品海报（封面 + 分类/日期 + 标题 + 摘要 + 二维码）。二维码在**构建期**编码为 base64 点阵，前端还原绘制；正文朗读、海报生成均不依赖第三方服务。
+
+### 5.9 页脚
+
+统一一套页脚，含社交圆钮、头像回顶、运行时间挂牌、9 列链接分组、徽章、版权/备案/状态灯。所有颜色走 `tokens.css`，明暗自动跟随；配置集中在 `footer` 段。
+
+### 5.10 标签插件（15 个渲染函数 / 18 个注册名）
+
+数量按**渲染函数**算，不按注册名算：`hide` 一个函数占了 `hide` / `hideBlock` / `hideToggle`
+三个名字，`btn` 另有 `button` 别名，别名不计入。同一口径下 Butterfly 是 16 个
+（19 个注册名），可用 `node tools/count-tags.js` 复算。
+
+对齐 Butterfly 的写作标签，样式全部落在 `css/layout/tag-plugins.css`（列表/表格等原生语法仍归 `css/base/markdown.css`）：
+
+| 标签 | 语法 | 说明 |
+| --- | --- | --- |
+| `note` | `{% note type icon 标题 %}…{% endnote %}` | 六种语气；类型也认 `blue/green/red` 等颜色名 |
+| `tabs` | `{% tabs 组名, 默认页 %}<!-- tab 标题 -->…{% endtabs %}` | 选项卡，DOM 走 `li.tab` 契约 |
+| `timeline` | `{% timeline %}<!-- tl 日期 \| 标题 -->…{% endtimeline %}` | 复用有序列表的竖轴 + 圆点，只把编号换成日期 |
+| `gallery` | `{% gallery 列数 %}![]()…{% endgallery %}` | 图片网格，复用正文灯箱 |
+| `mermaid` | `{% mermaid %}graph LR …{% endmermaid %}` | 流程图/时序图，页面有块才加载库 |
+| `chartjs` | `{% chartjs %}{JSON}{% endchartjs %}` | 直接写 Chart.js 原生配置 |
+| `series` | `{% series 名称 %}标题一, 标题二{% endseries %}` | 系列目录，当前篇自动高亮 |
+| `btn` | `{% btn 'url', 文字, 图标, 样式 %}` | 别名 `button`；样式 `outline/center/larger/block` |
+| `label` | `{% label 文字 颜色 %}` | 行内胶囊，七色 |
+| `hide` | `{% hide 标题 %}…{% endhide %}` | 原生 `<details>`；另有 `hideInline` 行内写法 |
+| `inlineImg` | `{% inlineImg 地址 高度 %}` | 行内小图标 |
+| `score` | `{% score 4.5 %}` / `{% score 8.6, 10 %}` | 星级，支持自定义满分 |
+| `flink` | `{% flink %}- class_name: …{% endflink %}` | YAML 友链卡片组，头像破图回退首字母 |
+| `link` | `{% link 标题, 站点名, 地址, 头像 %}` | 单个链接卡片；老文章兼容格式，类名沿用 `.tag-Link` |
+
+⚠️ 关键实现细节：Hexo 是「先 Markdown、后展开标签」，标签正文默认**不经过** Markdown 渲染器。所以 `note/tabs/hide/timeline` 的正文都会经 `scripts/common/tag-render.js` 再跑一次 renderer，块内写列表、代码块、公式才有效。
+
+### 5.11 PWA 与阅读模式
+
+- **PWA**（`pwa.enable`）：构建期生成 `/manifest.json`、`/sw.js` 与 192/512/maskable/180 图标（`scripts/common/icon-png.js` 纯 JS 画像素，不依赖 sharp）。缓存策略：文档 network-first、静态资源 stale-while-revalidate（资源 URL 自带内容哈希，不会串版本）；每次构建换 cache 名，旧缓存自动删除。`pwa.sw: false` 可只保留 manifest。
+- **阅读模式**（`features.reading_mode`）：文章页右下角按钮，或按 `Esc` 退出。隐藏导航/侧栏/头图/评论/页脚，正文收到 46rem 单栏、17.5px/2.05；状态存 `sessionStorage`，只在本会话内保持。
+
+---
+
+## 6. 写作与建页
+
+### 6.1 文章 front-matter
+
+```yaml
+---
+title: 我的第一篇文章
+date: 2026-12-04 20:00:00
+updated: 2026-12-04 21:00:00
+categories: [技术, Hexo]
+tags: [博客, 教程]
+cover: /images/my-cover.jpg   # 不填则按 cover 配置自动生成
+excerpt: 一句话摘要
+math: false                   # 可选：关闭公式渲染
+aside: false                  # 可选：该页不显示侧栏
+---
+```
+
+- 侧栏优先级：页面 `aside: false` 或 `layout: page-full` → 无侧栏；`aside: true` → 强制显示；都没写则看主题 `layout.sidebar`（`right` / `left` / `none`）。
+- 推荐文章可在 `recommend.featured` 里手动列标题或路径，留空则自动取置顶/最早文章。
+
+### 6.2 常用独立页
+
+在站点 `source/` 下创建目录与 `index.md`：
+
+| 页面 | 路径 | front-matter 关键字段 |
+|------|------|----------------------|
+| 关于 | `source/about/index.md` | `layout: about` |
+| 友链 | `source/links/index.md` | `type: links` |
+| 分类总览 | `source/categories/index.md` | `type: categories`、`aside: false` |
+| 标签总览 | `source/tags/index.md` | `type: tags`、`aside: false` |
+| 文章推荐 | `source/recommend/index.md` | `layout: recommend` |
+| 留言板 | `source/message/index.md` | `layout: message` |
+| 动态/朋友圈 | `source/memos/index.md` | `layout: memos` / `moment` |
+
+> 主题包**不含这些页面文件**，需要自己在站点的 `source/` 下建立；否则导航点进去是 404。
+
+---
+
+## 7. 自定义外观
+
+1. **主题色**：只改 `source/css/base/tokens.css`，色相、圆角、阴影、明暗两套变量都在里面；侧栏/页脚组件不要自己硬编码颜色。
+2. **图片素材**：替换 `source/images/` 下同名文件即可（作者头像、封面兜底图、徽章、打赏码等），不用改模板。
+3. **夜间模式**：`features.dark_mode` 开启后跟随系统 + 手动切换 + 记忆。
+4. **第三方资源**：`cdn` / `inject` 段默认全关；需要统计或额外脚本时再开，主题本体零外部请求。
+5. **资源缓存**：`scripts/helpers/asset.js` 给 CSS/JS 自动加内容 md5 参数，改完文件跑一次 `hexo g` 浏览器就会重拉，无需硬刷。
+
+---
+
+## 8. 部署
+
+站点 `_config.yml` 的部署段：
+
+```yaml
+deploy:
+  - type: git
+    repo: manimblog-server:/www/git/hexo.git
+    branch: main
+```
+
+```bash
+hexo clean && hexo g && hexo d
+```
+
+部署的是 `public/` 目录（本机 `public_dir: public`）。原作者多主题环境下 `public_mint/` / `public_anzhiyu/` 共用同一远端、误用配置会覆盖线上；**本机只有一套配置，不存在这个问题**，但跑 `hexo d` 前仍建议确认当前 `theme` 与 `public_dir`。
+
+---
+
+## 9. 常见问题
+
+| 现象 | 原因 / 处理 |
+|------|------------|
+| `Cannot find module 'katex'` 等 | 主题依赖未装：执行 §1.2 的 `npm install --save katex ejs hexo-util jpeg-js js-yaml pngjs qrcode` |
+| `No layout`、页面空白 | `_config.yml` 没写 `theme: mint`，或 `themes/mint` 目录不在正确位置 |
+| 改了样式但页面没变 | `hexo clean && hexo g` 重新生成，浏览器开新标签页；资源 URL 带 md5 指纹，不重新生成不会更新 |
+| 公式变回 `$t$` 原文 | `hexo server` 内存缓存不重跑前置过滤器；以 `hexo g` 产物为准，必要时删 `db.json` 重启 |
+| 搜索没结果 | 确认 `features.local_search: true` 且生成了 `public/search.json`；主题用的是 `search.json`，不是插件的 `search.xml` |
+| 评论不显示 | 检查 `comments.use` 与 Twikoo `envId`；SDK 走 CDN（npmmirror 主源，unpkg / jsdelivr 兜底），浏览器需能访问；`comments.enable` 关闭时显示空态卡 |
+| 导航「关于/友链」404 | 没在 `source/` 下建对应页面，见 §6.2 |
+| 文章卡片没有封面 | 检查 `cover.index_enable`，或在文章 front-matter 指定 `cover:`；`cover.generated_fallback: true` 时会自动生成 |
+
+---
+
+## 10. 本机安装记录（2026-12-04）
+
+- **来源**：`D:\360Downloads\hexo\themes\mint`（作者本地测试版 **v0.2.1**，12-04 更新的未推送改动，含 preloader、enter.css、新版布局/样式等 82 个文件改进）。此前先装过 GitHub `master` 的 v0.2.0，后全量替换为本地测试版。工作副本位于 `C:\hexo\themes\mint`，**无 `.git` 历史**（源目录的 `.git` 未带过来）。
+- **站点**：`C:\hexo`，Hexo 8.1.2 + Node v22.23.4；`_config.yml` 设 `theme: mint`、`public_dir: public`。
+- **依赖**：已安装 `katex ejs hexo-util jpeg-js js-yaml pngjs qrcode`，`hexo-renderer-ejs` 原已存在。
+- **验证**：`hexo clean && hexo generate` 干净生成 **206 个文件**（`public/` 共 4.1 MB），无 error/warn；`index.html`、`atom.xml`、`sitemap.xml`、`search.json` 均正常输出。生成日志可见 `[mint] Twikoo SDK 锁定 v1.6.44，3 源降级（主源 npmmirror）`。
+
+### 本机增强（相对 v0.2.1 上游）
+
+1. **瘦身**：`recommend-banner.png`（1.28 MB）转 `recommend-banner.jpg`（186 KB），`layout/recommend.ejs` 引用同步改；删除 `source/lib/twikoo.all.min.js`（596 KB）。主题目录 **6.1 MB → 4.4 MB**。
+2. **Twikoo 整合（借鉴 Butterfly 架构）**：
+   - `plugins.yml` 锁定 SDK 版本（当前 `1.6.44`）；`scripts/events/init.js` 在配置合并阶段读取它，生成 `theme.asset.twikoo_sources` 三源列表。升级只改 `plugins.yml` 一处。
+   - `cdn.provider` 可切换 `npmmirror`（国内默认）/ `jsdelivr` / `unpkg` / `custom`；主源之外自动追加另两家作降级。
+   - `source/js/modules/comments.js`：Map 缓存 Promise（同一 URL 只注入一次脚本）、15s 超时、三源顺序降级、失败提示 UI、`onCommentLoaded` 灯箱 hook、`window.mintComments.refresh()` 与 `pjax:complete` 重挂载。
+   - 评论数批量填充补了 `res[index]` 空值守卫。
+3. **最新评论卡片**：侧栏新增 `recentcomment` 组件（`sidebar_widgets` 里启用），`source/js/modules/recent_comments.js` 直接调 Twikoo `GET_RECENT_COMMENTS` API（不加载 600KB SDK），带 localStorage TTL 缓存（默认 7 天）、失败回退旧缓存、`escapeHtml` 全量转义防 XSS、pjax 重挂载。配置见 `_config.yml` 的 `recent_comments:` 段。
+4. **灯箱**：评论图片 / 最新评论头像点击放大，`Esc` 或点击遮罩关闭；样式在 `cards.css`。
+
+- **回退备份**：`C:\Users\Administrator\WorkBuddy\...\ .workbuddy\downloads\` 下的 `mint-full-before-local-merge/`（覆盖前完整版 v0.2.0 含改造）、`mint-twikoo-bak/`（早期改造文件）、`mint-optimize/`（瘦身前原图与本地 Twikoo）、`README-mint-17k.md`。任何时候可从这些目录回退。

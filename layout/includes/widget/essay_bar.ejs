@@ -1,0 +1,75 @@
+<%
+  /* ============================================================
+   * 即刻横条 —— 首页导航条下方的 EssayBar
+   * 结构、类名保持 CSS Modules 的形态，这里去掉哈希后缀
+   *
+   * 数据三级来源，站内数据优先：
+   *   1) source/_data/essay.yml    { home_essay: true, essay_list: [{ content, date, image }] }
+   *   2) source/_data/vignette.yml 微语页（/memos/）那份数据，按日期倒序取最新 count 条
+   *   3) theme.essay.items         兜底示例文案
+   * 这样首页横条和 /memos/ 说的是同一批话，不用两边各维护一份。
+   * ============================================================ */
+  var cfg = theme.essay || {};
+  var data = (site && site.data) || {};
+  var count = parseInt(cfg.count, 10);
+  if (!(count > 0)) count = 10;
+  var items = [];
+
+  /* 横条只有一行 30px，长句会被省略号切掉；先压到 ~60 字，
+     宽屏能整句读完，窄屏再交给 CSS 的 text-overflow 兜底 */
+  function clip(t) {
+    var s = String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.length > 60 ? s.slice(0, 60) + '…' : s;
+  }
+
+  (Array.isArray(data.essay) ? data.essay : []).forEach(function (group) {
+    if (!group || group.home_essay === false) return;
+    (group.essay_list || []).forEach(function (it) {
+      if (!it || !it.content) return;
+      items.push({ text: clip(it.content) + (it.image ? ' [图片]' : (it.video ? ' [视频]' : '')), link: it.link || '' });
+    });
+  });
+
+  if (!items.length && Array.isArray(data.vignette)) {
+    data.vignette.slice().sort(function (a, b) {
+      var ka = String((a && a.date) || '').replace(/\D/g, '');
+      var kb = String((b && b.date) || '').replace(/\D/g, '');
+      return kb.localeCompare(ka);
+    }).slice(0, count).forEach(function (it) {
+      if (!it || !it.content) return;
+      var imgs = (it.images || []).filter(Boolean);
+      items.push({ text: clip(it.content) + (imgs.length ? ' [图片]' : ''), link: '' });
+    });
+  }
+
+  if (!items.length) {
+    (Array.isArray(cfg.items) ? cfg.items : []).forEach(function (it) {
+      if (typeof it === 'string') { if (it) items.push({ text: it, link: '' }); return; }
+      it = it || {};
+      if (it.text) items.push({ text: it.text, link: it.link || '' });
+    });
+  }
+
+  var fallback = cfg.link || '/memos/';
+  var title = cfg.title || '即刻短文';
+  var interval = Number(cfg.interval) > 0 ? Number(cfg.interval) : 5000;
+%>
+<% if (cfg.enable !== false && items.length) { %>
+<div class="essay-bar-wrapper">
+  <a class="essayLogo" href="<%= url_for(fallback) %>" title="<%= title %>" aria-label="<%= title %>">
+    <span class="mico essayLogoIcon" data-ico="essay-logo" aria-hidden="true"></span>
+  </a>
+  <div class="essayCarouselWrapper">
+    <a class="essayCarouselLink" href="<%= url_for(fallback) %>">
+      <div class="essayCarousel" data-interval="<%= interval %>">
+        <% items.forEach(function (it) { %>
+        <div class="essayItem"><%= it.text %></div>
+        <% }); %>
+      </div>
+    </a>
+  </div>
+  <a class="essayMoreBtn" href="<%= url_for(fallback) %>" title="查看全部微语" aria-label="查看全部微语">
+    <span class="mico" data-ico="arrow-circle-right" aria-hidden="true"></span>
+  </a>
+</div>
+<% } %>

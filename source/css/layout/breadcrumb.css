@@ -1,0 +1,164 @@
+/* ============================================================
+ * breadcrumb.css — 面包屑导航
+ *
+ * 信息架构参考 mirage 的 get_breadcrumbs()（首页 › 分类 › 正文），
+ * 视觉走 Mint 自己的语言：品牌色起点胶囊 + 细 chevron 分隔 +
+ * 中间项 hover 浮起淡紫底 + 当前项深色加粗省略。
+ * 全部用 tokens.css 变量，暗色/换色自动跟随，无硬编码色值。
+ *
+ * 分隔符是 .mint-breadcrumb__item 的 ::before 而不是独立 li：
+ * 独立节点在 flex-wrap 下会单独留在行尾，出现「孤箭头」。
+ *
+ * 只在非首页加载（layout/includes/head/head.ejs）。
+ * 组件：layout/includes/widget/breadcrumb.ejs
+ * ============================================================ */
+
+.mint-breadcrumb {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  /* 父容器可能是 flex，撑满一行 */
+  width: 100%;
+  min-width: 0;
+}
+
+.mint-breadcrumb__list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mint-breadcrumb__item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* 分隔符：CSS 画的 chevron，比 "/" 更轻，且永远跟着后一项不脱离 */
+.mint-breadcrumb__item + .mint-breadcrumb__item::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin: 0 10px 0 6px;
+  border-top: 1.5px solid var(--text-faint);
+  border-right: 1.5px solid var(--text-faint);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  opacity: .7;
+}
+
+/* ---------- 中间链接：默认次级灰，hover 浮起品牌淡底 ---------- */
+.mint-breadcrumb__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 18em;
+  padding: 4px 9px;
+  border-radius: 99px;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition:
+    color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.mint-breadcrumb__link:hover {
+  color: var(--brand);
+  background: var(--brand-tint);
+}
+
+/* 文字层单独裁切：inline-flex 直接挂 text-overflow 对纯文本节点无效 */
+.mint-breadcrumb__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 起点「首页」：唯一带底色的胶囊，给整条一个视觉锚点 ----------
+ * 正文页全条都在 13.5，末项就是文章标题（同级、深色 600）。
+ * 胶囊若放大到 15 会盖过末项，层级颠倒 —— 所以这里只加底色不加字号；
+ * 需要放大的只有「通栏页头」那一版（末项 19px 大标题），见 page-head.css。 */
+.mint-breadcrumb__link.is-home {
+  padding: 4px 11px 4px 9px;
+  color: var(--brand);
+  background: var(--brand-tint);
+  font-weight: 600;
+}
+
+.mint-breadcrumb__link.is-home:hover {
+  /* 暗色下 --on-accent 是深色、--brand 是亮紫，对比度自动成立 */
+  color: var(--on-accent);
+  background: var(--brand);
+  box-shadow: 0 6px 14px -4px rgba(var(--brand-rgb), .45);
+}
+
+.mint-breadcrumb__icon {
+  flex: 0 0 auto;
+  font-size: 1em;
+  line-height: 1;
+  opacity: .92;
+}
+
+/* ---------- 当前页：深色加粗不可点，超长省略 ---------- */
+.mint-breadcrumb__current {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 34em;
+  padding: 4px 2px;
+  color: var(--c-heading);
+  font-weight: 600;
+}
+
+/* ---------- 文章页变体：底部一条极淡品牌色细分线，把面包屑与正文切开 ---------- */
+.mint-breadcrumb--divider {
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(var(--brand-rgb), .10);
+}
+
+/* ---------- 移动端 ---------- */
+@media screen and (max-width: 767px) {
+  .mint-breadcrumb {
+    font-size: 12.5px;
+    margin-bottom: 12px;
+  }
+  .mint-breadcrumb__link {
+    max-width: 12em;
+    padding: 4px 7px;
+  }
+  .mint-breadcrumb__link.is-home {
+    padding: 4px 9px 4px 7px;
+  }
+  .mint-breadcrumb__item + .mint-breadcrumb__item::before {
+    margin: 0 7px 0 4px;
+  }
+  .mint-breadcrumb__current {
+    max-width: 16em;
+  }
+  .mint-breadcrumb--divider {
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* 文章页：标题就在下方 h1，面包屑收成「首页 › 分类 › 分类名」，
+     既不会折行，也不会出现被截断的半截标题。倒数第二层提成当前项样式。 */
+  .mint-breadcrumb[data-kind="post"] .mint-breadcrumb__item:last-child {
+    display: none;
+  }
+  .mint-breadcrumb[data-kind="post"] .mint-breadcrumb__item:nth-last-child(2) .mint-breadcrumb__link {
+    color: var(--c-heading);
+    font-weight: 600;
+  }
+}
+

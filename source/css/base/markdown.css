@@ -1,0 +1,770 @@
+/* ==========================================================================
+ * markdown.css —— 正文排版层：列表「流程轴」+ 表格「彩刊」+ 公式排版
+ *
+ * 列表（M.1–M.4）移植自 themes/Sugar 的 sugar-markdown.css：
+ *   顶层 ul / ol  → 卡片 + 01/02 自动编号 + 圆点 + 竖线 + 末节点实心
+ *   嵌套子列表    → 缩进 + 小圆点（ul）/ 恢复 1. 2. 3.（ol）
+ *   松散列表      → li 内首段改 inline，避免编号单独占一行
+ *
+ * 表格（M.6）参考「彩刊 Vivid」：连续渐变刊头 + 首列四色圆点 + 渐变强调字
+ *
+ * 配色统一到本主题的 Aurora 色阶（Sugar 原本是暖棕米色 / 苔绿，
+ * 彩刊原本是蓝紫粉橙）：
+ *   无序列表 = 靛紫（并列要点），有序列表 = 青（先后步骤），
+ *   表格刊头 = 靛 → 紫 → 珊瑚粉，色点四色循环，
+ *   三者共享同一套色相家族，与全站品牌色一致。
+ *
+ * 特异性说明：mint 的正文容器是 `#article-container.post-body.post-content`，
+ * 独立页是 `#article-container.mint-page`，这里用「ID + 重复类」拿到 (1,2,x)，
+ * 正面压过 main.css 的 `.post-body ul`(0,1,1) 与 post.css 的
+ * `#article-container ul`(1,0,1)，全程零 !important。
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * M.0 设计变量
+ * --mf-card 同时是卡片底色与圆点镂空填充色，两者天然齐平。
+ * ------------------------------------------------------------------------ */
+:root {
+  --mf-card:        #F7F9FE;              /* 卡片底（靛紫极浅） */
+  --mf-line:        #E3E8F7;
+  --mf-axis:        #C7D3FA;              /* 竖线 */
+  --mf-gold:        #5B76F5;              /* 圆点描边 */
+  --mf-brown:       #3446C9;              /* 编号与末节点 */
+  --mf-dot-left:    -26px;
+  --mf-dot-top:     15px;
+  --mf-dot-size:    11px;
+  --mf-axis-left:   -19px;
+  --mf-axis-top:    22.5px;
+  --mf-subdot:      7px;
+  --mf-subdot-ring: 3px;
+  --mf-subdot-blur: 7px;
+  --mf-subdot-halo: rgba(66, 90, 239, 0.24);
+  --mf-subdot-glow: rgba(66, 90, 239, 0.38);
+}
+
+[data-theme="dark"] {
+  --mf-card:        #1B2340;
+  --mf-line:        #3D3D3F;
+  --mf-axis:        #4A4480;
+  --mf-gold:        #8FA4F8;
+  --mf-brown:       #B8C6FB;
+  --mf-subdot-halo: rgba(255, 200, 72, 0.20);
+  --mf-subdot-glow: rgba(255, 200, 72, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+ * M.1 顶层无序列表
+ * 三个排除项（护栏，不产生任何视觉样式）：
+ *   :not(li ul)                          → 嵌套子列表，交给 M.3
+ *   :not(.nav-tabs)                      → {% tabs %} 的选项卡导航是控件，不是列表
+ *   :not(.no-flow)                       → 构建期生成的 [TOC] 目录与脚注区
+ *                                          （filters/typora.js 打标）
+ *   :not(:has(> li > input[type=checkbox])) → GFM 任务清单，复选框自己当标记
+ * li:not(.tab) 排除选项卡按钮项。它们的样式在 css/layout/markdown-extras.css。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])),
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) {
+  position: relative;
+  counter-reset: mflow;
+  display: block;
+  box-sizing: border-box;
+  margin: 24px 0;
+  padding: 16px 20px 16px 46px;
+  list-style: none;
+  background: var(--mf-card);
+  border: 1px solid var(--mf-line);
+  border-radius: 12px;
+}
+
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab),
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab) {
+  counter-increment: mflow;
+  position: relative;
+  display: list-item;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 0;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
+  text-align: left;
+  list-style-position: inside;
+}
+
+/* 01/02 自动编号：走 ::marker，不占用 ::before(圆点) 与 ::after(轴线) */
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab)::marker,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab)::marker {
+  content: counter(mflow, decimal-leading-zero) "  ";
+  font-family: Consolas, "SFMono-Regular", monospace;
+  font-size: 1.125em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--mf-brown);
+}
+
+/* 竖线由每个 li 分段绘制：起于本项圆心、止于下一项圆心；末项不画即无尾巴 */
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab)::after,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab)::after {
+  content: "";
+  position: absolute;
+  left: var(--mf-axis-left);
+  top: var(--mf-axis-top);
+  bottom: calc(0px - var(--mf-axis-top));
+  width: 1px;
+  background: var(--mf-axis);
+  box-shadow: none;
+  z-index: 1;
+}
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab):last-child::after,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab):last-child::after {
+  display: none;
+}
+
+/* 圆点：display:block 是为了抵消移动端可能出现的 ::before{display:none} */
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab)::before,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  left: var(--mf-dot-left);
+  top: var(--mf-dot-top);
+  box-sizing: content-box;
+  width: var(--mf-dot-size);
+  height: var(--mf-dot-size);
+  border: 2px solid var(--mf-gold);
+  border-radius: 50%;
+  background: var(--mf-card);
+  background-color: var(--mf-card);
+  background-image: none;
+  box-shadow: none;
+  z-index: 2;
+}
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab):last-child::before,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab):last-child::before {
+  background: var(--mf-brown);
+  background-color: var(--mf-brown);
+  border-color: var(--mf-brown);
+}
+
+/* --------------------------------------------------------------------------
+ * M.3 嵌套子列表
+ * 顶层 ul 的 list-style:none 会继承下去，这里显式 reset 后给 24px 缩进 + 小圆点。
+ * 不编号、不套卡片、不画轴线，避免与父级的 01/02 混淆。
+ * li ul 通配任意深度（同时覆盖 ul 套 ul 与 ol 套 ul）。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content li ul,
+#article-container.mint-page.mint-page li ul {
+  display: block;
+  box-sizing: border-box;
+  margin: 6px 0 2px;
+  padding: 2px 0 2px 24px;
+  list-style: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  counter-reset: none;
+}
+#article-container.post-content.post-content li ul > li:not(.tab),
+#article-container.mint-page.mint-page li ul > li:not(.tab) {
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px 0 3px 16px;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
+  list-style: none;
+  counter-increment: none;
+}
+#article-container.post-content.post-content li ul > li:not(.tab)::before,
+#article-container.mint-page.mint-page li ul > li:not(.tab)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  left: calc(4.5px - var(--mf-subdot) / 2);
+  top: calc(16.5px - var(--mf-subdot) / 2);
+  box-sizing: content-box;
+  width: var(--mf-subdot);
+  height: var(--mf-subdot);
+  border: 0;
+  border-radius: 50%;
+  background: var(--mf-gold);
+  background-color: var(--mf-gold);
+  background-image: none;
+  box-shadow:
+    0 0 0 var(--mf-subdot-ring) var(--mf-subdot-halo),
+    0 0 var(--mf-subdot-blur) 1px var(--mf-subdot-glow);
+  transform: none;
+}
+#article-container.post-content.post-content li ul > li:not(.tab)::after,
+#article-container.mint-page.mint-page li ul > li:not(.tab)::after {
+  content: none;
+}
+
+/* --------------------------------------------------------------------------
+ * M.4 顶层有序列表：骨架同 M.1，只换配色（青）
+ * 变量定义在 ol 上而不是 :root —— 组内的子列表会继承同一套色，
+ * 于是「ol 里的子列表」是青、「ul 里的子列表」仍是紫，层级不串色。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow),
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) {
+  --mf-card:        #F4F7FE;
+  --mf-line:        #E3E8F7;
+  --mf-axis:        #A6DBE6;
+  --mf-gold:        #22A2BC;
+  --mf-brown:       #425AEF;
+  --mf-subdot-halo: rgba(34, 162, 188, 0.22);
+  --mf-subdot-glow: rgba(34, 162, 188, 0.34);
+
+  position: relative;
+  counter-reset: mfol;
+  display: block;
+  box-sizing: border-box;
+  margin: 24px 0;
+  padding: 16px 20px 16px 46px;
+  list-style: none;
+  background: var(--mf-card);
+  border: 1px solid var(--mf-line);
+  border-radius: 12px;
+}
+
+[data-theme="dark"] #article-container.post-content.post-content ol:not(li ol):not(.no-flow),
+[data-theme="dark"] #article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) {
+  --mf-card:        #10333F;
+  --mf-line:        #1D4B58;
+  --mf-axis:        #2F6E80;
+  --mf-gold:        #4FC3D9;
+  --mf-brown:       #A5E8F5;
+  --mf-subdot-halo: rgba(79, 195, 217, 0.20);
+  --mf-subdot-glow: rgba(79, 195, 217, 0.32);
+}
+
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab),
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab) {
+  counter-increment: mfol;
+  position: relative;
+  display: list-item;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 8px 0;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
+  text-align: left;
+  list-style-position: inside;
+}
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab)::marker,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab)::marker {
+  content: counter(mfol, decimal-leading-zero) "  ";
+  font-family: Consolas, "SFMono-Regular", monospace;
+  font-size: 1.125em;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--mf-brown);
+}
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab)::after,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab)::after {
+  content: "";
+  position: absolute;
+  left: var(--mf-axis-left);
+  top: var(--mf-axis-top);
+  bottom: calc(0px - var(--mf-axis-top));
+  width: 1px;
+  background: var(--mf-axis);
+  box-shadow: none;
+  z-index: 1;
+}
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab):last-child::after,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab):last-child::after {
+  display: none;
+}
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab)::before,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  left: var(--mf-dot-left);
+  top: var(--mf-dot-top);
+  box-sizing: content-box;
+  width: var(--mf-dot-size);
+  height: var(--mf-dot-size);
+  border: 2px solid var(--mf-gold);
+  border-radius: 50%;
+  background: var(--mf-card);
+  background-color: var(--mf-card);
+  background-image: none;
+  box-shadow: none;
+  z-index: 2;
+}
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab):last-child::before,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab):last-child::before {
+  background: var(--mf-brown);
+  background-color: var(--mf-brown);
+  border-color: var(--mf-brown);
+}
+
+/* 嵌套 ol：任意父级，恢复原生 1. 2. 3. */
+#article-container.post-content.post-content li ol,
+#article-container.mint-page.mint-page li ol {
+  display: block;
+  box-sizing: border-box;
+  margin: 6px 0 2px;
+  padding: 2px 0 2px 24px;
+  list-style: none;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  counter-reset: none;
+}
+#article-container.post-content.post-content li ol > li:not(.tab),
+#article-container.mint-page.mint-page li ol > li:not(.tab) {
+  display: list-item;
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 3px 0 3px 4px;
+  line-height: inherit;   /* 跟随正文 1.9，否则列表比正文挤一档 */
+  list-style-type: decimal;
+  list-style-position: inside;
+  counter-increment: none;
+}
+#article-container.post-content.post-content li ol > li:not(.tab)::marker,
+#article-container.mint-page.mint-page li ol > li:not(.tab)::marker {
+  color: var(--mf-gold);
+  font-weight: 600;
+  font-size: 0.95em;
+  font-family: Consolas, "SFMono-Regular", monospace;
+}
+#article-container.post-content.post-content li ol > li:not(.tab)::before,
+#article-container.mint-page.mint-page li ol > li:not(.tab)::before {
+  content: none;
+  display: none;
+}
+#article-container.post-content.post-content li ol > li:not(.tab)::after,
+#article-container.mint-page.mint-page li ol > li:not(.tab)::after {
+  content: none;
+}
+
+/* 松散列表：项与项之间留空行时 Markdown 会把内容包进 <p>，
+   块级 <p> 会把 ::marker 挤到单独一行、并把单项撑高好几倍。
+   首段改 inline 让编号与文字同行，首尾 margin 归零；多段落时第二段仍另起一行。 */
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab) > p:first-child,
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab) > p:first-child,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab) > p:first-child,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab) > p:first-child {
+  display: inline;
+  margin-top: 0;
+  line-height: inherit;
+}
+#article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab) > p:last-child,
+#article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab) > p:last-child,
+#article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])) > li:not(.tab) > p:last-child,
+#article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) > li:not(.tab) > p:last-child {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * 移动端：卡片内距收紧，子列表缩进减小（断点对齐本主题的 768px）
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  #article-container.post-content.post-content ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])),
+  #article-container.mint-page.mint-page ul:not(li ul):not(.nav-tabs):not(.no-flow):not(:has(> li > input[type="checkbox"])),
+  #article-container.post-content.post-content ol:not(li ol):not(.no-flow),
+  #article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) {
+    padding: 14px 15px 14px 41px;
+  }
+  #article-container.post-content.post-content li ul,
+  #article-container.mint-page.mint-page li ul,
+  #article-container.post-content.post-content li ol,
+  #article-container.mint-page.mint-page li ol {
+    padding-left: 16px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * M.5 公式呈现层微调（渲染在 scripts/filters/math.js，这里只管排版）
+ * ------------------------------------------------------------------------ */
+
+/* 行内公式不跨行断开：默认 KaTeX 允许在运算符间折行，窄屏会把一个公式劈成两半 */
+#article-container .katex { white-space: nowrap; }
+
+/* 块级公式：超宽时横向滚动，不撑破正文容器 */
+#article-container .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 2px;
+  margin: 1.15em 0;
+}
+
+@media (max-width: 767px) {
+  #article-container .katex-display { padding: 8px 0; }
+}
+
+/* ==========================================================================
+ * M.6 表格 · 彩刊皮肤
+ *
+ * 三条硬约束（缺一条就会翻车）：
+ *   1. border-collapse 必须 separate + border-spacing:0 —— collapse 模式下
+ *      border-radius 会缺角，四角不干净。
+ *   2. 渐变必须写在 thead tr 上、th 设 transparent —— 写 th 上会变成
+ *      「每格各渐变一次」，看起来像三块拼色积木，不是一条连续刊头。
+ *   3. 所有选择器都带 :not(.highlight table) —— 代码块的行号也是 table，
+ *      不排除就会被染色。同时禁止 white-space:nowrap，否则长命令会撑出
+ *      横向滚动条。
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * M.6.0 设计变量
+ * 变量挂在容器上而不是 :root，目的是让「表格」与「列表」两套肤色互不污染。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content,
+#article-container.mint-page.mint-page {
+  --tb-head-a:    #425AEF;              /* 刊头起 */
+  --tb-head-b:    #4C63F1;              /* 刊头中 */
+  --tb-head-c:    #5B76F5;              /* 刊头止 —— 同一支蓝的三级，不再蓝→紫→红 */
+  --tb-border:    #E3E8F7;
+  --tb-line:      #EFF1F6;              /* 行线 */
+  --tb-line-v:    #F3F5F9;              /* 列线 */
+  --tb-row:       #FFFFFF;
+  --tb-row-zebra: #F8FAFE;
+  --tb-row-hover: #EDF1FE;
+  --tb-ink:       #363636;              /* 首列文字 */
+  --tb-dot-1:     #425AEF;
+  --tb-dot-2:     #5B76F5;
+  --tb-dot-3:     #8FA4F8;
+  --tb-dot-4:     #B8C6FB;
+  --tb-code-bg:   #F2F4F9;
+  --tb-code-ink:  #3446C9;
+  --tb-cell-pt:   11px;                 /* 单元格上内距，首列圆点靠它算垂直中心 */
+  --tb-shadow:    0 6px 22px rgba(44, 45, 48, .06);
+  --tb-shadow-h:  0 10px 28px rgba(44, 45, 48, .10);
+  --tb-bar:       linear-gradient(180deg, #425AEF, #5B76F5);
+}
+
+[data-theme="dark"] #article-container.post-content.post-content,
+[data-theme="dark"] #article-container.mint-page.mint-page {
+  --tb-head-a:    #2B3358;
+  --tb-head-b:    #2E3762;
+  --tb-head-c:    #323C6B;
+  --tb-border:    #3D3D3F;
+  --tb-line:      #26282E;
+  --tb-line-v:    #232529;
+  --tb-row:       #1B1C20;
+  --tb-row-zebra: #1E2027;
+  --tb-row-hover: #262A33;
+  --tb-ink:       #E4E5EA;
+  --tb-dot-1:     #FFC848;
+  --tb-dot-2:     #F5CE6E;
+  --tb-dot-3:     #DDB44C;
+  --tb-dot-4:     #B99E4A;
+  --tb-code-bg:   #26282E;
+  --tb-code-ink:  #FFD873;
+  --tb-cell-pt:   11px;
+  --tb-shadow:    0 6px 22px rgba(0, 0, 0, .30);
+  --tb-shadow-h:  0 10px 28px rgba(0, 0, 0, .45);
+  --tb-bar:       linear-gradient(180deg, #FFC848, #EFBE4E);
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.1 外壳：通栏自适应 + 圆角 + 轻阴影
+ * display:table + width:100% + table-layout:auto：列宽随内容与容器走，
+ * 长 URL 与长命令靠 overflow-wrap:anywhere 折行，任何屏宽都不出横向滚动条。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content table:not(.highlight table),
+#article-container.mint-page.mint-page table:not(.highlight table) {
+  display: table;
+  width: 100%;
+  max-width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 26px 0;
+  border: 1px solid var(--tb-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--tb-row);
+  box-shadow: var(--tb-shadow);
+  font-size: 15px;
+  transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+#article-container.post-content.post-content table:not(.highlight table):hover,
+#article-container.mint-page.mint-page table:not(.highlight table):hover {
+  box-shadow: var(--tb-shadow-h);
+}
+
+/* 单元格：默认全部去边框，边框由 M.6.3/M.6.4 逐条画，避免「双线」 */
+#article-container.post-content.post-content table:not(.highlight table) th,
+#article-container.post-content.post-content table:not(.highlight table) td,
+#article-container.mint-page.mint-page table:not(.highlight table) th,
+#article-container.mint-page.mint-page table:not(.highlight table) td {
+  padding: var(--tb-cell-pt) 14px;
+  border: 0;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.65;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.2 刊头：一条连续渐变
+ * 渐变放在 tr 上、th 透明 —— 整行共用同一条渐变，而不是每格各来一遍。
+ * 顶部再加一条 1px 白色高光，让色块有玻璃质地而非纯色油漆。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content table:not(.highlight table) thead tr,
+#article-container.mint-page.mint-page table:not(.highlight table) thead tr {
+  background: linear-gradient(105deg, var(--tb-head-a) 0%, var(--tb-head-b) 52%, var(--tb-head-c) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+
+#article-container.post-content.post-content table:not(.highlight table) thead th,
+#article-container.mint-page.mint-page table:not(.highlight table) thead th {
+  background: transparent;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: .6px;
+  border-right: 1px solid rgba(255, 255, 255, .16);
+  padding: 13px 14px;
+  text-shadow: 0 1px 2px rgba(20, 20, 60, .18);
+}
+#article-container.post-content.post-content table:not(.highlight table) thead th:last-child,
+#article-container.mint-page.mint-page table:not(.highlight table) thead th:last-child {
+  border-right: 0;
+}
+
+/* 表头里的行内代码：不能再用淡紫底，否则在渐变上糊成一团，改成半透明白玻璃 */
+#article-container.post-content.post-content table:not(.highlight table) thead th code,
+#article-container.mint-page.mint-page table:not(.highlight table) thead th code {
+  background: rgba(255, 255, 255, .18);
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.3 表体：行线 + 列线 + 斑马纹
+ * 列线用比行线更浅的一级，视线先落到「行」上，不被竖线切碎。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content table:not(.highlight table) tbody td,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody td {
+  background: var(--tb-row);
+  border-bottom: 1px solid var(--tb-line);
+  border-right: 1px solid var(--tb-line-v);
+  transition: background var(--dur) var(--ease);
+}
+#article-container.post-content.post-content table:not(.highlight table) tbody td:last-child,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody td:last-child {
+  border-right: 0;
+}
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:last-child td,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 斑马纹：只差 2% 明度，够分「行」但不抢内容 */
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:nth-child(even) td,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:nth-child(even) td {
+  background: var(--tb-row-zebra);
+}
+
+/* hover：整行淡紫 + 首列一条渐变竖条（渐变比纯色更耐看，也和刊头同源） */
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:hover td,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:hover td {
+  background: var(--tb-row-hover);
+}
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:hover td:first-child::after,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:hover td:first-child::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--tb-bar);
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.4 首列：色点代替竖线
+ * 传统表格靠竖线分列，线一多就碎。这里用 4 色循环的小圆点标行，
+ * 圆点带 3px 同色光晕，与正文列表（M.1）的点保持同一套语言。
+ *
+ * 对齐要点：圆点必须钉在「首行文字」的垂直中心，不能用 top:50% ——
+ * 单元格高度由最高的那一列决定，首列文字换行时 top:50% 会把圆点甩到
+ * 第二行去。这里用 --tb-cell-pt（单元格上内距）+ 半行高算出中心线。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content table:not(.highlight table) tbody td:first-child,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody td:first-child {
+  position: relative;
+  padding-left: 27px;
+  font-weight: 600;
+  color: var(--tb-ink);
+}
+
+#article-container.post-content.post-content table:not(.highlight table) tbody td:first-child::before,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody td:first-child::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: calc(var(--tb-cell-pt) + 0.825em - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tb-dot-1);
+  box-shadow: 0 0 0 3px rgba(66, 90, 239, .16);
+}
+
+/* 四级同色循环：主色 → 亮一档 → 再亮一档 → 最亮 */
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:nth-child(4n+2) td:first-child::before,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:nth-child(4n+2) td:first-child::before {
+  background: var(--tb-dot-2);
+  box-shadow: 0 0 0 3px rgba(95, 118, 245, .16);
+}
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:nth-child(4n+3) td:first-child::before,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:nth-child(4n+3) td:first-child::before {
+  background: var(--tb-dot-3);
+  box-shadow: 0 0 0 3px rgba(216, 0, 32, .16);
+}
+#article-container.post-content.post-content table:not(.highlight table) tbody tr:nth-child(4n+4) td:first-child::before,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody tr:nth-child(4n+4) td:first-child::before {
+  background: var(--tb-dot-4);
+  box-shadow: 0 0 0 3px rgba(143, 164, 248, .16);
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.5 字：强调渐变 / 行内代码染色
+ * Markdown 里本来就有 **推荐**，不用加任何 class，旧文章的加粗自动变渐变字。
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content table:not(.highlight table) tbody strong,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody strong {
+  background: linear-gradient(90deg, var(--tb-dot-1), var(--tb-dot-3));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  font-weight: 700;
+}
+
+/* 首列文字已是 600/深色，里面的 strong 不再做渐变字，否则整格发飘 */
+#article-container.post-content.post-content table:not(.highlight table) tbody td:first-child strong,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody td:first-child strong {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--tb-ink);
+}
+
+#article-container.post-content.post-content table:not(.highlight table) tbody code,
+#article-container.mint-page.mint-page table:not(.highlight table) tbody code {
+  background: var(--tb-code-bg);
+  color: var(--tb-code-ink);
+  font-size: .9em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* 表格里的链接：同色系下划线，不用默认蓝 */
+#article-container.post-content.post-content table:not(.highlight table) a,
+#article-container.mint-page.mint-page table:not(.highlight table) a {
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(66, 90, 239, .3);
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+#article-container.post-content.post-content table:not(.highlight table) a:hover,
+#article-container.mint-page.mint-page table:not(.highlight table) a:hover {
+  color: var(--brand-deep);
+  border-bottom-color: var(--brand-deep);
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.6 表格标题（Markdown 渲染器可能产出 caption）
+ * ------------------------------------------------------------------------ */
+#article-container.post-content.post-content table:not(.highlight table) caption,
+#article-container.mint-page.mint-page table:not(.highlight table) caption {
+  caption-side: bottom;
+  padding: 10px 4px 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.7 响应式：≤768 与主题主断点一致，降字号缩内距，圆点与缩进同步收窄
+ * 靠收缩而不是缩放，绝不出现横向滚动
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  #article-container.post-content.post-content,
+  #article-container.mint-page.mint-page {
+    --tb-cell-pt: 8px;
+  }
+  #article-container.post-content.post-content table:not(.highlight table),
+  #article-container.mint-page.mint-page table:not(.highlight table) {
+    font-size: .9em;
+    margin: 20px 0;
+    border-radius: 10px;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) th,
+  #article-container.post-content.post-content table:not(.highlight table) td,
+  #article-container.mint-page.mint-page table:not(.highlight table) th,
+  #article-container.mint-page.mint-page table:not(.highlight table) td {
+    padding: var(--tb-cell-pt) 9px;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) thead th,
+  #article-container.mint-page.mint-page table:not(.highlight table) thead th {
+    padding: 10px 9px;
+    letter-spacing: .3px;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) tbody td:first-child,
+  #article-container.mint-page.mint-page table:not(.highlight table) tbody td:first-child {
+    padding-left: 20px;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) tbody td:first-child::before,
+  #article-container.mint-page.mint-page table:not(.highlight table) tbody td:first-child::before {
+    left: 8px;
+    top: calc(var(--tb-cell-pt) + 0.825em - 3px);
+    width: 6px;
+    height: 6px;
+    box-shadow: 0 0 0 2.5px rgba(66, 90, 239, .16);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * M.6.8 降级：极老浏览器不支持 background-clip:text 时，
+ * color:transparent 会让字直接消失 —— @supports 兜底成实色强调
+ * ------------------------------------------------------------------------ */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+  #article-container.post-content.post-content table:not(.highlight table) tbody strong,
+  #article-container.mint-page.mint-page table:not(.highlight table) tbody strong {
+    background: none;
+    color: var(--tb-dot-3);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* 打印：去掉渐变与阴影，保证黑白打印可读 */
+@media print {
+  #article-container.post-content.post-content table:not(.highlight table),
+  #article-container.mint-page.mint-page table:not(.highlight table) {
+    box-shadow: none;
+    border-color: #999;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) thead tr,
+  #article-container.mint-page.mint-page table:not(.highlight table) thead tr {
+    background: #EEE !important;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) thead th,
+  #article-container.mint-page.mint-page table:not(.highlight table) thead th {
+    color: #000;
+    text-shadow: none;
+  }
+  #article-container.post-content.post-content table:not(.highlight table) tbody strong,
+  #article-container.mint-page.mint-page table:not(.highlight table) tbody strong {
+    background: none;
+    color: #000;
+    -webkit-text-fill-color: currentColor;
+  }
+}

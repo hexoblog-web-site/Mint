@@ -1,0 +1,459 @@
+<aside class="mint-sidebar" data-follow="<%= (theme.sidebar_follow && theme.sidebar_follow.enable === false) ? 'off' : 'on' %>" data-follow-top="<%= Number(theme.sidebar_follow && theme.sidebar_follow.top_offset) || 66 %>" data-follow-bottom="<%= Number(theme.sidebar_follow && theme.sidebar_follow.bottom_gap) || 20 %>" aria-label="侧边栏">
+<%
+  var ac = theme.author_card || {};
+  var authorName = ac.name || config.author || config.title;
+  var postCount = site.posts.length;
+  var tagCount = site.tags.length;
+  var catCount = site.categories.length;
+  var archiveRoot = '/' + (config.archive_dir || 'archives') + '/';
+  var monthNames = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
+
+  // 岁月日历数据：按年聚合，每年 12 个月的篇数
+  var calYears = [];
+  var calIndex = {};
+  site.posts.sort('-date').forEach(function (p) {
+    var y = date(p.date, 'YYYY');
+    var m = Number(date(p.date, 'M'));
+    if (!calIndex[y]) {
+      calIndex[y] = { year: y, count: 0, months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+      calYears.push(calIndex[y]);
+    }
+    calIndex[y].count += 1;
+    if (m >= 1 && m <= 12) calIndex[y].months[m - 1] += 1;
+  });
+  calYears.sort(function (a, b) { return Number(b.year) - Number(a.year); });
+%>
+<% (theme.sidebar_widgets || []).forEach(function (widget) { %>
+
+  <% if (widget === 'toc') { %>
+  <%# 目录只属于文章页：首页 / 归档 / 分类没有「本文标题」这个概念 %>
+  <% if ((typeof is_post === 'function' && is_post()) && !(theme.features && theme.features.toc === false)) { %>
+  <%- include('toc') %>
+  <% } %>
+  <% } %>
+
+  <% if (widget === 'profile') { %>
+  <section class="card-widget card-info">
+    <div class="card-info-bg<%= ac.cover ? '' : ' card-info-bg--gen' %>">
+      <% if (ac.cover) { %><img src="<%= url_for(ac.cover) %>" alt="" loading="lazy"><% } %>
+    </div>
+    <div class="author-avatar">
+      <img src="<%= url_for(ac.avatar || '/images/avatar.svg') %>" alt="<%= authorName %>">
+    </div>
+    <div class="author-info-name"><%= authorName %></div>
+    <% if (ac.description) { %><div class="author-info-desc"><%= ac.description %></div><% } %>
+    <div class="blog-info">
+      <a href="<%= url_for(archiveRoot) %>">
+        <span class="blog-info-num"><%= postCount %></span><span class="blog-info-headline">文章</span>
+      </a>
+      <a href="<%= url_for('/' + (config.tag_dir || 'tags') + '/') %>">
+        <span class="blog-info-num"><%= tagCount %></span><span class="blog-info-headline">标签</span>
+      </a>
+      <a href="<%= url_for('/' + (config.category_dir || 'categories') + '/') %>">
+        <span class="blog-info-num"><%= catCount %></span><span class="blog-info-headline">分类</span>
+      </a>
+    </div>
+    <div class="card-btns">
+      <% var mailAddr = ac.email || config.email; %>
+      <% if (ac.github) { %>
+      <a class="btn-left" href="<%= ac.github %>" target="_blank" rel="noopener noreferrer" title="GitHub">
+        <span class="mico" data-ico="github" aria-hidden="true"></span><span>Follow</span>
+      </a>
+      <% } %>
+      <% if (mailAddr) { %>
+      <a class="btn-right" href="mailto:<%= mailAddr %>" title="Email">
+        <span class="mico" data-ico="mail" aria-hidden="true"></span><span>Email</span>
+      </a>
+      <% } %>
+    </div>
+    <% var socials = (ac.social || []).map(function (s) {
+         return Array.isArray(s) ? { title: s[0], link: s[1], icon: s[2] } : s;
+       }).filter(function (s) { return s && s.icon; }); %>
+    <% if (socials.length) { %>
+    <div class="author-info-social">
+      <div class="social-icons">
+        <% socials.forEach(function (s) { %>
+        <a class="social-icon" href="<%= url_for(s.link || '#') %>" target="_blank" rel="noopener noreferrer" title="<%= s.title || '' %>">
+          <% if (/^ri-/.test(s.icon)) { %><i class="<%= s.icon %>" aria-hidden="true"></i><% } else { %><span class="mico" style="--mico: url('<%= url_for(s.icon) %>')" aria-hidden="true"></span><% } %>
+        </a>
+        <% }); %>
+      </div>
+      <a class="more-info" role="button" tabindex="0" aria-label="更多联系方式">
+        <span class="mico" data-ico="more" aria-hidden="true"></span>
+      </a>
+    </div>
+    <% } %>
+  </section>
+  <% } %>
+
+  <% if (widget === 'wechat') { %>
+  <% var wc = theme.wechat || {}; %>
+  <a class="card-widget card-wechat" id="card-wechat" href="<%= url_for(wc.link || '/atom.xml') %>"
+     title="<%= wc.subtitle || wc.title || '公众号订阅' %>">
+    <div class="wechat-card-left">
+      <svg class="wechat-card-icon" viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="currentColor"><path d="M47.5360966,2.11813832 C82.1030966,-8.42086168 99.7190966,23.7951383 99.7190966,23.7951383 C93.3530966,20.3221383 74.2520966,16.4641383 53.8020966,27.0751383 C33.3520966,37.6861383 29.1070966,60.8391383 29.1070966,60.8391383 C20.7940966,51.9691383 20.4170966,37.6691383 20.4170966,37.6691383 C21.4000966,10.8301383 47.5360966,2.11813832 47.5360966,2.11813832 Z"></path><path d="M36.8570966,112.563138 C-13.1669034,102.868138 -1.78590339,59.1671383 10.7210966,39.9161383 C10.7210966,39.9161383 10.1580966,66.8951383 36.1550966,81.7911383 C36.1550966,81.7911383 39.2460966,83.1961383 38.2630966,87.6921383 L37.2790966,93.4531383 C37.2790966,93.4531383 35.9790966,97.3881383 38.4560966,97.8091383 C38.4560966,97.8091383 39.2470966,97.8091383 41.0730966,96.5441383 L50.6290966,90.2211383 C50.6290966,90.2211383 52.5960966,88.8161383 55.1250966,89.2371383 C57.6540966,89.6591383 73.8140966,93.8751383 89.8330966,80.5261383 C89.8320966,80.5261383 86.8820966,122.259138 36.8570966,112.563138 Z"></path><path d="M87.0220966,108.770138 C90.2540966,107.225138 105.992097,88.6751383 98.5430966,63.5231383 C91.0940966,38.3711383 65.8030966,32.7501383 65.8030966,32.7501383 C78.7310966,27.2701383 93.9070966,31.3441383 93.9070966,31.3441383 C116.952097,38.0891383 119.622097,60.0111383 119.622097,60.0111383 C124.118097,99.2141383 87.0220966,108.770138 87.0220966,108.770138 Z"></path></g></svg>
+      <div class="wechat-card-text"><%= wc.title || '公众号订阅' %></div>
+    </div>
+    <i class="wechat-card-arrow ri-arrow-right-line" aria-hidden="true"></i>
+  </a>
+  <% } %>
+
+  <% if (widget === 'timecard') { %>
+  <section class="card-widget card-times" id="card-widget-calendar">
+    <div class="item-content">
+      <div id="calendar-area-left">
+        <div id="calendar-week"></div>
+        <div id="calendar-date"></div>
+        <div id="calendar-solar"></div>
+        <div id="calendar-lunar"></div>
+      </div>
+      <div id="calendar-area-right"><div id="calendar-main"></div></div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (widget === 'countdown') { %>
+  <section class="card-widget card-times" id="card-widget-schedule">
+    <div class="item-content">
+      <div id="schedule-area-left">
+        <div id="schedule-title"><%= (theme.countdown && theme.countdown.title) || '距离春节' %></div>
+        <div id="schedule-days">—</div>
+        <div id="schedule-date"></div>
+      </div>
+      <div id="schedule-area-right">
+        <% ['本年', '本月', '本周'].forEach(function (label, i) { var k = ['year', 'month', 'week'][i]; %>
+        <div class="schedule-r<%= i %>">
+          <div class="schedule-d0"><%= label %></div>
+          <div class="schedule-d1">
+            <span id="p_span_<%= k %>" class="aside-span1"></span>
+            <span class="aside-span2" id="p_left_<%= k %>"></span>
+            <progress id="pBar_<%= k %>" max="100" value="0"></progress>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (widget === 'archive_calendar') { %>
+  <section class="card-widget card-archives">
+    <div class="card-archive-calendar">
+      <div class="card-archive-calendar-head">
+        <button class="card-archive-calendar-left<%= calYears.length < 2 ? ' no-event' : '' %>" type="button" aria-label="更早一年">
+          <span class="mico" data-ico="arrow-left" aria-hidden="true"></span>
+        </button>
+        <div class="card-archive-calendar-center">
+          <div class="card-archive-calendar-years">
+            <% calYears.forEach(function (y) { %>
+            <a class="card-archive-calendar-year-item" href="<%= url_for(archiveRoot + y.year + '/') %>">
+              <span class="card-archive-calendar-year"><%= y.year %></span>
+              <span class="card-archive-calendar-year-count">[<%= y.count %>]</span>
+            </a>
+            <% }); %>
+          </div>
+        </div>
+        <button class="card-archive-calendar-right<%= calYears.length < 2 ? ' no-event' : '' %>" type="button" aria-label="更晚一年">
+          <span class="mico" data-ico="arrow-right" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="card-archive-calendar-body">
+        <div class="card-archive-calendar-pages">
+          <% calYears.forEach(function (y) { %>
+          <div class="card-archive-calendar-page">
+            <% y.months.forEach(function (n, i) { var mm = (i + 1) < 10 ? '0' + (i + 1) : '' + (i + 1); %>
+            <a class="card-archive-calendar-month-item<%= n === 0 ? ' no-link' : '' %>"<% if (n > 0) { %> href="<%= url_for(archiveRoot + y.year + '/' + mm + '/') %>"<% } %>>
+              <span class="card-archive-calendar-month"><%= monthNames[i] %></span>
+              <span class="card-archive-calendar-month-count"><%= n %>篇</span>
+            </a>
+            <% }); %>
+          </div>
+          <% }); %>
+        </div>
+      </div>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (widget === 'author') { %>
+  <section class="widget widget-author">
+    <div class="author-avatar"><img src="<%= url_for(ac.avatar || '/images/avatar.svg') %>" alt="" loading="lazy"></div>
+    <p class="author-name"><%= authorName %></p>
+    <% if (ac.description) { %><p class="author-desc"><%= ac.description %></p><% } %>
+    <div class="author-social">
+      <% (ac.social || []).forEach(function (s) { var it = Array.isArray(s) ? { title: s[0], link: s[1] } : s; %>
+      <a href="<%= url_for(it.link || '#') %>" rel="noopener noreferrer"><%= it.title %></a>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (widget === 'recentpost') { %>
+  <%
+    /* ============================================================
+     * 最近发布 — .card-recent-post / .aside-list
+     * DOM 与原站一致：.thumbnail（缩略图）+ .content > .title / .article-recent_post_categories
+     * 取数按时间倒序，count: 0 = 全部；封面统一走 mint_cover(post,'aside')
+     * ============================================================ */
+    var rc = theme.recentpost || {};
+    var recentPool = site.posts.sort('-date').toArray();
+    var recentLimit = Number(rc.count) === 0 ? recentPool.length : Math.max(1, Number(rc.count) || 5);
+    var recentPosts = recentPool.slice(0, recentLimit);
+    /* 缩略图批量样式：容器级变量，一处配置驱动所有条目 */
+    var rcMeta = rc.meta || 'date';
+    var rcVars = '--rc-thumb-w:' + (rc.thumb_width || '8rem')
+      + ';--rc-thumb-ratio:' + (rc.thumb_ratio || '16 / 9')
+      + ';--rc-thumb-radius:' + (rc.thumb_radius || '8px')
+      + ';--rc-gap:' + (rc.thumb_gap || '12px')
+      + ';--rc-zoom:' + (rc.thumb_zoom || '1.12');
+  %>
+  <% if (recentPosts.length) { %>
+  <section class="card-widget card-recent-post" style="<%= rcVars %>">
+    <div class="item-headline">
+      <i class="ri-history-line" aria-hidden="true"></i>
+      <span><%= rc.title || '最近发布' %></span>
+      <% if (rc.more_link !== false) { %>
+      <a class="power-charge" href="<%= url_for(rc.more_link || archiveRoot) %>" title="<%= rc.more_text || '更多' %>">
+        <%= rc.more_text || '更多' %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+      </a>
+      <% } %>
+    </div>
+    <div class="aside-list">
+      <% recentPosts.forEach(function (p) { %>
+      <%
+        var rcCover = mint_cover(p, 'aside');
+        var rcTitle = mint_cover_title(p);
+        var rcColors = mint_cover_colors(rcTitle || p.title);
+        var rcMark = String(rcTitle || p.title || '').trim().charAt(0);
+        var rcErr = rcCover.errorImg ? url_for(rcCover.errorImg) : '';
+        var rcCat = (p.categories && p.categories.length) ? p.categories.first() : null;
+        var rcUrl = url_for(p.link || p.path);
+        var rcTone = mint_title_tone(p.title || '无标题', 6);  // 1..6，标题稳定交替色
+      %>
+      <div class="aside-list-item">
+        <a class="thumbnail" href="<%= rcUrl %>" title="<%= p.title %>" tabindex="-1" aria-hidden="true">
+          <% if (rcCover.type === 'img') { %>
+          <img src="<%= url_for(rcCover.value) %>" alt="" loading="lazy" decoding="async"
+               onerror="<% if (rcErr) { %>this.onerror=null;this.src='<%= rcErr %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
+          <% } else if (rcCover.type === 'css') { %>
+          <span class="thumbnail-css" style="background: <%= rcCover.value %>" aria-hidden="true"></span>
+          <% } else { %>
+          <span class="thumbnail-generated" style="--gen-a:<%= rcColors[0] %>;--gen-b:<%= rcColors[1] %>"><%= rcMark %></span>
+          <% } %>
+        </a>
+        <div class="content">
+          <a class="title tone-<%= rcTone %>" href="<%= rcUrl %>" title="<%= p.title %>"><%= p.title %></a>
+          <% if (rcMeta === 'date' || rcMeta === 'both') { %>
+          <time datetime="<%= date(p.date, 'YYYY-MM-DD') %>" title="发表于 <%= date(p.date, 'YYYY-MM-DD HH:mm') %>"><%= date(p.date, 'YYYY-MM-DD') %></time>
+          <% } %>
+          <% if ((rcMeta === 'category' || rcMeta === 'both') && rcCat) { %>
+          <a class="article-recent_post_categories" href="<%= url_for(rcCat.path) %>"><%= rcCat.name %></a>
+          <% } %>
+        </div>
+      </div>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+  <% } %>
+
+  <% if (widget === 'categories') { %>
+  <%
+    /* ============================================================
+     * 分类 — 借「今日热门」的卡片骨架（.card-widget > .item-headline + 列表）
+     * 每行两个：.category-grid 是 2 列 grid
+     * 篇数默认藏起来，鼠标滑过该分类时才在右侧浮出（纯 CSS）
+     * ============================================================ */
+    var catCfg = theme.category_card || {};
+    var catList = site.categories.sort('-length').toArray();
+    /* count: 0 = 全部（此前写成 Math.max(1, count||0)，0 被抬成 1，只剩一个分类） */
+    var catLimit = Number(catCfg.count) || 0;
+    if (catLimit > 0) catList = catList.slice(0, catLimit);
+  %>
+  <% if (catList.length) { %>
+  <section class="card-widget card-categories">
+    <div class="item-headline">
+      <i class="ri-folder-3-fill" aria-hidden="true"></i>
+      <span><%= catCfg.title || '分类' %></span>
+      <a class="power-charge" href="<%= url_for('/categories/') %>" title="<%= catCfg.more_text || '全部' %>">
+        <%= catCfg.more_text || '全部' %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+      </a>
+    </div>
+    <div class="category-grid">
+      <% catList.forEach(function (c) { %>
+      <% var cn = (c.posts && c.posts.length) || c.length || 0; %>
+      <a class="category-link" href="<%= url_for(c.path) %>" title="<%= c.name %> · <%= cn %> 篇文章">
+        <span class="category-name"><%= c.name %></span>
+        <span class="category-count"><%= cn %></span>
+      </a>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+  <% } %>
+
+  <% if (widget === 'randompost') { %>
+  <%
+    /* ============================================================
+     * 随机推荐 — 与「最近发布」共用缩略图列表样式
+     * 静态站没有服务端随机：模板把文章池（默认最近 40 篇，含封面信息）
+     * 序列化进 JSON，由 js/randompost.js 洗牌抽 count 条渲染成同一套 DOM
+     * ============================================================ */
+    var rp = theme.randompost || {};
+    /* 对齐 Butterfly aside.card_recent_post.limit：0 = 显示全部 */
+    var rpCount = Number(rp.count) === 0 ? site.posts.length : Math.max(1, Number(rp.count) || 5);
+    var rpPoolSize = Math.max(rpCount, Number(rp.pool) || 40);
+    /* 缩略图样式沿用「最近发布」配置，两张卡片视觉统一 */
+    var rpStyle = theme.recentpost || {};
+    var rpVars = '--rc-thumb-w:' + (rpStyle.thumb_width || '8rem')
+      + ';--rc-thumb-ratio:' + (rpStyle.thumb_ratio || '16 / 9')
+      + ';--rc-thumb-radius:' + (rpStyle.thumb_radius || '8px')
+      + ';--rc-gap:' + (rpStyle.thumb_gap || '12px')
+      + ';--rc-zoom:' + (rpStyle.thumb_zoom || '1.12');
+    var rpPool = site.posts.sort('-date').toArray().slice(0, rpPoolSize).map(function (p) {
+      var cv = mint_cover(p, 'aside');
+      var cTitle = mint_cover_title(p);
+      var cs = mint_cover_colors(cTitle || p.title);
+      return {
+        t: p.title,
+        u: url_for(p.link || p.path),
+        d: date(p.date, 'YYYY-MM-DD'),
+        tone: mint_title_tone(p.title || '无标题', 6),
+        cv: {
+          type: cv.type,
+          value: cv.value,
+          err: cv.errorImg ? url_for(cv.errorImg) : '',
+          a: cs[0], b: cs[1],
+          m: String(cTitle || p.title || '').trim().charAt(0)
+        }
+      };
+    });
+    var rpJson = JSON.stringify(rpPool).replace(/</g, '\\u003c');
+  %>
+  <% if (rpPool.length) { %>
+  <section class="card-widget card-randompost card-recent-post" style="<%= rpVars %>">
+    <div class="item-headline">
+      <i class="ri-shuffle-fill" aria-hidden="true"></i>
+      <span><%= rp.title || '随机推荐' %></span>
+      <a class="power-charge" href="javascript:void(0)" id="random-post-refresh" title="<%= rp.refresh_text || '换一批' %>">
+        <%= rp.refresh_text || '换一批' %><i class="ri-refresh-line" aria-hidden="true"></i>
+      </a>
+    </div>
+    <div id="card-randompost" class="aside-list" data-count="<%= rpCount %>"></div>
+    <script type="application/json" class="random-post-pool"><%- rpJson %></script>
+  </section>
+  <% } %>
+  <% } %>
+
+  <% if (widget === 'tags') { %>
+  <%
+    /* 标签云 — .card-home-tags */
+    var tagCfg = theme.tag_cloud || {};
+    var tagLimit = Math.max(1, Number(tagCfg.count) || 9);
+    /* 取数统一走 mint_tags（Butterfly cloudTags 的 options 语义）；
+       可选 tag_cloud.orderby / tag_cloud.order，默认仍是按篇数倒序 TopN。
+       下面的渲染结构 / 类名 / 数量保持原样。 */
+    var allTags = mint_tags({
+      limit: tagLimit,
+      orderby: tagCfg.orderby || 'length',
+      order: tagCfg.order === undefined ? -1 : tagCfg.order
+    });
+  %>
+  <% if (allTags.length) { %>
+  <section class="card-widget card-home-tags">
+    <div class="item-headline">
+      <i class="ri-price-tag-3-fill" aria-hidden="true"></i>
+      <span><%= tagCfg.title || '标签' %></span>
+      <a class="power-charge" href="<%= url_for('/tags/') %>" title="全部标签">
+        <%= tagCfg.more_text || '更多' %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+      </a>
+    </div>
+    <div class="card-tag-cloud">
+      <% allTags.forEach(function (t) { %>
+      <a href="<%= url_for(t.path) %>" title="<%= t.name %> · <%= t.length %> 篇">
+        <span class="tags-punctuation" aria-hidden="true">＃</span><%= t.name %><span class="tagsPageCount"><%= t.length %></span>
+      </a>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+  <% } %>
+
+  <% if (widget === 'webinfo') { %>
+  <%
+    /* 网站统计 — .card-webinfo */
+    var wi = theme.webinfo || {};
+    var totalPosts = site.posts.length;
+    var totalWords = mint_total_words();
+    var startDate = wi.start_date ? new Date(wi.start_date) : new Date();
+    var siteDays = Math.max(0, Math.floor((Date.now() - startDate.getTime()) / 86400000));
+    var sinceYear = Math.floor(siteDays / 365);
+    var sinceRest = siteDays - sinceYear * 365;
+    var sinceText = (sinceYear > 0 ? sinceYear + '年' : '') + (sinceRest > 0 || sinceYear === 0 ? sinceRest + '天' : '');
+    var wordsText = totalWords >= 1000 ? Math.round(totalWords / 1000) + 'k' : String(totalWords);
+    var rows = [];
+    if (Array.isArray(wi.rows) && wi.rows.length) {
+      rows = wi.rows;
+    } else {
+      rows.push({ name: '文章总数 :', value: String(totalPosts) });
+      rows.push({ name: '建站天数 :', value: sinceText });
+      rows.push({ name: '全站字数 :', value: wordsText });
+      var latest = site.posts.sort('-date').first();
+      if (latest) rows.push({ name: '最后更新 :', value: moment(latest.date).format('YYYY/MM/DD') });
+      if (Number(wi.comments) > 0) rows.push({ name: '评论总数 :', value: String(wi.comments) });
+    }
+  %>
+  <section class="card-widget card-webinfo">
+    <div class="item-headline">
+      <i class="ri-dashboard-2-fill" aria-hidden="true"></i>
+      <span><%= wi.title || '网站统计' %></span>
+      <% if (wi.more_link) { %>
+      <a class="power-charge" href="<%= url_for(wi.more_link) %>" title="<%= wi.more_text || '更多' %>">
+        <%= wi.more_text || '更多' %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+      </a>
+      <% } %>
+    </div>
+    <div class="webinfo">
+      <% rows.forEach(function (r) { %>
+      <div class="webinfo-item">
+        <div class="webinfo-item-title"><div class="item-name"><%= r.name %></div></div>
+        <div class="item-count"><%= r.value %></div>
+      </div>
+      <% }); %>
+    </div>
+  </section>
+  <% } %>
+
+  <% if (widget === 'archives') { %>
+  <section class="widget widget-archives">
+    <h2 class="widget-title">归档</h2>
+    <% var years = {}; site.posts.forEach(function (p) { var y = date(p.date, 'YYYY'); if (y) years[y] = (years[y] || 0) + 1; }); %>
+    <ul class="widget-list widget-list--count">
+      <% Object.keys(years).sort().reverse().slice(0, 8).forEach(function (y) { %>
+      <li><a href="<%= url_for((config.archive_dir || 'archives') + '/' + y + '/') %>"><%= y %> 年</a><span><%= years[y] %></span></li>
+      <% }); %>
+    </ul>
+  </section>
+  <% } %>
+
+  <% if (widget === 'recentcomment') { %>
+  <% var rc = theme.recent_comments || {}; %>
+  <section class="widget widget-recentcomment" id="card-recentcomment">
+    <h2 class="widget-title"><%= rc.title || '最新评论' %></h2>
+    <div class="recentcomment-list" data-recentcomment-list>
+      <div class="recentcomment-loading"><%= rc.loading_text || '加载中…' %></div>
+    </div>
+    <script type="application/json" id="mint-recentcomment-config"><%- JSON.stringify({
+      envId: (theme.twikoo && theme.twikoo.envId) || '',
+      region: (theme.twikoo && theme.twikoo.region) || '',
+      count: Number(rc.count) || 5,
+      ttl: Number(rc.ttl) || 7,
+      avatar: rc.avatar !== false,
+      empty: rc.empty_text || '暂无评论',
+      error: rc.error_text || '评论加载失败，稍后再试'
+    }) %></script>
+  </section>
+  <% } %>
+
+<% }); %>
+</aside>

@@ -1,0 +1,67 @@
+/* ============================================================
+ * _bundle.css — CSS 合并清单（构建期入口，不会被复制到 public）
+ *
+ * 借鉴 Butterfly 的 index.styl 单一入口思路：
+ * 这里只负责「按顺序列出所有样式」，scripts/events/css_bundle.js
+ * 在构建时读取本清单，按顺序拼接、重写相对 url()、压缩，
+ * 最终在 public/css/style.css 产出唯一一个 CSS 文件。
+ *
+ * 顺序即层叠优先级：越靠后越能覆盖前面的同名规则。
+ * tokens 必须最先（变量定义），responsive 必须靠后（媒体查询覆盖）。
+ * ============================================================ */
+
+/* ---- 1. 基础：变量、图标、字体、主样式 ---- */
+@import "base/tokens.css";
+@import "base/icons.css";
+@import "base/file-icons.css";
+
+/* ---- 2. 导航 ---- */
+@import "nav/nav-vars.css";
+@import "nav/nav-base.css";
+@import "nav/console-base.css";
+
+/* ---- 3. 主样式与代码高亮 ---- */
+@import "base/main.css";
+@import "base/enter.css";
+@import "base/highlight.css";
+@import "vendor/katex.min.css";
+
+/* ---- 4. 列表与卡片 ---- */
+@import "layout/list.css";
+@import "layout/breadcrumb.css";
+@import "layout/home-card.css";
+@import "layout/banner.css";
+@import "layout/cards.css";
+
+/* ---- 5. 各类页面 ---- */
+@import "layout/flink.css";
+@import "layout/archive.css";
+@import "layout/taxonomy-page.css";
+@import "layout/page-head.css";
+@import "layout/category-banner.css";
+@import "layout/category-index.css";
+@import "layout/tag-index.css";
+@import "layout/about.css";
+@import "layout/error.css";
+@import "layout/memos.css";
+
+/* ---- 6. 评论与页脚 ---- */
+@import "layout/comments.css";
+@import "layout/message.css";
+@import "fclite.css";
+@import "layout/footer.css";
+@import "layout/essay.css";
+
+/* ---- 7. 搜索与导航皮肤 ---- */
+@import "nav/search-base.css";
+@import "nav/nav-mint.css";
+
+/* ---- 8. 内容与响应式（必须靠后） ---- */
+@import "base/responsive.css";
+@import "layout/post.css";
+@import "layout/tag-plugins.css";
+@import "layout/readmode.css";
+@import "layout/tag-link.css";
+@import "base/markdown.css";
+@import "layout/markdown-extras.css";
+@import "base/scrollbar.css";

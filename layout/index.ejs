@@ -1,0 +1,8 @@
+<%# 首页：幻灯片（home-center-banner）+ 双列列表卡 + 分页 %>
+<%- include('includes/structure/home_banner') %>
+<div id="home-card-list" class="home-card-list">
+  <% page.posts.forEach(function (post) { %>
+  <%- include('includes/widget/home_card', { post: post }) %>
+  <% }); %>
+</div>
+<%- include('includes/widget/pagination') %>

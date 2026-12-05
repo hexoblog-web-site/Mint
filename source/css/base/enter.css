@@ -1,0 +1,170 @@
+/* ============================================================
+ * enter.css — 打开动画
+ *
+ * ① 载入层：100px 圆头像 + 4px 浅边 + 右下角一颗在线绿点，
+ *    头像 animation: loadingAction .2s infinite alternate（1 → .4）。
+ *    超时 1600ms（从导航开始算）、点击可跳过；退场从 window.load 提前到
+ *    「解析完 + 画过一帧」—— 本站 head 里的 beacon e.js 是 defer，它慢时
+ *    会把 load 拖到几秒后。
+ *
+ * ② 入场：各容器 animation: mint-slide-in .6s <delay> backwards
+ *    实测节奏（2026-12 抓取线上页面）：
+ *      文章页  #post-info      .6s 0s
+ *              #post           .6s .1s
+ *              #aside-content  .6s .3s
+ *      首页    .home-center-content .6s .1s
+ *              #recent-posts        .6s .6s   ← 整列一起等 .6s（本站压到 .25s，见下）
+ *              #aside-content       .6s .3s
+ *    延迟与时长按原值保留；想更利落只改下面这几组数字，不必动模板。
+ *
+ * 两条工程约束：
+ *   · 用 backwards 不用 both：动画结束不残留 transform，卡片 hover、
+ *     导航吸顶等后续状态不会被压掉。
+ *   · 入场规则挂在 html.mint-enter-go 下，由 JS 在「载入层开始退场」
+ *     那一刻加上。源站是 CSS 解析即开播，网慢时动画会在遮罩后面白播
+ *     一遍；挂类之后无论首屏多慢，揭开时一定从头播。
+ * ============================================================ */
+
+/* ---------- 1. 载入层 ---------- */
+
+#mint-enter {
+  position: fixed;
+  inset: 0;
+  z-index: 1999;                    /* 压住导航、搜索、控制台 */
+  /* 兜底：JS 被禁用或报错时 4s 自动退场，绝不把用户关在遮罩里 */
+  animation: mint-enter-giveup 0s 4s forwards;
+}
+
+#mint-enter.is-done {
+  pointer-events: none;
+}
+
+#mint-enter.is-done .mint-enter__bg {
+  opacity: 0;
+  z-index: -1000;                   /* 退场后彻底让开点击 */
+}
+
+/* 同一会话的第二次打开不再闪白（标记在 <head> 里、首帧之前就打好了） */
+html.mint-enter-skip #mint-enter { display: none; }
+
+.mint-enter__bg {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  background: var(--c-bg);
+  transition: opacity .2s;
+}
+
+.mint-enter__avatar {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: auto;
+}
+
+.mint-enter__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 4px solid #f0f0f2;
+  border-radius: 50%;
+  object-fit: cover;
+  animation: mint-loading-action .2s infinite alternate;
+}
+
+/* 头像右下角的在线点 */
+.mint-enter__dot {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border: 6px solid var(--bg-card);
+  border-radius: 50%;
+  background: #6bdf8f;
+  animation: mint-loading-dot .2s infinite alternate;
+}
+
+@keyframes mint-loading-action {
+  from { opacity: 1; }
+  to   { opacity: .4; }
+}
+
+@keyframes mint-loading-dot {
+  from { opacity: 1; }
+  to   { opacity: .4; }
+}
+
+@keyframes mint-enter-giveup {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* ---------- 2. 入场 ---------- */
+
+@keyframes mint-slide-in {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+/* 首页横幅：对应源站 .home-center-content */
+html.mint-enter-go .home-center-content {
+  animation: mint-slide-in .6s .1s backwards;
+}
+
+/* 首页文章列表：源站是整列等 .6s 再一起上浮。它的卡片在首屏之外，
+   等多久都看不见；本站横幅下面紧接着就是卡片，照搬 .6s 会露出半秒空档，
+   所以压到 .25s —— 仍然是「横幅先、卡片后」的层次，只是不留白。 */
+html.mint-enter-go #home-card-list {
+  animation: mint-slide-in .6s .25s backwards;
+}
+
+/* 侧栏：首页与文章页共用 */
+html.mint-enter-go .mint-sidebar {
+  animation: mint-slide-in .6s .3s backwards;
+}
+
+/* 文章页：标题区 0s、正文 .1s，对应 #post-info / #post */
+html.mint-enter-go .post-hero__inner {
+  animation: mint-slide-in .6s 0s backwards;
+}
+
+html.mint-enter-go #article-container {
+  animation: mint-slide-in .6s .1s backwards;
+}
+
+/* 归档 / 分类 / 标签 / 友链等页的页头横条 */
+html.mint-enter-go .mint-page-head__inner {
+  animation: mint-slide-in .6s .1s backwards;
+}
+
+/* ---------- 3. 减弱动效 / 打印 ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  /* 注意不要连 #mint-enter 自己的 giveup 一起关掉 —— 那是 JS 失效时的
+     唯一出口，关了它遮罩就再也退不了场。 */
+  #mint-enter .mint-enter__img,
+  #mint-enter .mint-enter__dot,
+  html.mint-enter-go .home-center-content,
+  html.mint-enter-go #home-card-list,
+  html.mint-enter-go .mint-sidebar,
+  html.mint-enter-go .post-hero__inner,
+  html.mint-enter-go #article-container,
+  html.mint-enter-go .mint-page-head__inner {
+    animation: none !important;
+  }
+  #mint-enter .mint-enter__bg { transition: none !important; }
+}
+
+@media print {
+  #mint-enter { display: none !important; }
+  html.mint-enter-go .home-center-content,
+  html.mint-enter-go #home-card-list,
+  html.mint-enter-go .mint-sidebar,
+  html.mint-enter-go .post-hero__inner,
+  html.mint-enter-go #article-container,
+  html.mint-enter-go .mint-page-head__inner {
+    animation: none !important;
+  }
+}

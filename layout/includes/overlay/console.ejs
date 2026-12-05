@@ -1,0 +1,139 @@
+<%
+  /* ============================================================
+     中控台（#console）
+     结构 / 类名照搬原站 console.html，样式在 css/nav/console-base.css
+     数据全部来自本地站点（site.posts / site.tags），不请求任何接口
+     想改文案与条数：改主题 _config.yml 的 console: 段落
+     ============================================================ */
+  var cfg = theme.console || {};
+  var allPosts = site.posts.sort('-date').toArray();
+  var total = allPosts.length;
+
+  /* 最近文章 */
+  var recentCount = cfg.recent_count || 12;
+  var recent = allPosts.slice(0, recentCount);
+
+  /* 必看文章：配置里的标题/路径优先 → front-matter 的 top/sticky → 最早 N 篇（教程站即入门序列） */
+  var featured = [];
+  var picked = cfg.featured || [];
+  if (picked.length) {
+    var byKey = {};
+    allPosts.forEach(function (p) {
+      byKey[p.title] = p;
+      byKey[p.path] = p;
+      byKey['/' + p.path] = p;
+      if (p.slug) byKey[p.slug] = p;
+    });
+    picked.forEach(function (k) {
+      var key = String(k).trim();
+      var p = byKey[key] || byKey['/' + key];
+      if (p && featured.indexOf(p) === -1) featured.push(p);
+    });
+  }
+  if (!featured.length) {
+    featured = allPosts.filter(function (p) {
+      return p.top === true || p.top === 1 || typeof p.sticky === 'number';
+    });
+  }
+  if (!featured.length) {
+    featured = allPosts.slice(-(cfg.featured_count || 10)).reverse();
+  }
+
+  /* 热门标签 */
+  var tagList = site.tags.toArray().sort(function (a, b) { return b.length - a.length; })
+    .slice(0, cfg.tag_count || 12);
+
+  /* 顶部统计 */
+  var firstDate = total ? allPosts[total - 1].date : null;
+  var lastDate = total ? allPosts[0].date : null;
+  var days = firstDate ? Math.max(1, Math.ceil((Date.now() - firstDate.valueOf()) / 86400000)) : 0;
+
+  var avatar = cfg.avatar || (theme.author_card && theme.author_card.avatar) || '/images/avatar.svg';
+  var aboutUrl = cfg.about_url || '/about/';
+%>
+<div id="console" aria-hidden="true">
+  <div class="console_content">
+
+    <!-- 顶部：用户卡 + 站点统计 -->
+    <div class="console-row console-row--top">
+      <div class="console-user" id="consoleUser">
+        <div class="console-user__card">
+          <a class="console-user__avatar-link" href="<%= url_for(aboutUrl) %>" title="关于本站">
+            <img class="console-user__avatar" src="<%= url_for(avatar) %>" alt="站点头像">
+          </a>
+          <div class="console-user__meta">
+            <div class="console-user__name"><%= cfg.greeting || ('Hi，我是' + (config.author || config.title)) %></div>
+            <div class="console-user__sub"><%= cfg.intro || config.subtitle || config.description || '' %></div>
+          </div>
+          <div class="console-user__actions">
+            <a class="console-user__btn console-user__btn--primary" href="<%= url_for(aboutUrl) %>"><i class="ri-arrow-right-circle-fill"></i><%= cfg.about_text || '关于本站' %></a>
+          </div>
+        </div>
+      </div>
+      <% if (cfg.show_metrics !== false) { %>
+      <div class="console-metrics" id="consoleMetrics">
+        <div class="console-metrics__cell"><span class="console-metrics__label">文章总数</span><span class="console-metrics__num"><%= total %></span></div>
+        <div class="console-metrics__cell"><span class="console-metrics__label">标签数</span><span class="console-metrics__num"><%= site.tags.length %></span></div>
+        <div class="console-metrics__cell"><span class="console-metrics__label">运行天数</span><span class="console-metrics__num"><%= days %></span></div>
+        <div class="console-metrics__cell"><span class="console-metrics__label">最近更新</span><span class="console-metrics__num"><%= lastDate ? date(lastDate, 'MM/DD') : '—' %></span></div>
+      </div>
+      <% } %>
+    </div>
+
+    <!-- 主体：最近文章 / 必看文章 / 热门标签 -->
+    <div class="console-row console-row--main">
+
+      <div class="console-card console-posts">
+        <div class="author-content-item-tips">博客</div>
+        <div class="card-hor-content">
+          <span class="author-content-item-title">最近文章</span>
+          <a class="go_to_recent_comments" href="<%= url_for('/archives/') %>" title="查看全部归档"><i class="ri-arrow-right-circle-fill"></i></a>
+        </div>
+        <ul class="console-posts__list">
+          <% recent.forEach(function (p) { %>
+          <li class="console-posts__item"><a class="console-posts__link" href="<%= url_for(p.path) %>" title="<%= p.title %>"><span class="console-posts__title"><%= p.title %></span><time class="console-posts__date"><%= date(p.date, 'MM/DD') %></time></a></li>
+          <% }); %>
+        </ul>
+      </div>
+
+      <div class="console-card console-posts">
+        <div class="author-content-item-tips">教程</div>
+        <div class="card-hor-content">
+          <span class="author-content-item-title">必看文章</span>
+          <a class="go_to_recent_comments" href="<%= url_for('/archives/') %>" title="查看全部归档"><i class="ri-arrow-right-circle-fill"></i></a>
+        </div>
+        <ul class="console-posts__list">
+          <% featured.forEach(function (p) { %>
+          <li class="console-posts__item"><a class="console-posts__link" href="<%= url_for(p.path) %>" title="<%= p.title %>"><span class="console-posts__title"><%= p.title %></span><time class="console-posts__date"><%= date(p.date, 'MM/DD') %></time></a></li>
+          <% }); %>
+        </ul>
+      </div>
+
+      <div class="console-card console-posts">
+        <div class="author-content-item-tips">归档</div>
+        <div class="card-hor-content">
+          <span class="author-content-item-title">热门标签</span>
+          <a class="go_to_recent_comments" href="<%= url_for('/tags/') %>" title="查看全部标签"><i class="ri-arrow-right-circle-fill"></i></a>
+        </div>
+        <ul class="console-posts__list">
+          <% tagList.forEach(function (t) { %>
+          <li class="console-posts__item"><a class="console-posts__link" href="<%= url_for(t.path) %>" title="<%= t.name %>"><span class="console-posts__title">#<%= t.name %></span><span class="console-posts__date"><%= t.length %></span></a></li>
+          <% }); %>
+        </ul>
+      </div>
+
+    </div>
+
+    <!-- 底部：四个圆形开关（无侧栏的页面隐藏「收起侧栏」，按钮点了没对象） -->
+    <div class="button-group">
+      <div class="console-btn-item" data-console-action="dark"><button class="darkmode_switchbutton" type="button" aria-label="切换深浅色" title="切换深浅色"><i class="ri-moon-clear-fill"></i></button></div>
+      <% if (typeof sidebarMode === 'undefined' || sidebarMode !== 'none') { %>
+      <div class="console-btn-item" data-console-action="aside"><button class="asideSwitch" type="button" aria-label="收起侧栏" title="收起侧栏"><i class="ri-side-bar-fill"></i></button></div>
+      <% } %>
+      <div class="console-btn-item" data-console-action="totop"><button class="totopbtn" type="button" aria-label="回到顶部" title="回到顶部"><i class="ri-arrow-up-line"></i></button></div>
+      <div class="console-btn-item" data-console-action="random"><button class="randombtn" type="button" aria-label="随机文章" title="随机文章"><i class="ri-dice-line"></i></button></div>
+    </div>
+
+  </div>
+  <div class="console-mask"></div>
+</div>

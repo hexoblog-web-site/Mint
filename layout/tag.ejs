@@ -1,0 +1,14 @@
+<%# 面包屑与标题已上移成导航下方的通栏（layout/includes/widget/page_head.ejs） %>
+<%# 标签页：栏目头图 + 与 category.ejs 共用首页那套方块列表卡。
+    头图走 term_banner.ejs，与分类页同一套版式：
+    图源三级回落 = _data/tags.yml 的 image → 主题 tag_banner.image → 默认图。
+    卡片两处共用同一个 #home-card-list 容器 id —— home-card.css 的全部规则都挂在
+    这个 id 下，换 id 就得复制一份样式，所以刻意保持同名（同页只有一个列表）。
+    改前的 .mint-archive 纯文字行（日期与标题挤成一段）已废弃。 %>
+<%- include('includes/widget/term_banner') %>
+<div id="home-card-list" class="home-card-list">
+  <% page.posts.forEach(function (post) { %>
+  <%- include('includes/widget/home_card', { post: post }) %>
+  <% }); %>
+</div>
+<%- include('includes/widget/pagination') %>

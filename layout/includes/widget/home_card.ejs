@@ -1,0 +1,117 @@
+<%
+/* ============================================================
+ * home_card.ejs — 首页幻灯片下方的方块卡片（mirage .vt-card-item 形态）
+ *
+ * 只用于首页 index.ejs，不影响归档 / 分类 / 标签 / 搜索页（那些仍走 post_card.ejs）。
+ * DOM 对齐 WordPress mirage 3.12 的 .vt-card-item：
+ *   .hc-card
+ *     .hc-thumb      缩略图（无图用生成封面兜底）+ 置顶徽章
+ *     .hc-body
+ *       .hc-title     标题（两行截断）
+ *       .hc-excerpt   摘要（两行截断）
+ *       .hc-meta      分类 / 标签胶囊
+ *       .hc-footer    作者头像+名 · 时间 · 右侧浏览/点赞/评论统计
+ * 统计数据沿用 mint 现有约定：e.js 的 data-engage-count / data-engage-path，
+ * twikoo 的 data-twikoo-count，由各自的全局脚本统一填充，这里不重复造轮子。
+ * ============================================================ */
+var href = url_for(post.link || post.path);
+var title = post.title || '无标题';
+var tone = mint_title_tone(title, 6);   // 1..6，按标题稳定哈希取色（见 scripts/helpers/view.js）
+var hasCover = mint_has_cover(post, 'index');
+
+// 封面取值：真实图 img / css / 生成兜底，和列表卡 post_card 同一套 helper
+var ci = mint_cover(post, 'index');
+var errSrc = ci.errorImg ? url_for(ci.errorImg) : '';
+var colors = mint_cover_colors(mint_cover_title(post) || title);
+var mark = String(mint_cover_title(post) || title || '').trim().charAt(0);
+var realImg = (ci.type === 'img' && ci.value) ? url_for(ci.value) : '';
+
+// 分类 / 标签
+var cat = null;
+if (post.categories && typeof post.categories.forEach === 'function') {
+  post.categories.forEach(function (c) { if (!cat) cat = c; });
+}
+if (cat && /^uncategori[sz]ed$/i.test(cat.name)) cat = { name: '未分类', path: cat.path };
+var tagList = mint_tags({ source: post.tags, limit: 3 });
+
+// 作者
+var cfgAuthor = (theme.author_card && theme.author_card.avatar) ||
+                (theme.site && theme.site.avatar) || '/images/avatar.svg';
+var authorName = config.author || '';
+var authorHref = url_for('/about/');
+
+// 统计开关：沿用归档页口径 —— engage 开启才显示浏览/点赞，Twikoo 开启才显示评论
+var engageOn = !!(theme.engage && theme.engage.enable !== false && theme.engage.server);
+var statPath = url_for(post.path);
+var cmtRaw = (theme.comments && theme.comments.use) || [];
+var useTwikoo = Array.isArray(cmtRaw)
+  ? cmtRaw.some(function (n) { return /^twikoo$/i.test(String(n)); })
+  : /twikoo/i.test(String(cmtRaw));
+%>
+<article class="hc-card">
+  <div class="hc-thumb">
+    <a data-href="<%= href %>" tabindex="-1" aria-hidden="true">
+      <span class="hc-thumb-art" style="--hc-a:<%= colors[0] %>;--hc-b:<%= colors[1] %>">
+        <span class="hc-mark"><%= mark %></span>
+      </span>
+      <% if (realImg) { %>
+      <img class="hc-thumb-img" src="<%= realImg %>" alt="<%= title %> 封面图" loading="lazy" decoding="async"
+           onerror="<% if (errSrc) { %>this.onerror=null;this.src='<%= errSrc %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
+      <% } else if (ci.type === 'css' && ci.value) { %>
+      <span class="hc-thumb-css" style="background: <%= ci.value %>"></span>
+      <% } %>
+      <% if (post.sticky || (post.top)) { %><span class="hc-badge">置顶</span><% } %>
+    </a>
+  </div>
+
+  <div class="hc-body">
+    <h2 class="hc-title">
+      <a class="tone-<%= tone %>" href="<%= href %>" title="<%= title %>"><%= title %></a>
+    </h2>
+
+    <p class="hc-excerpt"><%= mint_excerpt(post, 100) %></p>
+
+    <% if (cat || tagList.length) { %>
+    <div class="hc-meta">
+      <% if (cat) { %>
+      <a class="hc-tag hc-tag--cat" href="<%= url_for(cat.path) %>">
+        <i class="ri-folder-3-line" aria-hidden="true"></i><%= cat.name %>
+      </a>
+      <% } %>
+      <% tagList.forEach(function (t) { %>
+      <a class="hc-tag" href="<%= url_for(t.path) %>">
+        <i class="ri-price-tag-3-line" aria-hidden="true"></i><%= t.name %>
+      </a>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <div class="hc-footer">
+      <% if (authorName) { %>
+      <a class="hc-author" href="<%= authorHref %>" title="关于作者">
+        <img class="hc-avatar" src="<%= url_for(cfgAuthor) %>" alt="" loading="lazy" decoding="async"
+             onerror="this.onerror=null;this.src='<%= url_for('/images/avatar.svg') %>'">
+        <span><%= authorName %></span>
+      </a>
+      <% } %>
+      <time class="hc-time" datetime="<%= date_xml(post.date) %>" title="<%= full_date(post.date) %>">
+        <i class="ri-calendar-line" aria-hidden="true"></i><%= date(post.date, 'MM-DD') %>
+      </time>
+      <% if (engageOn) { %>
+      <div class="hc-stats">
+        <span class="hc-stat" title="浏览量">
+          <i class="ri-eye-line" aria-hidden="true"></i><span data-engage-count="pv" data-engage-path="<%= statPath %>">0</span>
+        </span>
+        <span class="hc-stat" title="点赞">
+          <i class="ri-heart-3-line" aria-hidden="true"></i><span data-engage-count="like" data-engage-path="<%= statPath %>">0</span>
+        </span>
+        <% if (useTwikoo) { %>
+        <span class="hc-stat" title="评论">
+          <i class="ri-chat-3-line" aria-hidden="true"></i><span data-twikoo-count="<%= statPath %>">0</span>
+        </span>
+        <% } %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</article>

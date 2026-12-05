@@ -1,0 +1,168 @@
+/* ==========================================================================
+ * markdown-extras.css —— Markdown 的「非正文列表」组件
+ *
+ * 这里只放三样东西，它们都不是「浏览器默认元素兜底」，而是被
+ * markdown.css 用护栏排除掉的特殊列表，必须自带样式才不至于散架：
+ *
+ *   1. GFM 任务清单（- [ ] / - [x]）—— 复选框自己就是标记
+ *   2. [TOC] 目录（filters/typora.js 生成 nav.typora-toc > ul.no-flow）
+ *   3. 脚注区（filters/typora.js 生成 section.footnotes > ol.no-flow）
+ *
+ * 为什么单独成文件：markdown.css 已还原为主题最初的样子，只负责
+ * 「正文列表 = 时间轴、表格 = 彩刊、公式排版」，不再承担任何兜底。
+ * 这三块的样式属于构建期生成的结构，跟「原生元素长什么样」是两件事，
+ * 混在一起会让人误以为 markdown.css 又在兜底。
+ *
+ * 特异性：正文容器仍是 `#article-container` + 重复类 (1,2,x)，
+ * 与 markdown.css 同一套写法；被护栏排除后不存在竞争，这里就按
+ * 「够用」写，不抬权重。
+ * ========================================================================== */
+
+/* --------------------------------------------------------------------------
+ * X.1 任务清单
+ * 复选框绝对定位到行首，勾掉的整行退一档灰 —— 清单的价值是「一眼看出还剩什么」。
+ * ------------------------------------------------------------------------ */
+#article-container:is(.post-content.post-content, .mint-page.mint-page)
+  ul:has(> li > input[type="checkbox"]) {
+  margin: 22px 0;
+  padding: 14px 18px 14px 44px;
+  list-style: none;
+  background: var(--c-surface-3);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page)
+  ul:has(> li > input[type="checkbox"]) > li {
+  position: relative;
+  margin: 0;
+  padding: 6px 0 6px 0;
+  line-height: inherit;
+  list-style: none;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page)
+  ul:has(> li > input[type="checkbox"]) > li::marker {
+  content: none;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page)
+  ul:has(> li > input[type="checkbox"]) > li > input[type="checkbox"] {
+  position: absolute;
+  left: -24px;
+  top: calc(.95em - 8px);
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--brand);
+  cursor: default;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page)
+  li:has(> input[type="checkbox"]:checked) {
+  color: var(--text-faint);
+}
+
+/* --------------------------------------------------------------------------
+ * X.2 [TOC] 目录
+ * 结构：nav.typora-toc > p.typora-toc__title + ul.no-flow > li(.lv3) > a
+ * 二级项缩进两级、字号小一号、颜色浅一档 —— 只靠这三样表达层级。
+ * ------------------------------------------------------------------------ */
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc {
+  margin: 26px 0 32px;
+  padding: 14px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--c-surface-3);
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc__title {
+  margin: 0 0 10px;
+  color: var(--c-heading);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc li {
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+  list-style: none;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc a {
+  display: block;
+  padding: 3px 0 3px 12px;
+  border-bottom: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-decoration: none;
+  border-radius: 0;
+  transition: color .18s ease;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc a:hover {
+  color: var(--brand);
+  background: none;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc .lv3 > a {
+  padding-left: 28px;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+
+/* --------------------------------------------------------------------------
+ * X.3 脚注区
+ * 正文里是上标小号数字，文末一块 section.footnotes > ol.no-flow。
+ * 上方一条短横线 + 留白作分隔，不用 hr，免得跟正文分隔线长得一样。
+ * ------------------------------------------------------------------------ */
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnote-ref {
+  font-size: .78em;
+  line-height: 0;
+  vertical-align: super;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnote-ref a {
+  padding: 0 2px;
+  color: var(--brand);
+  text-decoration: none;
+  border-bottom: 0;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnotes {
+  margin-top: 42px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: .88em;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnotes ol {
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnotes li {
+  margin: 6px 0;
+  padding: 0;
+  display: list-item;
+  line-height: 1.7;
+  list-style: decimal;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnotes li::marker {
+  content: normal;
+  color: var(--text-faint);
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnote-backref {
+  color: var(--text-faint);
+  text-decoration: none;
+  border-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * X.4 窄屏
+ * ------------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  #article-container:is(.post-content.post-content, .mint-page.mint-page)
+    ul:has(> li > input[type="checkbox"]) {
+    padding-left: 38px;
+  }
+  #article-container:is(.post-content.post-content, .mint-page.mint-page) .typora-toc {
+    padding: 12px 14px 14px;
+  }
+}

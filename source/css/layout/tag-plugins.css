@@ -1,0 +1,1852 @@
+/* ============================================================
+ * tag-plugins.css — 文章内标签插件
+ * note / tabs / gallery / timeline / label / inlineImg / score
+ * btn / hide / series / flink / mermaid / chartjs
+ *
+ * 视觉参照：AnZhiYu 主题的 _tags/*.styl。取的是它的「语言」，不是它的选择器：
+ *   · 提示块  —— 5px 左侧色条 + 同色 8% 淡底，不用整块染色，也不用描边；
+ *   · 选项卡  —— 外框留 8px 内衬（厚边观感），导航居中，胶囊用白底、悬停变主色；
+ *   · 标签    —— 实色底 + 白字，不是淡色药丸；
+ *   · 按钮    —— line-height: 2 的实心块，圆角 8，悬停压深一档；
+ *   · 卡片族  —— 1px 描边 + 12 圆角 + 轻阴影，悬停抬 2px 并换主色边。
+ *
+ * 但颜色一律走 mint 的 token（--brand / --c-card / --c-surface-2 …），
+ * 不搬 AnZhiYu 的 --anzhiyu-* 变量 —— 否则换肤就断在这一个文件上。
+ *
+ * 归属约定不变：markdown.css 管原生元素，本文件管标签生成的 HTML。
+ * ============================================================ */
+
+/* ---------- 1. note 提示块 ---------- */
+.mint-note {
+  --note-rgb: 120, 124, 140;
+  display: flex;
+  gap: 12px;
+  margin: 24px 0;
+  padding: 15px 18px;
+  border: 0;
+  border-left: 5px solid rgb(var(--note-rgb));
+  border-radius: 10px;
+  /* AnZhiYu 用 lighten(color, 85%)，等价于 8% 同色压白。
+     用 rgba 而不是预混色，暗色模式下只需抬 alpha，不用再写一套色板 */
+  background: rgba(var(--note-rgb), .08);
+  font-size: 15px;
+  line-height: 1.9;
+  color: var(--c-text);
+  transition: background-color .3s var(--ease, ease);
+}
+.mint-note--primary { --note-rgb: var(--brand-rgb); }
+.mint-note--info    { --note-rgb: 62, 134, 246; }
+.mint-note--success { --note-rgb: 87, 189, 106; }
+.mint-note--warning { --note-rgb: 217, 152, 45; }
+.mint-note--danger  { --note-rgb: 216, 0, 32; }
+
+.mint-note__icon {
+  flex: 0 0 auto;
+  margin-top: 5px;
+  font-size: 18px;
+  line-height: 1;
+  color: rgb(var(--note-rgb));
+}
+.mint-note__main { flex: 1 1 auto; min-width: 0; }
+
+.mint-note__title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.8;
+  color: rgb(var(--note-rgb));
+}
+.mint-note__body > :first-child { margin-top: 0; }
+.mint-note__body > :last-child { margin-bottom: 0; }
+.mint-note__body p { margin: .5em 0; }
+
+/* 三种外观变体，与颜色正交（AnZhiYu 的 simple / modern / flat）。
+ * 都放在基础规则之后，用同等特异性覆盖 border 与 background —— 不靠 !important。 */
+.mint-note--simple {
+  border: 1px solid var(--c-border);
+  border-left: 5px solid rgb(var(--note-rgb));
+  background: transparent;
+}
+.mint-note--modern {
+  border: 0;
+  border-left: 5px solid transparent;
+  background: var(--c-surface-2);
+}
+.mint-note--flat {
+  border: 0;
+  border-left: 5px solid rgb(var(--note-rgb));
+  background: rgba(var(--note-rgb), .04);
+}
+[data-theme="dark"] .mint-note--simple { background: transparent; }
+[data-theme="dark"] .mint-note--modern { background: var(--c-surface-2); }
+[data-theme="dark"] .mint-note--flat { background: rgba(var(--note-rgb), .09); }
+
+/* 暗底上 8% 太弱，抬到 14%；文字回到正文色，靠色条和标题色区分语气 */
+[data-theme="dark"] .mint-note { background: rgba(var(--note-rgb), .14); }
+[data-theme="dark"] .mint-note__title { color: rgb(var(--note-rgb)); }
+
+/* ---------- 2. tabs 选项卡 ----------
+ * DOM 沿用 Butterfly 契约：.tabs > ul.nav-tabs > li.tab > button
+ * 能落进正文而不被列表样式吃掉，靠 markdown.css M.1 的两个排除项
+ * （ul:not(.nav-tabs) 与 li:not(.tab)），那是原生规则的豁免，必须留在那边。 */
+.tabs {
+  position: relative;
+  margin: 1rem 0;
+  padding: 8px;
+  /* AnZhiYu 的容器是 3px 厚边 —— 这里也用它原本的取值，
+   * 换成第二底色而不是描边色，看起来是「厚卡纸」而不是「细线框」 */
+  border: 3px solid var(--c-surface-2);
+  border-radius: 12px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+/* 导航条：被 M.1 排除后回到浏览器默认的 ul 缩进与圆点，这里全部清掉 */
+#article-container ul.nav-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  background: transparent;
+  border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#article-container ul.nav-tabs::-webkit-scrollbar { display: none; }
+
+#article-container ul.nav-tabs > li.tab {
+  position: static;
+  display: block;
+  flex: 0 0 auto;
+  margin: 4px;
+  padding: 0;
+  list-style: none;
+  counter-increment: none;
+  line-height: 1;
+}
+#article-container ul.nav-tabs > li.tab::before,
+#article-container ul.nav-tabs > li.tab::after { content: none; }
+
+/* 胶囊：白底 + 描边，悬停直接变主色块（AnZhiYu 的 hover 是整块换色，不是淡底） */
+#article-container .nav-tabs .tab > button {
+  display: block;
+  padding: 8px 18px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-surface-2);
+  color: var(--text-body);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .3s var(--ease, ease), color .3s var(--ease, ease), border-color .3s var(--ease, ease);
+}
+#article-container .nav-tabs .tab > button:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-accent);
+}
+#article-container .nav-tabs .tab.active > button {
+  background: var(--c-bg);
+  border-color: var(--brand);
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+  cursor: default;
+}
+#article-container .nav-tabs .tab > button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* 面板：外框里再嵌一张白卡，AnZhiYu 那种「框中框」的层次 */
+.tab-contents { padding: 0 8px 8px; }
+#article-container .tab-item-content {
+  margin-top: 8px;
+  padding: 1.2rem;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-card);
+}
+#article-container .tab-item-content[hidden] { display: none; }
+#article-container .tab-item-content > :first-child { margin-top: 0; }
+#article-container .tab-item-content > :last-child { margin-bottom: 0; }
+
+/* 没有 JS：藏按钮条，所有面板依次铺开，内容不会被藏死 */
+html:not(.mint-js) .nav-tabs { display: none; }
+html:not(.mint-js) .tab-item-content[hidden] { display: block; }
+html:not(.mint-js) .tab-item-content + .tab-item-content {
+  margin-top: 10px;
+}
+
+/* ---------- 3. gallery 图片组 ---------- */
+.mint-gallery {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+}
+.mint-gallery--c1 { grid-template-columns: minmax(0, 1fr); }
+.mint-gallery--c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mint-gallery--c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mint-gallery--c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mint-gallery--c5,
+.mint-gallery--c6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.mint-gallery__item { margin: 0; }
+#article-container .mint-gallery__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  transition: transform .35s var(--ease, ease), box-shadow .35s var(--ease, ease), border-color .35s var(--ease, ease);
+}
+#article-container .mint-gallery__item img:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-card-hover);
+}
+.mint-gallery__item figcaption {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------- 4. timeline 时间线 ----------
+ * 轴线与圆点重新配过。原版三个问题：线是 2px 实心主色、从容器顶画到底，
+ * 首尾各多出一截；圆点是 6px 空心 + 3px 近白描边，落在实心线上像糊了个白点；
+ * 两者各按 50% / -27px 定位，标题一换字号圆点就偏。
+ *
+ * 现在的分工：
+ *   · 线 —— 整条只画一根（容器的 ::before），从第一个圆点圆心起到最后一个圆点
+ *     圆心止。之所以不再「每项画一段」，是因为 1.6 的行高会把条目高度算成小数，
+ *     两段的接缝落在半个像素上，深色模式下就看成一串小断点。一根线没有接缝。
+ *     末端的收尾用最后一项的 ::after 盖一层页面底色，把圆心以下那段擦掉。
+ *   · 圆点 —— 10px 实心主色，直接压在线上：线在圆点下层，圆点不透明，天然「扣」住。
+ *     位置用 top:8px 锚在条目顶部，标题 15px/1.6 时首行中心正好 13px，
+ *     与线段端点重合；改字号只需动 8px 这一个数。
+ *   · 坐标统一从 --tl-gutter 推算：条目左边缘 30px，轴线落在 x=6，
+ *     圆点 left = -24 - 直径/2，headline 放大到 14px 也不会跑偏。
+ */
+#article-container .timeline {
+  --timeline-color: var(--brand);
+  --tl-gutter: 30px;   /* 圆点槽宽 */
+  --tl-dot: 10px;      /* 圆点直径 */
+  --tl-gap: 18px;      /* 条目间距 */
+  position: relative;
+  margin: 6px 0 24px 2px;
+  padding: 0 0 0 var(--tl-gutter);
+}
+
+/* 一整根轴线：起点=首圆点圆心，终点=末圆点圆心（末项 ::after 负责截断） */
+#article-container .timeline::before {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 13px;
+  bottom: 0;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--timeline-color);
+  opacity: .3;
+}
+
+#article-container .timeline .timeline-item {
+  position: relative;
+  margin: 0 0 var(--tl-gap);
+}
+#article-container .timeline .timeline-item:last-child { margin-bottom: 0; }
+
+/* 圆点：实心，压住轴线 */
+#article-container .timeline .timeline-item::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: calc(var(--tl-dot) / -2 - 24px);
+  width: var(--tl-dot);
+  height: var(--tl-dot);
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--timeline-color);
+  z-index: 2;                       /* 必须高于末项的遮罩，否则末圆点会被吃掉半颗 */
+  transition: transform .25s var(--ease, ease);
+}
+#article-container .timeline .timeline-item:hover::before { transform: scale(1.18); }
+
+/* 末项：用页面底色擦掉「最后一个圆心以下」那段轴线，其余位置不可见 */
+#article-container .timeline .timeline-item:last-child::after {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 13px;
+  width: 4px;
+  height: calc(100% - 13px);
+  background: var(--c-bg);
+  z-index: 1;
+}
+
+/* 标题与内容 */
+#article-container .timeline .item-circle > p {
+  margin: 0 0 8px;
+  font-weight: 500;
+  color: var(--c-heading);
+}
+
+#article-container .timeline .timeline-item-content {
+  position: relative;
+  padding: 12px 15px;
+  border: 1px solid var(--c-border);
+  border-radius: .5rem;
+  background: var(--c-card);
+  font-size: .93em;
+  color: var(--text-body);
+}
+#article-container .timeline .timeline-item-content > :last-child { margin-bottom: 0; }
+
+/* headline：总标题那一项，圆点放大、字号加粗 */
+#article-container .timeline .timeline-item.headline .timeline-item-title .item-circle > p {
+  font-size: 1.2em;
+  font-weight: 600;
+}
+#article-container .timeline .timeline-item.headline::before {
+  --tl-dot: 14px;
+  top: 6px;
+}
+
+/* 语气色：改 --timeline-color 一处，圆点、轴线、hover 全跟着变 */
+#article-container .timeline.blue   { --timeline-color: #2196f3; }
+#article-container .timeline.cyan   { --timeline-color: #1bcdfc; }
+#article-container .timeline.green  { --timeline-color: #3dc550; }
+#article-container .timeline.yellow { --timeline-color: #ffbd2b; }
+#article-container .timeline.orange { --timeline-color: #ec7616; }
+#article-container .timeline.red    { --timeline-color: #fe5f58; }
+#article-container .timeline.purple { --timeline-color: #d017ee; }
+#article-container .timeline.pink   { --timeline-color: #e24a85; }
+#article-container .timeline.gray   { --timeline-color: var(--text-muted); }
+
+/* ---------- 5. label 行内标签 ----------
+ * AnZhiYu 的 label 是实色底 + 白字（$btn-color），不是淡色药丸。
+ * 实色在小字号下更清楚，代价是七个颜色得各自保证白字对比度够。 */
+.mint-label {
+  --lb-rgb: 120, 124, 140;
+  display: inline-block;
+  /* AnZhiYu 原值：2px 4px 内距 + 3px 圆角，字号不缩（跟着正文走） */
+  padding: 2px 4px;
+  border-radius: 3px;
+  background: rgb(var(--lb-rgb));
+  color: #fff;
+  line-height: 1.7;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.mint-label--blue   { --lb-rgb: var(--brand-rgb); }
+.mint-label--pink   { --lb-rgb: 226, 74, 133; }
+.mint-label--red    { --lb-rgb: 216, 0, 32; }
+.mint-label--purple { --lb-rgb: 132, 94, 214; }
+.mint-label--orange { --lb-rgb: 214, 126, 32; }
+.mint-label--green  { --lb-rgb: 44, 158, 88; }
+
+/* ---------- 6. inlineImg 行内小图 ---------- */
+#article-container .mint-inline-img,
+.mint-inline-img {
+  /* AnZhiYu 的 inlineImg.styl 只有四行，全照抄：
+   * inline + 1.1em + text-bottom，图片坐在文字基线上而不是浮上去 */
+  display: inline;
+  height: 1.1em;
+  width: auto;
+  margin: 0 3px;
+  vertical-align: text-bottom;
+}
+
+/* ---------- 7. score 星级 ---------- */
+.mint-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: -0.12em;
+}
+.mint-score__bar { position: relative; display: inline-flex; }
+.mint-score__base,
+.mint-score__fill {
+  display: inline-flex;
+  gap: 1px;
+  font-size: 1em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.mint-score__base { color: var(--c-border); }
+.mint-score__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+  color: #F0A93B;
+}
+.mint-score__num {
+  font-size: .88em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+/* ---------- 8. btn 按钮 ----------
+ * AnZhiYu 的按钮是 line-height: 2 的扁块，圆角 8，靠 hover 压深一档。
+ * 这里只把 hover 从「压深」改成「加深 + 抬 1px」，配合卡片族的悬停语言。 */
+#article-container .mint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 8px 6px 0;
+  padding: 0 18px;
+  border: 1px solid var(--brand);
+  border-radius: 8px;
+  background: var(--brand);
+  color: var(--on-accent);
+  font-size: 14px;
+  line-height: 2;
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition: background-color .3s var(--ease, ease), border-color .3s var(--ease, ease), transform .3s var(--ease, ease), box-shadow .3s var(--ease, ease);
+}
+#article-container .mint-btn i { font-size: 1.05em; line-height: 1; }
+#article-container .mint-btn:hover {
+  background: var(--brand-deep);
+  border-color: var(--brand-deep);
+  color: var(--on-accent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card-hover);
+}
+#article-container .mint-btn--outline {
+  background: transparent;
+  color: var(--brand);
+  box-shadow: none;
+}
+#article-container .mint-btn--outline:hover {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: var(--on-accent);
+}
+#article-container .mint-btn--center { display: flex; width: fit-content; margin-left: auto; margin-right: auto; }
+#article-container .mint-btn--larger { padding: 4px 22px; font-size: 15px; }
+#article-container .mint-btn--block { display: flex; width: 100%; justify-content: center; margin-right: 0; }
+
+/* ---------- 9. hideInline / hideBlock / hideToggle ----------
+ * 照搬 AnZhiYu 的 hide.styl（47 行）。它的调子很朴素：
+ * 提示词是个 5px/18px 内距的小实心块，展开后的内容直接跟在后面，
+ * 没有边框也没有阴影 —— 这三种折叠本来就不该抢视觉。
+ * 元素从 button+div 换成 details+summary（见 hide.js 注释），
+ * 所以「展开」的判断从 `.open + div` 变成 `[open] > .hide-content`。
+ *
+ * 一处为了能收回去的改动：原版展开后 `display:none` 掉提示词，换成 details
+ * 之后那等于把唯一的开关藏了 —— 点开就收不回来，只能刷新。这里 summary
+ * 始终在场，展开时文案换成「收起」、配色从实心降到描边，点一下即合上。 */
+#article-container .hide-inline,
+#article-container .hide-block { display: inline; }
+#article-container .hide-block { display: block; margin: 0 0 16px; }
+
+#article-container .hide-button {
+  display: inline-block;
+  margin: 0 6px;
+  padding: 5px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--brand);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: .875rem;
+  line-height: 1.6;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color .3s var(--ease, ease), color .3s var(--ease, ease), box-shadow .3s var(--ease, ease);
+}
+#article-container .hide-button::-webkit-details-marker { display: none; }
+#article-container .hide-button:hover { background: var(--brand-deep); }
+
+/* 两份文案，按 [open] 切换 */
+#article-container .hide-button__close { display: none; }
+#article-container .hide-button__close i { font-size: 1em; vertical-align: -1px; }
+#article-container details[open] > .hide-button .hide-button__open { display: none; }
+#article-container details[open] > .hide-button .hide-button__close { display: inline-flex; align-items: center; gap: 2px; }
+
+#article-container .hide-content { display: none; }
+#article-container details.hide-inline[open] > .hide-content { display: inline; margin: 0 6px; }
+#article-container details.hide-block[open] > .hide-content { display: block; }
+
+/* 展开态：实心块降成描边块，视觉重心让给内容 */
+#article-container details[open] > .hide-button {
+  background: var(--c-surface-3);
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--c-border);
+}
+#article-container details[open] > .hide-button:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+  box-shadow: inset 0 0 0 1px var(--brand-soft-2);
+}
+
+/* toggle：整块带边框的折叠，标题条与内容区各自留白 */
+#article-container .toggle {
+  margin-bottom: 20px;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+  background: var(--c-card);
+  overflow: hidden;
+}
+#article-container .toggle-button {
+  display: block;
+  padding: 6px 15px;
+  background: var(--c-surface-2);
+  color: var(--c-heading);
+  font-size: .875rem;
+  list-style: none;
+  cursor: pointer;
+  transition: color .3s var(--ease, ease), background-color .3s var(--ease, ease);
+}
+#article-container .toggle-button::-webkit-details-marker { display: none; }
+#article-container details[open].toggle > .toggle-button {
+  border-bottom: 1px solid var(--c-border);
+  color: var(--text-muted);
+}
+#article-container details[open].toggle > .toggle-button:hover { color: var(--brand); }
+#article-container .toggle-content { margin: 20px 24px; }
+#article-container .toggle-content > :first-child { margin-top: 0; }
+#article-container .toggle-content > :last-child { margin-bottom: 0; }
+
+/* ---------- 10. series 系列目录 ---------- */
+#article-container .mint-series {
+  margin: 24px 0;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+#article-container .mint-series__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--c-border);
+  background: var(--c-surface-2);
+  color: var(--c-heading);
+  font-size: 14px;
+  font-weight: 600;
+}
+#article-container .mint-series__head > i { color: var(--brand); font-size: 16px; }
+#article-container .mint-series__count {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: 12px;
+  font-weight: 400;
+}
+#article-container .mint-series__list { padding: 8px; }
+#article-container .mint-series__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  /* 正文里的 <a> 默认带 2px 主色下边框（post.css），组件链接必须显式清掉 */
+  border-bottom: 0;
+  color: var(--text-body);
+  font-size: 14.5px;
+  line-height: 1.6;
+  text-decoration: none;
+  transition: background-color .3s var(--ease, ease), color .3s var(--ease, ease);
+}
+#article-container .mint-series__item:hover { background: var(--brand-soft); color: var(--brand); }
+#article-container .mint-series__item.is-current {
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+#article-container .mint-series__num {
+  flex: 0 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--c-surface-2);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#article-container .mint-series__item.is-current .mint-series__num {
+  background: var(--brand);
+  color: var(--on-accent);
+}
+#article-container .mint-series__title { min-width: 0; }
+#article-container .mint-series__badge {
+  margin-left: auto;
+  color: var(--brand);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#article-container .mint-series__item--missing { opacity: .55; cursor: default; }
+
+/* ---------- 11. flink 友链卡片组 ---------- */
+#article-container .mint-flink { margin: 24px 0; }
+#article-container .mint-flink__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 20px 0 10px;
+  color: var(--c-heading);
+  font-size: 15px;
+  font-weight: 600;
+}
+#article-container .mint-flink__title > span {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+#article-container .mint-flink__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+#article-container .mint-flink__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-card);
+  text-decoration: none;
+  transition: transform .3s var(--ease, ease), box-shadow .3s var(--ease, ease), border-color .3s var(--ease, ease);
+}
+#article-container .mint-flink__item:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-card-hover);
+}
+#article-container .mint-flink__avatar {
+  flex: 0 0 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  overflow: hidden;
+}
+#article-container .mint-flink__avatar img { width: 100%; height: 100%; object-fit: cover; }
+#article-container .mint-flink__initial { color: var(--brand); font-size: 16px; font-weight: 700; }
+#article-container .mint-flink__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#article-container .mint-flink__info strong {
+  color: var(--c-heading);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#article-container .mint-flink__info > span {
+  color: var(--text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 12. mermaid 图 ---------- */
+#article-container .mint-diagram {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+  overflow-x: auto;
+  text-align: center;
+}
+#article-container .mint-diagram pre.mermaid {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre;
+}
+#article-container .mint-diagram pre.mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+/* 库还没下载完时，源码块不要抢眼 */
+#article-container .mint-diagram pre.mermaid:not([data-processed]) {
+  color: var(--text-faint);
+  font-family: var(--font-mono, Consolas, monospace);
+  font-size: 12.5px;
+}
+
+/* ---------- 13. chartjs 图 ---------- */
+#article-container .mint-chart {
+  margin: 24px 0;
+  padding: 16px 16px 12px;
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+}
+#article-container .mint-chart__canvas {
+  position: relative;
+  height: 320px;
+}
+#article-container .mint-chart--error {
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- 小屏 ---------- */
+@media (max-width: 767px) {
+  #article-container .mint-flink__grid { grid-template-columns: minmax(0, 1fr); }
+  #article-container .mint-chart__canvas { height: 260px; }
+  #article-container .mint-btn { padding: 0 14px; font-size: 13.5px; }
+  #article-container ul.nav-tabs { justify-content: flex-start; padding: 6px; }
+  #article-container .nav-tabs .tab > button { padding: 7px 14px; font-size: 13px; }
+}
+
+@media (max-width: 640px) {
+  .mint-note { padding: 13px 15px; font-size: 14.5px; }
+  .tab-contents { padding: 0 6px 6px; }
+  #article-container .tab-item-content { padding: 1rem; }
+  /* 三列在 400px 内容宽下每张只剩 120px，认不出图；一律两列 */
+  .mint-gallery--c3,
+  .mint-gallery--c4,
+  .mint-gallery--c5,
+  .mint-gallery--c6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .mint-gallery--c2,
+  .mint-gallery--c3,
+  .mint-gallery--c4,
+  .mint-gallery--c5,
+  .mint-gallery--c6 { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ============================================================
+ * 第二部分：向 AnZhiYu 补的组件（14–24）
+ * 沿用同一套视觉参数：左 5px 色条、8% 同色淡底、1px 描边 + 12 圆角、
+ * 悬停抬 2px。新增的是「形状」，不是新的语言。
+ * ============================================================ */
+
+/* ---------- 14. tip 单行提示条 ----------
+ * 照搬 AnZhiYu 的 tip.styl（161 行）：实色渐变条 + 白字，左上角再挂一枚
+ * 24px 的圆形图标徽章，位置是 (-12px, -12px)，也就是刻意让它压出边角；
+ * 外面套 2.5px 的页面底色描边，把徽章和渐变条切开。
+ * 12 种语气的渐变色、投影色都按原值抄，一个都没改。
+ * 暗色下原版是 filter: brightness(.7)，这里同样保留 —— 这些是固定色，
+ * 不跟着 [data-theme] 换。 */
+#article-container .tip {
+  --tip-bg: linear-gradient(90deg, #41363c, #494648);
+  --tip-badge: linear-gradient(0deg, #41363c, #494648);
+  --tip-shadow: rgba(50, 50, 50, .5);
+  position: relative;
+  margin: 0 0 20px;
+  padding: 6px 20px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tip-bg);
+  box-shadow: 0 3px 5px var(--tip-shadow);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.9;
+}
+#article-container .tip > p { margin: 0 !important; padding: .5rem 0; }
+#article-container .tip > ol { margin: 0; }
+#article-container .tip > :first-child { padding-top: .5rem; }
+#article-container .tip > :last-child { padding-bottom: .5rem; }
+#article-container .tip a { color: #e6eaed; }
+
+/* 徽章：不是伪元素 —— 图标要换 remixicon，必须落在 DOM 里 */
+#article-container .mint-tip__badge {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tip-badge);
+  box-shadow: 0 0 0 2.5px var(--c-bg);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  text-shadow: 0 -1px var(--tip-shadow);
+  pointer-events: none;
+}
+#article-container .tip--plain { padding-left: 20px; }
+
+/* ---- 12 种语气：渐变的起止色与原版逐字一致 ---- */
+#article-container .tip--info {
+  --tip-bg: linear-gradient(90deg, #20a0ff, #20b8ff);
+  --tip-badge: linear-gradient(0deg, #0092ff, #20b8ff);
+  --tip-shadow: rgba(32, 160, 255, .5);
+}
+#article-container .tip--success {
+  --tip-bg: linear-gradient(90deg, #61be33, #8fce44);
+  --tip-badge: linear-gradient(0deg, #52bb1d, #95d34b);
+  --tip-shadow: rgba(104, 195, 59, .5);
+}
+#article-container .tip--warning {
+  --tip-bg: linear-gradient(90deg, #ff953f, #ffb449);
+  --tip-badge: linear-gradient(0deg, #ff8f35, #ffc149);
+  --tip-shadow: rgba(255, 154, 73, .5);
+}
+#article-container .tip--error {
+  --tip-bg: linear-gradient(90deg, #ff4949, #ff7849);
+  --tip-badge: linear-gradient(0deg, #ff3838, #ff7849);
+  --tip-shadow: rgba(255, 73, 73, .5);
+}
+#article-container .tip--bolt {
+  --tip-bg: linear-gradient(530deg, #78ca33, #25822c);
+  --tip-badge: linear-gradient(776deg, #78ca33, #25822c);
+  --tip-shadow: rgba(37, 130, 44, .45);
+}
+#article-container .tip--ban {
+  --tip-bg: linear-gradient(90deg, #ff4949, #f03b49);
+  --tip-badge: linear-gradient(0deg, #ff3838, #ff1022);
+  --tip-shadow: rgba(255, 73, 73, .5);
+}
+#article-container .tip--home {
+  --tip-bg: linear-gradient(90deg, #0ec0ef, #80e0f7);
+  --tip-badge: linear-gradient(0deg, #0ec0ee, #0ec0ea);
+  --tip-shadow: rgba(1, 202, 255, .5);
+}
+#article-container .tip--sync {
+  --tip-bg: linear-gradient(230deg, #47c0e0, #2dc342);
+  --tip-badge: linear-gradient(270deg, #40c0e2, #3dc550);
+  --tip-shadow: rgba(32, 177, 173, .5);
+}
+#article-container .tip--cogs {
+  --tip-bg: linear-gradient(230deg, #40c0e2, #5247e2);
+  --tip-badge: linear-gradient(560deg, #40c0e2, #5246e2);
+  --tip-shadow: rgba(94, 82, 236, .5);
+}
+#article-container .tip--key {
+  --tip-bg: linear-gradient(230deg, #90a4ae, #b7a7a7);
+  --tip-badge: linear-gradient(560deg, #bccdd2, #cfced4);
+  --tip-shadow: rgba(213, 212, 222, .6);
+}
+#article-container .tip--bell {
+  --tip-bg: linear-gradient(230deg, #ffaa0d, #deb455);
+  --tip-badge: linear-gradient(560deg, #f9ae07, #ffb615);
+  --tip-shadow: rgba(213, 212, 222, .6);
+}
+
+[data-theme="dark"] #article-container .tip { filter: brightness(.7); }
+
+/* ---------- 15. folding 折叠块 ----------
+ * 照搬 AnZhiYu 的 folding.styl（141 行）。它的结构是
+ * `<details class="folding-tag" blue>`：颜色是**裸属性**而不是 class，
+ * 所以下面全部用 `[blue]` 这类属性选择器 —— 这是老文章能直接贴过来的原因。
+ * 展开态只做三件事：边框换成 20% 透明、标题条下沿补一条分隔线、
+ * 右侧的 `+` 变成 `-`。其余一概不动，克制是这一块的要点。 */
+#article-container details.folding-tag {
+  display: block;
+  margin: 1em 0;
+  padding: 16px;
+  border: 1px solid var(--c-surface-2);
+  border-radius: 4px;
+  background: var(--c-card);
+  font-size: inherit;
+  transition: all .28s ease;
+}
+#article-container details.folding-tag > summary {
+  position: relative;
+  margin: -16px;
+  padding: 16px;
+  border-radius: 4px;
+  background: var(--c-surface-2);
+  color: var(--text-muted);
+  font-size: .875rem !important;
+  font-weight: 700;
+  line-height: normal;
+  cursor: pointer;
+  list-style: none;
+  transition: color .28s ease;
+}
+#article-container details.folding-tag > summary::-webkit-details-marker { display: none; }
+#article-container details.folding-tag > summary > p,
+#article-container details.folding-tag > summary > h1,
+#article-container details.folding-tag > summary > h2,
+#article-container details.folding-tag > summary > h3,
+#article-container details.folding-tag > summary > h4,
+#article-container details.folding-tag > summary > h5,
+#article-container details.folding-tag > summary > h6 {
+  display: inline;
+  margin: 0;
+  border-bottom: none !important;
+}
+/* 右侧那个 + / -：AnZhiYu 用伪元素，位置垂直居中 */
+#article-container details.folding-tag > summary:hover { color: var(--c-heading); }
+#article-container details.folding-tag > summary::after {
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  content: "+";
+  transform: translateY(-50%);
+  text-align: center;
+}
+#article-container details.folding-tag[open] > summary::after { content: "-"; }
+#article-container details.folding-tag[open] > summary {
+  margin-bottom: 0;
+  border-bottom: 1px solid rgba(68, 68, 68, .2);
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  color: var(--c-heading);
+}
+#article-container details.folding-tag[open] { border-color: rgba(68, 68, 68, .2); }
+
+#article-container details.folding-tag > div.content {
+  margin: 0 -16px;
+  margin-top: 0;
+  padding: 16px;
+}
+#article-container details.folding-tag > div.content > p:first-child,
+#article-container details.folding-tag > div.content > ul:first-child,
+#article-container details.folding-tag > div.content > ol:first-child,
+#article-container details.folding-tag > div.content > .tabs:first-child,
+#article-container details.folding-tag > div.content > .highlight:first-child { margin-top: 0; }
+#article-container details.folding-tag > div.content > p:last-child,
+#article-container details.folding-tag > div.content > ul:last-child,
+#article-container details.folding-tag > div.content > ol:last-child,
+#article-container details.folding-tag > div.content > .tabs:last-child,
+#article-container details.folding-tag > div.content > .highlight:last-child { margin-bottom: 0; }
+
+/* 七种颜色：底色是「该色与白 10% 混」，展开后边框降到 30% */
+#article-container details.folding-tag[purple] { border-color: #f3d3fb; }
+#article-container details.folding-tag[purple] > summary { background: #f3d3fb; }
+#article-container details.folding-tag[blue] { border-color: #d6e9fb; }
+#article-container details.folding-tag[blue] > summary { background: #d6e9fb; }
+#article-container details.folding-tag[cyan] { border-color: #d3f6ff; }
+#article-container details.folding-tag[cyan] > summary { background: #d3f6ff; }
+#article-container details.folding-tag[green] { border-color: #def5e0; }
+#article-container details.folding-tag[green] > summary { background: #def5e0; }
+#article-container details.folding-tag[yellow] { border-color: #ffefd0; }
+#article-container details.folding-tag[yellow] > summary { background: #ffefd0; }
+#article-container details.folding-tag[orange] { border-color: #fbebd9; }
+#article-container details.folding-tag[orange] > summary { background: #fbebd9; }
+#article-container details.folding-tag[red] { border-color: #ffdcda; }
+#article-container details.folding-tag[red] > summary { background: #ffdcda; }
+
+[data-theme="dark"] #article-container details.folding-tag { border-color: rgba(255, 255, 255, .1); }
+[data-theme="dark"] #article-container details.folding-tag > summary { background: var(--c-surface-2); }
+[data-theme="dark"] #article-container details.folding-tag[open] { border-color: rgba(255, 255, 255, .16); }
+[data-theme="dark"] #article-container details.folding-tag[open] > summary { border-bottom-color: rgba(255, 255, 255, .16); }
+[data-theme="dark"] #article-container details.folding-tag > div.content { color: rgba(255, 255, 255, .72); }
+
+/* ---------- 16. checkbox / radio 清单项 ----------
+ * 直接照搬 AnZhiYu 的 checkbox.styl（193 行）：
+ * 不是原生的 accent-color，而是 appearance:none 之后拿两条绝对定位的
+ * 白色线段画对勾 —— 短横（:before，rotate 45°）+ 长竖（:after，rotate 40°），
+ * 勾选时靠 width/height 过渡把线段"长出来"，比任何静态图标都轻。
+ * minus / plus / times 三个修饰词只改这两条线的起止位置。
+ * 唯一没照抄的是 input 的 pointer-events:none：那会让人点不动文字。 */
+#article-container .checkbox {
+  display: flex;
+  align-items: center;
+  margin: 7px 0;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--c-text);
+  cursor: pointer;
+}
+#article-container .checkbox > p,
+#article-container .checkbox > span { display: inline-block; margin: 0; }
+#article-container .checkbox input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin: 0 8px 0 0;
+  border: 2px solid #2196f3;
+  border-radius: 2px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+  transition: all .15s ease-out;
+}
+#article-container .checkbox input::before,
+#article-container .checkbox input::after {
+  content: "";
+  position: absolute;
+  background: #fff;
+}
+/* 对勾的「短横」：从 1px/5px 处一条 2px 高的线，勾选后往左拉到 6px 长 */
+#article-container .checkbox input[type="checkbox"]::before {
+  left: 1px;
+  top: 5px;
+  width: 0;
+  height: 2px;
+  transform: rotate(45deg);
+  transition: all .2s ease-in;
+}
+/* 对勾的「长竖」：勾选后从 0 长到 10px，延迟 .25s 出场 */
+#article-container .checkbox input[type="checkbox"]::after {
+  right: 7px;
+  bottom: 3px;
+  width: 2px;
+  height: 0;
+  transform: rotate(40deg);
+  transition: all .2s ease-out .25s;
+}
+#article-container .checkbox input[type="checkbox"]:checked { background: #2196f3; }
+#article-container .checkbox input[type="checkbox"]:checked::before {
+  left: 0;
+  top: 7px;
+  width: 6px;
+  height: 2px;
+}
+#article-container .checkbox input[type="checkbox"]:checked::after {
+  right: 3px;
+  bottom: 1px;
+  width: 2px;
+  height: 10px;
+}
+
+/* minus：勾选后是一条横杠 */
+#article-container .checkbox.minus input[type="checkbox"]::before,
+#article-container .checkbox.minus input[type="checkbox"]::after {
+  transform: rotate(0);
+  left: 1px;
+  top: 5px;
+  width: 0;
+  height: 2px;
+}
+#article-container .checkbox.minus input[type="checkbox"]:checked::before,
+#article-container .checkbox.minus input[type="checkbox"]:checked::after {
+  left: 1px;
+  top: 5px;
+  width: 10px;
+  height: 2px;
+}
+
+/* plus：一横一竖 */
+#article-container .checkbox.plus input[type="checkbox"]::before {
+  transform: rotate(0);
+  left: 1px;
+  top: 5px;
+  width: 0;
+  height: 2px;
+}
+#article-container .checkbox.plus input[type="checkbox"]::after {
+  transform: rotate(0);
+  left: 5px;
+  top: 1px;
+  width: 2px;
+  height: 0;
+}
+#article-container .checkbox.plus input[type="checkbox"]:checked::before {
+  left: 1px;
+  top: 5px;
+  width: 10px;
+  height: 2px;
+}
+#article-container .checkbox.plus input[type="checkbox"]:checked::after {
+  left: 5px;
+  top: 1px;
+  width: 2px;
+  height: 10px;
+}
+
+/* times：两条斜线交叉成 × */
+#article-container .checkbox.times input[type="checkbox"]::before {
+  transform: rotate(45deg);
+  left: 3px;
+  top: 1px;
+  width: 0;
+  height: 2px;
+}
+#article-container .checkbox.times input[type="checkbox"]::after {
+  transform: rotate(135deg);
+  right: 3px;
+  top: 1px;
+  width: 0;
+  height: 2px;
+}
+#article-container .checkbox.times input[type="checkbox"]:checked::before {
+  left: 1px;
+  top: 5px;
+  width: 10px;
+  height: 2px;
+}
+#article-container .checkbox.times input[type="checkbox"]:checked::after {
+  right: 1px;
+  top: 5px;
+  width: 10px;
+  height: 2px;
+}
+
+/* radio：圆框 + 中间一个放大的圆点 */
+#article-container .checkbox input[type="radio"] { border-radius: 50%; }
+#article-container .checkbox input[type="radio"]::before {
+  content: "";
+  display: block;
+  width: 8px;
+  height: 8px;
+  margin: 2px;
+  border-radius: 50%;
+  background: #2196f3;
+  transform: scale(0);
+  transition: all .25s ease-out;
+}
+#article-container .checkbox input[type="radio"]::after { content: none; }
+#article-container .checkbox input[type="radio"]:checked { background: transparent; }
+#article-container .checkbox input[type="radio"]:checked::before { transform: scale(1); }
+
+/* 颜色：只换描边与填充，对勾始终是白色 */
+#article-container .checkbox.red    input { border-color: #fe5f58; }
+#article-container .checkbox.red    input:checked { background: #fe5f58; }
+#article-container .checkbox.red    input[type="radio"]:checked::before { background: #fe5f58; }
+#article-container .checkbox.green  input { border-color: #3dc550; }
+#article-container .checkbox.green  input:checked { background: #3dc550; }
+#article-container .checkbox.green  input[type="radio"]:checked::before { background: #3dc550; }
+#article-container .checkbox.yellow input { border-color: #ffbd2b; }
+#article-container .checkbox.yellow input:checked { background: #ffbd2b; }
+#article-container .checkbox.yellow input[type="radio"]:checked::before { background: #ffbd2b; }
+#article-container .checkbox.cyan   input { border-color: #1bcdfc; }
+#article-container .checkbox.cyan   input:checked { background: #1bcdfc; }
+#article-container .checkbox.cyan   input[type="radio"]:checked::before { background: #1bcdfc; }
+#article-container .checkbox.blue   input { border-color: #2196f3; }
+#article-container .checkbox.blue   input:checked { background: #2196f3; }
+#article-container .checkbox.blue   input[type="radio"]:checked::before { background: #2196f3; }
+#article-container .checkbox.orange input { border-color: #ff9800; }
+#article-container .checkbox.orange input:checked { background: #ff9800; }
+#article-container .checkbox.orange input[type="radio"]:checked::before { background: #ff9800; }
+#article-container .checkbox.pink   input { border-color: #ff6d9d; }
+#article-container .checkbox.pink   input:checked { background: #ff6d9d; }
+#article-container .checkbox.pink   input[type="radio"]:checked::before { background: #ff6d9d; }
+#article-container .checkbox.purple input { border-color: #a062dc; }
+#article-container .checkbox.purple input:checked { background: #a062dc; }
+#article-container .checkbox.purple input[type="radio"]:checked::before { background: #a062dc; }
+#article-container .checkbox.gray   input { border-color: var(--text-muted); }
+#article-container .checkbox.gray   input:checked { background: var(--text-muted); }
+#article-container .checkbox.gray   input[type="radio"]:checked::before { background: var(--text-muted); }
+
+/* 勾上之后文字变淡划掉 —— 「办完了」这件事应该一眼看出来 */
+#article-container .checkbox input:checked ~ p,
+#article-container .checkbox input:checked ~ span {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--c-border);
+}
+
+/* ---------- 17. btns / cell 图标按钮组 ----------
+ * 照搬 AnZhiYu 的 btns.styl（211 行）。这套东西的形状很特别：
+ * 格子本身是浅色方块，图标块靠「负 margin-top」浮到方块上沿的外面，
+ * 所以每个格子要先给自己留 52px 的上外边距（1.25em + 32px）当停车位。
+ * 悬停时图标放大 1.1 再上浮 8px —— 那一下是这个组件全部的性格。
+ * 尺寸全按 AnZhiYu 原值，只把固定色换成变量，暗色模式自动跟随，
+ * 因此不需要它那句 [data-theme=dark] { filter: brightness(.7) }。 */
+#article-container div.btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  margin: 0 -8px;
+  line-height: 1.8;
+  overflow: visible;
+}
+#article-container div.btns > a,
+#article-container div.btns > span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  min-width: 120px;
+  margin: 8px;
+  margin-top: calc(1.25 * 16px + 32px);
+  padding: 8px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 4px;
+  background: var(--c-surface-2);
+  color: var(--text-body);
+  font-size: .8125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  transition: all .28s ease;
+  word-wrap: break-word;
+}
+#article-container div.btns > a[href]:hover {
+  background: var(--brand);
+  color: var(--on-accent);
+}
+#article-container div.btns > span { cursor: default; }
+
+/* 浮在方块外面的图标块：64×64，白底、2px 白描边、一层轻阴影 */
+#article-container div.btns img:first-child,
+#article-container div.btns i:first-child {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 16px 8px 4px;
+  margin-top: calc(-1.25 * 16px - 32px);
+  border: 2px solid var(--c-card);
+  border-radius: 4px;
+  background: var(--c-card);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .1);
+  /* 图标块是独立一层，颜色必须自己定：外壳悬停时文字会翻成 --on-accent，
+   * 浅色下那是白色，图标若跟着继承就成了白底白图，整块看着像空白。 */
+  color: var(--text-body);
+  font-size: 28px;
+  line-height: 60px;
+  text-align: center;
+  object-fit: contain;
+  transition: all .28s ease;
+}
+#article-container div.btns img:first-child.auto { width: auto; }
+#article-container div.btns > a[href]:hover img:first-child,
+#article-container div.btns > a[href]:hover i:first-child {
+  transform: scale(1.1) translateY(-8px);
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, .1);
+}
+/* 悬停时图标换成主色：外壳已经翻成主色底，图标再跟着变白就看不见了，
+ * 换主色既能看清，也把「这一格被选中了」的信号给到图标本身。 */
+#article-container div.btns > a[href]:hover i:first-child { color: var(--brand); }
+
+/* 容器修饰词 */
+#article-container div.btns.wide > a,
+#article-container div.btns.wide > span { padding-left: 32px; padding-right: 32px; }
+#article-container div.btns.fill > a,
+#article-container div.btns.fill > span { flex-grow: 1; width: auto; }
+#article-container div.btns.around { justify-content: space-around; }
+#article-container div.btns.center { justify-content: center; }
+#article-container div.btns.grid2 > a,
+#article-container div.btns.grid2 > span { width: calc(100% / 2 - 16px); }
+#article-container div.btns.grid3 > a,
+#article-container div.btns.grid3 > span { width: calc(100% / 3 - 16px); }
+#article-container div.btns.grid4 > a,
+#article-container div.btns.grid4 > span { width: calc(100% / 4 - 16px); }
+#article-container div.btns.grid5 > a,
+#article-container div.btns.grid5 > span { width: calc(100% / 5 - 16px); }
+#article-container div.btns.circle img:first-child,
+#article-container div.btns.circle i:first-child { border-radius: 32px; }
+#article-container div.btns.rounded img:first-child,
+#article-container div.btns.rounded i:first-child { border-radius: 16px; }
+
+/* 栅格在窄屏逐级退让，规则与 AnZhiYu 的三档断点一致 */
+@media screen and (max-width: 1200px) {
+  #article-container div.btns.grid4 > a,
+  #article-container div.btns.grid4 > span { width: calc(100% / 3 - 16px); }
+  #article-container div.btns.grid5 > a,
+  #article-container div.btns.grid5 > span { width: calc(100% / 4 - 16px); }
+}
+@media screen and (max-width: 768px) {
+  #article-container div.btns.grid3 > a,
+  #article-container div.btns.grid3 > span { width: calc(100% / 3 - 16px); }
+  #article-container div.btns.grid4 > a,
+  #article-container div.btns.grid4 > span { width: calc(100% / 3 - 16px); }
+  #article-container div.btns.grid5 > a,
+  #article-container div.btns.grid5 > span { width: calc(100% / 3 - 16px); }
+}
+@media screen and (max-width: 500px) {
+  #article-container div.btns.grid2 > a,
+  #article-container div.btns.grid2 > span { width: calc(100% - 16px); }
+  #article-container div.btns.grid3 > a,
+  #article-container div.btns.grid3 > span { width: calc(100% - 16px); }
+  #article-container div.btns.grid4 > a,
+  #article-container div.btns.grid4 > span { width: calc(100% / 2 - 16px); }
+  #article-container div.btns.grid5 > a,
+  #article-container div.btns.grid5 > span { width: calc(100% / 2 - 16px); }
+}
+
+/* ---------- 18. 行内装饰：u / emp / wavy / del / kbd / psw ----------
+ * 照搬 AnZhiYu 的 inline-labels.styl（44 行）。这套东西的取向是
+ * 「统一用 #FE5F58 这一个红色」，不跟主题色走：u 把下划线换成一条 1px 红边，
+ * emp 用 4px 红色点线压底，wavy 是红色波浪。三个放在一起才成一组，
+ * 换成主题蓝就没有那个「批注感」了。
+ * DOM 那边用标准元素（见 inline_labels.js），样式值与谁都没关系，照抄即可。 */
+#article-container u {
+  border-bottom: 1px solid #FE5F58;
+  color: inherit;
+  text-decoration: none;
+}
+#article-container .mint-emp {
+  padding: 0;
+  border-bottom: 4px dotted #FE5F58;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-style: normal;
+}
+#article-container .mint-wavy {
+  color: inherit;
+  text-decoration: wavy underline #FE5F58;
+  text-underline-offset: 2px;
+}
+/* del / s：60% 灰，删除线与字同色 */
+#article-container del,
+#article-container s {
+  color: #919191;
+  text-decoration-color: #919191;
+}
+
+/* kbd：AnZhiYu 的键帽是四层 box-shadow 叠出来的（内发光 + 两道投影），
+ * 单靠 border 做不出那个厚度，所以这里逐字照抄，不简化。 */
+#article-container .mint-kbd {
+  display: inline-block;
+  margin: 0 5px;
+  padding: 2px 5px;
+  border: 0;
+  border-top: 1px solid #f5f5f5;
+  border-radius: 4px;
+  background: #eff0f2;
+  color: #666;
+  font: bold 9pt arial, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: inset 0 0 20px #e8e8e8, 0 1px 0 #c3c3c3, 0 1px 0 #c9c9c9, 0 1px 2px #333;
+  text-shadow: 0 1px 0 #f5f5f5;
+}
+
+/* psw：字做成透明，底下压一块 50% 灰当「涂改带」，悬停才显形 */
+#article-container .mint-psw {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: #9f9f9f;
+  color: transparent;
+  cursor: pointer;
+  transition: all .28s ease;
+}
+#article-container .mint-psw:hover,
+#article-container .mint-psw:focus {
+  background: none;
+  color: var(--text-body);
+}
+
+[data-theme="dark"] #article-container .mint-kbd {
+  background: #2b2f36;
+  border-top-color: #3a3f47;
+  color: #c9ced6;
+  box-shadow: inset 0 0 20px #22262c, 0 1px 0 #15181c, 0 1px 2px #000;
+  text-shadow: none;
+}
+
+/* ---------- 19. p / span 带色文字 ----------
+ * 照搬 AnZhiYu 的 span.styl（76 行）。它的参数就是类名本身：
+ * 第一个位置参数写什么，就落成什么 class（`{% span large, 大字 %}`）。
+ * 所以这里要做的不是新组件，而是把那一整套「字号 / 对齐 / 标题级 / 颜色」
+ * 的类补齐 —— 颜色值也是原值，黄 #FCEC60 在浅底上偏淡是它本来的样子。 */
+#article-container .mint-p { margin: 12px 0; }
+#article-container span.mint-p { margin: 0; font-size: inherit; }
+
+/* 对齐：只有写成块级才谈得上左右 */
+#article-container .mint-p.left   { display: block; text-align: left; }
+#article-container .mint-p.center { display: block; text-align: center; }
+#article-container .mint-p.right  { display: block; text-align: right; }
+
+/* 字号档位 */
+#article-container .mint-p.small { font-size: 1rem; }
+#article-container .mint-p.large { font-size: 2.5rem; line-height: 1.4; }
+#article-container .mint-p.huge  { font-size: 4rem;   line-height: 1.4; }
+#article-container .mint-p.ultra { font-size: 6rem;   line-height: 1.4; }
+#article-container .mint-p.small,
+#article-container .mint-p.large,
+#article-container .mint-p.huge,
+#article-container .mint-p.ultra { margin: 0; padding: 0; }
+
+#article-container .mint-p.bold { font-weight: 700; }
+
+/* 标题级：h1–h5 各有自己的上留白与色值，和正文标题不同色系 */
+#article-container .mint-p.h1,
+#article-container .mint-p.h2 {
+  padding-bottom: .2rem;
+  padding-top: 2em;
+  font-size: 1.625rem;
+  font-weight: 500;
+}
+#article-container .mint-p.h1 { color: var(--c-heading); }
+#article-container .mint-p.h2 { color: var(--c-heading); border-bottom: 1px solid rgba(68, 68, 68, .1); }
+#article-container .mint-p.h3 { padding-top: 2em; font-size: 1.375rem; color: var(--c-heading); }
+#article-container .mint-p.h4 { padding-top: 2em; font-size: 1.125rem; color: var(--c-heading); }
+#article-container .mint-p.h5 { padding-top: 1.5em; font-size: 1rem; color: var(--c-heading); }
+
+/* subtitle：小标题，带一点青绿，比正文重一档 */
+#article-container .mint-p.subtitle {
+  padding-top: 1.5rem;
+  color: #44D7B6;
+  font-size: 1.25rem !important;
+  font-weight: 700;
+}
+#article-container .mint-p.subtitle:first-child { padding-top: 1rem; }
+
+/* 颜色：AnZhiYu 的原值 */
+#article-container .mint-p.red    { color: #E8453C; }
+#article-container .mint-p.yellow { color: #FCEC60; }
+#article-container .mint-p.green  { color: #3DC550; }
+#article-container .mint-p.cyan   { color: #1BCDFC; }
+#article-container .mint-p.blue   { color: #2196f3; }
+#article-container .mint-p.purple { color: #9c27b0; }
+#article-container .mint-p.orange { color: #ec7616; }
+#article-container .mint-p.pink   { color: #e24a85; }
+#article-container .mint-p.gray   { color: #999; }
+
+/* 暗底上这几个色太压，各提一档亮度，不然黄字直接看不见 */
+[data-theme="dark"] #article-container .mint-p.yellow { color: #F7E97A; }
+[data-theme="dark"] #article-container .mint-p.purple { color: #B77BE0; }
+[data-theme="dark"] #article-container .mint-p.blue   { color: #5DABF7; }
+[data-theme="dark"] #article-container .mint-p.green  { color: #55D46A; }
+
+/* ---------- 20. icon 图标 ---------- */
+#article-container .mint-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+  line-height: 1;
+}
+
+/* ---------- 21. image 带题注的图 ---------- */
+#article-container .mint-figure {
+  margin: 24px 0;
+  text-align: center;
+}
+#article-container .mint-figure {
+  text-align: center;
+}
+#article-container .mint-figure__wrap {
+  /* 按图片本身的大小收边：给了 width=320px 就只占 320 + 内距，
+   * 不再撑满整行；bg 于是变成图片周围那一圈底，而不是一条通栏色带。 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  background: var(--c-card);
+  overflow: hidden;
+}
+#article-container .mint-figure__img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+#article-container .mint-figure figcaption {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ---------- 22. site / sitegroup 站点卡 ----------
+ * 照搬 AnZhiYu 的 site-card.styl（79 行）：一行四张（2048 以上五张，
+ * 768 以下三张，500 以下两张），封面固定 120px 高，卡片本身没有边框 ——
+ * 它只靠封面那层投影和标题的橙字来提示可点，比加一圈描边干净。
+ * 悬停时封面阴影一层层铺开（四段 box-shadow 叠出来的柔和扩散），
+ * 标题从正文色跳到 #ff5722。 */
+#article-container .site-card-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  margin: -8px;
+}
+#article-container .site-card-group > .p.h2 {
+  width: 100%;
+  margin: 8px 8px 12px;
+  padding: 0;
+  color: var(--c-heading);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+#article-container .site-card {
+  /* 单张卡在正文里独占一行、铺满宽度 —— 半宽会让它像一块浮在左边的碎片，
+   * 后面的段落又挤在旁边。放进 sitegroup 时由下面的 flex-basis 改成 1/4。 */
+  display: block;
+  width: 100%;
+  margin: 12px 0;
+  vertical-align: top;
+  border: 0;
+  border-bottom: 0;
+  line-height: 1.4;
+  text-decoration: none;
+}
+/* 组内：给死四分之一宽，别让 flex 去挤 —— 四个 25% 加上 16px 边距正好卡在
+ * 100%，一旦 flex-shrink 插手，第四个就会被挤到下一行（三缺一）。 */
+#article-container .site-card-group > .site-card {
+  flex: 0 0 calc(100% / 4 - 16px);
+  margin: 8px;                    /* 组内靠 8px 边距拉开，外缘由 group 的 -8px 抵掉 */
+}
+#article-container .site-card .img {
+  width: 100%;
+  height: 120px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--c-surface-2);
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .2);
+  transition: all .28s ease;
+}
+#article-container .site-card .img--empty {
+  /* 没给截图时的占位。原来用 brand-soft→surface-2，两块都接近白，实际看得
+   * 见的只有一张白板；换成 brand-3→brand 的斜渐变，右上再压一层柔光，
+   * 一眼就能看出这是「有意留的封面」而不是图挂了。 */
+  background:
+    radial-gradient(130% 150% at 12% 0%, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 58%),
+    linear-gradient(135deg, var(--brand-3) 0%, var(--brand) 100%);
+}
+#article-container .site-card .img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  transition: transform 2s ease;
+}
+#article-container .site-card .info { margin-top: 8px; }
+#article-container .site-card .info img {
+  float: left;
+  width: 32px;
+  height: 32px;
+  margin: 2px 8px 0 0;
+  border-radius: 16px;
+  pointer-events: none;
+  object-fit: cover;
+}
+#article-container .site-card .info span { display: block; }
+#article-container .site-card .info .title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  color: var(--c-heading);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: all .28s ease;
+}
+#article-container .site-card .info .desc {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+  font-size: .875rem;
+  line-height: 1.2;
+  word-wrap: break-word;
+}
+#article-container .site-card:hover .img {
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, .1), 0 2px 4px 0 rgba(0, 0, 0, .1),
+              0 4px 8px 0 rgba(0, 0, 0, .1), 0 8px 16px 0 rgba(0, 0, 0, .1);
+}
+#article-container .site-card:hover .info .title { color: #ff5722; }
+
+/* 响应式只改组内列数：单用的卡永远是两张并排（手机上 100%）。
+ * 原来这几条写的是 `#article-container .site-card`，没包在 sitegroup 里
+ * 也会被改成 1/3、1/2，于是单用的卡在 740px 宽的正文里只剩 230px。 */
+@media screen and (min-width: 2048px) {
+  #article-container .site-card-group > .site-card { flex: 0 0 calc(100% / 5 - 16px); }
+}
+@media screen and (max-width: 768px) {
+  #article-container .site-card-group > .site-card { flex: 0 0 calc(100% / 3 - 16px); }
+}
+@media screen and (max-width: 500px) {
+  #article-container .site-card-group > .site-card { flex: 0 0 calc(100% / 2 - 16px); }
+  #article-container .site-card .img { height: 100px; }
+}
+
+/* ---------- 23. intCard 介绍卡 ----------
+ * 照搬 AnZhiYu 的 Introduction-card.styl（116 行）：
+ * 60% 宽、520px 高、15px 圆角，上 80% 是铺满的背景图，下 20% 是
+ * 头像 + 昵称 + 右侧「前往」胶囊。按下时整卡缩到 0.97 —— 那一点点
+ * 回弹是这个卡唯一的手感，别省。 */
+#article-container .introduction-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 60%;
+  height: 520px;
+  margin: 0 auto;
+  border-radius: 15px;
+  background: var(--c-card);
+  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, .2);
+  transition: all .3s ease 0s;
+  cursor: pointer;
+  overflow: hidden;
+}
+#article-container .introduction-card:active { transform: scale(.97); }
+
+#article-container .introduction-card-top {
+  position: relative;
+  width: 100%;
+  height: 80%;
+  border-radius: 15px 15px 0 0;
+  overflow: hidden;
+  background: var(--c-surface-2);
+}
+#article-container .introduction-card-top img {
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  object-fit: cover;
+}
+#article-container .int-card-info {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 20px;
+  width: 100%;
+}
+/* 遮罩单独铺一整层，不挂在文字块上：文字块只有 100px 高，渐变压在它身上
+ * 会在上方两指处留下一条明显的灰带；铺满封面下 62%，从全透明缓缓压到
+ * 78% 黑，边缘就化开了，白字压在任何封面上都读得出来。 */
+#article-container .introduction-card-top::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 62%;
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, .18) 34%,
+    rgba(0, 0, 0, .55) 66%,
+    rgba(0, 0, 0, .8) 100%
+  );
+  pointer-events: none;
+}
+#article-container .int-tip {
+  display: inline-block;
+  margin-bottom: .55rem;
+  padding: .1rem .55rem;
+  border-radius: 99px;
+  /* 角标做成半透明胶囊：它是最小的字，只靠白字加阴影，落在浅色封面上
+   * 还是要凑近看；给它一块自己的底，任何背景上都能第一眼读出来。 */
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+  font-size: .75rem;
+  letter-spacing: .04em;
+  line-height: 1.5;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+#article-container .int-cardTitle {
+  color: #fff;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .35);
+}
+
+#article-container .introduction-card-bottom {
+  display: flex;
+  width: 100%;
+  height: 20%;
+  border-radius: 0 0 15px 15px;
+  background-color: transparent;
+  color: inherit;
+  transition: background-color .3s ease, color .3s ease;
+}
+#article-container .introduction-card-bottom .left {
+  display: flex;
+  align-items: center;
+  width: 70%;
+  min-width: 0;
+}
+#article-container .introduction-card-bottom .left img {
+  width: 2.875rem;
+  height: 2.875rem;
+  margin: 0 20px !important;
+  border-radius: 12px !important;
+  object-fit: cover;
+}
+#article-container .introduction-card-bottom .info { user-select: none; min-width: 0; }
+#article-container .introduction-card-bottom .info .title {
+  font-weight: 600;
+  line-height: 26px;
+  color: var(--c-heading);
+}
+#article-container .introduction-card-bottom .info .subTitle {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 14px;
+  opacity: .8;
+}
+#article-container .introduction-card-bottom .right {
+  display: flex;
+  align-items: center;
+  width: 30%;
+}
+#article-container .introduction-card-bottom .right a {
+  width: 100%;
+  margin-right: 20px;
+  border: 0;
+  border-bottom: 0;
+  border-radius: 50px;
+  background: var(--c-surface-2);
+  color: var(--brand) !important;
+  font-size: 14px;
+  line-height: 35px;
+  height: 35px;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color .3s ease, color .3s ease;
+}
+#article-container .introduction-card-bottom .right a:hover {
+  background: var(--brand);
+  color: var(--on-accent) !important;
+}
+
+@media screen and (max-width: 1200px) {
+  #article-container .introduction-card { width: 80%; }
+}
+@media screen and (max-width: 768px) {
+  #article-container .introduction-card { width: 100%; height: 460px; }
+  #article-container .int-cardTitle { font-size: 28px; }
+  #article-container .introduction-card-bottom .left img { margin: 0 12px !important; }
+}
+
+/* ---------- 24. 媒体：audio / video / videos / bilibili / dogeplayer ---------- */
+/* ---------- media：audio / video / videos ----------
+ * 照搬 AnZhiYu 的 media.styl（57 行）：不包卡片壳子，只在元素本身
+ * 做 4px 圆角和最大宽度；video 悬停时浮一层阴影（视频通常偏暗，
+ * 这一点阴影能让它在白底上「站起来」）。多列用 [col='N'] 裸属性切，
+ * 与 DOM 里那个 col 属性一一对应。 */
+#article-container audio,
+#article-container video { max-width: 100%; border-radius: 4px; }
+#article-container video {
+  z-index: 1;
+  transition: all .28s ease;
+}
+#article-container video:hover {
+  box-shadow: 0 4px 8px 0 rgba(0, 0, 0, .24), 0 8px 16px 0 rgba(0, 0, 0, .24);
+}
+#article-container div.video { line-height: 0; text-align: center; }
+#article-container div.video video { width: 100%; }
+
+#article-container div.videos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-end;
+  max-width: calc(100% + 8px);
+  margin: 1em 0 -4px;
+}
+#article-container div.videos .video,
+#article-container div.videos iframe {
+  width: 100%;
+  margin: 4px;
+}
+#article-container div.videos iframe { min-height: 300px; border-radius: 4px; }
+#article-container div.videos.left   { justify-content: flex-start; }
+#article-container div.videos.center { justify-content: center; }
+#article-container div.videos.right  { justify-content: flex-end; }
+#article-container div.videos.stretch { align-items: stretch; }
+#article-container div.videos[col='1'] .video,
+#article-container div.videos[col='1'] iframe { width: 100%; }
+#article-container div.videos[col='2'] .video,
+#article-container div.videos[col='2'] iframe { width: calc(50% - 8px); }
+#article-container div.videos[col='3'] .video,
+#article-container div.videos[col='3'] iframe { width: calc(33.33% - 8px); }
+#article-container div.videos[col='4'] .video,
+#article-container div.videos[col='4'] iframe { width: calc(25% - 8px); }
+
+[data-theme="dark"] #article-container audio,
+[data-theme="dark"] #article-container video { filter: brightness(.7); }
+
+#article-container .mint-bili { margin: 24px 0; }
+#article-container .mint-bili__frame {
+  position: relative;
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  aspect-ratio: 16 / 9;
+}
+#article-container .mint-bili__frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+#article-container .mint-bili__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  border-bottom: 0;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+#article-container .mint-bili__link:hover { color: var(--brand); }
+
+#article-container .mint-doge__mount { min-height: 90px; }
+
+/* ---------- 25. galleryGroup 相册入口 ---------- */
+#article-container .mint-gallerygroup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 10px;
+  border: 1px solid var(--c-border);
+  border-bottom: 1px solid var(--c-border);
+  border-radius: 12px;
+  background: var(--c-card);
+  text-decoration: none;
+  transition: transform .3s var(--ease, ease), box-shadow .3s var(--ease, ease), border-color .3s var(--ease, ease);
+}
+#article-container a.mint-gallerygroup:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-card-hover);
+}
+#article-container .mint-gallerygroup img {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 54px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--c-surface-2);
+}
+#article-container .mint-gallerygroup__text { display: flex; flex-direction: column; min-width: 0; }
+#article-container .mint-gallerygroup__text strong {
+  color: var(--c-heading);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+#article-container .mint-gallerygroup__text em {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-style: normal;
+}
+
+/* ---------- 小屏补充 ---------- */
+@media (max-width: 767px) {
+  #article-container .mint-sitegroup__grid { grid-template-columns: minmax(0, 1fr); }
+  #article-container .mint-intcard--poster .mint-intcard__top { min-height: 280px; }
+  #article-container .mint-videos { grid-template-columns: minmax(0, 1fr); }
+}

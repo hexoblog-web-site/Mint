@@ -1,0 +1,125 @@
+/* ============================================================
+ * essay.css — 导航条下方的「即刻」横条
+ * EssayBar（CSS Modules 版式）
+ * 几何值照抄原站：
+ *   容器 44px 高 / 6px 16px 内边距 / 30px 单条高度
+ *   条目 1rem · 700 · 行高 30px，位移 1s
+ *   圆角不用原站的 12px，改跟列表卡同值（--radius-card）
+ * 材质：实白卡（--bg-card + 1px --card-line + --shadow-card），与首页列表卡同料。
+ *       早期用的是「半透明品牌渐变 + backdrop-filter」的玻璃条，那是 Aurora 时期
+ *       的做法：底色本来是紫→青，收到 héo 单一主色后两端变成 #E9EDFD / #EAF0FE，
+ *       淡到几乎看不出渐变，只剩一层把白卡染灰的薄雾；暗色下更糟 ——
+ *       --brand-soft(#3A2F12 暖) 与 --brand-soft-2(#1D2634 冷) 直接混成褐→蓝的脏带。
+ *       页面底是 #F7F9FE，纯白比淡蓝更「浮」起来，抬升感交给明度与阴影，不靠色相。
+ * 宽度用 --container 换算，跟 .mint-container 的内容区左右对齐
+ * ============================================================ */
+
+.essay-bar-wrapper {
+  width: 100%;
+  /* 容器内容宽 与 视口留 3rem 两者取小：
+     - 视口 ≥ --container 时是 calc(--container - 3rem)，与 .mint-container 内容区等宽
+     - 视口更窄时是 calc(100% - 3rem)，与 .mint-container 的 24px 内边距同步
+     用 min() 就不需要再写断点，改 --container 时也不会脱节 */
+  max-width: min(calc(var(--container) - 3rem), calc(100% - 3rem));
+  /* 44px = 导航胶囊高，与面包屑条、导航三段胶囊严格同高 */
+  height: 44px;
+  margin: 0 auto;
+  padding: 6px 16px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: var(--heo-fontcolor);
+  /* 实白卡：与 #home-card-list .hc-card 同一套材质，标题栏以下整摞都是「白卡落在
+     淡蓝底上」；不再用 backdrop-filter —— 下面是纯色页面底，没有内容可糊，
+     只会白白多一层滚动时的合成开销。 */
+  background: var(--bg-card);
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color .3s, box-shadow .3s;
+}
+
+/* 左侧「即刻」手写体（内联 SVG，没有字体依赖） */
+.essayLogo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-right: 1rem;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--brand);
+  text-decoration: none;
+  transition: .3s;
+}
+.essayLogo:hover { color: var(--heo-lighttext); }
+/* 图形本体在 source/images/essay-logo.svg，由 .mico（file-icons.css）当遮罩上色，
+   颜色跟 .essayLogo 的文字色走，hover / 暗色模式自动跟随 */
+.essayLogoIcon {
+  width: 1em;
+  height: 1em;
+}
+
+/* 中间：竖向轮播窗口 */
+.essayCarouselWrapper {
+  flex: 1 1 0%;
+  height: 30px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.essayCarouselLink { display: block; width: 100%; height: 100%; text-decoration: none; }
+.essayCarousel { width: 100%; transition: transform 1s; }
+
+.essayItem {
+  width: 100%;
+  height: 30px;
+  padding: 0 .5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 30px;
+  color: var(--heo-fontcolor);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .3s;
+}
+.essayItem:hover { color: var(--heo-lighttext); }
+
+/* 右侧：查看全文 */
+.essayMoreBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--brand);
+  cursor: pointer;
+  transition: .3s;
+}
+.essayMoreBtn .mico { width: 20px; height: 20px; }
+.essayMoreBtn:hover { color: var(--heo-lighttext); transform: translate(4px); }
+
+/* 整条是一条链接（中间文案 + 左 logo + 右箭头），悬停时只让描边亮一下：
+   与列表卡 hover 同一语义，但不位移 —— 它紧贴导航，位移露出 2px 缝很难看。 */
+.essay-bar-wrapper:hover { border-color: var(--accent); }
+
+/* 窄视口时靠上面的 min() 自动收缩，不再需要 --container 断点 */
+@media (max-width: 767px) {
+  .essay-bar-wrapper { padding: 0 1rem; }
+  .essayMoreBtn { font-size: 1.125rem; }
+}
+/* 容器内边距 ≤480 才收成 16px（base/responsive.css），横条跟着收；
+   481–767 容器仍是 24px，横条必须留在 3rem，否则会比列表卡宽出 8px。
+   原先这条写在 ≤767，把 481–767 一并压成 2rem，正好和导航内距错成一对。 */
+@media (max-width: 480px) {
+  .essay-bar-wrapper { max-width: calc(100% - 2rem); }
+}
+
+/* 带即刻条的页面（首页 / 分类页）：即刻条 → 内容不要空出 60px
+   .mint-container 通用的 padding-top 取 --gap-section(60px)，是给「没有即刻条」的
+   页面拉开与固定导航的距离用的；导航下已经有了 44px 高的即刻横条，
+   两者叠加会把内容推远一整格（实测 60px 空白）。
+   只作用于带即刻条的页面，收到 10px —— 与 .home-center 的 margin-bottom 同节奏；
+   归档 / 标签 / 文章页的 60px 留白完全不动。 */
+#body-wrap.home-first-page .mint-container { padding-top: 10px; }
+
+/* 暗色：--bg-card(#1B1C20) / --card-line(#33343B) / --shadow-card 随 tokens.css 自动翻转 */

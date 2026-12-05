@@ -1,0 +1,477 @@
+/* ============================================================
+ * memos.css — 微语 / 说说（仅 /memos/ 加载）
+ *
+ * 结构（layout/memos.ejs）：
+ *   .memos-page
+ *     .memos-list
+ *       .memos-item
+ *         .memos-head    头像 / 姓名 / 日期 / 序号
+ *         .memos-title   标题
+ *         .memos-text    正文
+ *         .memos-gallery 图片（1 / 2 / 3 / 4+）
+ *         .memos-foot    时间胶囊 + 图片数 + 点赞
+ *     .memos-more-wrap   加载更多
+ *
+ * 视觉全部吃 tokens.css 的变量，深浅色自动跟随；卡片与归档页列表卡同一层
+ * （直接挂在页面底上，不套白卡），圆角用 --radius-card。
+ * ============================================================ */
+
+.memos-page { margin-bottom: 8px; }
+
+/* ---------- 列表 ---------- */
+.memos-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 用 ol 是为了「有顺序」的语义，但不要 01/02 的编号（主题对 #article-container
+   下的 li 有一套流程列表样式，这里直接关掉计数器与左侧留白） */
+.memos-list > .memos-item::marker { content: none; }
+.memos-list > .memos-item { counter-increment: none; }
+
+.memos-item {
+  position: relative;
+  padding: 18px 22px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  transition: border-color .25s, box-shadow .25s, transform .25s;
+}
+.memos-item:hover {
+  border-color: color-mix(in srgb, var(--brand) 26%, var(--line));
+  box-shadow: 0 14px 30px -24px rgba(66, 90, 239, .55);
+  transform: translateY(-2px);
+}
+.memos-item[hidden] { display: none; }
+
+/* ---------- 头部 ---------- */
+.memos-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.memos-avatar {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+}
+.memos-byline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.memos-author {
+  overflow: hidden;
+  color: var(--text-heading);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memos-ago {
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: .2px;
+}
+.memos-no {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: .5px;
+  opacity: .75;
+}
+
+/* ---------- 标题 / 正文 ---------- */
+.memos-title {
+  margin: 14px 0 8px;
+  color: var(--text-heading);
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  transition: color .2s;
+}
+.memos-item:hover .memos-title { color: var(--brand); }
+
+.memos-text {
+  color: var(--text-body);
+  font-size: 14.6px;
+  line-height: 1.95;
+  word-break: break-word;
+}
+.memos-text p { margin: 0 0 .8em; }
+.memos-text p:last-child { margin-bottom: 0; }
+.memos-text a { color: var(--brand); }
+
+/* ---------- 图片网格 ---------- */
+/* 三档：1 张通栏、2 张等分、3 张「大 + 两小」、4 张及以上 2×2 */
+.memos-gallery {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.memos-gallery--one { grid-template-columns: minmax(0, 1fr); }
+.memos-gallery--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.memos-gallery--3 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, 1fr);
+}
+.memos-gallery--3 .memos-shot:first-child { grid-row: 1 / span 2; }
+.memos-gallery--4,
+.memos-gallery--more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.memos-shot {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  cursor: zoom-in;
+}
+.memos-gallery--one .memos-shot { aspect-ratio: 16 / 8; }
+.memos-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+}
+.memos-shot:hover img { transform: scale(1.045); }
+/* 图挂了就别留一个灰块：JS 会加 is-broken，同时把整组都挂的容器收起来 */
+.memos-shot.is-broken { display: none; }
+
+.memos-shot-cap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 26px 14px 12px;
+  color: #fff;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: linear-gradient(to top, rgba(10, 12, 30, .72), rgba(10, 12, 30, 0));
+  pointer-events: none;
+}
+
+/* ---------- 底部 ---------- */
+.memos-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.memos-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--text-muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.memos-pill i { font-size: 12px; color: var(--brand); }
+.memos-pill time { font-family: var(--font-mono); letter-spacing: .2px; }
+
+.memos-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 3px 11px 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color .2s, border-color .2s, background .2s, transform .2s;
+}
+.memos-like i { font-size: 14px; transition: transform .25s; }
+.memos-like:hover {
+  border-color: color-mix(in srgb, var(--brand) 34%, var(--line));
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+.memos-like:active { transform: scale(.96); }
+.memos-like[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--brand-soft);
+  color: var(--brand-pop);
+}
+.memos-like[aria-pressed="true"] i { transform: scale(1.08); }
+/* 点过赞：图标由 JS 换成实心 ri-heart-3-fill，这里只管颜色 */
+
+/* ---------- 分页 ----------
+ * 分页条本身是公共组件（includes/widget/pagination.ejs + list.css 的 #pagination），
+ * 这里只把与卡片区的间距拉开一档（公共值 20px 对 14px 卡间距偏挤）。 */
+.memos-page #pagination { margin-top: 28px; }
+
+.memos-empty { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+/* ---------- 灯箱 ---------- */
+.memos-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 56px 72px;
+  background: rgba(9, 11, 24, .9);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s, visibility .25s;
+}
+.memos-lightbox.is-open { opacity: 1; visibility: visible; }
+.memos-lightbox img {
+  max-width: min(100%, 1100px);
+  max-height: 100%;
+  border-radius: 10px;
+  object-fit: contain;
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8);
+}
+.memos-lb-btn {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+.memos-lb-btn:hover { background: rgba(255, 255, 255, .22); }
+.memos-lb-close { top: 20px; right: 20px; }
+.memos-lb-prev { left: 18px; top: 50%; margin-top: -21px; }
+.memos-lb-next { right: 18px; top: 50%; margin-top: -21px; }
+.memos-lb-count {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(255, 255, 255, .8);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 1px;
+}
+
+/* ---------- 平板 ---------- */
+@media (max-width: 1023px) {
+  .memos-item { padding: 16px 18px 12px; }
+  .memos-gallery--one .memos-shot { aspect-ratio: 16 / 9; }
+}
+
+/* ---------- 手机 ---------- */
+@media (max-width: 767px) {
+  .memos-list { gap: 12px; }
+  .memos-item { padding: 15px 15px 12px; }
+  .memos-avatar { width: 34px; height: 34px; }
+  .memos-title { margin-top: 12px; font-size: 15.5px; }
+  .memos-text { font-size: 14px; line-height: 1.9; }
+  .memos-gallery { gap: 6px; margin-top: 12px; }
+  /* 三张图在窄屏上也走 2 列：第一张占两行会挤成细长条，只留 2×2 的规则网格 */
+  .memos-gallery--3 { grid-template-rows: auto; }
+  .memos-gallery--3 .memos-shot:first-child { grid-row: auto; }
+  .memos-shot-cap { display: none; }
+  .memos-foot { margin-top: 12px; padding-top: 10px; }
+  .memos-pill { font-size: 11px; }
+  .memos-lightbox { padding: 64px 12px; }
+  .memos-lb-prev { left: 8px; }
+  .memos-lb-next { right: 8px; }
+}
+
+/* ============================================================
+ * 以下：微语卡改成「文章摘要 + 阅读全文」后的补充样式
+ *   数据源从 vignette.yml 换成 source/moments/*.md 之后，
+ *   卡片只放 title / excerpt / tag，全文在详情页
+ * ============================================================ */
+
+/* 分类小胶囊：吃 · 喝 · 玩 · 乐 各一色，色值走 CSS 变量方便暗色替换 */
+.memos-tag {
+  --tg: 66, 90, 239;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(var(--tg), .1);
+  color: rgb(var(--tg));
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.75;
+  letter-spacing: .3px;
+}
+.memos-tag--吃 { --tg: 194, 65, 12; }
+.memos-tag--喝 { --tg: 14, 116, 144; }
+.memos-tag--玩 { --tg: 109, 40, 217; }
+.memos-tag--乐 { --tg: 190, 24, 93; }
+[data-theme="dark"] .memos-tag--吃 { --tg: 251, 146, 60; }
+[data-theme="dark"] .memos-tag--喝 { --tg: 255, 216, 115; }
+[data-theme="dark"] .memos-tag--玩 { --tg: 184, 198, 251; }
+[data-theme="dark"] .memos-tag--乐 { --tg: 244, 114, 182; }
+
+/* 标题可点，去掉下划线，靠 hover 变色提示 */
+.memos-title a { color: inherit; text-decoration: none; }
+.memos-title a:hover { color: var(--brand); }
+
+/* 摘要段落：从 div 换成 p，需要自己清掉默认外边距 */
+p.memos-text { margin: 0; }
+
+/* 「阅读全文」推到 footer 右侧，点赞留在最末 */
+.memos-readmore {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 2px 4px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .2s;
+}
+.memos-readmore i { font-size: 14px; transition: transform .2s; }
+.memos-readmore:hover { color: var(--brand); }
+.memos-readmore:hover i { transform: translateX(2px); }
+
+/* ============================================================
+ * moment.ejs —— 单条说说文章的详情页
+ *   正文排版直接吃 markdown.css（它认 #article-container.mint-page），
+ *   这里只管「页头标题区 / 封面 / 页脚」三块
+ * ============================================================ */
+.moment-page {
+  max-width: 880px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.moment-head { margin-bottom: 26px; }
+
+.moment-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.moment-tag--喝 { background: var(--brand-soft-2); color: #425AEF; }
+.moment-tag--玩 { background: rgba(95, 118, 245, .12); color: #3446C9; }
+.moment-tag--乐 { background: rgba(216, 0, 32, .12); color: #D80020; }
+[data-theme="dark"] .moment-tag--喝 { color: #8FA4F8; }
+[data-theme="dark"] .moment-tag--玩 { color: #5B76F5; }
+[data-theme="dark"] .moment-tag--乐 { color: #FF7C7C; }
+
+.moment-title {
+  margin: 0 0 14px;
+  color: var(--text-heading);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -.2px;
+}
+
+.moment-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+.moment-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.moment-meta-item i { font-size: 14px; color: var(--brand); opacity: .8; }
+
+.moment-cover {
+  margin: 0 0 26px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+}
+.moment-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.moment-body { color: var(--text-body); }
+
+.moment-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px dashed var(--line);
+}
+
+.moment-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color .2s, border-color .2s, background .2s;
+}
+.moment-back:hover {
+  border-color: color-mix(in srgb, var(--brand) 32%, var(--line));
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.moment-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-faint);
+  font-size: 12.5px;
+}
+.moment-sign img {
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+@media (max-width: 767px) {
+  .moment-page { padding: 28px 20px; }
+  .moment-title { font-size: 22px; }
+  .moment-meta { gap: 5px 12px; font-size: 12px; }
+  .moment-foot { margin-top: 26px; }
+}

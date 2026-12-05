@@ -1,0 +1,423 @@
+<%
+/* ---------- SEO 元信息 ----------
+ * 逐级回落，保证任何页面都不空、也不全站共用一句：
+ *   标题    page.title → 分类/标签名 → 归档/总览固定词 → 站点名
+ *   描述    page.description → _data/categories.yml（或 tags.yml）→ 自动拼 → 站点描述
+ *   关键词  page.keywords → 分类/标签表里的 keywords → 文章 tags → 站点 keywords
+ * _data 里的表等价于 WordPress 的「分类描述」字段：改 yml 即改 SEO，不用动模板。
+ */
+var seoData = (site && site.data) || {};
+var seoCatMap = seoData.categories || {};
+var seoTagMap = seoData.tags || {};
+
+var seoIsPost = (typeof is_post === 'function' && is_post()) || page.layout === 'post';
+var seoCatName = (!seoIsPost && page.category) ? String(page.category) : '';
+var seoTagName = (!seoIsPost && page.tag) ? String(page.tag) : '';
+var seoCatEntry = seoCatName ? (seoCatMap[seoCatName] || {}) : {};
+var seoTagEntry = seoTagName ? (seoTagMap[seoTagName] || {}) : {};
+
+/* page.posts 只是当前分页的 20 篇，取全量要查站点的分类/标签集合 */
+var seoTermCount = function (collection, name) {
+  if (!collection || !name) return 0;
+  try {
+    var term = collection.findOne({ name: name });
+    return (term && term.length) || 0;
+  } catch (e) { return 0; }
+};
+var seoTagNames = [];
+try {
+  if (page.tags && page.tags.length) {
+    seoTagNames = page.tags.toArray().map(function (t) { return t.name; });
+  }
+} catch (e) { seoTagNames = []; }
+
+/* 标题：分类页/标签页原本 page.title 为空，会退化成纯站点名 */
+var seoTitle = page.title || '';
+if (!seoTitle && seoCatName) seoTitle = seoCatName;
+if (!seoTitle && seoTagName) seoTitle = seoTagName;
+if (!seoTitle && typeof is_archive === 'function' && is_archive()) {
+  seoTitle = page.year
+    ? (page.year + (page.month ? ' 年 ' + page.month + ' 月归档' : ' 年归档'))
+    : '归档';
+}
+if (!seoTitle && page.type === 'categories') seoTitle = '分类';
+if (!seoTitle && page.type === 'tags') seoTitle = '标签';
+
+/* 描述 */
+var seoDesc = page.description || '';
+if (!seoDesc && seoCatName) {
+  seoDesc = seoCatEntry.desc ||
+    (seoCatName + ' 分类下共 ' + seoTermCount(site.categories, seoCatName) + ' 篇 Manim 中文教程，含可运行源码与演示视频。');
+}
+if (!seoDesc && seoTagName) {
+  seoDesc = seoTagEntry.desc ||
+    (seoTagName + ' 相关的 Manim 教程共 ' + seoTermCount(site.tags, seoTagName) + ' 篇，含可运行源码与演示视频。');
+}
+if (!seoDesc && (seoIsPost || page.content)) {
+  /* 没写 front-matter description 的文章和独立页，从正文抽一句，
+     避免 263 篇文章 + 15 个独立页共用同一段站点描述 */
+  seoDesc = (typeof mint_plain_excerpt === 'function') ? mint_plain_excerpt(page, 120) : '';
+}
+if (!seoDesc && typeof is_archive === 'function' && is_archive()) {
+  if (page.year) {
+    /* 年份页 / 月份页：带上具体时段和篇数，
+       否则 69 个归档页会共用同一句描述 */
+    var arcYear = String(page.year);
+    var arcMonth = page.month ? String(page.month).padStart(2, '0') : '';
+    var arcCount = 0;
+    (site.posts || []).forEach(function (p) {
+      var monthKey = date(p.date, 'YYYY-MM');
+      if (arcMonth ? monthKey === (arcYear + '-' + arcMonth) : monthKey.slice(0, 4) === arcYear) arcCount++;
+    });
+    seoDesc = arcYear + (arcMonth ? ' 年 ' + arcMonth + ' 月' : ' 年') +
+      '发布的 Manim 中文教程，共 ' + arcCount + ' 篇，按时间顺序排列。';
+  } else {
+    seoDesc = '按时间浏览全部 ' + ((site.posts && site.posts.length) || 0) + ' 篇 Manim 中文教程，从入门到三维相机依次排列。';
+  }
+}
+if (!seoDesc && page.type === 'categories') {
+  seoDesc = '按主题浏览站内 ' + ((site.categories && site.categories.length) || 0) + ' 个分类，每个分类都有可运行源码的 Manim 中文教程。';
+}
+if (!seoDesc && page.type === 'tags') {
+  seoDesc = '按关键词浏览站内 ' + ((site.tags && site.tags.length) || 0) + ' 个标签，快速定位需要的 Manim 知识点。';
+}
+if (!seoDesc) seoDesc = config.description || '';
+
+/* 关键词 */
+var seoKeywords = page.keywords || '';
+if (!seoKeywords && seoCatEntry.keywords) seoKeywords = seoCatEntry.keywords;
+if (!seoKeywords && seoTagEntry.keywords) seoKeywords = seoTagEntry.keywords;
+if (!seoKeywords && seoTagNames.length) seoKeywords = seoTagNames.join(',');
+if (!seoKeywords) seoKeywords = config.keywords || '';
+
+/* 分享图：文章封面 → 分类封面 → 首页 banner 首图 → 最新文章封面 → 站点头像 */
+var seoImage = '';
+if (typeof page.cover === 'string' && page.cover) seoImage = page.cover;
+if (!seoImage && seoCatEntry.cover) seoImage = seoCatEntry.cover;
+if (!seoImage && seoIsPost && typeof mint_cover === 'function') {
+  try {
+    var seoCi = mint_cover(page, 'index');
+    if (seoCi && seoCi.type === 'img' && seoCi.value) seoImage = seoCi.value;
+  } catch (e) {}
+}
+if (!seoImage && typeof is_home === 'function' && is_home()) {
+  var seoHb = theme.home_banner || {};
+  if (Array.isArray(seoHb.slides) && seoHb.slides.length && seoHb.slides[0].cover) {
+    seoImage = seoHb.slides[0].cover;
+  } else {
+    try {
+      var seoFirstPost = site.posts.sort('-date').toArray()[0];
+      if (seoFirstPost && typeof mint_cover === 'function') {
+        var seoHc = mint_cover(seoFirstPost, 'index');
+        if (seoHc && seoHc.type === 'img' && seoHc.value) seoImage = seoHc.value;
+      }
+    } catch (e) {}
+  }
+}
+if (!seoImage) seoImage = '/images/avatar.jpg';
+if (seoImage && !/^https?:\/\//.test(seoImage)) seoImage = full_url_for(seoImage);
+
+/* 分页页（/page/2/、categories/manim/page/2/）标题和描述补页码：
+   否则同一列表的 12 个分页页完全同名同描述，会被当成重复页面 */
+var seoPageNo = Number(page.current) || 1;
+if (seoPageNo > 1) {
+  seoTitle = seoTitle ? (seoTitle + ' 第 ' + seoPageNo + ' 页') : ('第 ' + seoPageNo + ' 页');
+  seoDesc = seoDesc + '（第 ' + seoPageNo + ' 页）';
+}
+
+/* 404 与站内搜索页没有可收录的正文，标记 noindex，避免它们和首页争排名 */
+var seoNoindex = (String(page.layout || '') === '404') ||
+                 /^search(\/|$)/.test(String(page.path || ''));
+
+/* canonical：去掉 index.html，首页落到根目录 */
+var seoPath = String(page.path || '').replace(/index\.html$/, '');
+var seoUrl = full_url_for(seoPath || '/');
+
+/* 首页结构化数据：WebSite + ItemList。轮播 3 篇原本只在 data-* 里，
+   读屏和搜索引擎都看不到，这里一并纳入 ItemList；页面视觉零变化。 */
+var homeLd = null;
+if (typeof is_home === 'function' && is_home()) {
+  var ldItems = [];
+  try {
+    var ldHb = theme.home_banner || {};
+    if (Array.isArray(ldHb.slides)) {
+      ldHb.slides.forEach(function (s) {
+        if (!s || !s.title || !s.link || String(s.link) === '#') return;
+        var ldLink = String(s.link);
+        ldItems.push({
+          '@type': 'ListItem',
+          position: ldItems.length + 1,
+          url: /^https?:\/\//.test(ldLink) ? ldLink : full_url_for(ldLink),
+          name: String(s.title),
+          description: String(s.excerpt || '')
+        });
+      });
+    }
+  } catch (e) {}
+  try {
+    (page.posts || []).forEach(function (p) {
+      ldItems.push({
+        '@type': 'ListItem',
+        position: ldItems.length + 1,
+        url: full_url_for(p.path),
+        name: p.title || '',
+        datePublished: p.date ? date_xml(p.date) : ''
+      });
+    });
+  } catch (e) {}
+  homeLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': seoUrl + '#website',
+        url: seoUrl,
+        name: config.title,
+        description: config.description,
+        inLanguage: 'zh-CN'
+      },
+      {
+        '@type': 'ItemList',
+        numberOfItems: ldItems.length,
+        itemListElement: ldItems
+      }
+    ]
+  };
+}
+
+/* 文章页结构化数据：Article + BreadcrumbList。
+ * 首页只有 WebSite + ItemList；文章页缺 Article 时，搜索结果拿不到作者、
+ * 发布时间和配图，也进不了「头条」类富媒体结果；BreadcrumbList 则让结果
+ * 里显示「首页 › 分类 › 标题」的层级路径。
+ * 只输出真实存在的字段：没有分类就不写 articleSection，没有关键词就不写
+ * keywords，避免搜索引擎读到空值。 */
+var postLd = null;
+if (seoIsPost) {
+  var ldCat = null;
+  try {
+    if (page.categories && page.categories.length) {
+      var ldC = page.categories.first();
+      ldCat = { name: ldC.name, path: ldC.path };
+    }
+  } catch (e) { ldCat = null; }
+
+  var ldAuthorName = (theme.author_card && theme.author_card.name) || config.author || config.title;
+  var ldPublished = page.date ? date_xml(page.date) : '';
+  var ldModified = (page.updated || page.date) ? date_xml(page.updated || page.date) : ldPublished;
+  /* 正文字数（去掉标签与实体，只数可见字符），用于 Article.wordCount */
+  var ldWords = 0;
+  try {
+    ldWords = String(page.content || '')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&[a-z#0-9]+;/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim().length;
+  } catch (e) { ldWords = 0; }
+
+  var ldCrumb = [{ '@type': 'ListItem', position: 1, name: '首页', item: full_url_for('/') }];
+  if (ldCat) {
+    ldCrumb.push({ '@type': 'ListItem', position: 2, name: ldCat.name, item: full_url_for(ldCat.path) });
+  }
+  ldCrumb.push({ '@type': 'ListItem', position: ldCrumb.length + 1, name: seoTitle || config.title, item: seoUrl });
+
+  var ldArticle = {
+    '@type': 'Article',
+    '@id': seoUrl + '#article',
+    headline: seoTitle || config.title,
+    description: seoDesc,
+    url: seoUrl,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': seoUrl },
+    datePublished: ldPublished,
+    dateModified: ldModified,
+    inLanguage: 'zh-CN',
+    author: { '@type': 'Person', name: ldAuthorName, url: full_url_for('/about/') },
+    publisher: {
+      '@type': 'Organization',
+      name: config.title,
+      logo: { '@type': 'ImageObject', url: full_url_for('/images/avatar.jpg') }
+    }
+  };
+  if (seoImage) ldArticle.image = [seoImage];
+  if (ldWords > 0) ldArticle.wordCount = ldWords;
+  if (seoKeywords) ldArticle.keywords = seoKeywords;
+  if (ldCat) ldArticle.articleSection = ldCat.name;
+
+  postLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      ldArticle,
+      { '@type': 'BreadcrumbList', itemListElement: ldCrumb }
+    ]
+  };
+}
+%>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<%
+  /* 第三方域名预连接：只预连配置了的地址，链接图标字体也提前取。
+   * 这些标签不渲染任何可见内容，但能把 TLS 握手挪到首屏之前。
+   * URL 构造失败时静默跳过，绝不因为配置写错拖垮整页。 */
+  var mintPreconnectOrigins = [];
+  var mintAddOrigin = function (value) {
+    if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return;
+    try {
+      var u = new URL(value);
+      var origin = u.protocol + '//' + u.host;
+      if (mintPreconnectOrigins.indexOf(origin) < 0) mintPreconnectOrigins.push(origin);
+    } catch (e) { /* 配置不是合法 URL：忽略 */ }
+  };
+  mintAddOrigin(theme.engage && theme.engage.server);
+  mintAddOrigin(theme.twikoo && theme.twikoo.envId);
+  mintAddOrigin(theme.links && theme.links.api_url);
+  mintAddOrigin(theme.links && theme.links.private_api_url);
+%>
+<% mintPreconnectOrigins.forEach(function (origin) { %>
+<link rel="preconnect" href="<%= origin %>" crossorigin>
+<link rel="dns-prefetch" href="<%= origin.replace(/^https?:\/\//, '//') %>">
+<% }) %>
+<link rel="preload" href="<%= url_for('/fonts/remixicon.woff2') %>" as="font" type="font/woff2" crossorigin>
+<%
+  /* 文章头图是 CSS 背景，浏览器要等 CSS 解析完才知道要取它；
+   * 这里按 post.ejs 同一条取值链提前声明，省一个 RTT。
+   * 纯色 / 渐变头图（top_img === false）不输出标签。 */
+  var mintHeroPreload = '';
+  var mintPostCfgHead = theme.post || {};
+  if (page.layout === 'post' && page.top_img !== false &&
+      mintPostCfgHead.disable_top_img !== true) {
+    var mintHeroRaw = page.top_img || page.cover || mintPostCfgHead.default_top_img || '';
+    if (typeof mintHeroRaw === 'string' && mintHeroRaw) mintHeroPreload = url_for(mintHeroRaw);
+  }
+%>
+<% if (mintHeroPreload) { %>
+<link rel="preload" as="image" href="<%= mintHeroPreload %>" fetchpriority="high">
+<% } %>
+<title><%= (seoTitle ? seoTitle + ' | ' : '') + config.title %></title>
+<meta name="description" content="<%= seoDesc %>">
+<% if (seoKeywords) { %><meta name="keywords" content="<%= seoKeywords %>"><% } %>
+<% if (seoNoindex) { %><meta name="robots" content="noindex, follow"><% } %>
+<%
+  /* PWA：manifest 由 scripts/events/pwa.js 在构建期生成，
+     这里只负责把浏览器指过去。关掉 pwa 时这一整段不输出。 */
+  var pwaCfg = theme.pwa || {};
+  var pwaOn = pwaCfg.enable === true;
+  var pwaColor = pwaCfg.theme_color || '#F7F9FE';
+%>
+<meta name="theme-color" content="<%= pwaOn ? pwaColor : '#F7F9FE' %>">
+<% if (pwaOn) { %>
+<link rel="manifest" href="<%= url_for('/manifest.json') %>">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="<%= config.title %>">
+<link rel="apple-touch-icon" href="<%= url_for('/icons/apple-touch-icon.png') %>">
+<% } %>
+<link rel="canonical" href="<%= seoUrl %>">
+<% if (homeLd) { %><script type="application/ld+json"><%- JSON.stringify(homeLd) %></script><% } %>
+<% if (postLd) { %><script type="application/ld+json"><%- JSON.stringify(postLd) %></script><% } %>
+<meta property="og:title" content="<%= seoTitle || config.title %>">
+<meta property="og:type" content="<%= seoIsPost ? 'article' : 'website' %>">
+<meta property="og:url" content="<%= seoUrl %>">
+<meta property="og:site_name" content="<%= config.title %>">
+<meta property="og:description" content="<%= seoDesc %>">
+<meta property="og:image" content="<%= seoImage %>">
+<meta property="og:image:alt" content="<%= seoTitle || config.title %>">
+<meta property="og:locale" content="zh_CN">
+<% if (seoIsPost) { %>
+<meta property="article:published_time" content="<%= date_xml(page.date) %>">
+<meta property="article:modified_time" content="<%= date_xml(page.updated || page.date) %>">
+<% if (seoTagNames.length) { %><meta property="article:tag" content="<%= seoTagNames.join(',') %>"><% } %>
+<% } %>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="<%= seoImage %>">
+<link rel="icon" href="<%= url_for((theme.site && theme.site.favicon) || '/images/favicon.svg') %>">
+<% if (theme.features && theme.features.rss) { %>
+<link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for((config.feed && config.feed.path) || 'atom.xml') %>">
+<% } %>
+<%
+  // 静态资源破缓存：URL 带主题源文件内容的 md5 前 8 位。
+  // 文件一改 hash 就变，浏览器必然重新拉取；不改则 URL 稳定，可以长缓存。
+  // 没有 helper（旧版 Hexo 加载方式）时退回固定值，绝不因缺 helper 拖垮整页。
+  var assetUrl = function (p) {
+    var v = (typeof mint_asset_v === 'function') ? mint_asset_v(p) : '1';
+    return url_for(p) + '?v=' + v;
+  };
+%>
+<%
+  /* CSS 按页分包（见 scripts/events/css_bundle.js）：
+   * core 全站必发；post / about / fclite / memos / message 只给用到的页面。
+   * 顺序固定 core → 页面包，和原 _bundle.css 的层叠顺序一致。
+   * 每个包用自己的 hash 做 ?v=，改一个包不会让其它包失效。 */
+  var cssLayoutName = String((page && page.layout) || '').toLowerCase();
+  var cssPageType = String((page && page.type) || '').toLowerCase();
+  var cssBundles = ['core'];
+  if (cssLayoutName === 'post' || cssLayoutName === 'page') cssBundles.push('post');
+  if (cssLayoutName === 'about') cssBundles.push('about');
+  if (['link', 'links', 'flink', 'friends'].indexOf(cssPageType) > -1) cssBundles.push('fclite');
+  if (cssLayoutName === 'memos' || cssPageType === 'memos') cssBundles.push('memos');
+  if (cssLayoutName === 'message') cssBundles.push('message');
+
+  var cssBundleVer = function (name) {
+    return (typeof mint_bundle_v === 'function') ? mint_bundle_v(name) : '1';
+  };
+  var cssLinks = cssBundles.map(function (name) {
+    return '<link rel="stylesheet" href="' + url_for('/css/' + name + '.css') +
+      '?v=' + cssBundleVer(name) + '">';
+  }).join('\n');
+%>
+<%- cssLinks %>
+<%
+  // 布局尺寸：tokens.css 里给了默认值，_config.yml 的 layout.container_width /
+  // sidebar_width 写在这里覆盖。放在 style.css 之后，靠后加载覆盖默认值。
+  var layoutCfg = theme.layout || {};
+%>
+<% if (layoutCfg.container_width || layoutCfg.sidebar_width) { %>
+<style>:root{<% if (layoutCfg.container_width) { %>--container: <%= layoutCfg.container_width %>;<% } %><% if (layoutCfg.sidebar_width) { %>--sidebar-w: <%= layoutCfg.sidebar_width %>;<% } %>}</style>
+<% } %>
+<%
+  /* 打开动画样式随总开关走：关掉后连样式都不发，避免空跑一份 @keyframes */
+  var enterCfgHead = theme.enter || {};
+  var enterOnHead = enterCfgHead.enable !== false;
+%>
+<script>
+(function () {
+  /* mint-js：给 CSS 一个「脚本可用」的信号。
+     选项卡等渐进增强组件靠它决定「面板全展开」还是「只开一个」，
+     写在 head 里同步执行，避免样式先按 no-js 渲染再闪一下。 */
+  document.documentElement.classList.add('mint-js');
+  try {
+    var enabled = <%= !!(theme.features && theme.features.dark_mode) %>;
+    var saved = localStorage.getItem('mint-theme');
+    var value = !enabled ? 'light' : (saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+    document.documentElement.setAttribute('data-theme', value);
+  } catch (e) {
+    document.documentElement.setAttribute('data-theme', 'light');
+  }
+  /* 阅读模式：本次会话内保持。同步执行，站内跳转时不会先闪一下普通版式 */
+  if (<%= !!(theme.features && theme.features.reading_mode !== false) %>) {
+    try {
+      if (sessionStorage.getItem('mint-readmode') === '1') {
+        document.documentElement.classList.add('mint-readmode');
+      }
+    } catch (e) {}
+  }
+})();
+</script>
+<% if (enterOnHead && String(enterCfgHead.preloader || 'arrival').toLowerCase() === 'arrival') { %>
+<script>
+(function () {
+  /* 载入层只在「到达」时放：首次打开、刷新、从站外点进来。
+     站内点链接是整页刷新，若每次都盖一层，每读一篇都要先等白屏，
+     反而比不做更慢 —— 用 Navigation Timing 的 type + referrer 判断，
+     比 sessionStorage 多覆盖一种情况：刷新时仍然会播。 */
+  try {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var type = nav ? nav.type : 'navigate';
+    var ref = document.referrer || '';
+    var internal = ref.indexOf(location.origin + '/') === 0;
+    if (type === 'back_forward' || (type === 'navigate' && internal)) {
+      document.documentElement.classList.add('mint-enter-skip');
+    }
+  } catch (e) {}
+})();
+</script>
+<% } %>
+<% if (theme.inject && theme.inject.head) { %><%- theme.inject.head %><% } %>

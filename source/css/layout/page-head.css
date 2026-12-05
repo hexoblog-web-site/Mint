@@ -1,0 +1,302 @@
+/* ============================================================
+ * page-head.css — 页面通栏（归档 / 分类总览 / 标签总览 / 分类详情共用）
+ *
+ *   [🏠 首页] › 分类 › manim                 共 69 篇
+ *
+ * 由 layout.ejs 渲染在站点导航下方、正文上方，单独占一行。
+ * 宽度取 .mint-container 的内容区（--container 减两侧 24px），左右边缘与
+ * 下方列表卡严格对齐 —— 整条铺到视口边缘会「溢出」内容边界，看着像破版。
+ *
+ * ★ 外观 1:1 对齐首页导航下方的「即刻」横条（essay.css）：
+ *   44px 高（= 导航胶囊高）· 实白卡（--bg-card + --card-line + --shadow-card）
+ *   · 圆角 --radius-card · 紧贴导航 0 间距。
+ *   与即刻条共用同一套材质，因此它不再是「玻璃」而是一张白卡：整摞内容从导航
+ *   往下就是同一叠白卡，抬升感由明度（页面底 #F7F9FE vs 白）与阴影给出。
+ *   两处共用同一套体量，顶部结构逐层同构：
+ *     首页  导航(44) → 即刻条(44) → 列表卡
+ *     分类  导航(44) → 面包屑条(44) → 栏目图
+ *
+ * 右半边不封装：归档页放年份胶囊 + 计数（archive.css），
+ * 总览页放统计胶囊（taxonomy-page.css），都由 margin-left:auto 靠右。
+ * ============================================================ */
+
+.mint-page-head {
+  width: calc(100% - 48px);
+  max-width: calc(var(--container) - 48px);
+  /* 与即刻条同一个值：0 —— 即刻条是紧贴导航底边的，
+     面包屑原来悬着 16px，切页时两条不在同一水平线，一眼就能看出差异 */
+  margin: 0 auto;
+  display: flex;
+  align-items: stretch;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--heo-card-border);
+  border-radius: var(--radius-card);
+  /* 实白卡：与即刻条 / 列表卡同料，不再叠玻璃与渐变 */
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color .3s;
+}
+/* 暗色变量随 tokens.css 自动翻转（#1B1C20 底、深阴影），无需再写一套 */
+
+/* 内容层：内距照抄即刻条（6px 16px），flex 撑满整条高度。
+   上下 6px：6+29.5(首页胶囊)+6=41.5 < 44，条子稳定落在 44px */
+.mint-page-head__inner {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 6px 16px;
+}
+
+/* 面包屑本体是 breadcrumb.ejs，这里只把它的「贴在内容顶部」版式改成「通栏内横排」：
+   去掉 16px 下边距、不再撑满一行，末项（h1）与前面的胶囊共用一条水平线。
+
+   ★ 字体规格直接对齐站点导航菜单项（#nav-middle>div.menus_items>div>.site-page）：
+       font-size 1.3em × .78em = 1.014rem(16.22px) · font-weight 700
+       · color --text-heading · 字距同族（导航 8px / 这里 3px，见下方取舍）
+     两条 44px 高的横条上下相邻（导航 / 面包屑），字号字重全同，
+     读者看到的才是「一套字」，而不是导航一套、面包屑另一套。
+     层级不再靠字号拉开：起点胶囊用品牌色 + 淡紫底，中间层与末项同为
+     heading 色，靠位置、箭头和「能不能点」区分。 */
+.mint-page-head .mint-breadcrumb {
+  width: auto;
+  margin: 0;
+  /* 1.014rem 而不是写死 16.22px：导航那边是 1.3em×.78em 的 em 链，
+     用户改根字号或浏览器缩放时两边会同步放大，不会脱节 */
+  font-size: 1.014rem;
+  /* 行高收到 1.2：整条高度被钉死在 44px（即刻条同款），
+     16.22px 文字若沿用正文的 1.5 会顶到 24.3px，加上内距就逼近内容高上限，
+     整条被撑高 —— 与首页即刻条一高一矮，回到「两个系统」的问题 */
+  line-height: 1.2;
+}
+.mint-page-head .mint-breadcrumb__list { row-gap: 0; }
+/* 通栏内的链接：字号/字重/字距全部继承上面的导航规格，只补内距。
+ *
+ * 中间层（分类 / 标签 / 年份）不再走「浅灰小字」：
+ * 跟末项的栏目名同一套字体样式，只靠「能不能点」和 hover 变色区分 ——
+ * 原来的 13.5 muted 夹在胶囊与栏目名之间，像被标题挤扁的一行注脚。
+ * 层级由「位置 + 箭头 + 首页胶囊的紫底」承担，不再靠字号落差。 */
+.mint-page-head .mint-breadcrumb__link {
+  padding: 4px 10px;
+  font-size: inherit;
+  font-weight: 700;
+  /* 导航是 8px，这里取 3px（≈.18em）——
+     8px 在「文库」「专栏」这种两字词上只松开 25%（32.4→40.4），是设计感；
+     但面包屑里会出现「manim」「Geogebra」这类拉丁词，8px 会把一个词拆成
+     m a n i m 五个孤立字母（实测宽度 53→93px，+75%），可读性直接崩。
+     3px 是「看得出比正文松、拉丁词仍然成词」的上限（manim 53→68px）。
+     字号/字重/颜色完全照导航，只在这一项上做取舍。 */
+  letter-spacing: 3px;
+  color: var(--text-heading);
+}
+/* 起点「首页」胶囊：同字号，靠品牌色 + 淡紫底做锚点。
+ * 之前是 17px（比中间层 19 小一档、比整条 13.5 大两档），现在统一到导航的
+ * 16.22px —— 三处字号一致后，胶囊只需要「有底色」这一件事来拉开层级。
+ * 上下内距 5px：16.22×1.2 = 19.5 + 10 = 29.5，落在 48px 内容高内。
+ * 右内距 8px 抵 letter-spacing 在末字后留下的 3px 空档，不然胶囊右边会虚胖。 */
+.mint-page-head .mint-breadcrumb__link.is-home {
+  padding: 5px 8px 5px 11px;
+  gap: 7px;
+  font-size: inherit;
+  /* 上面那条把 color 统一成了 heading，这里必须显式写回品牌色，
+     否则起点胶囊会变成「白底黑字」——紫底配黑字对比度也低 */
+  color: var(--brand);
+  background: var(--brand-tint);
+}
+/* 暗色下 --brand-tint 只有 .06，叠在通栏的 .15 底上几乎看不出胶囊形，
+   只剩一个悬空的紫字；抬到 .18 才重新有「块」 */
+[data-theme="dark"] .mint-page-head .mint-breadcrumb__link.is-home {
+  background: rgba(var(--brand-rgb), .18);
+  /* 底色换成实心深蓝后，暗色 --brand(#FFC848) 落在最亮的 #23262E 上只有 4.02:1，
+     差 WCAG AA 一线。往白里混 22% 提亮到 ~6:1，紫味不丢。
+     浅色模式不能这么混（会往亮走、对比度掉），所以只写在暗色这一条里。 */
+  color: color-mix(in srgb, var(--brand) 78%, #fff);
+}
+/* 箭头 6px/1.5px：比正文页的 5px 略大以配通栏，但不再用 2px 粗边去硬撑大标题。
+   -muted 而非 -faint：浅紫底上 faint 淡到几乎断掉；
+   margin-top 抵消 chevron「只有右上两边」造成的视觉重心偏下 */
+.mint-page-head .mint-breadcrumb__item + .mint-breadcrumb__item::before {
+  width: 6px;
+  height: 6px;
+  margin: -1px 11px 0 8px;
+  border-width: 1.5px 1.5px 0 0;
+  border-color: var(--text-muted);
+  opacity: .55;
+}
+
+/* 页面标题：19px/700。
+   - 再大（22）：与两侧 13.5px 差 1.63 倍，整条重心全压在中间，两头成了注脚
+   - 再小（18）：与下方列表卡标题（16.8px/700）贴在一起，h1 立不住
+   19 是这两条线之间的窄缝。
+   字重必须 700 不能 600：Windows 的中文字体只有 400/700 两档，
+   600 会退化成常规体，h1 反而比 16.8px/700 的卡片标题还虚。
+   字距 .6px 给两个汉字之间一点呼吸，也让小字号标题有「标题感」。
+   translateY：汉字字面框 ascent 偏大，flex 居中只对齐行盒不对齐视觉重心，
+   实测下坠约 1.5px，上抬回来才能和「首页」胶囊同视平线 */
+/* 页面标题（h1）：与导航菜单项同一套字（1.014rem / 700 / 8px 字距）。
+   - 之前 19px：比导航的 16.22 大 17%，两条横条上下并排时标题像「放大版」，
+     连带把中间层也逼到 19px，整条才显得比导航「粗一圈」。
+   - 与中间层同为 heading 色、同字号：h1 不靠字重字号立威，靠位置（最末、
+     无链接）和 h1 语义承担；页面真正的视觉标题是下方栏目头图里的栏目名。
+   字距 3px 与上面的链接同值（导航是 8px，取舍理由见 .mint-breadcrumb__link）。
+   translateY：汉字字面框 ascent 偏大，flex 居中只对齐行盒不对齐视觉重心，
+   实测下坠约 1.5px，上抬回来才能和「首页」胶囊同视平线 */
+.mint-page-head-title {
+  min-width: 0;
+  margin: 0;
+  /* h1 同时挂着 .mint-breadcrumb__current，那个类有 4px 上下内距；
+     44px 的条里内容高只有 32px，加上去会把条撑高 1px，
+     整条比即刻条高出一丝，边缘对不齐 */
+  padding: 0;
+  font-size: 1.014rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 3px;
+  color: var(--text-heading);
+  white-space: nowrap;
+  transform: translateY(-1.5px);
+}
+
+/* 页头已经是导航下方独立的一行，正文顶部留白从 --gap-section(60/32) 收到 8px。
+   取 8px 是为了和上方间距相等：导航可见胶囊底(52) → 面包屑条顶(60) = 8px，
+   面包屑条底(110) → 正文白卡现应在 118px，上下各 8px，视觉对称。 */
+#body-wrap.has-page-head .mint-container[data-sidebar] {
+  padding-top: 8px;
+}
+/* 分类 / 标签总览页的正文原来包在 .mint-page 白卡里（48/56 内距）；
+   页头拉通后这层白卡只剩列表，双层内距会把列表往里挤两圈，去掉。
+   独立页的白卡要留着（里面是正文），只收顶部内距，所以用 has-tax-index 区分 */
+#body-wrap.has-tax-index .mint-page {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* 通栏最右的计数：「共 264 篇」，年份页追加「，2026 年 86 篇」；
+   详情页没有年份胶囊，用 --end 自己推到最右 */
+.archive-count {
+  flex: 0 0 auto;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+/* 通栏里的计数压在实心渐变上（原来只有 3.5% 紫底），--text-muted(#63636A)
+   对白端只有 4.23:1，差 AA 一线。往 heading 里混 15% ——
+   浅色时 heading 深、更暗；暗色时 heading 亮、更亮，一条规则同时把两端拉回 5:1 以上 */
+.mint-page-head .archive-count {
+  color: color-mix(in srgb, var(--text-muted) 85%, var(--text-heading));
+}
+.archive-count--end { margin-left: auto; }
+
+/* 通栏里的可聚焦元素（面包屑链接、年份胶囊、统计链接）：统一品牌色焦点环。
+   不写的话走浏览器默认 focus ring，蓝框压在淡紫底上既刺眼又和整条不搭 */
+.mint-page-head a:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* ---------- 窄屏：强一行，宁可省略也不换行 ----------
+ * 「页面整齐」的前提是通栏高度恒定。一旦哪一段（三层面包屑、长标签名、
+ * 年份页的计数）把内容顶到第二行，页头就从 44px 跳到近两倍高，
+ * 上下两个页面来回切时会明显跳动。
+ * 所以窄屏一律 nowrap：放不下就让末项标题省略，计数保持整块不缩。 */
+@media (max-width: 767px) {
+  /* ============ 手机端：只调排版，外观已由基础样式统一为即刻条 ============
+   *
+   * 44px / 半透明渐变+blur 玻璃 / 投影 / 紧贴导航这套体量现在写在基础规则里，
+   * 三端共用，这里不再重复一遍（重复写会出现「改了桌面漏了手机」的漂移）。
+   * 手机只需要把内部字号压到 13–14px，让「首页 › 分类 › manim」连同
+   * 右端计数在 358px 里装得下。 */
+  .mint-page-head__inner {
+    gap: 0;
+    padding: 0 16px;
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  /* 层级改由「颜色」承担，不再用字号：
+   * 品牌紫（起点 500）→ 次级灰（中间 400）→ 正文深黑（当前位置 600）。
+   * 末项从 17px/700 降到 14px/600：原来它比 14px/700 的站点名还大，
+   * 两者相距仅 61px，屏幕顶部并排两个粗黑标题，谁都想当主角。 */
+  .mint-page-head .mint-breadcrumb {
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .mint-page-head .mint-breadcrumb__link {
+    padding: 0;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--text-muted);
+  }
+  /* 起点不再是实心胶囊。原先紫底白字胶囊是整屏最重的元素，
+   * 但它信息量最低（回首页），而真正的主标题「manim」在下方 banner 里。
+   * 改成「房子图标 + 品牌色文字」，轻一级，焦点还回 banner。 */
+  .mint-page-head .mint-breadcrumb__link.is-home {
+    gap: 5px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brand);
+    background: none;
+  }
+  .mint-page-head .mint-breadcrumb__link.is-home:hover {
+    background: none;
+  }
+  .mint-page-head-title {
+    padding: 0;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    /* 桌面那 1.5px 上抬是为了对齐实心胶囊的字面重心；
+       胶囊去掉后按 flex 居中即可，否则标题比左侧高半格 */
+    transform: none;
+  }
+  .mint-page-head .mint-breadcrumb__current { padding: 0; }
+  /* 分隔符跟着整条一起收细：1.5px 的 chevron 在 13px 字旁边偏重 */
+  .mint-page-head .mint-breadcrumb__item + .mint-breadcrumb__item::before {
+    width: 4px;
+    height: 4px;
+    margin: -1px 7px 0 7px;
+    border-width: 1.2px 1.2px 0 0;
+    opacity: .4;
+  }
+  /* 右侧「共 69 篇」在窄屏收起：栏目头图里已经有「manim 69」，
+     这一行留白给面包屑，末项标题才不会被省略 */
+  .mint-page-head .archive-count--end { display: none; }
+  /* 面包屑吃掉剩余宽度并允许内部收缩，末项超长走 __text 的 ellipsis */
+  .mint-page-head .mint-breadcrumb {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .mint-page-head .mint-breadcrumb__list {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  /* 只让末项（当前页标题）收缩：前面的「首页」「标签」保持原宽，
+     否则 flex 会平均压缩，把「首页」两个字压没，剩一个房子图标 + 箭头，像坏了 */
+  .mint-page-head .mint-breadcrumb__item { flex: 0 0 auto; min-width: 0; }
+  .mint-page-head .mint-breadcrumb__item:last-child {
+    flex: 0 1 auto;
+    min-width: 4em;
+  }
+  .mint-page-head .mint-breadcrumb__current { flex: 0 1 auto; min-width: 0; }
+  /* 年份页的「共 264 篇，」在窄屏收起，只留「2024 年 86 篇」 */
+  .archive-count--year .archive-count__total { display: none; }
+}
+@media (max-width: 767px) {
+  /* 与即刻条同断点同值（essay.css 的 calc(100% - 2rem)）：
+     .mint-container 在这里把内边距收到 16px，条子要跟着收，
+     否则比下面的栏目图窄出 8px，三条边对不齐 */
+  .mint-page-head { width: calc(100% - 32px); }
+  #body-wrap.has-page-head .mint-container[data-sidebar] { padding-top: 8px; }
+}
+
+/* 分类 / 标签详情页的栏目介绍已挪进栏目头图（category-banner.css）。
+   通栏这里不再有 desc 行 —— 页头恒为单行「面包屑 + 右侧计数」。 */

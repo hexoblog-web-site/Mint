@@ -1,0 +1,213 @@
+/* ============================================================
+ * Mint / 配色令牌
+ *
+ * héo 的配色只有三件事：
+ *   1) 一个强调色（亮色 #425AEF / 暗色 #FFC848），按钮、选中、hover 全用它，不做多色渐变；
+ *   2) 一套中性灰面（页面 #F7F9FE / 卡片 #FFF / 描边 #E3E8F7），文字是纯灰不带蓝紫味；
+ *   3) 颜色只留给封面图和链接，正文、标题、标签一律安静。
+ *
+ * 所以本文件相比上一版，删掉了三套「个性」：
+ *   - 六色标题色板 tone-1..6（收敛成一个强调色）
+ *   - 热门/随机两条十级序号色阶（收敛成「只有第 1 名上色」）
+ *   - 正文标签五色轮转（收敛成中性胶囊，hover 才上强调色）
+ *
+ * 改配色只需编辑本文件；其余 CSS 只引用这里的变量。
+ * ============================================================ */
+:root {
+  /* ---------- 强调色：héo 的单一主色 ---------- */
+  --brand:           #425AEF;   /* 亮色主色 */
+  --brand-deep:      #3446C9;   /* hover / 按下 */
+  --brand-2:         #5B76F5;   /* 同色相亮一档（渐变中段 / 次级） */
+  --brand-3:         #8FA4F8;   /* 同色相最亮一档 */
+  --brand-pop:       #D80020;   /* 语义红：错误、必填、置顶角标（héo 的 --heo-red） */
+  --brand-rgb:       66, 90, 239;
+  /* héo 的按钮、选中态、页码都是平涂；渐变只出现在 Logo。
+     这里让 --brand-grad 就等于主色，所有「渐变按钮」自动变成平涂，不用逐条改。 */
+  --brand-grad:      var(--brand);
+  --brand-grad-deep: linear-gradient(135deg, #1B2340 0%, #2F3E9E 100%);
+  --brand-warm:      linear-gradient(135deg, #FF7C7C 0%, #E38100 100%);
+  --brand-soft:      #E9EDFD;   /* 强调色 8% 压在白上（= héo 的 --heo-theme-op） */
+  --brand-soft-2:    #EAF0FE;
+  --brand-tint:      rgba(66, 90, 239, .05);
+
+  /* ---------- 中性灰面：héo 的四级明度 ---------- */
+  --c-bg:            #F7F9FE;   /* 页面底（héo --heo-background） */
+  --c-surface-2:     #EDF0F7;   /* 页脚 / TOC / 槽内（héo --heo-card-btn-bg） */
+  --c-surface-3:     #F2F5FB;   /* 静面块（上一篇/下一篇）：只比页面深一档 */
+  --c-card:          #FFFFFF;   /* 卡片（héo --heo-card-bg） */
+  --c-border:        #E3E8F7;   /* 描边（héo --heo-card-border） */
+
+  /* ---------- 文字：纯灰阶，不带蓝紫 ----------
+   * héo 的 fontcolor 是 #363636，正文与标题同色，层级靠字重而不是色相。 */
+  --c-heading:       #1B1B1F;
+  --c-text:          #363636;
+  --text-muted:      #63636A;
+  --text-faint:      #7C7C84;   /* 4.1:1 —— 日期/图标这类末级信息，轻但还读得清 */
+
+  /* ---------- 兼容层：旧变量名继续有效 ---------- */
+  --c-accent:        var(--brand);
+  --c-accent-hover:  var(--brand-deep);
+  --bg-page:         var(--c-bg);
+  --bg-card:         var(--c-card);
+  --bg-subtle:       var(--c-surface-2);
+  --text-body:       var(--c-text);
+  --text-heading:    var(--c-heading);
+  --line:            var(--c-border);
+  --accent:          var(--c-accent);
+  --accent-hover:    var(--c-accent-hover);
+  --on-accent:       #FFFFFF;
+
+  /* 封面兜底：内容层唯一允许的低饱和柔和色 */
+  --cover-a:         #E9EDFD;
+  --cover-b:         #F1F5FE;
+  --cover-title:     #24262E;
+
+  /* héo 的全部卡片阴影就是一层 0 8px 16px -4px #2c2d300c；
+     卡片只靠这层极淡投影离开页面，边界交给 1px 描边收口。 */
+  --shadow-card:        0 8px 16px -4px rgba(44, 45, 48, .047);
+  --shadow-card-hover:  0 12px 24px -8px rgba(44, 45, 48, .10);
+  --shadow-pop:         0 20px 50px -12px rgba(66, 90, 239, .22);
+  --card-line:          #E3E8F7;
+
+  /* 导航玻璃胶囊：内阴影 / 渐变遮罩的明暗两套唯一出处 */
+  --nav-glass-inset: inset 0 1px 1px rgba(255, 255, 255, .6), inset 0 -1px 1px rgba(255, 255, 255, .6),
+    inset 1px 0 2px rgba(0, 0, 0, .06), inset -1px 0 2px rgba(0, 0, 0, .06);
+  --nav-maskbg:      rgba(255, 255, 255, .6);
+  --nav-maskbgdeep:  rgba(255, 255, 255, .85);
+
+  /* 尺度 —— 不随配色改动
+   * 与顶部导航对齐：导航 #nav-inner 是 max-width:1400 + 左右 1.5rem 内边距，
+   * 1400 − 48 内边距 = 1352 内容宽，导航胶囊、即刻横条、列表卡片三条边完全对齐。 */
+  --container:  1400px;
+  --header-h:   120px;
+  --gap-section: 60px;
+  --gap-card:   30px;
+  --sidebar-w:  393px;
+  --radius:     3px;
+  --radius-sm:  2px;
+  --radius-card: 12px;
+
+  /* ---------- 间距刻度：4px 基准，全站只用这 6 档 ----------
+   * 卡片、胶囊、分栏都从这里取值。需要「紧一点」就换上一档，
+   * 不要再写 7/9/13/15px 这类散数 —— 散数一多，视觉节奏就散了。 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+
+  /* ---------- 卡片排版节奏：首页竖卡与归档横卡共用同一套 ----------
+   * --card-pad   卡片四周内边距（封面 → 标题的距离也由它决定）
+   * --card-gap   标题 / 胶囊 / 底栏三个信息块之间的呼吸
+   * --card-rule  底栏分隔线上下的留白
+   * 三档屏宽只改这三个值，字块之间的比例关系不变。 */
+  --card-pad-x: 16px;
+  --card-pad-y: 16px;   /* 封面 → 标题的垂直距离 = 它 */
+  --card-gap:   12px;
+  --card-rule:  12px;
+  --card-title-lh: 1.45;
+  --card-body-lh:  1.6;
+
+  /* 侧栏卡片：几何沿用原站，颜色接到主色 */
+  --cal-blue:        var(--brand);
+  --cal-blue-rgb:    66, 90, 239;
+  --cal-blue2:       var(--brand-2);
+  --cal-blue2-hover: var(--brand-deep);
+  --w-bg1:           #EFF2F9;
+  --w-bg2:           #E5EAF5;
+  --w-shadow:        none;
+  --op-rgb:          0, 0, 0;
+  --on-cal:          #FFFFFF;
+
+  /* 滚动条 */
+  --sb-w:          9px;
+  --sb-h:          6px;
+  --sb-track:      var(--bg-page);
+
+  /* 字体：2 个字重、3 档字号，不混排多字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --fs-base:       16px;
+  --lh-base:       1.65;
+  --fs-meta:       12px;
+  --fs-card-title: 20px;
+  --fs-logo:       30px;
+  --fs-h1:         30px;
+
+  /* 动效：只有 160ms 的位移与透明度，无弹跳、无视差 */
+
+  /* ---------- 标题色板：tone-1..6 ----------
+   * 六档全部指向同一个强调色。helpers/view.js::mint_title_tone 仍按稳定哈希
+   * 给标题挂 .tone-N，但取出来是同一支蓝 —— héo 的列表页就是「所有标题一个色，
+   * hover 才变强调色」，原来六色各自成篇的做法在这里收掉。 */
+  --tone-1: var(--brand);
+  --tone-2: var(--brand);
+  --tone-3: var(--brand);
+  --tone-4: var(--brand);
+  --tone-5: var(--brand);
+  --tone-6: var(--brand);
+
+  --ease: cubic-bezier(.2, .6, .3, 1);
+  --dur: 160ms;
+}
+
+/* 任意标题锚点加 .tone-N 即可取色；没加就回落各上下文自己的默认色 */
+.tone-1 { --tone: var(--tone-1); }
+.tone-2 { --tone: var(--tone-2); }
+.tone-3 { --tone: var(--tone-3); }
+.tone-4 { --tone: var(--tone-4); }
+.tone-5 { --tone: var(--tone-5); }
+.tone-6 { --tone: var(--tone-6); }
+
+/* 暗色：héo 的深灰面 + 暖黄主色。
+   héo 的暗色强调色是 #FFC848（不是亮色蓝的提亮版），深灰底上压一层暖黄，
+   和卡片的中性灰形成唯一一处色温 —— 这是它暗色模式的标志，照搬。 */
+[data-theme="dark"] {
+  --brand:           #FFC848;
+  --brand-deep:      #FFD873;
+  --brand-2:         #FFD873;
+  --brand-3:         #FFE3A3;
+  --brand-pop:       #FF3842;
+  --brand-rgb:       255, 200, 72;
+  --brand-grad:      var(--brand);
+  --brand-grad-deep: linear-gradient(135deg, #17130A 0%, #4A3410 100%);
+  --brand-warm:      linear-gradient(135deg, #FF7C7C 0%, #FF953E 100%);
+  --brand-soft:      #3A2F12;
+  --brand-soft-2:    #1D2634;
+  --brand-tint:      rgba(255, 200, 72, .06);
+
+  --c-bg:            #17191D;
+  --c-card:          #1B1C20;
+  --c-surface-2:     #21232A;
+  --c-surface-3:     #1D1F24;
+  --c-border:        #3D3D3F;
+  --c-text:          #DCDDE2;
+  --c-heading:       #F7F7FA;
+  --text-muted:      #A1A2B8;
+  --text-faint:      #7A7B8C;
+  --on-accent:       #17191D;
+  --cover-a:         #23262E;
+  --cover-b:         #1E2A38;
+  --cover-title:     #E4E5EA;
+
+  --shadow-card:        0 8px 16px -4px rgba(0, 0, 0, .5);
+  --shadow-card-hover:  0 12px 24px -8px rgba(0, 0, 0, .6);
+  --shadow-pop:         0 20px 50px -12px rgba(0, 0, 0, .55);
+  --card-line:          #33343B;   /* 暗色下描边再收一档，卡边不抢封面 */
+
+  /* §8 白边修复：暗色描边跟随全站分隔线 --line */
+  --nav-glass-inset: inset 0 0 0 1px var(--line);
+  --nav-maskbg:      rgba(0, 0, 0, .6);
+  --nav-maskbgdeep:  rgba(0, 0, 0, .85);
+
+  --cal-blue-rgb:    255, 200, 72;
+  --cal-blue2-hover: var(--brand-deep);
+  --w-bg1:           #23252C;
+  --w-bg2:           #2A2C34;
+  --w-shadow:        none;
+  --op-rgb:          255, 255, 255;
+  --on-cal:          #17191D;
+}

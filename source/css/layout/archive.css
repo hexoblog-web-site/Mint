@@ -1,0 +1,432 @@
+/* ============================================================
+ * archive.css — 归档页（仅 /archives/ 及其年份页加载）
+ *
+ * 列表卡按 mirage 的 .vt-card-item 逐项对齐
+ * （mirage：templates/card.php + assets/css/src/card.css + variables.css）
+ *
+ *   整卡    flex row / padding --card-pad 16→20(≥481) / 间距 --sp-3 12 / 圆角 4 / 阴影 0 0 3px
+ *   缩略图  宽 120→220(≥769)，比例 padding-bottom:68%（≈1.47:1，不是 16:9）
+ *          右距 12→18(≥481)，圆角同卡片，hover 图放大 1.05
+ *   标题   18px·600·line-height 20px·两行截断·下距 12
+ *   摘要   14px·1.6·两行截断·下距 15（<769 隐藏）
+ *   胶囊   12px·padding 2px 5px·圆角 3·右距 7（<481 隐藏）
+ *   底栏   13px，作者（头像 20 + 名 max 80），时间左距 15，统计右浮每项左距 15
+ *   断点   481 / 481~768 / ≥769 三档，隐藏规则与 mirage 一致
+ *
+ * 颜色仍走 tokens.css 变量，深浅色自动适配；
+ * 圆角与阴影若想回到 mint 的 12px 卡风，只改下面两个变量即可。
+ * ============================================================ */
+
+/* ---------- 页头 ----------
+ * 「[🏠] › 标题」与通栏容器走公共组件 page-head.css，渲染在导航下方；
+ * 本文件只留归档页放进通栏右端的两个零件：年份胶囊组 与 最右的数量统计。 */
+.mint-archive {
+  /* mirage --vt-border-radius: 4px / --vt-shadow-color: rgba(209,210,211,.5) */
+  --arc-radius: 4px;
+  --arc-shadow: 0 0 3px rgba(209, 210, 211, .5);
+  margin-bottom: 8px;
+}
+[data-theme="dark"] .mint-archive {
+  --arc-shadow: 0 0 3px rgba(24, 24, 24, .9);
+}
+
+/* ---------- 年份筛选：通栏右端的胶囊组 ----------
+ * 没有独立外框/渐变/阴影，只是通栏里的一组胶囊；margin-left:auto 把它和计数推到右端。
+ * 年份多时横向滚动，绝不折行把通栏撑高。 */
+.archive-filter {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.archive-filter::-webkit-scrollbar { display: none; }
+
+.archive-filter-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease, box-shadow .2s ease;
+}
+.archive-filter-btn:hover {
+  background: var(--bg-card);
+  color: var(--brand);
+}
+/* 选中态与左端「首页」胶囊同构：淡品牌底 + 品牌字 + 600。
+   原来是实心 brand 填充 + 投影，一个 32px 的亮紫块压在同一行里，
+   比 19px 的页面标题还重 —— 通栏出现两个实心品牌块（首页 + 全部）就没了主次。
+   现在整条只有「标题」一个深色重点，筛选器退成淡底。 */
+.archive-filter-btn.is-active {
+  /* 比 --brand-tint(.05) 再浓一档：通栏自身已有 .075 的品牌底，
+     .05 叠上去几乎看不出来「当前选中的是哪一个」 */
+  background: rgba(var(--brand-rgb), .10);
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: none;
+}
+.archive-filter-btn.is-active:hover {
+  background: rgba(var(--brand-rgb), .18);
+}
+[data-theme="dark"] .archive-filter-btn.is-active {
+  background: rgba(var(--brand-rgb), .22);
+}
+[data-theme="dark"] .archive-filter-btn.is-active:hover {
+  background: rgba(var(--brand-rgb), .30);
+}
+
+/* 「共 264 篇」与前面一串年份之间：语义上一是筛选器、一是结果说明，
+   用一道极淡竖线切开。只在归档页成立（filter 与 count 相邻），
+   详情页的 .archive-count--end 前面没有 filter，不会长出这条线。
+   用 14px 高的伪元素而非 border-left：border 会撑满行高（20px），
+   比 13.5px 的年份字高出半截，看着像根柱子。左右各 14px 对称。 */
+.archive-filter + .archive-count {
+  position: relative;
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 0;
+}
+.archive-filter + .archive-count::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: rgba(var(--brand-rgb), .18);
+}
+
+/* ---------- 列表 ---------- */
+/* mirage 靠相邻 .vt-card-item 的 margin:10px 0 折叠出 10px 间距 */
+.archive-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* .vt-card-item */
+.archive-item {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: var(--card-pad-y) var(--card-pad-x);
+  border-radius: var(--arc-radius);
+  background: var(--bg-card);
+  box-shadow: var(--arc-shadow);
+  transition: background-color .3s ease;
+}
+
+/* ---------- 缩略图 .vt-card-thumbnail ----------
+ * 比例来自 mirage：a { padding-bottom: 68% } → 220×149.6，比 16:9 高一截。
+ * 底层是生成渐变 + 字首，真实封面盖在上面，图挂了露出底层不留破图。 */
+.archive-thumb {
+  position: relative;
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: 120px;
+  height: auto;
+  margin: 0 12px 0 0;
+  border-radius: var(--arc-radius);
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+.archive-thumb > a {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  padding-bottom: 68%;
+  background: var(--bg-subtle);
+}
+.archive-thumb-mark,
+.archive-thumb-css,
+.archive-thumb img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.archive-thumb-mark {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--thumb-a, var(--cover-a)) 0%, var(--thumb-b, var(--cover-b)) 100%);
+  /* mint_cover_colors 给的是浅色调色板，深浅色主题都一样浅，
+     所以字首固定用深色，不能用暗色下会翻亮的 --cover-title */
+  color: #24262E;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+}
+.archive-thumb img {
+  object-fit: cover;
+  transform-origin: center;
+}
+
+/* 封面「呼吸」：只有鼠标真的落在封面上才动，不再跟着整张卡片的 hover 一起抖。
+   2.8s 一个来回、最大 1.06 倍 —— 幅度再大就成了「缩放」，不是呼吸。
+   生成封面（字首 / 渐变）与真实图片同一套动画，没有图时也不会漏掉反馈。 */
+@keyframes arc-thumb-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+.archive-thumb:hover img,
+.archive-thumb:hover .archive-thumb-mark,
+.archive-thumb:hover .archive-thumb-css {
+  animation: arc-thumb-breathe 2.8s ease-in-out infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .archive-thumb:hover img,
+  .archive-thumb:hover .archive-thumb-mark,
+  .archive-thumb:hover .archive-thumb-css { animation: none; }
+}
+
+/* 左上角「置顶」角标 .vt-card-badget */
+.archive-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 5px;
+  border-radius: var(--arc-radius);
+  background: var(--brand-pop);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* ---------- 文字区 .vt-card-body ---------- */
+.archive-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* 与首页卡片同一套节奏：块与块之间只留 --card-gap，不再各块自带 margin */
+  gap: var(--card-gap);
+}
+
+/* .vt-card-title：line-height 固定 20px，不跟字号走 */
+.archive-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  /* 行高改走全局节奏（原来钉死 20px，18px 字号下只有 1.11 倍，两行标题会粘在一起） */
+  line-height: var(--card-title-lh);
+}
+/* 标题色：静态列表统一墨色（tone-1..6 已全部指向 --brand），
+   hover 只由标题链接自己触发，亮成强调色。 */
+.archive-title a {
+  color: var(--text-heading);
+  text-decoration: none;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .3s ease;
+}
+/* 标题变色只认标题自己：`.archive-item:hover` 会让整卡联动（以前划过正文、
+   标签、封面都会给标题上色），拆成标题链接自身的 hover / 键盘聚焦。 */
+.archive-title a:hover,
+.archive-title a:focus-visible {
+  color: var(--accent);
+}
+
+/* .vt-card-excerpt */
+.archive-excerpt {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* .vt-card-meta：margin-top:auto 把胶囊压到底栏上方 */
+.archive-tags {
+  display: flex;
+  margin: auto 0 0 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.archive-tags::-webkit-scrollbar { display: none; }
+
+/* .vt-card-tag */
+.archive-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  margin: 0 var(--sp-2) 0 0;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+.archive-tag i { font-size: 12px; }
+.archive-tag:hover { filter: brightness(1.2); }
+.archive-tag--cat {
+  background: rgba(var(--brand-rgb), .1);
+  color: var(--brand);
+}
+.archive-tag--cat:hover { filter: brightness(1.2); }
+
+/* ---------- 底栏 .vt-card-footer ---------- */
+.archive-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  /* 胶囊已经把剩余空间吃掉（margin-top:auto），底栏只需跟在前一块后面。
+     12 → 12.5，与首页卡片 / 手机端同档，三端辅助文字一个尺度。 */
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+.archive-footer i {
+  margin: 0 var(--sp-1) 0 0;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+.archive-author,
+.archive-time {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.archive-author img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.archive-author span {
+  display: inline-block;
+  max-width: 80px;
+  margin: 0 0 0 var(--sp-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.archive-time { margin: 0 0 0 var(--sp-3); }
+.archive-stats {
+  display: flex;
+  margin-left: auto;
+}
+.archive-stat {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 0 0 var(--sp-3);
+  white-space: nowrap;
+}
+.archive-stat:hover i { color: var(--brand); }
+.archive-time, .archive-stat { font-variant-numeric: tabular-nums; }
+
+.archive-empty {
+  padding: 56px 20px;
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+  background: var(--bg-card);
+  border-radius: var(--arc-radius);
+  box-shadow: var(--arc-shadow);
+}
+
+/* ---------- 页头：年份胶囊只在电脑端显示 ----------
+ * 桌面是「标题 …… 年份胶囊 │ 计数」一整行。这串年份（全部/2026/2025/…）
+ * 宽度固定约 264px，一旦落到平板/手机的窄通栏里就只能 order:3 掉到第二行，
+ * 把页头从 63px 撑到 100px，一条通栏上重下轻。
+ * 所以整组只在 ≥1024（电脑端）出现，其余设备一律不显示，
+ * 通栏只留「首页 › 归档 …… 共 N 篇」一行 —— 页头永远一行，高度恒定。
+ * 也不在列表上方另设年份条：这是教程站，手机上多是路上翻两眼，
+ * 真正要按年检索的场景发生在电脑端，窄屏多一条筛选只是多一层视觉噪音。 */
+@media (max-width: 1200px) {
+  .archive-filter { display: none; }
+  .archive-count { margin-left: auto; }
+  /* filter 只是 display:none，DOM 相邻关系还在，竖线和 14px 左内距要一起清掉，
+     否则「共 N 篇」左边会凭空多出一段空白 */
+  .archive-filter + .archive-count {
+    margin-left: auto;
+    padding-left: 0;
+  }
+  .archive-filter + .archive-count::before { display: none; }
+}
+
+/* ---------- 三档断点（数值与 mirage card.css 250~280 行完全一致） ----------
+ * mirage 的组织方式是「基础全隐藏 → 逐级放开」，不是反过来：
+ *   <481   缩略图 + 标题 + footer（头像·作者名·浏览量）
+ *   481+   放开 分类/标签、点赞、评论
+ *   769+   放开 摘要与时间，底栏改两端对齐
+ * 这里原先写成反方向（481 起隐藏、769 起恢复），手机端反而显示得比平板多：
+ * 摘要两行 + 日期把卡片从 ~112px 撑到 ~162px，而 120px 宽的缩略图只有 82px 高，
+ * 图下方空出一大片，手机上的列表密度掉了一半。 */
+
+/* ≥481：平板起加大内距与图右距；放开标签组与后两项统计。
+   摘要与时间要到桌面才给（mirage 在 <769 一直是 display:none） */
+@media (min-width: 481px) {
+  .archive-item { padding: var(--sp-5); }
+  .archive-thumb { margin: 0 18px 0 0; }
+  .archive-tags { display: flex; }
+  .archive-stat:nth-child(2),
+  .archive-stat:nth-child(3) { display: inline-flex; }
+  .archive-excerpt,
+  .archive-time { display: none; }
+}
+
+/* ≥769：桌面才给摘要与时间，底栏改两端对齐 */
+@media (min-width: 768px) {
+  .archive-thumb { width: 220px; }
+  .archive-thumb-mark { font-size: 28px; }
+  .archive-excerpt { display: -webkit-box; }
+  .archive-time { display: inline-flex; }
+  .archive-footer { justify-content: space-between; }
+}
+
+/* <481：手机只留 缩略图 + 标题 + 头像·作者·浏览量
+ * 对应 mirage 的基础隐藏规则。作者名保留（原版在手机上也是显示的，
+ * 481 那条 media query 里的 display:flex 被 .vt-card-author span 的
+ * !important 覆盖，实际全档都在显示），只把日期与摘要收起来。 */
+@media (max-width: 480px) {
+  /* 手机标题 15，底栏 11.5，徽章 10.5。
+     16.5px 在 226px 的窄文本区里两行放不下 24 字，卡片被撑得又高又碎；
+     降到 15px 后同样宽度每行多约 1.5 字，多数标题两行内收得住。 */
+  .archive-title { font-size: 15px; }
+  .archive-badge { top: 5px; left: 5px; padding: 2px 4px; font-size: 10.5px; }
+  /* 底栏 12 → 12.5，与首页卡片同档：手机上作者名 / 浏览量是唯一保留的辅助信息 */
+  .archive-footer { font-size: 12.5px; }
+  .archive-footer i { font-size: 12.5px; }
+  .archive-excerpt { display: none; }
+  .archive-time { display: none; }
+  .archive-tags { display: none; }
+  .archive-stat:nth-child(2),
+  .archive-stat:nth-child(3) { display: none; }
+}

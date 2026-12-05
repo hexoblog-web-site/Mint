@@ -1,0 +1,14 @@
+# Mint 主题第三方资源版本锁
+#
+# 借鉴 Butterfly / 安知鱼 的做法：第三方 SDK 版本集中在这里声明，
+# scripts/events/plugin_assets.js 在 before_generate 时读取本文件，
+# 生成 theme.asset.twikoo 与多源降级列表注入主题配置。
+# 以后升级 Twikoo 只改下面的 version 一处，不必再手改 _config.yml 或 comments.js。
+#
+# CDN 主源由 _config.yml 的 cdn.provider 决定（npmmirror / jsdelivr / unpkg / custom）。
+# 备源固定为另外两家国内可访问的公共 CDN，逐个尝试直到 window.twikoo 就绪。
+
+twikoo:
+  name: twikoo
+  file: dist/twikoo.all.min.js
+  version: 1.6.44

@@ -1,0 +1,160 @@
+/* ============================================================
+ * readmode.css — 阅读模式（专注正文）
+ *
+ * 只做减法 + 收窄栏宽，不换字体、不换配色：
+ *   去掉导航、侧栏、头图、版权卡、相关推荐、评论、页脚；
+ *   正文压到 46rem（中文约 30 字/行，最好的阅读行长）；
+ *   字号 17.5 / 行距 2.05，长文眼睛不累。
+ *
+ * 为什么不是"全屏黑底白字"：本站是浅色高调设计，突然反色会让
+ * 切换瞬间刺眼，也让公式、代码块的配色全部对不上。阅读模式应该
+ * 是「同一页东西变安静」，而不是「换一个网站」。
+ *
+ * 开关状态挂在 <html class="mint-readmode">，head 里同步读取，
+ * 站内跳转时不会先渲染成普通模式再跳一下。
+ * ============================================================ */
+
+/* ---------- 隐藏非正文模块 ---------- */
+html.mint-readmode #nav,
+html.mint-readmode .mint-sidebar,
+html.mint-readmode #breadcrumb,
+html.mint-readmode .post-copyright,
+html.mint-readmode .post-bottom-tools,
+html.mint-readmode #pagination,
+html.mint-readmode .relatedPosts,
+html.mint-readmode #post-comment,
+html.mint-readmode #footer { display: none !important; }
+
+/* ---------- 头图收成一条标题带 ----------
+ * 封面图在阅读模式里是纯负担：它占掉一整屏，却不提供任何信息。
+ * 所以只保留标题 + meta，背景交给页面底色。 */
+html.mint-readmode .post-hero {
+  --hero-h: 0px;
+  min-height: 0;
+  margin-top: 0;
+  padding-top: 44px;
+  padding-bottom: 6px;
+  background: none !important;
+  background-color: transparent !important;
+  color: var(--c-heading);
+  overflow: visible;
+}
+html.mint-readmode .post-hero__media,
+html.mint-readmode .post-hero::before,
+html.mint-readmode .post-hero-wave,
+html.mint-readmode .post-cover-aside { display: none !important; }
+/* 内层左内距 64 是为了和 944 卡片的 40 内距对齐；单栏后对齐基准变成 46rem 栏，全部归零。
+   min-height 是 calc(var(--hero-h) - 60px)，--hero-h 归零后会算成负数，一并写成 0。 */
+html.mint-readmode .post-hero__inner {
+  padding: 0;
+  min-height: 0;
+}
+html.mint-readmode #post-info { color: var(--c-heading); }
+html.mint-readmode #post-info .post-title {
+  margin: 10px 0 12px;
+  color: var(--c-heading);
+  font-size: clamp(26px, 3.2vw, 34px);
+  line-height: 1.4;
+  /* 普通模式为压住两行标题做了 line-clamp，阅读模式没必要砍标题 */
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+/* 头图上的白色半透明胶囊在浅底上完全不可读，换成中性底 */
+html.mint-readmode .meta-firstline a {
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+html.mint-readmode .meta-firstline a:hover { background: var(--brand-soft); }
+html.mint-readmode .post-meta-item {
+  background: var(--c-surface-2);
+  color: var(--text-muted);
+}
+
+/* ---------- 单栏正文 ---------- */
+html.mint-readmode #content-inner {
+  display: block;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 0 20px 80px;
+}
+html.mint-readmode #post {
+  width: auto;
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+html.mint-readmode #article-container {
+  width: auto;
+  max-width: none;
+  font-size: 17.5px;
+  line-height: 2.05;
+}
+html.mint-readmode #article-container p { margin: 1.3em 0; }
+html.mint-readmode #article-container img {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+/* 表格与代码在窄栏里最容易被挤爆：允许横向滚动而不是撑破页面 */
+html.mint-readmode #article-container table,
+html.mint-readmode #article-container pre { max-width: 100%; }
+
+/* 过期提醒在阅读模式里仍然有用，但不必抢眼 */
+html.mint-readmode .post-outdated { margin-top: 4px; }
+
+/* ---------- 浮动开关 ---------- */
+.mint-readtoggle {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 41;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.mint-readtoggle:hover {
+  color: var(--brand);
+  box-shadow: var(--shadow-card-hover);
+}
+.mint-readtoggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mint-readtoggle i { font-size: 16px; }
+html.mint-readmode .mint-readtoggle {
+  color: var(--brand);
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: var(--shadow-pop);
+}
+
+@media (max-width: 767px) {
+  .mint-readtoggle {
+    right: 14px;
+    bottom: 14px;
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .mint-readtoggle__text { display: none; }
+  html.mint-readmode .post-hero { padding-top: 28px; }
+  html.mint-readmode #content-inner { padding: 0 16px 64px; }
+  html.mint-readmode #article-container { font-size: 16.5px; line-height: 1.95; }
+}
+
+/* 打印时正文本来就是唯一内容，浮动按钮不该出现 */
+@media print {
+  .mint-readtoggle { display: none !important; }
+}

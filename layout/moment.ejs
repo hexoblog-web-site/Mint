@@ -1,0 +1,62 @@
+<%
+/* ============================================================
+ * moment.ejs — 单条「吃喝玩乐」说说文章
+ *
+ * 数据源：source/moments/*.md（front-matter 带 layout: moment）
+ *   Hexo 把它们当 page 处理，不进程 site.posts
+ *   → 首页、归档、RSS、分类计数都不受影响
+ *   → 但每条有自己的地址 /moments/<slug>/，可从微语页点进来看全文
+ *
+ * front-matter 可用字段：
+ *   title 必填 / date 必填 / place 地点 / tag 分类（吃·喝·玩·乐）/ mood 心情
+ *   cover 封面图（可选，写 /images/xxx.jpg 或外链）
+ * ============================================================ */
+var mmCfg = theme.memos || {};
+var mmAuthor = mmCfg.author || {};
+var mName = mmAuthor.name || config.author || '';
+var mAvatar = mmAuthor.avatar || '/images/avatar.jpg';
+var mTag = String(page.kind || '').trim();
+var mPlace = String(page.place || '').trim();
+var mMood = String(page.mood || '').trim();
+var mDate = page.date ? date(page.date, 'YYYY-MM-DD') : '';
+var mWeek = page.date ? ['日','一','二','三','四','五','六'][new Date(page.date).getDay()] : '';
+var mBack = '/' + String(config.memos_dir || 'memos').replace(/^\/+|\/+$/g, '') + '/';
+
+/* 正文里的字数（去掉标签后的纯文字长度），给「这条大概读多久」一个参考 */
+var mPlain = String(page.content || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+var mWords = mPlain.length;
+var mMin = Math.max(1, Math.round(mWords / 400));
+%>
+<article class="mint-page moment-page" id="article-container">
+  <header class="moment-head">
+    <% if (mTag) { %><span class="moment-tag moment-tag--<%= mTag %>"><%= mTag %></span><% } %>
+    <h1 class="moment-title"><%= page.title %></h1>
+    <div class="moment-meta">
+      <span class="moment-meta-item"><i class="ri-calendar-line" aria-hidden="true"></i><%= mDate %><%= mWeek ? ' 周' + mWeek : '' %></span>
+      <% if (mPlace) { %><span class="moment-meta-item"><i class="ri-map-pin-line" aria-hidden="true"></i><%= mPlace %></span><% } %>
+      <% if (mMood) { %><span class="moment-meta-item"><i class="ri-emotion-line" aria-hidden="true"></i><%= mMood %></span><% } %>
+      <span class="moment-meta-item"><i class="ri-file-text-line" aria-hidden="true"></i><%= mWords %> 字 · <%= mMin %> 分钟</span>
+    </div>
+  </header>
+
+  <% if (page.cover) { %>
+  <div class="moment-cover">
+    <img src="<%= url_for(page.cover) %>" alt="<%= page.title %>" loading="eager" decoding="async">
+  </div>
+  <% } %>
+
+  <div class="moment-body">
+    <%- page.content %>
+  </div>
+
+  <footer class="moment-foot">
+    <a class="moment-back" href="<%= url_for(mBack) %>">
+      <i class="ri-arrow-left-line" aria-hidden="true"></i><span>回微语</span>
+    </a>
+    <span class="moment-sign">
+      <img src="<%= url_for(mAvatar) %>" alt="" width="22" height="22" loading="lazy"
+           onerror="this.onerror=null;this.src='<%= url_for('/images/avatar.jpg') %>'">
+      <span><%= mName %></span>
+    </span>
+  </footer>
+</article>

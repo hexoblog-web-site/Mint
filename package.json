@@ -1,0 +1,14 @@
+{
+  "name": "hexo-theme-mint",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Mint / 绿芥末 - a cold-blue, high-key minimal Hexo theme",
+  "keywords": ["hexo", "hexo-theme", "minimal", "blog"],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "peerDependencies": {
+    "hexo": ">=6.0.0"
+  }
+}

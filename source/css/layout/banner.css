@@ -1,0 +1,317 @@
+/* ============================================================
+ * banner.css — 首页幻灯片（.home-center-banner）
+ *
+ * 几何全部照抄原站（实测值，原站 1rem = 20px）：
+ *   横幅 320 高 / 12px 圆角 / 1px 描边 / 阴影 0 8px 16px -4px rgba(44,45,48,.047)
+ *   标题 left 32 / bottom 32 / 宽 calc(100% - 64px) / 28px·700·1.4 行高 / 白色
+ *   「★ 全站推荐」12px·opacity .8 / 指示点 8×8（当前 24×8 圆角 4）/ 箭头 36×36 圆形
+ *   底部蒙版 120 高，颜色取该张幻灯片的 --home-center-theme（文章 main_color）
+ * ============================================================ */
+
+.home-center {
+  position: relative;
+  width: 100%;
+  margin-bottom: 10px;      /* 与列表 gap 同值，横条和下面的卡片是同一节奏 */
+}
+
+.home-center-content {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 320px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* ---------- 页面级顶部色带：切换幻灯片时改变导航下方整片背景色 ----------
+ * 把 --current-banner-theme 写到 html 根上，切换时颜色一起走：
+ * 主题色不再藏在幻灯片卡片背后（那样被 overflow:hidden 裁掉、根本看不见），
+ * 而是一条铺满视口、位于导航与正文背后的色带。JS 切换时改它的 background-color，
+ * 色带用 mask 从上往下淡出，只在页面顶部染一层淡淡的当前主题色。 */
+.home-top-tint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 480px;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 100%);
+  transition: background-color .5s ease;
+}
+[data-theme="dark"] .home-top-tint { opacity: .7; }
+
+.home-center-left {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0%;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ---------- 幻灯片舞台：全部绝对叠放，靠 opacity 切换 ---------- */
+.home-center-banner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.home-center-banner-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+.home-center-banner-item.active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 1;
+  transition: opacity .45s var(--ease), visibility 0s linear 0s;
+}
+
+.home-center-cover {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.home-center-cover-img {
+  width: 100%;
+  height: 100%;
+}
+/* yml 里给了真实封面图：<img> 铺满裁切，与生成封面同一位置 */
+.home-center-cover-img.is-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+}
+.home-center-banner-item:hover .home-center-cover-img.is-image img { transform: scale(1.03); }
+.home-center-cover-img.is-css { background-size: cover; background-position: center; }
+
+/* 统一生成封面（本站没有真实配图）：低饱和双色 + 两个柔和光斑 + 一层斜向薄纱，
+   底部再叠同色蒙版把白色标题托起来 —— 观感与原站「图 + 主题色渐变」一致 */
+.hb-art {
+  position: relative;
+  overflow: hidden;
+  /* 底色 = 该篇文章的 main_color（--home-center-theme-op-deep）从左侧铺开、向右淡出，
+     叠在低饱和双色渐变上：左边是品牌色，右边留一点柔和的纸感，
+     底部再被同色蒙版盖住，白标题因此始终落在实色上 */
+  background:
+    linear-gradient(112deg,
+      var(--home-center-theme-op-deep, rgba(66, 90, 239, .85)) 0%,
+      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 62%,
+      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 100%),
+    linear-gradient(135deg, var(--gen-a, var(--cover-a)), var(--gen-b, var(--cover-b)));
+  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+}
+.hb-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, rgba(255, 255, 255, .1), rgba(0, 0, 0, .16));
+}
+[data-theme="dark"] .hb-art {
+  background:
+    linear-gradient(112deg,
+      var(--home-center-theme-op-deep, rgba(66, 90, 239, .85)) 0%,
+      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 62%,
+      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 100%),
+    linear-gradient(135deg, var(--cover-a), var(--cover-b));
+}
+.hb-art-deco {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+/* 两团柔光而不是实心圆：radial-gradient 边缘自然淡出，明暗两套都不会变成一块灰饼 */
+.hb-art-deco--a {
+  right: -10%;
+  bottom: -14%;
+  width: 54%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 68%);
+}
+.hb-art-deco--b {
+  left: 6%;
+  top: -26%;
+  width: 40%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 50%, var(--home-center-theme-op, rgba(66, 90, 239, .2)), transparent 70%);
+}
+[data-theme="dark"] .hb-art-deco--a {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .14), rgba(255, 255, 255, 0) 68%);
+}
+.home-center-banner-item:hover .hb-art { transform: scale(1.03); }
+
+/* ---------- 底部蒙版：只留一层薄薄的深色渐变托住白字 ----------
+ * 之前叠了两层（::after 深蓝 + 这里 44% 高的主题色渐变），把封面下半幅
+ * 压得又暗又浑，这就是「底部糊得厉害」的来源。现在只留这一层 30% 高的
+ * 中性深色渐变：够白字读，又不过度遮盖封面。主题色改由页面顶部色带表达。 */
+.home-center-mask {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 100%;
+  height: 30%;
+  background: linear-gradient(to top,
+    rgba(8, 14, 36, .62) 0%,
+    rgba(8, 14, 36, .28) 48%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* ---------- 左下角标题区 ---------- */
+.home-center-title {
+  position: absolute;
+  left: 32px;
+  bottom: 32px;
+  z-index: 4;
+  width: calc(100% - 64px);
+  max-width: calc(100% - 64px);
+  text-align: left;
+  pointer-events: none;
+}
+.home-center-title > a {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin-bottom: -6px;
+  color: #fff;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.4;
+  pointer-events: auto;
+  transition: color .3s;
+}
+
+/* 幻灯片简介：标题与「★ 标签」之间，单行截断，白字半透明 */
+.home-center-excerpt {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, .82);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .28);
+  pointer-events: none;
+}
+
+.home-center-title-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.home-center-title-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.home-center-title-tag {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  color: #fff;
+  font-size: 12px;
+  line-height: 24px;
+  opacity: .8;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, .15);
+}
+.home-center-title-tag .mico { width: 16px; height: 16px; }
+
+/* 指示点：默认 8×8 半透明白，当前页拉长成 24×8 的小胶囊 */
+.home-center-indicators {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+.home-center-indicator {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .4);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: width .3s var(--ease), background .3s var(--ease);
+}
+.home-center-indicator.active {
+  width: 24px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .9);
+}
+
+/* 右下角箭头：36×36 圆形，半透明白底；hover 反白并染主题色 */
+.home-center-banner-arrows {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.home-center-banner-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .15);
+  color: #fff;
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background .3s, color .3s, transform .3s;
+}
+.home-center-banner-arrow:hover {
+  background: #fff;
+  color: var(--accent);
+  transform: scale(1.1);
+}
+.home-center-banner-arrow:active { transform: scale(.8); }
+
+/* ---------- 响应式 ---------- */
+@media screen and (max-width: 1200px) {
+  .home-center-content { height: 260px; }
+  .home-center-title > a { font-size: 22px; }
+  .home-center-title { left: 24px; bottom: 24px; width: calc(100% - 48px); max-width: calc(100% - 48px); }
+}
+
+@media screen and (max-width: 767px) {
+  .home-center-content { height: 200px; }
+  .home-center-title { left: 16px; bottom: 16px; width: calc(100% - 32px); max-width: calc(100% - 32px); }
+  .home-center-title > a {
+    display: block;
+    margin-bottom: 0;
+    font-size: 18px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    -webkit-line-clamp: unset;
+  }
+  .home-center-title-tag,
+  .home-center-banner-arrow { display: none; }
+  .home-center-indicator { width: 6px; height: 6px; }
+  .home-center-indicator.active { width: 20px; }
+  .home-center-mask { height: 34%; }
+}

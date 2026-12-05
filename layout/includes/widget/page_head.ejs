@@ -1,0 +1,153 @@
+<%
+/* ============================================================
+ * page_head.ejs — 页面通栏（归档 / 分类总览 / 标签总览 / 分类标签详情 共用）
+ *
+ *   [🏠 首页] › 分类                        📁 11   📄 264   🏷 50
+ *
+ * 由 layout.ejs 渲染在站点导航下方、正文上方，单独占一行；
+ * 宽度取 .mint-container 的内容区，左右边缘与下方列表卡严格对齐。
+ * 五类页面原来各在自己的模板里写一份页头，现在只此一处，右侧按页面类型换。
+ *
+ * 样式：source/css/layout/page-head.css
+ * 右侧：归档用年份胶囊 + 计数（archive.css），总览页用统计胶囊（taxonomy-page.css）
+ * ============================================================ */
+var phType = String((page && page.type) || '').trim();
+var phArchive = typeof is_archive === 'function' && is_archive();
+var phCurYear = (page && page.year) ? String(page.year) : '';
+var phArchiveDir = config.archive_dir || 'archives';
+var phTotalPosts = (site.posts && site.posts.length) || 0;
+var phTotalCats = (site.categories && site.categories.length) || 0;
+var phTotalTags = (site.tags && site.tags.length) || 0;
+
+var phTitle = '';
+var phDesc = '';
+var phYearCount = {};
+var phYears = [];
+var phFilterOn = false;
+var phShowStats = true;
+var phDetailCount = -1;
+var phMemoCount = -1;
+
+if (phType === 'memos' || String((page && page.layout) || '') === 'memos') {
+  /* 微语页：通栏只显示「首页 › 微语」，右侧报总条数（统计胶囊对说说没有意义） */
+  phTitle = (page && page.title) || ((theme.memos && theme.memos.title) || '微语');
+  phShowStats = false;
+  phMemoCount = (((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
+    return p && String(p.layout || '') === 'moment';
+  }) || []).length;
+} else if (phType === 'recommend') {
+  /* 文章推荐页：通栏只显示「首页 › 文章推荐」，右侧不放统计胶囊 */
+  phTitle = (page && page.title) || ((theme.recommend && theme.recommend.title) || '文章推荐');
+  phShowStats = false;
+} else if (['link', 'links', 'flink', 'friends'].indexOf(phType) > -1) {
+  /* 友链页 / 朋友圈页：hero 在白卡内，通栏只显示「首页 › 友链/朋友圈」，右侧不放统计 */
+  phTitle = (page && page.title) || (phType === 'friends' ? '朋友圈' : '友链');
+  phShowStats = false;
+} else if (phArchive) {
+  var archCfg = theme.archives || {};
+  phFilterOn = archCfg.filter_enable !== false;
+  /* 直接数一遍站点全部文章，不依赖 archive generator 的产物 */
+  site.posts.forEach(function (p) {
+    var y = date(p.date, 'YYYY');
+    phYearCount[y] = (phYearCount[y] || 0) + 1;
+  });
+  phYears = Object.keys(phYearCount).sort().reverse();
+  /* 年份页（/archives/2024/）的 page.title 同样是「归档」，h1 要用年份，
+     否则与上一级重名，「全部」胶囊就是回到归档总览的入口 */
+  phTitle = phCurYear || (page && page.title) || '归档';
+} else if (phType === 'categories') {
+  var ciCfg = theme.category_index || {};
+  phShowStats = ciCfg.show_stats !== false;
+  phTitle = ciCfg.title
+    ? String(ciCfg.title).replace(/\{count\}/g, phTotalCats)
+    : ((page && page.title) || '分类');
+} else if (phType === 'tags') {
+  var tiCfg = theme.tag_index || {};
+  phShowStats = tiCfg.show_stats !== false;
+  phTitle = tiCfg.title
+    ? String(tiCfg.title).replace(/\{count\}/g, phTotalTags)
+    : ((page && page.title) || '标签');
+} else if (page && (page.category || page.tag)) {
+  /* 分类 / 标签详情页：末项就是分类名或标签名，标题不覆盖，交给面包屑自己算 */
+  phTitle = '';
+  /* page.posts 只是当前分页的 20 篇，总数要查站点的分类/标签集合 */
+  var phTermObj = null;
+  try {
+    if (page.category) phTermObj = site.categories.findOne({ name: String(page.category) });
+    else if (page.tag) phTermObj = site.tags.findOne({ name: String(page.tag) });
+  } catch (e) { phTermObj = null; }
+  phDetailCount = (phTermObj && phTermObj.length) ||
+    (page.posts && page.posts.length) || 0;
+  /* 分类/标签的独立介绍：来自 source/_data/categories.yml（或 tags.yml），
+     等价于 WordPress 的分类描述。没写就不渲染，通栏版式保持原样。 */
+  var phData = (site && site.data) || {};
+  if (page.category) {
+    phDesc = (((phData.categories || {})[String(page.category)]) || {}).desc || '';
+  } else if (page.tag) {
+    phDesc = (((phData.tags || {})[String(page.tag)]) || {}).desc || '';
+  }
+}
+
+var phFmt = function (n) { return n.toLocaleString('en-US'); };
+%>
+<header class="mint-page-head">
+  <div class="mint-page-head__inner">
+    <%# 面包屑走全站同一个组件（breadcrumb.ejs），只把末项升格成 h1：
+        「🏠 首页 › 分类」里的「分类」既是面包屑的当前位置，也是页面标题，
+        不再另写一套图标 + 箭头 + 标题 %>
+    <%- include('breadcrumb', { big: true, titleOverride: phTitle }) %>
+
+    <% if (phArchive) { %>
+      <% if (phFilterOn && phYears.length > 1) { %>
+      <nav class="archive-filter" aria-label="按年份筛选">
+        <a class="archive-filter-btn<%= phCurYear ? '' : ' is-active' %>" href="<%= url_for('/' + phArchiveDir + '/') %>">全部</a>
+        <% phYears.forEach(function (y) { %>
+        <a class="archive-filter-btn<%= phCurYear === y ? ' is-active' : '' %>" href="<%= url_for('/' + phArchiveDir + '/' + y + '/') %>"><%= y %></a>
+        <% }); %>
+      </nav>
+      <% } %>
+      <%# 总览页只报总数；年份页报「共 264 篇，2024 年 86 篇」。
+          后者拆成两个 span：窄屏通栏一行放不下整句，CSS 会把前半段
+          「共 264 篇，」收起来，只留「2024 年 86 篇」——年份页上
+          真正有用的是这一年有多少篇，总数在「全部」里已经能看到。 %>
+      <span class="archive-count<%= (phCurYear && phYearCount[phCurYear]) ? ' archive-count--year' : '' %>">
+        <% if (phCurYear && phYearCount[phCurYear]) { %><span class="archive-count__total">共 <%= phFmt(phTotalPosts) %> 篇，</span><%= phCurYear %> 年 <%= phFmt(phYearCount[phCurYear]) %> 篇<% } else { %>共 <%= phFmt(phTotalPosts) %> 篇<% } %>
+      </span>
+    <% } else if (phType === 'categories') { %>
+      <% if (phShowStats) { %>
+      <div class="tag-page-stats">
+        <a class="tag-page-stat" href="<%= url_for('/categories/') %>" title="全站共 <%= phTotalCats %> 个分类">
+          <i class="ri-folders-fill"></i><b><%= phTotalCats %></b>
+        </a>
+        <a class="tag-page-stat" href="<%= url_for('/archives/') %>" title="全站共 <%= phTotalPosts %> 篇文章">
+          <i class="ri-article-fill"></i><b><%= phTotalPosts %></b>
+        </a>
+        <a class="tag-page-stat" href="<%= url_for('/tags/') %>" title="全站共 <%= phTotalTags %> 个标签">
+          <i class="ri-price-tag-3-fill"></i><b><%= phTotalTags %></b>
+        </a>
+      </div>
+      <% } %>
+    <% } else if (phMemoCount >= 0) { %>
+      <span class="archive-count archive-count--end">共 <%= phFmt(phMemoCount) %> 条</span>
+    <% } else if (phDetailCount >= 0) { %>
+      <span class="archive-count archive-count--end">共 <%= phFmt(phDetailCount) %> 篇</span>
+    <% } else if (phType === 'tags') { %>
+      <% if (phShowStats) { %>
+      <div class="tag-page-stats">
+        <a class="tag-page-stat" href="<%= url_for('/tags/') %>" title="全站共 <%= phTotalTags %> 个标签">
+          <i class="ri-price-tag-3-fill"></i><b><%= phTotalTags %></b>
+        </a>
+        <a class="tag-page-stat" href="<%= url_for('/archives/') %>" title="全站共 <%= phTotalPosts %> 篇文章">
+          <i class="ri-article-fill"></i><b><%= phTotalPosts %></b>
+        </a>
+        <a class="tag-page-stat" href="<%= url_for('/categories/') %>" title="全站共 <%= phTotalCats %> 个分类">
+          <i class="ri-folders-fill"></i><b><%= phTotalCats %></b>
+        </a>
+      </div>
+      <% } %>
+    <% } %>
+    <%# 栏目的独立介绍（categories.yml 的 desc）不再挂在面包屑下面：
+        分类 / 标签详情页已改成栏目头图（term_banner.ejs），描述挪进头图的玻璃条里。
+        通栏只剩「面包屑 + 右侧计数」，高度回到单行。 %>
+  </div>
+</header>

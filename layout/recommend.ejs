@@ -1,0 +1,106 @@
+<%#
+  recommend.ejs — 侧栏「文章推荐」映射的独立页面（source/recommend/index.md）
+
+  自动精选文章，无需手动维护链接。取数优先级与 console.ejs 的「必看文章」一致：
+    1) _config.yml → recommend.featured 里手动指定的标题/路径优先
+    2) front-matter 的 top / sticky 置顶文章
+    3) 兜底：按 featured_count 取最早的 N 篇（教程站＝入门序列）
+  卡片复用首页的 home_card.ejs（#home-card-list 容器 + home-card.css）。
+%>
+<%
+  var rcCfg = theme.recommend || {};
+  var allPosts = site.posts.sort('-date').toArray();
+
+  /* 精选集：手动指定 → 置顶 → 兜底最早 N 篇 */
+  var featured = [];
+  var picked = rcCfg.featured || [];
+  if (picked.length) {
+    var byKey = {};
+    allPosts.forEach(function (p) {
+      byKey[p.title] = p;
+      byKey[p.path] = p;
+      byKey['/' + p.path] = p;
+      if (p.slug) byKey[p.slug] = p;
+    });
+    picked.forEach(function (k) {
+      var key = String(k).trim();
+      var p = byKey[key] || byKey['/' + key];
+      if (p && featured.indexOf(p) === -1) featured.push(p);
+    });
+  }
+  if (!featured.length) {
+    featured = allPosts.filter(function (p) {
+      return p.top === true || p.top === 1 || typeof p.sticky === 'number';
+    });
+  }
+  if (!featured.length) {
+    var rcCount = Number(rcCfg.featured_count) || 10;
+    featured = allPosts.slice(-rcCount).reverse();
+  }
+
+  var rcTitle = page.title || rcCfg.title || '文章推荐';
+  var rcDesc = rcCfg.description || '精心挑选的文章，按推荐顺序排列。';
+%>
+<article class="mint-page recommend-page" id="article-container">
+  <style>
+    /* 顶部 banner：背景大图 + 叠文字层（左上角包屑、左下角角标+篇数） */
+    .rc-banner {
+      position: relative;
+      height: 19rem;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      background: url('<%= url_for('/images/recommend-banner.jpg') %>') center center / cover no-repeat, #eaf7f6;
+    }
+    .rc-banner__content {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 1.5rem 2rem;
+    }
+    .rc-banner__tips {
+      align-self: flex-start;
+      margin-bottom: 0.5rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #3446C9;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .rc-banner__count {
+      align-self: flex-start;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      color: #425AEF;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    @media screen and (max-width: 767px) {
+      .rc-banner { height: 12rem; background-position: 62% center; }
+      .rc-banner__content { padding: 1rem 1.2rem; }
+      .rc-banner__desc { display: none; }
+    }
+    /* 推荐页独占整行，卡片改成每排三列；手机端仍回落到单列 */
+    .recommend-page #home-card-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media screen and (max-width: 767px) {
+      .recommend-page #home-card-list { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+  <header class="rc-banner">
+    <div class="rc-banner__content">
+      <span class="rc-banner__tips"><%= rcTitle %></span>
+      <span class="rc-banner__count">共 <%= featured.length %> 篇<span class="rc-banner__desc"> · <%= rcDesc %></span></span>
+    </div>
+  </header>
+  <div id="home-card-list" class="home-card-list">
+    <% featured.forEach(function (post) { %>
+    <%- include('includes/widget/home_card', { post: post }) %>
+    <% }); %>
+  </div>
+</article>

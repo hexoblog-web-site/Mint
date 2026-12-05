@@ -1,0 +1,2105 @@
+/* ============================================================
+ * post.css — 文章页
+ *
+ * 量化基线（1440 视口，来自目标页 getComputedStyle）：
+ *   #page-header 480 / #post-info 1400(30 内距) / .post-title 42px·1.38 白字
+ *   .post-cover-aside 300×169·16 圆角
+ *   #content-inner 1400(24 内距)·flex·mt10 / #post 944 白·12 圆角·pad 20/40
+ *   #article-container 950·16px·32px / p 17px·28.9px·上下 24
+ *   .post-copyright 950×236 subtle·12·pad 34/12/20·mt80 mb30
+ *   .relatedPosts headline 20px·40 / list 单列 2×200（封面 45%）/ .mint-sidebar 393
+ * 所有规则限定在文章页作用域内，首页 / 归档 / 原侧栏不受影响。
+ * ============================================================ */
+
+/* ---------- 头图浮在导航之上：导航文字临时改白，固定后恢复 ---------- */
+.post-page #nav a,
+.post-page #nav .site-page,
+.post-page #nav button.site-page,
+.post-page #nav #site-name,
+.post-page #nav #site-name .nav-site-text,
+.post-page #nav .back-menu-item { color: #fff; }
+.post-page #nav .menus_item_child a,
+.post-page #nav .back-menu-item { color: var(--heo-fontcolor); }
+/* 九宫格（返回主站宫格）必须一起改白：它不在 a / .site-page 里，
+   否则会落回 nav-base.css 的 `.page .back-home-button{color:var(--heo-fontcolor)}`
+   —— 而本站 #body-wrap 在文章页同时带 page 与 post-page 两个类，
+   于是头图上那枚宫格就是深色，跟旁边白字完全脱节。
+   注意要连 i 一起写：图标颜色由 .back-home-button 继承，但 nav-base 里
+   `#page-header.post-bg:not(.nav-fixed)#nav .back-home-button i` 优先级更高，
+   保险起见显式声明。 */
+.post-page #nav .back-home-button,
+.post-page #nav .back-home-button i { color: #fff; }
+.post-page #page-header.nav-fixed #nav a,
+.post-page #page-header.nav-fixed #nav .site-page,
+.post-page #page-header.nav-fixed #nav button.site-page,
+.post-page #page-header.nav-fixed #nav #site-name,
+.post-page #page-header.nav-fixed #nav #site-name .nav-site-text,
+.post-page #page-header.nav-fixed #nav .back-home-button,
+.post-page #page-header.nav-fixed #nav .back-home-button i { color: var(--heo-fontcolor); }
+/* 固定态悬停：底色是 --heo-main（紫），上面这条深色字会把对比度压没了，
+   单独还给白字，跟首页 / 归档页的悬停表现一致 */
+.post-page #page-header.nav-fixed #nav .back-home-button:hover,
+.post-page #page-header.nav-fixed #nav .back-home-button:hover i { color: var(--heo-white); }
+
+/* ---------- 头图区（高度随视口缩放） ----------
+ *
+ * 体量随视口线性插值，不再「宽度变窄、高度和字却不动」。
+ *
+ * 两个锚点：
+ *   1440px 宽 = 满配（标题 42 / 头图 480 / 下内距 80 / meta 26 / 标签 24）
+ *   390px 宽  = 下限（标题 22 / 头图 220 / 下内距 24 / meta 24 / 标签 22）
+ * 中间用 clamp(下限, 斜率vw + 截距, 上限) 做线性插值 —— 斜率与截距是按
+ * 上面两组数解出来的：42 = a·1440 + b、22 = a·390 + b ⇒ a = 1.90476vw、b = 14.571px。
+ *
+ * ★ 手机端不居中的原因：居中会把「内容缩小时多出来的空间」上下平分，
+ *   于是标题越小、标签反而离导航越远 —— 和「字号缩小、整体上移」正好相反。
+ *   手机断点里把 align-items 改成 flex-start，内容钉在 padding-top 上，
+ *   多出来的空间全部留到底部（那里有波浪，本来就需要一点余量）。
+ *
+ * 为什么不用「媒体查询分档」：原来的写法只有 768 一个断点，
+ * 42px 一路撑到 820 宽才突然掉成 26px（落差 38%），中间一千多像素是「大字号塞窄条」；
+ * 分档只能减少跳变次数，跳变本身消不掉。clamp 是连续的，缩窗口时是匀速收。
+ *
+ * 为什么不用 transform: scale()：非整数缩放下字形要重新栅格化，
+ * 小字号会发虚；而且 scale 不改布局盒尺寸，右侧封面卡片与换行位置算不准。
+ * clamp 走的是真实字号，排版引擎按最终值折行，观感稳。
+ *
+ * 字号有下限：22px 是中文标题在 390 宽下的舒适下限（实测依据见手机断点里的 --hero-title）；
+ * 12.5px 是 meta 胶囊的下限（与全站辅助文字同一档），所以 meta 只缩到 12.5 就停。
+ */
+.post-hero {
+  --hero-h:        clamp(220px, calc(24.7619vw + 123.429px), 480px);
+  --hero-title:    clamp(22px,  calc(1.90476vw + 14.571px),  42px);
+  --hero-title-mt: clamp(12px,  calc(-0.38095vw + 17.486px), 16px);
+  --hero-title-mb: clamp(14px,  calc(0.19048vw + 13.257px),  16px);
+  --hero-pad-b:    clamp(24px,  calc(5.33333vw + 3.2px),     80px);
+  --hero-pad-x:    clamp(9px,   calc(0.285714vw + 7.886px),  12px);
+  --hero-meta-h:   clamp(24px,  calc(0.190476vw + 23.257px), 26px);
+  /* 手机端 meta 胶囊要小一号（4px），但这 4px 在 768 处不能一刀切 ——
+     让它随宽度从 4 线性收到 0，768 处正好等于桌面尺寸，跨断点没有跳变 */
+  --hero-meta-shrink: clamp(0px, calc(-1.0582vw + 8.127px), 4px);
+  --hero-meta-fs:  clamp(12.5px, calc(0.047619vw + 12.314px), 13px);
+  --hero-tag-h:    clamp(22px,  calc(0.190476vw + 21.257px), 24px);
+  --hero-tag-fs:   clamp(12px,  calc(0.095238vw + 11.629px), 13px);
+  /* 左右留白与波浪高度也走插值：原来 768 断点把 24→16、60→40 一刀切，
+     缩窗口经过 768 时这两处会同时「掉一档」。16(390)→24(1024)、40(390)→60(1100) */
+  --hero-gutter:   clamp(16px,  calc(1.26183vw + 11.079px),  24px);
+  --hero-wave-h:   clamp(40px,  calc(2.8169vw + 29px),       60px);
+
+  position: relative;
+  /* height 而不是 min-height：内容比 --hero-h 高时（窄屏标题两行 + meta 两行）
+     要让头图自己长高，而不是把标签行挤到导航底下。所以用 min-height 兜底，
+     真实高度由 .post-hero__inner 的内容撑开。 */
+  height: auto;
+  min-height: var(--hero-h);
+  margin-top: -60px;          /* 顶到导航下方，让导航浮在头图上 */
+  padding-top: 60px;          /* 不参与缩放：导航高度是固定的 */
+  background-size: cover;
+  background-position: center;
+  /* 有图：--hero-main = 构建期算出的封面主色（mint_cover_color，已压到白字可读）；
+     无图（纯色 / 渐变）：background-image 生效，这一行只是兜底。 */
+  background-color: var(--hero-main, #425aef);
+  color: #fff;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 封面回声 —— #page-header.post-bg 是「纯主色底 + 右侧一块被 blur 过的封面」：
+   .coverdiv 旋转 10°、放大 2 倍、blur(30px)、opacity .5，再用主色的 inset 阴影羽化。
+   这里把同一手法收成一层：只留右侧 76% 宽，用蒙版羽化进底色，省掉 inset 阴影；
+   左边留给文字，所以标题永远压在干净的主色上，不会被花样背景拖成灰。 */
+.post-hero__media {
+  position: absolute;
+  top: -18%;
+  right: -10%;
+  z-index: 0;
+  width: 76%;
+  height: 136%;
+  background-image: var(--hero-cover);
+  background-size: cover;
+  background-position: center;
+  filter: blur(34px) saturate(1.2) brightness(.92);
+  transform: rotate(7deg) scale(1.12);
+  opacity: .62;
+  -webkit-mask-image: radial-gradient(115% 120% at 100% 50%, #000 0%, rgba(0, 0, 0, .72) 42%, rgba(0, 0, 0, 0) 78%);
+  mask-image: radial-gradient(115% 120% at 100% 50%, #000 0%, rgba(0, 0, 0, .72) 42%, rgba(0, 0, 0, 0) 78%);
+  pointer-events: none;
+}
+
+/* 上下薄纱：导航 / 标题压在任何主色上都能读；
+   z-index 1 与 .post-hero__inner 同层，但 ::before 在前，所以只压背景不压文字。 */
+.post-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg,
+    rgba(8, 10, 16, .26) 0%,
+    rgba(8, 10, 16, .03) 26%,
+    rgba(8, 10, 16, .02) 60%,
+    rgba(8, 10, 16, .30) 100%);
+  pointer-events: none;
+}
+.post-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1400px;
+  /* 100% 换成 min-height：父级已是 height:auto，100% 会塌成 0；
+     min-height 既保证「内容少时也撑到设计高度」，又允许内容多时继续长。 */
+  min-height: calc(var(--hero-h) - 60px);
+  margin: 0 auto;
+  padding: 0 var(--hero-gutter) var(--hero-pad-b);
+  /* 标题左缘必须落在正文首行那条竖线上：窄屏外壳 12 + 卡片内距 40 = 52，
+     宽屏外壳 24 + 卡片内距 40 = 64（下方断点里各写一次）。
+     原来这里只有 --hero-gutter（16–24），宽屏下标题比正文突出 40px。 */
+  padding-left: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  box-sizing: border-box;
+}
+
+/* ============================================================
+ * 头图底部波浪（dynamicEffect.postTopWave）
+ *
+ * 一条波形 path + 4 个 <use> 错位叠加：
+ *   y 偏移 0/3/5/7 拉开层次，duration 7/10/13/20s 拉开速度，
+ *   负 delay（-2/-3/-4/-5s）让四条浪在首屏就处于相位中间，
+ *   而不是整齐地从同一点出发 —— 少了这一条会「四条一起动」，像抖动而非涌动。
+ *
+ * 颜色一律取 rgba(var(--c-bg-rgb)) 不行：--c-bg 是 hex，这里直接写死
+ * 两套（浅 #F7F9FE / 暗 #17191D）的分级透明度，与页面底色同源。
+ * 若日后改 tokens 里的 --c-bg，这里的四个 rgba 要同步改。
+ * ============================================================ */
+.post-hero-wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;                 /* 压过 .post-hero::before 的薄纱 */
+  width: 100%;
+  line-height: 0;
+  pointer-events: none;
+}
+.post-hero-wave__svg {
+  display: block;
+  width: 100%;
+  height: var(--hero-wave-h);   /* 40(390) → 60(≥1100) 连续插值，不再在 768 处跳档 */
+}
+.post-hero-wave__parallax > use {
+  animation: mint-wave-move 25s cubic-bezier(.55, .5, .45, .5) infinite;
+  will-change: transform;
+}
+/* 层次：位移越小越「实」，直接压在最前面 */
+.post-hero-wave__parallax > use:nth-child(1) { animation-delay: -2s; animation-duration: 7s;  fill: rgba(244, 245, 252, .74); }
+.post-hero-wave__parallax > use:nth-child(2) { animation-delay: -3s; animation-duration: 10s; fill: rgba(244, 245, 252, .51); }
+.post-hero-wave__parallax > use:nth-child(3) { animation-delay: -4s; animation-duration: 13s; fill: rgba(244, 245, 252, .21); }
+.post-hero-wave__parallax > use:nth-child(4) { animation-delay: -5s; animation-duration: 20s; fill: rgba(244, 245, 252, .98); }
+
+[data-theme="dark"] .post-hero-wave__parallax > use:nth-child(1) { fill: rgba(14, 16, 32, .78); }
+[data-theme="dark"] .post-hero-wave__parallax > use:nth-child(2) { fill: rgba(14, 16, 32, .51); }
+[data-theme="dark"] .post-hero-wave__parallax > use:nth-child(3) { fill: rgba(14, 16, 32, .24); }
+[data-theme="dark"] .post-hero-wave__parallax > use:nth-child(4) { fill: rgba(14, 16, 32, 1); }
+
+/* -90 → 85：一个波形周期 356px 的位移差，端点差 175px 正好错开半个波，
+   配合 25s 基础时长，肉眼看到的是持续横推而不是来回摆。 */
+@keyframes mint-wave-move {
+  0%   { transform: translate3d(-90px, 0, 0); }
+  100% { transform: translate3d(85px, 0, 0); }
+}
+/* 系统开了「减少动态效果」就钉在第一帧（仍保留浪形，只是不推） */
+@media (prefers-reduced-motion: reduce) {
+  .post-hero-wave__parallax > use { animation: none; transform: translate3d(-2px, 0, 0); }
+}
+#post-info {
+  flex: 0 1 960px;
+  min-width: 0;
+  color: #fff;
+}
+#post-firstinfo { text-align: left; }
+.meta-firstline { display: flex; align-items: center; gap: 8px; height: 32px; }
+.meta-firstline a,
+.meta-firstline span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--hero-tag-h);
+  padding: 0 var(--hero-pad-x);
+  border-radius: 99px;
+  background: rgba(255,255,255,.20);
+  color: #fff;
+  font-size: var(--hero-tag-fs);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .18s ease;
+}
+/* 两粒胶囊现在都是链接（首页 / 分类），给个 hover 才看得出能点 */
+.meta-firstline a:hover { background: rgba(255,255,255,.36); }
+/* 图标跟字号一起缩：1.05em 在 12–13px 的字上得到 12.6–13.7px，
+   与文字视觉等高，不会出现图标比字大的情况 */
+.meta-firstline a i { font-size: 1.05em; line-height: 1; }
+#post-info .post-title {
+  margin: var(--hero-title-mt) 0 var(--hero-title-mb);
+  color: #fff;
+  font-size: var(--hero-title);
+  font-weight: 700;
+  line-height: 1.38;
+  text-align: left;
+  /* 两行时让浏览器自己均分，避免出现「画」这种单字孤行
+     （390 宽下 13 个字的标题会折成 12 + 1，balance 后是 7 + 6） */
+  text-wrap: balance;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.meta-secondline { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.post-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--hero-meta-h);
+  padding: 0 var(--hero-pad-x);
+  border: 0;
+  border-radius: 99px;
+  background: rgba(255,255,255,.16);
+  color: #fff;
+  font-size: var(--hero-meta-fs);
+  line-height: 1;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.post-meta-item i { font-size: 14px; }
+
+/* 右上角封面缩略卡 — .post-cover-aside
+ * 300×169（16:9）/ 16px 圆角 / 柔和阴影 / hover 轻微 3D 倾斜 + 图片放大
+ * 图片点击新窗口打开原图（等价于原站 fancybox 看大图，无额外依赖） */
+.post-cover-aside {
+  flex: 0 0 300px;
+  height: 169px;
+  position: relative;
+  border-radius: 16px;
+  box-shadow: 0 8px 16px -4px rgba(0,0,0,.16);
+  box-sizing: border-box;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  perspective: 800px;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+}
+.post-cover-aside:hover {
+  transform: perspective(800px) rotateX(4deg) rotateY(-6deg) scale(1.02);
+  box-shadow: 0 16px 28px -6px rgba(0,0,0,.28);
+}
+.post-cover-aside-link,
+.post-cover-aside-img,
+.post-cover-aside-css,
+.post-cover-aside-generated {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.post-cover-aside-img {
+  object-fit: cover;
+  border-radius: 16px;
+  transform: scale(1.08);
+  transition: transform .5s var(--ease);
+}
+.post-cover-aside:hover .post-cover-aside-img { transform: scale(1.14); }
+.post-cover-aside-css,
+.post-cover-aside-generated {
+  border-radius: 16px;
+}
+.post-cover-aside-generated {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--gen-a), var(--gen-b));
+  color: var(--cover-title, #fff);
+  font-size: 72px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- 内容区 1400 / 左 944 + 右 393（与首页一致） ---------- */
+#content-inner.post-layout {
+  max-width: 1400px;
+  margin: 10px auto 0;
+  padding: 0 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  box-sizing: border-box;
+}
+#post {
+  /* 与首页分栏像素级对齐：1400 - 24×2 - 15 - 393 = 944 */
+  flex: 1 1 0%;
+  min-width: 0;
+  /* 1100 以下侧栏消失，flex:1 会把 #post 撑到 976（正文 918px = 57 字/行，
+     比桌面还宽）。锁死 944 上限，宽屏再多也只到桌面宽度，行长不再失控。 */
+  max-width: 944px;
+  padding: 20px 40px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  box-sizing: border-box;
+}
+/* 文章页侧栏复用首页 .mint-sidebar（sidebar_widgets 同款 10 张卡）。
+ * 栏宽必须跟着 --sidebar-w 走：写死 393 时，responsive.css 在 1201–1400
+ * 把变量收到 300 完全无效，1201 宽的正文被压到 663px，比平板还窄。
+ * 默认仍是 393（tokens.css），与首页像素级对齐。 */
+.post-layout > .mint-sidebar {
+  flex: 0 0 var(--sidebar-w);
+  min-width: 0;
+}
+/* 照搬 Butterfly：文章页目录卡吸顶（.sticky_layout），其余卡片随正文滚动。
+   main.css 的整栏负 top sticky 只服务首页；文章页侧栏撑满正文高度，
+   目录卡自身 sticky top:70px 才能一路吸到文章底部。 */
+@media (min-width: 1201px) {
+  .post-layout > .mint-sidebar {
+    position: static;
+    align-self: stretch;
+  }
+  .post-layout #card-toc {
+    position: sticky;
+    top: 70px;
+    z-index: 5;
+  }
+}
+
+/* ---------- 文章页面包屑全端移除 ----------
+ * 顶部 hero 第一行已经有可点的「首页 / 分类」标签行，正文上方再挂一条
+ * 「🏠首页 › 分类 › manim › 文章标题」是同一路径第二次出现；
+ * 末项还是刚刚在 42px 大标题里读完的文章标题，信息增量为零，只是把正文推远 54px。
+ * 原先手机上保留它当「唯一的层级回退路径」，现在标签行本身已经能回首页、能进分类，
+ * 这条路重复了，于是两端一起删。
+ * 用 display:none 而非从模板里删 include：归档/分类/标签页通栏那条面包屑
+ * 与它共用 breadcrumb.ejs，模板层删掉会连累它们。 */
+#post > .mint-breadcrumb--divider { display: none; }
+
+/* ---------- 正文 950 ----------
+ * 16px / 1.85：中文长文的标准阅读节奏（文档站取值）。
+ * 原 1.9 偏松——行间留白过大时，视线回行反而容易飘；1.85 在
+ * 「松」与「散」之间，配 16px 行高 29.6px，接近 1.5 倍字号的舒适区。
+ * 对比度实测 9.4:1（正文 rgb(58,63,92) on #F7F9FE），远超 WCAG AA 4.5:1，
+ * 不再压深，避免长文发闷。 */
+#article-container.post-content {
+  font-size: 16px;
+  line-height: 1.85;
+  color: var(--text-body);
+  word-wrap: break-word;
+}
+/* 统一满宽 862px（944 卡片 − 80 inner padding）。
+ * 曾经把「连续读的文字」限宽到 47em≈752px（约 45 字/行），只放过代码块 /
+ * 表格 / 列表 / 图片 —— 想的是别让眼睛回扫跨过整屏。实际效果是右边缘参差：
+ * 段落、引用比代码块短 110px，而引用有浅底和圆角，一条灰底面板在离右边
+ * 110px 处凭空收口，看起来像「卡片画到一半断了」，几乎每个读者都会注意到。
+ * #article-container 是 950px / 17px 满宽不限，
+ * 一行约 56 字；这里 862 / 16px 约 54 字，比它还短一点，行内 1.85 行高
+ * 的呼吸感已经够，不需要再靠缩窄来补救。 */
+/* 只在段后留白，不在段前也留：连续段落间距稳定，不会出现「双倍缝」。
+   段距 1.75em≈28px 必须大于行高 1.85em≈29.6px 的一半视觉间隔，
+   否则段落之间和普通换行看不出差别，长文会糊成一片；
+   但也不宜超过 2em，否则段落又变成一块块孤岛。 */
+#article-container p { margin: 0 0 1.75em; }
+/* 标题层级：字号按 1.5 / 1.25 / 1.15 / 1 递减，形成明显落差；
+ * 上间距必须随层级递减（h2 最大、h4 最小）——原来 h3 的 48px 比 h2 的 44px
+ * 还大，层级关系是反的，读者会觉得「比二级更重的三级标题」。 */
+#article-container h1,
+#article-container h2,
+#article-container h3,
+#article-container h4 { color: var(--text-heading); font-weight: 700; line-height: 1.3; }
+#article-container h1 { font-size: 1.75rem; margin: 44px 0 18px; }
+/* padding-top 曾经是 22px，和 52px 的 margin 叠在一起 → 标题文字距上一块
+ * 内容 74px，而距下一段只有 20px，比例 3.7:1，看起来「标题悬在半空」。
+ * 标题没有背景色，上内边距和上外边距在视觉上完全等价，所以直接去掉 22px，
+ * 让 52 / 40 / 32 的上间距阶梯真正生效；下内边距 12px 是分隔线到文字的距离，保留。 */
+#article-container h2 {
+  font-size: 1.5rem;
+  margin: 52px 0 20px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+#article-container h3 { font-size: 1.25rem; margin: 40px 0 14px; }
+#article-container h4 { font-size: 1.1rem; margin: 32px 0 12px; }
+/* 锚点跳转补偿：桌面滚动后导航是 fixed、高 60px，浏览器默认把目标顶到 y=0，
+ * 标题正好被导航压住（去掉 h2 的 padding-top 后更明显）。留导航高 + 12px 呼吸。
+ * 窄屏导航是 absolute、随页面滚走，不需要留，加了反而凭空多 72px。 */
+@media screen and (min-width: 768px) {
+  #article-container h1,
+  #article-container h2,
+  #article-container h3,
+  #article-container h4 { scroll-margin-top: 72px; }
+}
+#article-container a {
+  padding: 0 4px;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 4px 4px 0 0;
+  color: var(--text-body);
+  text-decoration: none;
+}
+#article-container a:hover { color: var(--accent); }
+/* Hexo 会在每个标题前插一个空的 <a class="headerlink"></a>（锚点，点标题可复制 #hash）。
+ * 它没有文字，却继承了上面 .a 的左右 padding 4px 与 2px 下边框：
+ * 0 宽 + 8px padding + 紫色 border-bottom = 标题左侧那条 8px 的紫色短横。
+ * 清掉视觉即可，锚点跳转不依赖它可见。 */
+#article-container .headerlink {
+  padding: 0;
+  border: 0;
+  color: inherit;
+}
+#article-container img { max-width: 100%; height: auto; border-radius: 16px; }
+/* 视频：43 篇文章里两种写法，之前都没有 CSS 约束，窄屏表现是错的。
+ *   ① 32 篇裸 <video>：Chrome 默认 300×150，写窗口宽窄都是这个尺寸；
+ *   ② 11 篇内联 width:100%;height:auto：宽跟着容器走，但 preload="none"
+ *      拿不到固有尺寸，height:auto 兜底成 150 ⇒ 1440 下 752×150 的扁条。
+ * 统一成「满宽 + 有固有比例用固有比例，没有就先按 16:9 占位」：
+ * aspect-ratio 的 auto 关键字表示「替换元素优先用自身比例」，
+ * 元数据一到（点播放）高度自动回到真实比例，不会被 16:9 硬拉。 */
+#article-container video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: auto 16 / 9;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+}
+/* 视频的父级一定是 <p>（Markdown 把裸 <video> 当行内 HTML 包进段落）。
+ * 段落已统一满宽，这里不再需要 :has(> video) 的限宽豁免。 */
+#article-container blockquote {
+  margin: 24px 0;
+  padding: 12px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+#article-container blockquote p { margin: 6px 0; }
+/* 裸 pre（不在 figure.highlight 里的）：与代码块同款浅色卡片，
+   深色底已移除 —— 旧规则 #1B1C20 + #F7F7FA 会和 highlight.css 的浅色外壳打架。 */
+#article-container pre {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border: 1px solid var(--card-line);
+  border-radius: 6px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.75;
+}
+/* 行内代码样式统一收敛到 base/highlight.css，这里不再重复定义 */
+#article-container ul,
+#article-container ol { padding-left: 1.6em; }
+#article-container li { margin: 8px 0; }
+#article-container table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 15px; }
+#article-container th,
+#article-container td { padding: 8px 12px; border: 1px solid var(--line); }
+#article-container th { background: var(--bg-subtle); }
+#article-container hr { height: 0; margin: 32px 0; border: 0; border-top: 1px solid var(--line); }
+
+/* ---------- 版权 / 作者卡 950×236 ---------- */
+#post .post-copyright {
+  position: relative;
+  margin: 80px 0 30px;
+  padding: 34px 12px 20px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  text-align: center;
+}
+.post-copyright__author_img {
+  position: absolute;
+  left: calc(50% - 33px);
+  top: -33px;
+  width: 66px;
+  height: 66px;
+  border: 3px solid var(--bg-card);
+  border-radius: 50%;
+  object-fit: cover;
+  box-sizing: content-box;
+  box-shadow: var(--shadow-card);
+}
+.post-copyright__author_group { min-height: 56px; }
+.post-copyright__author { font-size: 16px; font-weight: 700; color: var(--text-heading); }
+.post-copyright__desc { margin-top: 4px; font-size: 12px; color: var(--text-muted); }
+/* 版权卡四按钮：红 / 绿 / 蓝，圆角 8，高 40，14px·700，间距 16
+ * 四颗按钮等宽等高，只靠颜色区分：宽度用变量锁死，文字统一四字，
+ * 否则「点赞 88 / 打赏 129 / 订阅 101」会参差不齐。 */
+.post-tools { --tools-btn-w: 120px; display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 16px; }
+.post-tools-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: var(--tools-btn-w);
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: filter var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.post-tools-btn i { font-size: 18px; line-height: 1; }
+.post-tools-btn:hover { filter: brightness(1.07); }
+.post-tools-btn:active { transform: scale(.97); }
+.post-tools-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.post-tools-btn--reward { background: #D80020; }
+.post-tools-btn--subscribe { background: #57BD6A; }
+.post-tools-btn--share { background: #3E86F6; }
+.post-tools-btn.is-done { background: #57BD6A; }
+
+/* ---------- 点赞按钮（beacon 的 e.js 接管计数与「再点取消」） ----------
+ * e.js 会给 [data-engage] 补一个 .bme-btn 类，并把样式表注入到 head 末尾，
+ * 同权重它会盖掉这里的规则（border / padding 会被改成灰描边胶囊），
+ * 所以下面选择器一律写到 (0,2,0) 以上。 */
+.post-tools .post-tools-btn--like {
+  width: var(--tools-btn-w);
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #E0245E;
+  color: #fff;
+  gap: 7px;
+  font-size: 14px;
+}
+.post-tools .post-tools-btn--like:hover { border: 0; filter: brightness(1.08); }
+.post-tools .post-tools-btn--like:active { transform: scale(.97); }
+/* 已赞：底色压深，实心心形替换描边心形 */
+.post-tools .post-tools-btn[data-engage="like"].is-active,
+.post-tools .post-tools-btn[data-engage="like"].is-active:hover {
+  border: 0;
+  background: #C81E4F;
+  color: #fff;
+}
+.post-tools .post-tools-btn--like span {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.post-like-on { display: none; }
+.post-tools .post-tools-btn--like.is-active .post-like-off { display: none; }
+.post-tools .post-tools-btn--like.is-active .post-like-on { display: inline-block; }
+
+.post-copyright__notice {
+  margin: 20px 0 10px;
+  font-size: 12px;
+  line-height: 24px;
+  color: var(--text-muted);
+}
+.post-copyright__notice a { color: var(--accent); text-decoration: none; }
+
+/* ---------- 标签工具条 / 下一篇 / 相关推荐 / 评论 ---------- */
+/* 标签胶囊样式：
+   近白底 + 1px 淡描边 + 全圆角，标签名走墨色 600，计数是一颗「深色圆胶囊」——
+   héo 靠这颗深色计数球把标签压住，不需要任何彩色底。 */
+.post-bottom-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.post-tools-left { display: flex; flex-wrap: wrap; gap: 10px; }
+.post-tag {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  height: 34px;
+  padding: 0 8px 0 14px;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: var(--c-surface-3);
+  color: var(--text-heading);
+  font-size: 13.6px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+.post-tag i { flex: 0 0 auto; margin-right: 5px; color: var(--text-faint); font-size: 15px; line-height: 1; }
+.post-tag span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.post-tag em {
+  flex: 0 0 auto;
+  margin-left: 7px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--text-heading);
+  color: var(--bg-card);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 11.5px;
+  line-height: 1;
+}
+/* 全局 `a:hover { color: var(--accent) }` 是 (0,1,1)，比 `.post-tag` (0,1,0) 高；
+   这里显式锁色，且必须放在媒体查询外（触屏点按也会触发 a:hover）。 */
+.post-tag:hover,
+.post-tag:focus-visible {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.post-tag:hover i,
+.post-tag:focus-visible i { color: var(--on-accent); opacity: .7; }
+.post-tag:hover em,
+.post-tag:focus-visible em { background: var(--bg-card); color: var(--accent); }
+/* ============================================================
+ * 上一篇 / 下一篇 —— 封面铺满整块的图文卡
+ *   左右各半，每半块的背景就是目标文章的封面（cover 裁切铺满），
+ *   底部压一层「上浅下深」的渐变蒙版保证白字可读：
+ *   13px「上一篇 / 下一篇」+ 18px 粗标题（两行截断），文字贴底，
+ *   中间 1px 竖分隔，外边 1px 描边 + 12px 圆角。
+ *   hover 只把封面放大 7%（文字不动），触屏不触发。
+ * ============================================================ */
+#pagination.pagination-post { margin-top: 24px; }
+.pagination-post__surface {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--c-surface-3);
+}
+.pagination-post__item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1 1 50%;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 150px;
+  padding: 18px 28px;
+  color: #fff;
+  text-decoration: none;
+  text-align: center;
+  overflow: hidden;
+}
+/* 下一篇：分隔线留在两半之间；文字同样居中，不再右对齐 */
+.pagination-post__item--next {
+  border-left: 1px solid rgba(var(--brand-rgb), .16);
+}
+.pagination-post__item--single {
+  flex-basis: 100%;
+  border-left: 0;
+}
+/* 封面铺满整块：
+ * .pagination-post__bg 绝对定位盖满 item，背景图 cover 裁切；
+ * 单独一层而不是 item 的 background，是为了 hover 时只放大图、不带文字。
+ * 图片不加任何 filter / 蒙版 —— 读者要看清封面本身，
+ * 白字的对比全靠下面三层 text-shadow。 */
+.pagination-post__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: var(--cover-a);
+  background-size: cover;
+  background-position: center;
+  transition: transform .7s var(--ease);
+}
+.pagination-post__body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+/* 字号 / 字重 / 行高 / 间距全部对齐 #pagination（实测）：
+ *   .label     16px / 400 / line-height 32px
+ *   .prev_info 18px / 700 / line-height 1.3
+ *   .pagination-info gap: 16px、flex-direction: column、justify-content: center
+ * 目标站是浅色底深字，本站是封面图底白字，所以只换颜色，其余照搬。
+ * 白字压在图上不加蒙版，靠三层 text-shadow 撑对比：
+ * 近层描边（1px）+ 中层光晕（10px）+ 远层扩散（22px）。 */
+.pagination-post__label {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 32px;
+  color: #fff;
+  /* 四向 1px 描边（0 模糊）+ 一圈柔光晕：
+     只作用于文字，不碰图片。16px/600 的字在浅灰封面上也能立住，
+     又不像大范围投影那样把文字糊成一团灰。 */
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, .78),
+    0 -1px 0 rgba(0, 0, 0, .78),
+    1px 0 0 rgba(0, 0, 0, .78),
+    -1px 0 0 rgba(0, 0, 0, .78),
+    0 0 12px rgba(0, 0, 0, .55);
+}
+.pagination-post__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, .8),
+    0 -1px 0 rgba(0, 0, 0, .8),
+    1px 0 0 rgba(0, 0, 0, .8),
+    -1px 0 0 rgba(0, 0, 0, .8),
+    0 0 14px rgba(0, 0, 0, .55);
+}
+@media (hover: hover) {
+  .pagination-post__item:hover .pagination-post__bg { transform: scale(1.07); }
+  .pagination-post__item:hover .pagination-post__title { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.relatedPosts { margin-top: 40px; }
+.relatedPosts .headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+/* 标题前的实心五角星，和文字同色、跟字号等高，8px 间距 */
+.relatedPosts .headline-title { display: inline-flex; align-items: center; gap: 8px; }
+.relatedPosts .headline-title i { font-size: 20px; line-height: 1; color: var(--text-heading); }
+/* 「随便逛逛」：胶囊按钮（参考站 .relatedPosts-link a）
+   —— 32 高 / 999 圆角 / 13px / 1px 描边。原来是纯文字 + 箭头，
+   在 20px 粗标题右侧像一句尾巴，做成胶囊后与标题行形成左右两组视觉重心。 */
+.relatedPosts .headline a {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--c-surface-3);
+  box-shadow: 0 0 0 1px var(--card-line);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-body);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: box-shadow .25s var(--ease), color .25s var(--ease);
+}
+.relatedPosts .headline a:hover { color: var(--accent); box-shadow: 0 0 0 1px rgba(var(--brand-rgb), .5); }
+/* 相关推荐卡：单列 2 张，对齐参考站「同类内容」的 950×200 横卡
+   （实测 1440 下：卡 950×200、封面 45%=427、标题 18px/1.5、
+   内容区 padding 0 20px 垂直居中、日期隐藏、卡间距 8px、底 #F7F7F9 + 1px 描边）。
+   为什么从双列 4 张改回单列 2 张：
+   1) 卡高 112 时标题只能放两行 15.5px，等于「缩略图 + 一行半标题」，
+      读完标题还是得点进去；200 高 + 18px 能放下 4 行，长标题不再被切。
+   2) 4 张里第 2 行常是「标签匹配不到、按时间补位」的无关文章，
+      2 张精准相关比 4 张夹带更可信。
+   3) 封面占 45% 而不是定宽 132：卡宽 944 时图 425×200，接近 2:1 的横向构图，
+      定宽小图在这个宽度下会被拉成一条竖条。 */
+.relatedPosts-list { display: flex; flex-direction: column; gap: 8px; }
+.relatedPosts-item {
+  display: flex;
+  height: 200px;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--c-surface-3);
+  box-shadow: 0 0 0 1px var(--card-line);
+  color: var(--text-heading);
+  text-decoration: none;
+  transition: background .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease);
+}
+/* hover = 整卡染成「封面主色」，1:1 对齐参考站：
+ *   参考站 <div style="--heo-related-color:#dc6cac"> + :hover{background:var(--heo-related-color)}，
+ *   同时把标题切成白色，观感是「这张卡从图里长出来」。
+ * 本站在构建期（scripts/helpers/cover_color.js）算好 --rel-bg / --rel-fg 内联到卡上：
+ *   --rel-bg = 封面主色按白字 4.6:1 压暗一档（保留色相，浅封面不会白字读不出）；
+ *   --rel-fg = 白。
+ * 取不到封面（外链图 / 无图）时回落 var(--accent)，即全站品牌色。
+ * 包在 (hover:hover) 里：触屏点按也会触发 :hover，否则点一下卡就永久染色。 */
+@media (hover: hover) {
+  .relatedPosts-item:hover {
+    background: var(--rel-bg, var(--accent));
+    color: var(--rel-fg, var(--on-accent));
+    box-shadow: 0 0 0 1px transparent;
+  }
+  .relatedPosts-item:hover .relatedPosts-info strong { color: inherit; }
+}
+.relatedPosts-cover {
+  position: relative;
+  flex: 0 0 45%;
+  background-color: var(--cover-a);
+  background-size: cover;
+  background-position: center;
+  transition: transform .6s var(--ease), opacity .3s var(--ease);
+}
+@media (hover: hover) {
+  .relatedPosts-item:hover .relatedPosts-cover {
+    /* 封面跟着主色「融进去」：
+     * 目标站没写这条 —— 它的取色结果≈封面主色，图和背景天然同色。
+     * 本站取色会剔掉满版背景色（否则米白底封面会取出一坨米色），
+     * 于是「背景=主体色、封面=原图」两者色差大，只染右边半张卡像拼贴。
+     * luminosity 保留背景的色相/饱和度、只取封面的明暗层次，
+     * 任何封面都会变成「同色系的深浅」，等价于目标站的观感。
+     * opacity .5 再压一档，避免纯白封面在彩色底上过亮。 */
+    opacity: .5;
+    mix-blend-mode: luminosity;
+    transform: scale(1.03);
+  }
+}
+.relatedPosts-info { flex: 1; min-width: 0; display: flex; align-items: center; padding: 0 20px; }
+.relatedPosts-info strong {
+  font-size: 18px;
+  line-height: 1.5;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#post-comment { margin: 40px 0 0; }
+.comment-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.comment-headline { position: relative; padding-left: 14px; font-size: 20px; font-weight: 700; color: var(--text-heading); }
+.comment-headline::before { content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 4px; height: 18px; border-radius: 2px; background: var(--accent); }
+.comment-privacy { font-size: 12px; color: var(--text-faint); }
+.comment-empty { padding: 28px; border-radius: 12px; background: var(--bg-subtle); color: var(--text-muted); font-size: 13px; text-align: center; }
+
+/* ---------- 右栏 298 ---------- */
+#aside-content .card-widget {
+  border-radius: 12px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+#aside-content .card-info {
+  position: relative;
+  height: 320px;
+  padding: 0 18px 18px;
+  background: var(--brand-grad-deep);
+  color: #fff;
+  box-sizing: border-box;
+}
+[data-theme="dark"] #aside-content .card-info { background: linear-gradient(180deg, #23252C, #1B2340); }
+#aside-content .card-info-bg { height: 0; }
+.card-info-top {
+  display: inline-block;
+  margin-top: 16px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.18);
+  font-size: 12px;
+}
+.card-info-avatar {
+  display: block;
+  width: 88px;
+  height: 88px;
+  margin: 20px auto 12px;
+  border: 3px solid rgba(255,255,255,.7);
+  border-radius: 50%;
+  object-fit: cover;
+  box-sizing: content-box;
+}
+.card-info-name { text-align: center; font-size: 18px; font-weight: 700; }
+.card-info-desc { margin-top: 4px; text-align: center; font-size: 12px; opacity: .78; }
+.card-info-stats { display: flex; margin-top: 16px; }
+.card-info-stats a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff; text-decoration: none; font-size: 11px; opacity: .85; }
+.card-info-stats strong { font-size: 17px; }
+.card-info-follow {
+  display: block;
+  margin-top: 14px;
+  padding: 8px 0;
+  border-radius: 99px;
+  background: rgba(255,255,255,.18);
+  color: #fff;
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+}
+.card-info-follow:hover { background: rgba(255,255,255,.3); }
+
+#aside-content .sticky_layout { display: flex; flex-direction: column; gap: 16px; }
+#aside-content #card-wechat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 60px;
+  padding: 0 24px;
+  border-radius: 12px;
+  background: var(--brand-grad);
+  color: #fff;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+#card-wechat .wechat-icon { font-size: 24px; }
+#card-wechat .wechat-text { flex: 1; display: flex; flex-direction: column; }
+#card-wechat .wechat-text strong { font-size: 15px; }
+#card-wechat .wechat-text small { font-size: 11px; opacity: .9; }
+#card-wechat .wechat-arrow { font-size: 20px; }
+
+#aside-content .card-power,
+#aside-content .card-hotpost,
+#aside-content .card-recent-post { padding: 8px 12px 12px; }
+#aside-content .item-headline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0 12px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-heading);
+}
+#aside-content .item-headline a { display: inline-flex; align-items: center; font-size: 12px; font-weight: 400; color: var(--text-muted); text-decoration: none; }
+.card-power-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.card-power-grid a {
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  font-size: 12px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card-power-grid a:hover { color: var(--accent); }
+
+/* 旧版「#aside-content 侧栏排行」样式已移除：
+   该容器在 mint 中不存在（侧栏是 aside.mint-sidebar），.post-rank-num 也没有任何模板引用，
+   且它依赖的 --rank-* 色阶已随序号改版删除。真正的热门/随机序号在 cards.css 里。 */
+.recent-post-list { display: flex; flex-direction: column; gap: 8px; }
+.recent-post-item { display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 8px; color: var(--text-body); text-decoration: none; }
+.recent-post-item:hover { background: var(--bg-subtle); }
+.recent-post-cover { flex: 0 0 60px; height: 60px; border-radius: 8px; background-color: var(--cover-a); background-size: cover; background-position: center; }
+.recent-post-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.recent-post-meta strong { font-size: 13px; font-weight: 500; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.recent-post-meta small { font-size: 11px; color: var(--text-faint); }
+
+/* ---------- 目标页对齐收口（置于响应式之前，media 规则仍可覆盖） ---------- */
+/* 头图状态下导航不显示玻璃胶囊：目标页是纯白字直接浮在头图上；滚动 nav-fixed 后自动恢复 */
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #nav-left,
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #nav-middle .menus_items,
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #nav-right,
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #page-name {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #nav-left::before,
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #nav-right::before,
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav .menus_items::before,
+#body-wrap.post-page #page-header:not(.nav-fixed) #nav #page-name::before { opacity: 0 !important; }
+.post-page #page-header:not(.nav-fixed) #page-name { display: none; }
+
+/* 下内距交给 --hero-pad-b（原先写死 80px —— 那是 480 高头图的值，
+   头图缩到 300 后 80px 会让内容被顶到上半部、底部空一大块） */
+.post-hero__inner { padding-bottom: var(--hero-pad-b); }
+@media (max-width: 767px) {
+  /* 手机端头图只有 240–270 高，模糊回声会盖到标题与 meta 上，
+     薄纱加重一档；仍是纯黑透明，不引入任何色相。 */
+  .post-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(8, 10, 16, .30) 0%,
+      rgba(8, 10, 16, .12) 28%,
+      rgba(8, 10, 16, .26) 68%,
+      rgba(8, 10, 16, .44) 100%
+    );
+  }
+}
+
+/* 944 − 40×2 padding − 1×2 transparent border = 862，与首页分栏对齐 */
+#post { border: 1px solid transparent; }
+
+/* 相关推荐改为双列横向卡（2026-11-24）：内容区 944 宽，双列每列 463，
+   正好容纳「132px 缩略图 + 300px 标题两行 + 日期/评论」。
+   原先锁 1fr 单列是照搬参考站的全宽 950×198 大卡，那个形态一屏只放得下两张，
+   读者要多滑一屏才能看完推荐，且封面占 45% 把标题挤到 255px 宽。 */
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1400px) {
+  /* 只收外壳：hero 的左侧仍按「外壳 24 + 卡片内距 40 = 64」对齐正文首行，
+     右侧保留 --hero-gutter 的 24（作者卡右缘要贴住侧栏右缘，不能跟着缩）。 */
+  #content-inner.post-layout { padding-left: 24px; padding-right: 24px; }
+  .post-hero__inner { padding-left: 64px; padding-right: 24px; }
+}
+@media (max-width: 1300px) {
+  #post-info { flex: 1 1 auto; }
+  #post { flex: 1 1 auto; }
+}
+/* 平板：侧栏已由 responsive.css 整段隐藏，这里补两件事——
+ *   ① 卡片限宽 776（padding 24 → 内容 728，约 45 字/行），居中；
+ *   ② 内边距 28/24，与桌面 40/40、手机 20/20 形成三档递减。
+ * 限宽必须写在这里：post.css 在 responsive.css 之后加载，
+ * 同权重会盖掉那边的 776，实测 1200 宽时卡片曾撑到 944。 */
+@media (max-width: 1200px) {
+  .post-layout > .mint-sidebar, .post-cover-aside { display: none; }
+  /* 容器左右收到 12：手机断点也是 12，768↔767 这一刀才不会「手机比平板宽」
+     （原先平板 24 / 手机 12，767 的正文反而比 768 多 31px）。
+     卡片在 900 以上已由 776 限宽居中，12 与 24 的差别被 auto margin 吸收。 */
+  #content-inner.post-layout { padding-left: 12px; padding-right: 12px; }
+  /* ---- 平板段内距「连续化」：768 处接上手机的值，968 长到桌面的值 ----
+   * 原先 767→768 是一刀硬切：卡片内距 20→40、hero 内距 21→52。
+   * 实测跨过 768 的瞬间，正文左边缘右移 20px、标题左边缘右移 31px、
+   * 标题可用宽度从 726 缩到 664（−62px），文字块整体往里缩一块，
+   * 两侧就露出「空白」——这正是拖窗口从手机尺寸滑到平板尺寸时的跳变感。
+   * 现在两段都改成同一斜率（每 1px 视口长 0.1px 内距，768→968 长 20px）：
+   *   768：卡片 20 / 正文左 33 / 标题左 33（与手机 767 完全相同）
+   *   968：卡片 40 / 正文左 53 / 标题左 53（与桌面档起手值相同）
+   * 两条曲线斜率一致，所以整段区间里标题与正文首行始终差 1px（卡片透明边框）。
+   * 100vw 含滚动条会带来 1–2px 误差，比原来 31px 的硬跳小一个数量级。 */
+  #post {
+    /* 侧栏在这一档已经隐藏，正文若仍锁 776，1077 宽的窗口两侧各空 176px，
+       整个页面像一张贴在中间的纸条。放宽到与桌面相同的 944，
+       侧栏空出来的位置直接给正文（行长仍约 50 字，与桌面一致）。 */
+    max-width: 944px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 28px clamp(20px, calc(20px + (100vw - 768px) * .1), 40px);
+  }
+  /* 头图内层跟卡片同宽居中：卡片限宽后若头图仍全宽贴左，
+     标题左边缘会和正文左边缘错开一截。
+     inner = 卡片 944 + 外壳 12×2 = 968；左内距 = 外壳 12 + 卡片内距 + 边框 1。 */
+  .post-hero__inner {
+    max-width: 968px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(33px, calc(33px + (100vw - 768px) * .1), 52px);
+    padding-right: clamp(33px, calc(33px + (100vw - 768px) * .1), 52px);
+  }
+  /* 平板两栏各 347 宽，内距收到 20 让长标题两行放得下；
+     标题再加 balance，两行均分、不留孤字。 */
+  .pagination-post__item { padding: 16px 20px; }
+  .pagination-post__title { text-wrap: balance; }
+}
+@media (max-width: 767px) {
+  /* 头图的高度 / 标题字号 / meta 与标签的尺寸全部由 .post-hero 上的 clamp 连续插值，
+     这个断点不再重复写死值 —— 原来这里把 42px 一刀切成 26px、480 切成 360，
+     缩窗口时会在 768 处整体跳一下，与「按比例缩小」正好相反。 */
+  /* 靠顶对齐 + 20px 呼吸：手机上内容要「贴着导航往下一点点」，
+     居中会让缩小的标题把标签行越推越远。多出来的空间全给底部波浪。 */
+  /* 靠顶对齐 + 顶部内距插值：手机上内容要「贴着导航往下一点点」，
+     居中会让缩小的标题把标签行越推越远。顶部内距从 20(390) 长到 44(768) ——
+     44 正好等于该宽度下「居中」会得到的位置，所以 769→768 这一刀不再是
+     24px 的上跳，而是零落差。左右留白与波浪高度也由变量插值，本断点不再写死。 */
+  /* ---- 手机端标题字号：22px 定值，不再随视口漂移 ----
+   * 为什么是 22（实测 390 宽 / 358 内容宽，五篇真实标题）：
+   *   22 字标题 → 17+5（末行占宽 31%）、23 字 → 19+4、26 字 → 17+9，
+   *   末行都留着 4~5 个字，读起来是「自然折行」而不是「被截断」。
+   *   20px 反而更差：同一标题断成 19+3，21px 断成 18+4 —— 末行只剩 3~4 字，
+   *   孤尾比字号略大更难看；23px 又会在 360 宽把 16 字标题挤成 15+1。
+   *   12~16 字的短标题仍是一行，占宽 63%~88%，两边都留呼吸。
+   * 600 以下恒定 22；600→768 线性长回 29.2，正好等于原公式在 768 处的值，
+   * 所以 768/769 与 600/601 跨过时都不跳字（29.2 vs 29.2）。
+   * 这个断点只做「字号定值」，不加任何 !important 压样式。 */
+  .post-hero { --hero-title: clamp(22px, calc(4.28571vw - 3.714px), 29.2px); }
+  .post-hero__inner {
+    /* 顶部内距插值不变。左右内距从固定的 --hero-gutter（390 处 16 / 767 处 20.8）
+       换成 480→767 的插值 16→33：终点 33 = 外壳 12 + 卡片内距 20 + 边框 1，
+       正好等于手机正文左边缘。480 以上越宽、标题越靠里，到 767 时与正文首行
+       完全同一条竖线；768 的平板档起手值也是 33，于是跨断点标题零位移。
+       480 以下仍是 16（下限）——小屏把宽度全留给标题，此前调好的
+       22px 字号与 17+5 断行不受影响。 */
+    padding: clamp(20px, calc(6.349vw - 4.76px), 44px)
+             clamp(16px, calc(16px + (100vw - 480px) * .0592), 33px)
+             var(--hero-pad-b);
+    align-items: flex-start;
+  }
+  /* ---- 手机端信息块重排：三段节奏「标签 → 16 → 标题 → 14 → meta」 ----
+   * 原来标签到标题只有 10px，比标题行距（30px）的三分之一还小，标签像贴在标题上；
+   * 现在由 --hero-title-mt 抬到 16（该变量在 390→1440 区间连续降到 12）。
+   */
+  #post-info .post-title {
+    /* 1.38 是单行标题的紧凑值；手机上标题几乎必然折两行，
+       1.38 会让两行汉字挤在一起，1.45 才回到正文级别的呼吸 */
+    line-height: 1.45;
+    /* 关掉 text-wrap: balance。balance 按字数均分两行，于是第一行明明还能
+       再放 4–5 个字就提前断了，右侧留出约 25% 的空白 —— 看起来像排版错误。
+       改成默认的满行折行：第一行塞到放不下为止，第二行留 5 个字的短尾。
+       实测同一标题：balance 12+10，满行 17+5；且 balance 的分行比例
+       与字号无关（22px 和 18px 都是 12+10），所以「缩小字号」治不了这个断行。 */
+    text-wrap: wrap;
+  }
+  /* meta 胶囊降一级：高度 24→20、内距 14→8、底色 .16→.12、字号 13→12。
+   * 四个胶囊原来各占 70–90px，把 358px 的一行填满，和上方标题一样宽，
+   * 读起来像一条「工具栏」，抢了标题的主体地位。收小后右侧留出空气，
+   * 层级变成 标签(.20) > meta(.12)，标题仍是唯一的重心。 */
+  .meta-secondline { gap: 6px; }
+  .meta-secondline .post-meta-item {
+    height: calc(var(--hero-meta-h) - var(--hero-meta-shrink));
+    padding: 0 8px;
+    gap: 4px;
+    background: rgba(255, 255, 255, .12);
+    font-size: 12px;
+  }
+  .meta-secondline .post-meta-item i { font-size: 11px; }
+  /* meta 行在 ≤390 会折：五项 + 4 个 8px 间隙 = 374px，内容区只有 358px，
+     差 16px 就把「评论 0」挤到第二行 —— 多出的那行会把头图顶高 32px，
+     正好抵掉上面缩下来的高度。胶囊内距收到 7、间隙收到 5 省出 22px，
+     375 宽的 343px 也刚好一行放下；360/320 仍折行，那时确实放不下。 */
+  /* 手机 meta 行只留四项：日期 / 阅读量 / 阅读时间 / 评论。
+     「612 字」和「3 分钟」是同一条信息（字数除以速度就是时间），
+     窄屏上删字数不丢信息，还能让五项变四项、回到一行。
+     桌面端宽度富余，字数照常显示。 */
+  /* 用 .meta-secondline 前缀压过 .post-meta-item 的 inline-flex，
+     不用 !important（主题红线：不靠权重硬压） */
+  .meta-secondline .post-meta-words { display: none; }
+  .post-hero { --hero-pad-x: 7px; }
+  .meta-secondline { gap: 5px; }
+  /* 波浪在手机上高 40px，而 --hero-pad-b 在 390 处只收到 24px ——
+     meta 底边会落在浪里被半透明填充压住。底部让位抬到 46px（40 + 6 呼吸），
+     宁可头图高一点，也不让文字压在浪上。 */
+  .post-hero { --hero-pad-b: 46px; }
+  #content-inner.post-layout { padding: 0 12px; }
+  #post { padding: 20px; }
+  /* 正文是唯一「该加大」的地方：中文移动端舒适区 16–17px / 1.7–1.8。
+     原来 15.5/1.85 是「字小 + 行稀」，读长文反而更费眼；16/1.78 更稳。 */
+  #article-container.post-content { font-size: 16px; line-height: 1.78; }
+  /* 手机端标题层级要单独收一档：桌面 h2 24px 在 390px 的窄屏上会占掉半屏，
+     且中文长标题折行后几乎与正文同宽。按 20 / 18 / 16.5 递减，
+     仍高于 16px 正文，层级清楚但不压迫。 */
+  #article-container h1 { font-size: 1.375rem; margin: 32px 0 14px; }
+  #article-container h2 { font-size: 1.25rem; margin: 34px 0 14px; padding: 0 0 9px; }
+  #article-container h3 { font-size: 1.125rem; margin: 26px 0 10px; }
+  #article-container h4 { font-size: 1.025rem; margin: 22px 0 8px; }
+  /* 标题行：图标 + 11 字中文 + 「随便逛逛」在 360 宽会顶到 0 间隙，
+     标题降到 18、链接 12，并允许换行（高度随之放开），320 也不会挤成一条线 */
+  .relatedPosts .headline { height: auto; min-height: 40px; flex-wrap: wrap; row-gap: 6px; }
+  .relatedPosts .headline-title { font-size: 18px; }
+  .relatedPosts .headline-title i { font-size: 18px; }
+  .relatedPosts .headline a { font-size: 12px; margin-left: auto; }
+  /* 手机：卡从 200 缩到 120，封面不再按 45% ——
+     324 宽里 45% 是 146，标题只剩 178 减内距后 150，16px 每行 9 字会碎成 4 行。
+     封面锁定 128、标题区实拿 196，每行 12 字，3 行上限足够容纳绝大多数标题。 */
+  .relatedPosts-item { height: 120px; }
+  .relatedPosts-cover { flex: 0 0 128px; }
+  .relatedPosts-info { padding: 0 14px; }
+  .relatedPosts-info strong { font-size: 16px; line-height: 1.5; -webkit-line-clamp: 3; }
+  .post-bottom-tools { flex-direction: column; align-items: flex-start; }
+  /* 手机：长标签在 324 宽里必占整行，40 高的胶囊两块就 90px，收一档到 36 */
+  .post-tag { height: 36px; padding: 0 10px; font-size: 13px; }
+  .post-tag i { font-size: 15px; }
+  .post-tag em { padding: 3px 5px; font-size: 10.5px; }
+  .post-tools-left { gap: 8px; }
+  /* 手机：两栏改上下堆叠，分隔线从竖线换成横线；
+     标签与标题一律左对齐 —— 参考站在窄屏也是左对齐，
+     右对齐的短行在 324px 宽里会像没写完。
+     参考站手机端仍是 150 高 × 2 = 302（占 844 视口 36%），
+     在 mint 的 324 正文宽里两块等于半个屏，所以窄屏单独缩一档：
+     116 高（-23%）、标题 18→16、内距 30→20、间距 16→10，两块共 233（28%）。 */
+  .pagination-post__surface { flex-direction: column; }
+  .pagination-post__item {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 116px;
+    padding: 14px 18px;
+  }
+  /* 手机：卡高 116，桌面的 16px/32px 标签 + 16px 间距会顶到上下留白，
+     标签收到 14px/22px、间距 14、标题 16px，总高 79 落在可用 88 里。 */
+  .pagination-post__body { gap: 14px; }
+  .pagination-post__label { font-size: 14px; line-height: 22px; }
+  .pagination-post__title { font-size: 16px; line-height: 1.35; }
+  .pagination-post__item--next {
+    border-left: 0;
+    border-top: 1px solid rgba(var(--brand-rgb), .16);
+  }
+}
+
+/* ==========================================================================
+ * 三按钮弹窗（赞赏 / 订阅 / 分享）
+ *
+ * 结构：.mint-modal > .mint-modal__mask + .mint-modal__panel
+ * 行为：js/modules/dialog.js —— 点遮罩 / 点 × / 按 ESC 关闭，开合时锁滚动
+ *
+ * 配色全部走 tokens.css 的变量，所以暗色自动跟随，这里不写第二套。
+ * 打开动画用 @keyframes 而不是 transition：display 从 none 变成 flex 时，
+ * animation 会重新播放，transition 不会。
+ * ========================================================================== */
+.mint-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+/* [hidden] 的 display:none 会被上面的 display:flex 盖掉，必须显式写回来 */
+.mint-modal[hidden] { display: none; }
+
+.mint-modal__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 16, 32, .48);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: mintMaskIn .22s var(--ease) both;
+}
+
+.mint-modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 24px 20px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-shadow: 0 24px 64px -16px rgba(23, 25, 29, .38), 0 0 0 1px var(--line);
+  animation: mintPanelIn .28s var(--ease) both;
+}
+
+/* 分享弹窗要摆下 232px 的海报 + 一列平台按钮，比其它弹窗宽一档 */
+.mint-modal__panel--share { max-width: 660px; }
+
+@keyframes mintMaskIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes mintPanelIn {
+  from { opacity: 0; transform: translateY(14px) scale(.975) }
+  to   { opacity: 1; transform: none }
+}
+
+/* 开合时锁住页面滚动，避免背景跟着滑 */
+body.mint-modal-open { overflow: hidden; }
+
+/* ---------- 关闭按钮 ---------- */
+.mint-modal__close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.mint-modal__close i { font-size: 18px; line-height: 1; }
+.mint-modal__close:hover { background: var(--bg-subtle); color: var(--text-heading); }
+
+/* ---------- 标题区 ---------- */
+.mint-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-right: 30px;
+}
+.mint-modal__badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: #FFFFFF;
+  font-size: 19px;
+  box-shadow: 0 6px 14px -6px rgba(23, 25, 29, .35);
+}
+.mint-modal__badge i { line-height: 1; }
+.mint-modal__badge--reward { background: var(--brand-warm); }
+.mint-modal__badge--sub    { background: linear-gradient(135deg, #8FA4F8 0%, #425AEF 100%); }
+.mint-modal__badge--share  { background: var(--brand-grad); }
+.mint-modal__headText { min-width: 0; }
+.mint-modal__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-heading);
+}
+.mint-modal__desc {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+/* ---------- 赞赏：双二维码 ---------- */
+.reward-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0 0;
+}
+.reward-card {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  text-align: center;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.reward-card:hover { transform: translateY(-2px); }
+.reward-card--alipay:hover { border-color: rgba(22, 119, 255, .45); }
+.reward-card--wechat:hover { border-color: rgba(7, 193, 96, .45); }
+.reward-card__qr {
+  padding: 7px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  box-shadow: 0 1px 4px rgba(23, 25, 29, .08);
+}
+.reward-card__qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.reward-card figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 9px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.reward-card figcaption i { font-size: 15px; }
+.reward-card--alipay figcaption { color: #1677FF; }
+.reward-card--wechat figcaption { color: #07A050; }
+
+/* ---------- 输入字段（订阅地址 / 分享链接） ---------- */
+.mint-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 6px 6px 6px 12px;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.mint-field:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.mint-field__icon { flex: 0 0 auto; font-size: 15px; color: var(--brand); }
+.mint-field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--text-body);
+  text-overflow: ellipsis;
+}
+.mint-field__btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.mint-field__btn i { font-size: 14px; line-height: 1; }
+.mint-field__btn:hover { background: var(--brand-deep); }
+.mint-field__btn:active { transform: scale(.96); }
+.mint-field__btn.is-done { background: #57BD6A; }
+
+/* ---------- 订阅提示 ---------- */
+.mint-tips {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.mint-tips li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 5px 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.mint-tips i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--brand-3);
+}
+
+.mint-modal__action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  margin-top: 16px;
+  border-radius: 9px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mint-modal__action i { font-size: 15px; line-height: 1; }
+.mint-modal__action:hover { background: var(--brand); color: #FFFFFF; }
+
+/* ---------- 分享：左侧海报 + 右侧链接与平台 ---------- */
+.share-layout {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 22px;
+  margin-top: 18px;
+  align-items: start;
+}
+.share-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.share-side .mint-field { margin-top: 0; }
+.share-side .mint-modal__foot { margin-top: 0; }
+
+.share-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(56px, auto));
+  /* 撑满右列剩余高度，把多出来的空间均摊到行距上 ——
+     按钮本身还是 56~66px，只是行与行之间更透气，
+     不会像原来那样在底部堆一大块空白。 */
+  flex: 1 1 auto;
+  align-content: space-between;
+  gap: 10px;
+}
+.share-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 56px;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease),
+    transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.share-item i { font-size: 19px; line-height: 1; }
+.share-item:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -10px rgba(66, 90, 239, .55);
+}
+.share-item.is-done {
+  border-color: #57BD6A;
+  color: #57BD6A;
+}
+
+/* ---------- 分享海报：真图上屏，不再有缩微封面与二次点击 ----------
+ * 海报是 750×1200（2:3）。左列 232px → 约 371px 高，和右侧「链接 + 6 平台」齐平。
+ * figure 用 aspect-ratio 占位，图片没加载完也不会把右侧顶来顶去。 */
+.share-poster-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.share-poster {
+  position: relative;
+  display: block;
+  margin: 0;
+  aspect-ratio: 750 / 1200;
+  border-radius: 12px;
+  background: linear-gradient(160deg, #F7F9FE 0%, #EFF1FA 55%, #F6F1F8 100%);
+  box-shadow: 0 12px 30px -18px rgba(24, 20, 70, .55), 0 0 0 1px rgba(28, 32, 74, .07);
+  overflow: hidden;
+}
+.share-poster__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.share-poster__img[hidden] { display: none; }
+.poster-canvas { display: none; }
+
+.share-poster__loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #8B93B0;
+  font-size: 12px;
+}
+.share-poster__loading[hidden] { display: none; }
+.share-poster__loading i { font-size: 20px; animation: posterSpin 1s linear infinite; }
+@keyframes posterSpin { to { transform: rotate(360deg); } }
+
+.share-poster__save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+.share-poster__save i { font-size: 14px; line-height: 1; }
+.share-poster__save:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+.share-poster__save:active { transform: scale(.985); }
+
+/* ---------- 脚注 ---------- */
+.mint-modal__foot {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-faint);
+  text-align: center;
+}
+
+/* ---------- 暗色：遮罩更深一点，面板描边靠 --line ---------- */
+[data-theme="dark"] .mint-modal__mask { background: rgba(4, 5, 14, .68); }
+[data-theme="dark"] .mint-modal__panel {
+  box-shadow: 0 24px 64px -16px rgba(0, 0, 0, .7), 0 0 0 1px var(--line);
+}
+[data-theme="dark"] .reward-card__qr { background: #F7F7F9; }
+
+/* ---------- 移动端：改为底部弹层，更好按 ---------- */
+@media (max-width: 767px) {
+  .mint-modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+  .mint-modal__panel {
+    max-width: 100%;
+    max-height: 88vh;
+    padding: 20px 18px calc(16px + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0;
+  }
+  .mint-modal__title { font-size: 16px; }
+  .reward-grid { gap: 10px; }
+
+  /* 窄屏：海报单列居中，平台按钮仍是 2 列 */
+  .share-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .share-poster-col { align-items: center; }
+  .share-poster, .share-poster__save { width: min(100%, 300px); }
+  .share-grid { gap: 8px; grid-template-rows: auto; }
+  .share-item { min-height: 62px; }
+
+  .mint-modal__foot { text-align: left; }
+}
+
+/* 面板自己接管焦点（tabindex="-1"），不要画出焦点框 */
+.mint-modal__panel:focus { outline: none; }
+
+/* 二维码描边用各自的品牌色（微信绿 / 支付宝蓝），
+   让两张码在缩略状态下也能一眼分开，而不只靠下面的标签文字。 */
+.reward-card--alipay .reward-card__qr img { border: 2px solid rgba(22, 119, 255, .55); }
+.reward-card--wechat .reward-card__qr img { border: 2px solid rgba(7, 193, 96, .55); }
+
+/* ============================================================
+ * 跨 1200 断点的「换挡柔化」
+ *   侧栏在 1201 处显隐，主列可用宽度只能从 944 硬切到 838（−106px）。
+ *   这是结构切换（一列 ↔ 两列），grid/flex 都无法连续插值，
+ *   clamp 也救不了 —— 只能让切换那一瞬间「看起来是在让位」而不是「瞬移」：
+ *     · 主列轻微左移 8px 并回亮（被挤开的一侧）
+ *     · 侧栏从右侧 16px 处滑入
+ *   由 core/main.js 的 matchMedia('(min-width:1201px)') 打上 html.bp-flip
+ *   触发，刷新、滚动、普通拖拽都不会误播；380ms 后自动摘除。
+ * ============================================================ */
+html.bp-flip #post {
+  animation: mint-post-yield .34s cubic-bezier(.22, .61, .36, 1) both;
+}
+html.bp-flip .post-layout > .mint-sidebar {
+  animation: mint-sidebar-enter .34s cubic-bezier(.22, .61, .36, 1) both;
+}
+@keyframes mint-post-yield {
+  from { opacity: .72; transform: translateX(-8px); }
+  to   { opacity: 1;   transform: none; }
+}
+@keyframes mint-sidebar-enter {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- ≤360 小屏：相关推荐卡再收一档 ----------
+   320 宽下卡只有 254，封面 128 占掉一半，标题区实拿 98px，
+   16px 字号每行 6 字，长标题会被拆成 4–5 行。封面收到 96、标题 15，
+   文字区回到 134px（每行 8 字），3 行上限仍能读完整标题。 */
+@media (max-width: 375px) {
+  .relatedPosts-cover { flex: 0 0 96px; }
+  .relatedPosts-info { padding: 0 12px; }
+  .relatedPosts-info strong { font-size: 15px; }
+  /* 分页：320 下卡 252 宽，内距收到 14/16、标题 15，两行才放得下长标题。 */
+  .pagination-post__item { padding: 12px 14px; }
+  .pagination-post__title { font-size: 15px; }
+}
+
+/* ---------- 文章过期提醒 ----------
+   挂在正文上下的窄条：左侧一条竖线 + 图标，颜色走 warning 语义，
+   明暗主题都能看清；不抢正文注意力，但进正文第一眼就能看到。 */
+.post-outdated {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--bg-muted, rgba(150, 150, 150, .08));
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.post-outdated i { flex: 0 0 auto; margin-top: 3px; font-size: 15px; }
+.post-outdated span { flex: 1 1 auto; }
+
+/* ==========================================================================
+ * 目录（文章页）
+ *
+ * 照搬 Butterfly 的目录结构（ol > li.toc-item > a.toc-link + toc-child）
+ * 与逻辑框架（rafThrottle 边界 / IntersectionObserver 高亮 / autoScrollToc 居中 /
+ * 百分比 / 父级高亮）。两套形态共享一份标题数据，分别填进两个 [data-toc-content]：
+ *   桌面 >1200  侧栏卡 #card-toc（跟着 sidebar_widgets 排第一，sticky 吸顶）
+ *   平板/手机    右下悬浮按钮 + 右侧抽屉 .mint-toc-drawer（子目录常展开）
+ * ========================================================================== */
+
+/* ---------- 桌面：侧栏卡 ---------- */
+/* 目录卡 sticky 吸顶时会压在下方滚动经过的卡片之上，
+   而 .mint-sidebar .card-widget 用的是半透明渐变（为透出页面光晕），
+   下方卡片的文字会透过背景浮上来、和目录项叠在一起「糊成一片」。
+   这里用实色背景 + 独立层叠上下文盖住下方内容。 */
+.post-layout #card-toc {
+  background: var(--bg-card);
+  z-index: 6;
+  isolation: isolate;
+}
+/* 关闭按钮：整卡 display:none（不占位），下方卡片自然上移；
+   用 html class 驱动，刷新即恢复显示，不做持久化、无图钉恢复态。 */
+html.toc-dismissed .post-layout #card-toc {
+  display: none;
+}
+/* 正文没有 h2/h3/h4 时 main.js 会给目录卡打 hidden；
+   显式写回 display:none，避免被卡片/媒体查询里的 display 规则盖掉。 */
+#card-toc[hidden] {
+  display: none !important;
+}
+.card-toc { padding-bottom: 10px; }
+
+/* 最近发布卡与目录组成「吸顶组」：默认贴在目录下方一起吸顶；
+   关闭目录后上移到顶部接替，避免侧栏空白。
+   目录卡 z-index:6 高于它，子目录展开时它自然藏到目录下方。 */
+@media (min-width: 1201px) {
+  .post-layout .card-recent-post:not(.card-randompost) {
+    position: sticky;
+    top: calc(85px + var(--toc-h, 368px));
+    z-index: 5;
+    background: var(--bg-card);
+  }
+  html.toc-dismissed .post-layout .card-recent-post:not(.card-randompost) {
+    top: 70px;
+  }
+}
+
+.toc-sticky-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .2s, color .2s, background-color .2s;
+}
+#card-toc:hover .toc-sticky-toggle,
+.toc-sticky-toggle:focus-visible {
+  opacity: 1;
+}
+.toc-sticky-toggle:hover {
+  color: var(--brand);
+  background: var(--brand-tint);
+}
+
+.card-toc .item-headline {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  margin-left: 8px;
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+/* 标题左侧主色竖条：目录卡的视觉锚点，和文章时间轴的强调色同源 */
+.card-toc .item-headline::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 2px;
+  background: var(--brand-grad);
+}
+.card-toc .item-headline > i {
+  font-size: 17px;
+  line-height: 17px;
+  color: var(--brand);
+}
+.card-toc .item-headline > span {
+  margin-left: 5px;
+  line-height: 34px;
+  letter-spacing: .02em;
+}
+
+/* 阅读百分比：靠右的数字 + 底下一层细进度条，两套形态共用 */
+.toc-percentage {
+  position: relative;
+  margin-left: auto;
+  margin-right: 6px;
+  padding-bottom: 3px;
+  color: var(--brand);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.toc-percentage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--brand-tint);
+  /* 用自定义属性的百分比宽度画出进度，JS 会同步 --toc-progress */
+  background-image: linear-gradient(to right, var(--brand) var(--toc-progress, 0%), transparent 0);
+}
+
+/* ---------- 目录列表（照搬 Butterfly .toc-content）----------
+   侧栏吸顶由 main.css 的 .mint-sidebar sticky 负责；列表自身可滚动，
+   滚动条按 overlay 思路透明化（Firefox + Chromium 双写法）。
+   main.js 照搬 Butterfly scrollFnToDo：IntersectionObserver 高亮 + autoScrollToc 居中。 */
+.toc-content {
+  position: relative;
+  max-height: calc(100vh - 120px);
+  margin: 2px 0 0;
+  padding: 2px 6px 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  scrollbar-color: transparent transparent;
+}
+.toc-content::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
+.toc-content::-webkit-scrollbar-thumb { background: transparent; }
+
+/* Butterfly 的 ol/li 层级：不展开时子目录隐藏，当前项的父级 active 时展开。
+   视觉上做成「竖向引导线 + 圆点节点」，呼应正文流程时间轴的美学，
+   但只用于导航、不加多余色彩，颜色仍走 Mint 的单一强调色。 */
+.toc-content ol,
+.toc-content li { list-style: none; margin: 0; }
+.toc-content > .toc {
+  padding: 8px 0 0 8px !important;
+  /* 一条贯穿的淡引导线，节点圆点压在它上面；
+     用 brand-soft 让线带一点品牌色、比中性描边更清楚 */
+  border-left: 1px solid var(--brand-soft);
+  margin-left: 4px;
+}
+.toc-content ol { padding-left: 0; }
+.toc-content .toc-child {
+  margin-left: 12px;
+  padding-left: 10px;
+  border-left: 1px dashed var(--line);
+}
+.toc-content:not(.is-expand) .toc-child { display: none; }
+.toc-content:not(.is-expand) .toc-item.active > .toc-child { display: block; }
+
+/* 条目：文字 + 圆点节点。用 li 的 ::before 画节点，压在引导线上 */
+.toc-content .toc-item { position: relative; }
+.toc-content .toc-link {
+  position: relative;
+  display: block;
+  margin: 3px 8px 3px 0;
+  padding: 5px 10px 5px 18px;
+  border-radius: 7px;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color .2s ease, background-color .2s ease, transform .2s ease;
+}
+/* 节点圆点：默认空心描边，压在引导线左侧 */
+.toc-content .toc-item > .toc-link::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border: 1.5px solid var(--brand-2);
+  border-radius: 50%;
+  background: var(--bg-card);
+  transition: border-color .2s, background-color .2s, box-shadow .2s, transform .2s;
+}
+/* 当前项：主色实心节点 + 外圈光晕 + 胶囊高亮（Butterfly 的 active 语义 + Mint 的配色） */
+.toc-content .toc-item > .toc-link.active {
+  background: var(--brand-tint);
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+.toc-content .toc-item > .toc-link.active::before {
+  border-color: var(--brand);
+  background: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
+  transform: scale(1.1);
+}
+.toc-content .toc-link:hover {
+  color: var(--brand);
+  background: var(--brand-tint);
+}
+.toc-content .toc-link:hover::before { border-color: var(--brand); }
+/* 父项正处于某子章节时，右侧加一个小圆点提示「子目录已展开」 */
+.toc-content .toc-item.active > .toc-link:not(.active)::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 3px;
+  height: 3px;
+  margin-top: -1.5px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: .5;
+}
+
+/* 二级/三级：缩进 + 更小的实心点 + 更轻的字色，形成层级递减节奏 */
+.toc-content .toc-level-3 .toc-link {
+  padding-left: 22px;
+  font-size: 12.5px;
+  color: var(--text-faint);
+}
+.toc-content .toc-level-3 .toc-link::before {
+  left: 8px;
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-color: var(--brand-2);
+  background: var(--bg-card);
+}
+.toc-content .toc-level-4 .toc-link {
+  padding-left: 28px;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+.toc-content .toc-level-4 .toc-link::before {
+  left: 12px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-color: var(--line);
+  background: var(--line);
+}
+.toc-content .toc-level-3 .toc-link.active,
+.toc-content .toc-level-4 .toc-link.active { color: var(--brand-deep); }
+
+/* 移动端抽屉：子目录常展开、去掉外层多余缩进，条目加大触控区 */
+.toc-content--drawer:not(.is-expand) .toc-child { display: block; }
+.toc-content--drawer { max-height: none; }
+.toc-content--drawer > .toc { padding: 4px 0 4px 4px !important; }
+.toc-content--drawer .toc-link { padding-top: 9px; padding-bottom: 9px; font-size: 14px; }
+
+/* 桌面不出现悬浮入口 —— 这条必须放在下面所有 .mint-toc-fab 基础规则之后，
+   否则同特异性的 display:inline-flex 会把它盖掉（媒体查询不提高优先级）。 */
+
+/* 侧栏收起后，桌面那张卡也随之隐藏（≤1200 由抽屉接管） */
+@media (max-width: 1200px) {
+  .card-toc { display: none; }
+}
+
+/* ---------- 移动端：悬浮按钮 ---------- */
+.mint-toc-fab {
+  position: fixed;
+  right: 24px;
+  bottom: 74px;              /* 让开底部 40px 的「阅读模式」按钮 + 10px 间距 */
+  z-index: 41;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--brand);
+  font-size: 19px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+.mint-toc-fab:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card-hover);
+}
+.mint-toc-fab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.mint-toc-fab[hidden] { display: none; }
+html.mint-toc-open .mint-toc-fab { opacity: 0; pointer-events: none; }
+
+@media (max-width: 767px) {
+  .mint-toc-fab {
+    right: 14px;
+    bottom: 64px;            /* 与窄屏阅读模式按钮（bottom 14 + 40）对齐 */
+    width: 40px;
+    height: 40px;
+    font-size: 18px;
+  }
+}
+
+/* ---------- 移动端：抽屉 ---------- */
+.mint-toc-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.mint-toc-drawer[hidden] { display: none; }
+
+.mint-toc-drawer__mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 16, 30, .42);
+  opacity: 0;
+  transition: opacity .24s ease;
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.mint-toc-drawer.is-open .mint-toc-drawer__mask { opacity: 1; }
+
+.mint-toc-drawer__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(86vw, 340px);
+  border-left: 1px solid var(--line);
+  background: var(--bg-card);
+  box-shadow: -18px 0 44px rgba(16, 22, 44, .18);
+  transform: translateX(100%);
+  transition: transform .26s cubic-bezier(.32, .72, 0, 1);
+  outline: none;
+}
+.mint-toc-drawer.is-open .mint-toc-drawer__panel { transform: none; }
+
+.mint-toc-drawer__head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 12px 0 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+.mint-toc-drawer__head > i { font-size: 18px; }
+.mint-toc-drawer__title { margin-left: 6px; }
+.mint-toc-drawer__head .toc-percentage { margin-right: 0; }
+
+.mint-toc-drawer__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 19px;
+  cursor: pointer;
+}
+.mint-toc-drawer__close:hover {
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+
+.toc-content--drawer {
+  flex: 1 1 auto;
+  max-height: none;
+  padding: 8px 10px 28px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.toc-content--drawer .toc-link {
+  padding: 9px 10px;
+  font-size: 14px;
+  white-space: normal;
+}
+.toc-content--drawer .toc-level-3 .toc-link { padding-left: 28px; font-size: 13px; }
+.toc-content--drawer .toc-level-4 .toc-link { padding-left: 42px; font-size: 12.5px; }
+
+html.mint-toc-open { overflow: hidden; }
+
+/* 桌面（>1200）不出现移动端入口：抽屉交给侧栏卡。
+   放在本节最后，保证能压过前面的 .mint-toc-fab{display:inline-flex} */
+@media (min-width: 1201px) {
+  .mint-toc-fab,
+  .mint-toc-drawer { display: none; }
+}

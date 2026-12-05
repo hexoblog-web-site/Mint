@@ -1,0 +1,38 @@
+<%
+/* ============================================================
+ * cover.ejs — 列表卡封面层（取值链 1:1 对齐 Butterfly 5.7.2 indexPostUI.pug）
+ *
+ * 唯一入口 mint_cover(post, where) → { type, value, errorImg }：
+ *   img       → <img class="post_bg post_bg--external" src=url_for(value)
+ *                onerror="this.onerror=null;this.src='<error_img>'">
+ *   css       → <div class="post_bg post_bg--external" style="background: <value>">
+ *   generated → 主题生成封面（Mint 特有兜底，同时是破图的最后一层）
+ *   none      → 调用方（post_card.ejs 的 mint_has_cover）不会渲染本文件
+ *
+ * 底层 .cover-generated 始终输出并负责撑开高度：真实图加载失败、
+ * 且 error_img 也失效时隐藏上层即可露出底层，不会出现破图 / 空白。
+ * noTitle 时不画标题（桌面卡片标题就在封面正下方），改放右下角字首水印。
+ * ============================================================ */
+var ci = mint_cover(post, typeof where === 'undefined' ? 'index' : where);
+var href = url_for(post.link || post.path);
+var coverTitle = mint_cover_title(post);
+var colors = mint_cover_colors(coverTitle || post.title);
+var mark = String(coverTitle || post.title || '').trim().charAt(0);
+var cfg = theme.cover || {};
+var errSrc = ci.errorImg ? url_for(ci.errorImg) : '';
+%>
+<div class="post_cover<%= cls ? ' ' + cls : '' %>">
+  <a href="<%= href %>" title="<%= post.title %>" tabindex="-1">
+    <div class="post_bg cover-generated" style="--gen-a:<%= colors[0] %>;--gen-b:<%= colors[1] %>">
+      <% if (!noTitle) { %><span class="mint-cover-title"><%= coverTitle %></span><% } else { %><span class="mint-cover-mark" aria-hidden="true"><%= mark %></span><% } %>
+      <% if (cfg.show_decoration !== false) { %><span class="mint-cover-deco" aria-hidden="true"></span><% } %>
+    </div>
+    <% if (ci.type === 'img') { %>
+    <img class="post_bg post_bg--external" src="<%= url_for(ci.value) %>" alt="<%= post.title %>"
+         loading="lazy" decoding="async"
+         onerror="<% if (errSrc) { %>this.onerror=null;this.src='<%= errSrc %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
+    <% } else if (ci.type === 'css') { %>
+    <div class="post_bg post_bg--external post_bg--css" style="background: <%= ci.value %>" role="img" aria-label="<%= post.title %>"></div>
+    <% } %>
+  </a>
+</div>

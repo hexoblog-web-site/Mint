@@ -1,0 +1,41 @@
+/* ============================================================
+ * file-icons.css — 本主题「自绘组件」用到的图标，一律读 source/images/*.svg
+ *
+ * 用法：
+ *   已知图标   <span class="mico" data-ico="github"></span>
+ *   自定义路径 <span class="mico" style="--mico: url('/images/自己的图标.svg')"></span>
+ *
+ * 原理：把 SVG 当遮罩（mask），图标颜色取 background-color: currentColor。
+ * 所以图标会跟随所在元素的文字色 —— hover 变色、暗色模式、按钮反白都不用另做图片。
+ * 想换图标，直接替换 source/images 里的同名 .svg 即可，不用改 EJS / CSS。
+ * （Remix Icon 字体仍保留给导航条等老组件，见 icons.css）
+ * ============================================================ */
+
+.mico {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask-image: var(--mico);
+          mask-image: var(--mico);
+  -webkit-mask-repeat: no-repeat;
+          mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+          mask-position: center;
+  -webkit-mask-size: contain;
+          mask-size: contain;
+}
+
+[data-ico="github"]             { --mico: url("/images/icon-github.svg"); }
+[data-ico="mail"]               { --mico: url("/images/icon-mail.svg"); }
+[data-ico="rss"]                { --mico: url("/images/icon-rss.svg"); }
+[data-ico="more"]               { --mico: url("/images/icon-more.svg"); }
+[data-ico="arrow-left"]         { --mico: url("/images/icon-arrow-left.svg"); }
+[data-ico="arrow-right"]        { --mico: url("/images/icon-arrow-right.svg"); }
+[data-ico="arrow-circle-right"] { --mico: url("/images/icon-arrow-circle-right.svg"); }
+[data-ico="essay-logo"]         { --mico: url("/images/essay-logo.svg"); }
+[data-ico="star"]               { --mico: url("/images/icon-star.svg"); }
+[data-ico="fire"]               { --mico: url("/images/icon-fire.svg"); }
+[data-ico="arrow-up-right"]     { --mico: url("/images/icon-arrow-up-right.svg"); }
+[data-ico="arrow-right-double"] { --mico: url("/images/icon-arrow-right-double.svg"); }

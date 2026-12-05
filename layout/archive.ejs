@@ -1,0 +1,148 @@
+<%
+/* ============================================================
+ * archive.ejs — 归档页（EJS 服务端渲染，无 JS 分页）
+ *
+ * 列表项改按 mirage 主题的 .vt-card-item 结构（templates/card.php + assets/css/src/card.css）：
+ *   .archive-item
+ *     .archive-thumb           缩略图（220×68% ≈1.47:1，同 mirage，不是 16:9）
+ *     .archive-body
+ *       .archive-title         18px/600，两行截断
+ *       .archive-excerpt       两行摘要
+ *       .archive-tags          分类 / 标签胶囊
+ *       .archive-footer        作者 · 日期 · 右侧统计
+ *   桌面 220px 缩略图（padding-bottom:68%）+ 摘要，手机收成 120px 且隐藏摘要与标签。
+ *
+ * 页头、分页、侧栏走 mint 自己的语言。
+ * 开关在 _config.yml：# 归档页 → archives.cover_enable / filter_enable / excerpt / tags
+ * ============================================================ */
+var archCfg = theme.archives || {};
+var coverOn = archCfg.cover_enable !== false;
+var excerptOn = archCfg.excerpt !== false;
+var tagsOn = archCfg.tags !== false;
+var statsOn = archCfg.stats_enable !== false &&
+  (theme.engage && theme.engage.enable !== false && !!theme.engage.server);
+
+/* 评论数走 Twikoo；没启用 Twikoo 就只显示浏览与点赞 */
+var cmtUse = (theme.comments && theme.comments.use) || [];
+var useTwikoo = Array.isArray(cmtUse)
+  ? cmtUse.some(function (n) { return /^twikoo$/i.test(String(n)); })
+  : /twikoo/i.test(String(cmtUse));
+var tkCfg = theme.twikoo || {};
+var assetUrl = function (rel) {
+  var v = (typeof mint_asset_v === 'function') ? mint_asset_v(rel) : '1';
+  return url_for(rel) + '?v=' + v;
+};
+
+var posts = page.posts || site.posts;
+
+var authorName = config.author || '';
+var authorAvatar = (theme.author_card && theme.author_card.avatar) || '';
+var showAuthor = archCfg.author !== false && !!authorName;
+
+%>
+<%# 页头（[🏠] › 归档 + 年份胶囊 + 计数）已整条上移成导航下方的通栏，
+    见 layout/includes/widget/page_head.ejs。
+    年份胶囊只在 ≥1024 的电脑端出现（见 archive.css 末尾），
+    其余设备通栏只留「首页 › 归档 …… 共 N 篇」一行，这里直接进列表 %>
+<div class="mint-archive">
+  <div class="archive-list">
+    <% posts.forEach(function (post) { %>
+    <%
+      var href = url_for(post.link || post.path);
+      var ci = coverOn ? mint_cover(post, 'archives') : { type: 'none', value: '', errorImg: '' };
+      var mark = String(mint_cover_title(post) || post.title || '').trim().charAt(0);
+      var colors = mint_cover_colors(mint_cover_title(post) || post.title);
+      var errSrc = ci.errorImg ? url_for(ci.errorImg) : '';
+      var cat = null;
+      if (post.categories && typeof post.categories.forEach === 'function') {
+        post.categories.forEach(function (c) { if (!cat) cat = c; });
+      }
+      /* Hexo 对无分类文章给的默认名是 uncategorized，显示成中文 */
+      if (cat && /^uncategori[sz]ed$/i.test(cat.name)) {
+        cat = { name: '未分类', path: cat.path };
+      }
+      var tagList = mint_tags({ source: post.tags, limit: 2 });
+      /* 标题取色：与首页卡片同一套 helper + 同一个 key（post.title），
+         同一篇文章在首页 / 归档页颜色一致。稳定哈希，刷新与翻页不变。 */
+      var tone = mint_title_tone(post.title || '无标题', 6);
+      /* 浏览 / 点赞 / 评论都按「文章页的真实路径」归口，beacon 与 twikoo 都用它做 key */
+      var statPath = url_for(post.path);
+    %>
+    <article class="archive-item">
+      <% if (coverOn && ci.type !== 'none') { %>
+      <div class="archive-thumb">
+        <a href="<%= href %>" tabindex="-1" aria-hidden="true">
+          <span class="archive-thumb-mark" style="--thumb-a:<%= colors[0] %>;--thumb-b:<%= colors[1] %>"><%= mark %></span>
+          <% if (ci.type === 'img') { %>
+          <img src="<%= url_for(ci.value) %>" alt="" loading="lazy" decoding="async"
+               onerror="<% if (errSrc) { %>this.onerror=null;this.src='<%= errSrc %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
+          <% } else if (ci.type === 'css' && ci.value) { %>
+          <span class="archive-thumb-css" style="background: <%= ci.value %>"></span>
+          <% } %>
+          <% if (post.sticky) { %><span class="archive-badge">置顶</span><% } %>
+        </a>
+      </div>
+      <% } %>
+      <div class="archive-body">
+        <h3 class="archive-title">
+          <a class="tone-<%= tone %>" href="<%= href %>" title="<%= post.title %>"><%= post.title || '无标题' %></a>
+        </h3>
+
+        <% if (excerptOn) { %>
+        <p class="archive-excerpt"><%= mint_excerpt(post, 110) %></p>
+        <% } %>
+
+        <% if (tagsOn && (cat || tagList.length)) { %>
+        <div class="archive-tags">
+          <% if (cat) { %>
+          <a class="archive-tag archive-tag--cat" href="<%= url_for(cat.path) %>">
+            <i class="ri-folder-3-line" aria-hidden="true"></i><%= cat.name %>
+          </a>
+          <% } %>
+          <% tagList.forEach(function (t) { %>
+          <a class="archive-tag" href="<%= url_for(t.path) %>">
+            <i class="ri-price-tag-3-line" aria-hidden="true"></i><%= t.name %>
+          </a>
+          <% }); %>
+        </div>
+        <% } %>
+
+        <div class="archive-footer">
+          <% if (showAuthor) { %>
+          <span class="archive-author">
+            <% if (authorAvatar) { %><img src="<%= url_for(authorAvatar) %>" alt="" loading="lazy" decoding="async"><% } %>
+            <span><%= authorName %></span>
+          </span>
+          <% } %>
+          <time class="archive-time" datetime="<%= date_xml(post.date) %>">
+            <i class="ri-calendar-line" aria-hidden="true"></i><%= date(post.date, 'YYYY-MM-DD') %>
+          </time>
+          <% if (statsOn) { %>
+          <span class="archive-stats">
+            <span class="archive-stat" title="浏览量">
+              <i class="ri-eye-line" aria-hidden="true"></i><span data-engage-count="pv" data-engage-path="<%= statPath %>">0</span>
+            </span>
+            <span class="archive-stat" title="点赞">
+              <i class="ri-heart-3-line" aria-hidden="true"></i><span data-engage-count="like" data-engage-path="<%= statPath %>">0</span>
+            </span>
+            <% if (useTwikoo) { %>
+            <span class="archive-stat" title="评论">
+              <i class="ri-chat-3-line" aria-hidden="true"></i><span data-twikoo-count="<%= statPath %>">0</span>
+            </span>
+            <% } %>
+          </span>
+          <% } %>
+        </div>
+      </div>
+    </article>
+    <% }); %>
+    <% if (!posts.length) { %>
+    <div class="archive-empty">这一年还没有文章。</div>
+    <% } %>
+  </div>
+</div>
+<%- include('includes/widget/pagination') %>
+<% if (statsOn && useTwikoo) { %>
+<script id="mint-twikoo-count" type="application/json"><%- JSON.stringify({ envId: tkCfg.envId || '' }) %></script>
+<script src="<%= assetUrl('/js/modules/twikoo_count.js') %>" defer></script>
+<% } %>

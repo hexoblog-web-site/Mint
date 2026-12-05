@@ -1,0 +1,37 @@
+<%
+/* ============================================================
+ * toc_mobile.ejs — 移动端目录：悬浮按钮 + 抽屉
+ *
+ * 只在文章页渲染（post.ejs 引入）。桌面（>1200）完全隐藏，
+ * 目录走侧栏那张卡；≤1200 侧栏整段收起，读者就靠这个入口。
+ *
+ * 结构：
+ *   .mint-toc-fab            右下悬浮按钮（在「回到顶部」上方 12px）
+ *   #toc-drawer              抽屉外壳（mask + panel）
+ *     [data-toc-content]     与侧栏卡共用同一份标题数据，由 main.js 填充
+ *
+ * 交互（js/core/main.js）：
+ *   · 点按钮 / 点遮罩 / Esc 开合，开合时锁滚动
+ *   · 点目录项后自动收起
+ *   · 正文没有 h2/h3/h4 时，按钮直接不显示
+ * ============================================================ */
+%>
+<button class="mint-toc-fab" id="toc-fab" type="button"
+        aria-controls="toc-drawer" aria-expanded="false" aria-label="打开文章目录" title="文章目录">
+  <i class="ri-list-indent" aria-hidden="true"></i>
+</button>
+
+<div class="mint-toc-drawer" id="toc-drawer" hidden>
+  <div class="mint-toc-drawer__mask" data-toc-close></div>
+  <aside class="mint-toc-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="toc-drawer-title" tabindex="-1">
+    <div class="mint-toc-drawer__head">
+      <i class="ri-list-indent" aria-hidden="true"></i>
+      <span class="mint-toc-drawer__title" id="toc-drawer-title">目录</span>
+      <span class="toc-percentage" data-toc-percentage></span>
+      <button class="mint-toc-drawer__close" type="button" data-toc-close aria-label="关闭目录">
+        <i class="ri-close-line" aria-hidden="true"></i>
+      </button>
+    </div>
+    <nav class="toc-content toc-content--drawer" data-toc-content></nav>
+  </aside>
+</div>

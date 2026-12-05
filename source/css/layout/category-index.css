@@ -1,0 +1,144 @@
+/* ============================================================
+ * 分类总览页 /categories/ —— 卡片层
+ * 三段式结构：大字页头 + 统计胶囊 + 分类列表。
+ * 页头与统计胶囊是公共骨架，见 taxonomy-page.css。
+ *
+ * 形态：**单列**卡片；左 140px 分类竖标，右 **2 列**标题网格，每分类 8 条。
+ * 分类只有十几个，横向空间足够塞双列标题（标签页反过来，见 tag-index.css）。
+ * ============================================================ */
+
+.mint-page .category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: .4rem;
+}
+.mint-page .category-list-item {
+  display: flex;
+  min-width: 0;
+  gap: 16px;
+  padding: 16px;
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+}
+.mint-page .category-list-item:hover {
+  border-color: rgba(var(--brand-rgb), .35);
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* 左侧竖标：图标 → 分类名 → 篇数 */
+.mint-page .category-list-category {
+  flex: 0 0 auto;
+  width: 140px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 12px;
+  border-radius: 10px;
+  background: var(--c-surface-2);
+  color: var(--c-text);
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mint-page .category-list-category:hover {
+  background: rgba(var(--brand-rgb), .1);
+  color: var(--brand);
+}
+.category-list-category-icon {
+  font-size: 26px;
+  line-height: 1;                  /* 图标字体默认继承 1.65 行高，会把竖标撑高 16px */
+  color: var(--brand);
+}
+.category-list-category-name {
+  max-width: 100%;
+  font-size: 1.05em;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.category-list-category-count {
+  font-size: .78em;
+  color: var(--text-muted);
+  opacity: .9;
+}
+
+/* 右侧文章标题：双列网格，每行一条，行高紧凑 */
+.mint-page .category-list-posts {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: min-content;
+  gap: 2px 12px;
+  align-content: start;
+}
+.mint-page .category-list-post {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--c-text);
+  font-size: .92em;
+  line-height: 1.4;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mint-page .category-list-post:hover {
+  background: rgba(var(--brand-rgb), .08);
+  color: var(--brand);
+}
+/* 小圆点：品牌色淡化，和全站强调色对齐 */
+.mint-page .category-list-post::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: .35;
+}
+.category-list-post-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mint-page .category-list-empty {
+  padding: 8px;
+  font-size: .9em;
+  color: var(--text-faint);
+  opacity: .8;
+}
+
+/* ---------- 响应式 ---------- */
+/* 平板：竖标收窄，标题仍是双列（这一档字数够，缩到 120px 不会断行） */
+@media screen and (max-width: 1200px) {
+  .mint-page .category-list-category { width: 120px; padding: 14px 10px; }
+  .mint-page .category-list-category-name { font-size: 1em; }
+}
+
+/* 手机：竖标变横条铺满顶部，标题改单列（双列在 390px 下每条只剩 14 字，全是省略号） */
+@media screen and (max-width: 767px) {
+  .mint-page .category-list-item { flex-direction: column; gap: 12px; padding: 14px; }
+  .mint-page .category-list-category {
+    width: 100%;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
+  }
+  .mint-page .category-list-category-icon { font-size: 22px; }
+  .mint-page .category-list-posts { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,0 +1,361 @@
+(function () {
+  'use strict';
+
+  var doc = document;
+  var root = doc.documentElement;
+  var $ = function (sel, scope) { return (scope || doc).querySelector(sel); };
+  var $$ = function (sel, scope) { return Array.prototype.slice.call((scope || doc).querySelectorAll(sel)); };
+
+  function fallbackCopy(text, done) {
+    var ta = doc.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    doc.body.appendChild(ta);
+    ta.select();
+    try { doc.execCommand('copy'); done(); } catch (e) { /* clipboard unavailable */ }
+    doc.body.removeChild(ta);
+  }
+
+  /* 深浅色：跟随系统 + 手动切换 + localStorage 记忆 */
+  var themeToggle = $('#theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('mint-theme', next); } catch (e) { /* private mode */ }
+    });
+  }
+
+  /* 移动端菜单 */
+  var nav = $('#site-nav');
+  var menuToggle = $('#menu-toggle');
+  if (menuToggle && nav) {
+    menuToggle.addEventListener('click', function () {
+      var open = nav.classList.toggle('is-open');
+      menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    $$('.menu-parent').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        btn.parentNode.classList.toggle('is-open');
+      });
+    });
+  }
+
+  /* 回到顶部 */
+  var toTop = $('#back-to-top');
+  if (toTop) {
+    var onScroll = function () {
+      toTop.classList.toggle('is-visible', window.scrollY > 400);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    toTop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- 目录（照搬 Butterfly 的结构与逻辑框架）----------
+   * 正文容器是 <article id="article-container" class="post-body">，它自己就是
+   * .post-body。框架对齐 Butterfly main.js 的 scrollFnToDo：
+   *   rafThrottle 滚动监听 → 顶部/底部边界 → IntersectionObserver 高亮
+   *   → updateTocUI（清 active / 设 active / 父级高亮 / 百分比）
+   *   → autoScrollToc（当前项平移到垂直居中）
+   * 差异：标题由客户端扫描生成（Mint 的标签插件会改写 h2/h3），且同一份
+   * 数据同时填给侧栏卡与移动端抽屉两处容器。 */
+  var articleBody = $('#article-container') || $('.post-body');
+  var tocContents = $$('[data-toc-content]');
+  var closeTocDrawer = function () {};
+
+  /* Butterfly utils.js: rafThrottle —— 每帧最多执行一次滚动回调 */
+  function rafThrottle(fn) {
+    var rafId = null;
+    return function () {
+      if (rafId) return;
+      var self = this, args = arguments;
+      rafId = requestAnimationFrame(function () {
+        fn.apply(self, args);
+        rafId = null;
+      });
+    };
+  }
+
+  /* Butterfly utils.js: getScrollPercent —— 文章已读百分比，带 WeakMap 缓存 */
+  var percentCache = new WeakMap();
+  function getScrollPercent(currentTop, ele) {
+    var c = percentCache.get(ele);
+    if (!c || c.h !== ele.clientHeight || c.win !== window.innerHeight) {
+      c = { h: ele.clientHeight, win: window.innerHeight, head: ele.offsetTop,
+            math: Math.max(ele.clientHeight - window.innerHeight, 1) };
+      percentCache.set(ele, c);
+    }
+    var p = (currentTop - c.head) / c.math;
+    return Math.max(0, Math.min(100, Math.round(p * 100)));
+  }
+
+  if (articleBody && tocContents.length) {
+    var heads = $$('h2, h3, h4', articleBody);
+    var entries = [];
+    heads.forEach(function (h, i) {
+      if (!h.id) {
+        h.id = (h.textContent || '').trim().toLowerCase()
+          .replace(/[^\w\u4e00-\u9fa5]+/g, '-').replace(/^-|-$/g, '') || ('section-' + i);
+      }
+      entries.push({ id: h.id, tag: h.tagName.toLowerCase(), text: (h.textContent || '').trim() });
+    });
+
+    var tocCard = $('#card-toc');
+    var tocFabEmpty = $('#toc-fab');
+    if (!entries.length) {
+      if (tocCard) tocCard.hidden = true;
+      if (tocFabEmpty) tocFabEmpty.hidden = true;
+    } else {
+      /* 生成 ol > li.toc-item > a.toc-link + ol.toc-child 的嵌套结构（Butterfly 形态）。
+         linkMap: id -> 两处容器里的 a 节点数组。 */
+      var linkMap = {};
+      var percentNodes = $$('[data-toc-percentage]');
+
+      tocContents.forEach(function (content) {
+        var rootOl = doc.createElement('ol');
+        rootOl.className = 'toc';
+        /* 用栈按标题级别嵌套，兼容任意起手级别：
+           老文章（001~008 等）只有 h3/h4 没有 h2，若假设第一个一定是 h2，
+           第一个 h3 就找不到父 li，整棵目录会被塞进游离节点而全空。
+           栈里每项记 { level, li, childOl }，遇到同级/更高级就回退。 */
+        var stack = [];
+        entries.forEach(function (it) {
+          var level = Number(it.tag.slice(1));
+          var li = doc.createElement('li');
+          li.className = 'toc-item toc-level-' + level;
+          var a = doc.createElement('a');
+          a.className = 'toc-link';
+          a.href = '#' + it.id;
+          a.setAttribute('data-toc-id', it.id);
+          a.textContent = it.text;
+          a.addEventListener('click', function () { closeTocDrawer(); });
+          li.appendChild(a);
+          (linkMap[it.id] || (linkMap[it.id] = [])).push(a);
+
+          while (stack.length && stack[stack.length - 1].level >= level) stack.pop();
+          var parent = stack[stack.length - 1];
+          if (parent) {
+            if (!parent.childOl) {
+              parent.childOl = doc.createElement('ol');
+              parent.childOl.className = 'toc-child';
+              parent.li.appendChild(parent.childOl);
+            }
+            parent.childOl.appendChild(li);
+          } else {
+            rootOl.appendChild(li);
+          }
+          stack.push({ level: level, li: li, childOl: null });
+        });
+        content.appendChild(rootOl);
+      });
+
+      /* Butterfly: autoScrollToc —— 当前项平移到容器垂直正中 */
+      function autoScrollToc(item) {
+        var box = item.closest ? item.closest('.toc-content') : item.parentNode;
+        if (!box) return;
+        var offset = item.offsetTop - box.scrollTop;
+        var middle = (box.clientHeight - item.clientHeight) / 2;
+        if (Math.abs(offset - middle) > 2) {
+          box.scrollTop = box.scrollTop + (offset - middle);
+        }
+      }
+
+      /* Butterfly: updateTocUI —— 清旧 active / 设新 active / 父级高亮 / 百分比刷新 */
+      var activeLinks = [];
+      var activeParents = [];
+      function updateTocUI(currentId) {
+        activeLinks.forEach(function (a) { a.classList.remove('active'); });
+        activeParents.forEach(function (li) { li.classList.remove('active'); });
+        activeLinks = []; activeParents = [];
+
+        if (!currentId) return;
+        var links = linkMap[currentId] || [];
+        links.forEach(function (a) { a.classList.add('active'); });
+        activeLinks = links;
+        setTimeout(function () { if (links[0]) autoScrollToc(links[0]); }, 0);
+
+        /* Butterfly: 非展开态下给所有祖先 .toc-item 加 active，折叠的子目录才会展开 */
+        links.forEach(function (a) {
+          var parent = a.parentNode;
+          while (parent && !(parent.classList && parent.classList.contains('toc'))) {
+            if (parent.classList && parent.classList.contains('toc-item')) {
+              parent.classList.add('active');
+              activeParents.push(parent);
+            }
+            parent = parent.parentNode;
+          }
+        });
+      }
+
+      /* 关闭目录：整卡从视觉消失（display:none，不占位），「最近发布」上移接替吸顶，
+         侧栏不空。用 html class 驱动，刷新即恢复显示；无图钉恢复态、不滚动页面。 */
+      var tocDismiss = $('[data-toc-sticky-toggle]');
+      if (tocDismiss) {
+        tocDismiss.addEventListener('click', function () {
+          root.classList.add('toc-dismissed');
+        });
+      }
+
+      /* 目录卡高度同步给 CSS，让「最近发布」精确贴在目录下方吸顶。
+         子目录展开/收起会改高度，用 ResizeObserver 实时跟随；旧浏览器首帧读数兜底。 */
+      function syncTocHeight() {
+        if (tocCard) root.style.setProperty('--toc-h', Math.round(tocCard.getBoundingClientRect().height) + 'px');
+      }
+      syncTocHeight();
+      if (tocCard && 'ResizeObserver' in window) {
+        new ResizeObserver(syncTocHeight).observe(tocCard);
+      }
+
+      /* Butterfly: 点击目录项平滑滚动到标题（300ms） */
+      tocContents.forEach(function (content) {
+        content.addEventListener('click', function (e) {
+          var link = e.target.closest ? e.target.closest('.toc-link') : null;
+          if (!link) return;
+          e.preventDefault();
+          var id = decodeURIComponent(link.getAttribute('href').replace('#', ''));
+          var target = doc.getElementById(id);
+          if (target) {
+            var top = target.getBoundingClientRect().top + window.scrollY - 70;
+            window.scrollTo({ top: top, behavior: 'smooth' });
+          }
+          closeTocDrawer();
+        });
+      });
+
+      /* Butterfly: IntersectionObserver(rootMargin '-60px 0px -80% 0px') 高亮 */
+      if ('IntersectionObserver' in window) {
+        var tocObserver = new IntersectionObserver(function (list) {
+          list.forEach(function (entry) {
+            if (entry.isIntersecting) updateTocUI(entry.target.id);
+          });
+        }, { rootMargin: '-60px 0px -80% 0px', threshold: 0 });
+        heads.forEach(function (h) { tocObserver.observe(h); });
+      }
+
+      /* Butterfly: scrollHandler —— rafThrottle 边界处理 + 百分比 */
+      var scrollHandler = rafThrottle(function () {
+        var top = window.scrollY || doc.documentElement.scrollTop;
+        if (percentNodes.length) {
+          var pct = getScrollPercent(top, articleBody);
+          percentNodes.forEach(function (el) {
+            el.textContent = pct + '%';
+            el.style.setProperty('--toc-progress', pct + '%');
+          });
+        }
+        if (top === 0) {
+          updateTocUI('');
+        } else if (top + window.innerHeight >= doc.documentElement.scrollHeight - 10) {
+          var last = heads[heads.length - 1];
+          if (last) updateTocUI(last.id);
+        }
+      });
+      window.addEventListener('scroll', scrollHandler, { passive: true });
+      window.addEventListener('resize', scrollHandler);
+      scrollHandler();
+    }
+  }
+
+  /* 移动端目录抽屉：按钮 / 遮罩 / 关闭键 / Esc 都能开合，开时锁滚动 */
+  var tocFab = $('#toc-fab');
+  var tocDrawer = $('#toc-drawer');
+  if (tocFab && tocDrawer) {
+    var tocPanel = $('.mint-toc-drawer__panel', tocDrawer);
+    var tocCloseTimer = 0;
+
+    closeTocDrawer = function () {
+      if (tocDrawer.hidden) return;
+      clearTimeout(tocCloseTimer);
+      tocDrawer.classList.remove('is-open');
+      tocFab.setAttribute('aria-expanded', 'false');
+      root.classList.remove('mint-toc-open');
+      tocCloseTimer = setTimeout(function () {
+        if (!tocDrawer.classList.contains('is-open')) tocDrawer.hidden = true;
+      }, 260);
+    };
+
+    var openTocDrawer = function () {
+      clearTimeout(tocCloseTimer);
+      tocDrawer.hidden = false;
+      /* 先插入 DOM 再加类，transition 才有起点 */
+      requestAnimationFrame(function () { tocDrawer.classList.add('is-open'); });
+      tocFab.setAttribute('aria-expanded', 'true');
+      root.classList.add('mint-toc-open');
+      if (tocPanel && tocPanel.focus) tocPanel.focus();
+    };
+
+    tocFab.addEventListener('click', function () {
+      if (tocDrawer.classList.contains('is-open')) closeTocDrawer();
+      else openTocDrawer();
+    });
+    $$('[data-toc-close]', tocDrawer).forEach(function (el) {
+      el.addEventListener('click', closeTocDrawer);
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && tocDrawer.classList.contains('is-open')) closeTocDrawer();
+    });
+    /* 拉宽窗口回到桌面：抽屉留着会挡住侧栏 */
+    if (window.matchMedia) {
+      var wideWatch = window.matchMedia('(min-width: 1201px)');
+      var onWide = function (e) { if (e.matches) closeTocDrawer(); };
+      if (wideWatch.addEventListener) wideWatch.addEventListener('change', onWide);
+      else if (wideWatch.addListener) wideWatch.addListener(onWide);
+    }
+  }
+
+  /* 代码复制（普通 pre 专用）
+     figure.highlight 的复制按钮由 modules/code.js 注入到标题栏，
+     这里必须跳过 —— 在 td 里的 pre 外套 div 会拆散 Hexo 的表格布局。 */
+  if (articleBody) {
+    $$('pre', articleBody).forEach(function (pre) {
+      if (pre.closest && pre.closest('figure.highlight')) return;
+      if (pre.parentNode && pre.parentNode.classList.contains('mint-code-wrap')) return;
+      var wrap = doc.createElement('div');
+      wrap.className = 'mint-code-wrap';
+      pre.parentNode.insertBefore(wrap, pre);
+      wrap.appendChild(pre);
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'code-copy';
+      btn.textContent = '复制';
+      btn.setAttribute('aria-label', '复制代码');
+      btn.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var text = code ? code.textContent : pre.textContent;
+        var done = function () {
+          btn.textContent = '已复制';
+          setTimeout(function () { btn.textContent = '复制'; }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  /* 跨 1200 断点换挡柔化
+   * 侧栏在这一档显隐，主列宽度只能从 944 硬切到 838（−106px）——
+   * 这是结构切换，clamp 连续化救不了。退而求其次：只在「真正跨过断点」
+   * 的瞬间给主列和侧栏各一个 340ms 的位移淡入，把瞬移读成「让位」。
+   * 用 matchMedia 而不是 resize：刷新、滚动、普通拖拽都不会误触发。 */
+  if (window.matchMedia) {
+    var bpWatch = window.matchMedia('(min-width: 1201px)');
+    var flipTimer = 0;
+    var onBreakpointFlip = function () {
+      if (!doc.querySelector('#content-inner.post-layout')) return;
+      root.classList.add('bp-flip');
+      clearTimeout(flipTimer);
+      flipTimer = setTimeout(function () { root.classList.remove('bp-flip'); }, 380);
+    };
+    if (bpWatch.addEventListener) bpWatch.addEventListener('change', onBreakpointFlip);
+    else if (bpWatch.addListener) bpWatch.addListener(onBreakpointFlip);
+  }
+
+  /* 搜索面板已独立成 search.js（全屏 #heosearch），这里不再处理 */
+})();

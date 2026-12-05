@@ -1,0 +1,1335 @@
+/* ============================================================
+ * cards.css — 侧栏卡片
+ * 1:1 复刻 https://blog.cancin.cn/ 侧栏：
+ *   ① 做客卡片 (.card-info)      320×200
+ *   ② 日期卡   (#card-widget-calendar) 320×145
+ *   ③ 春节倒计时 (#card-widget-schedule) 320×122
+ *   ④ 岁月日历 (.card-archives) 320×167
+ * 几何值、字号、间距全部照抄原站（见各条注释里的原站数值），
+ * 只在配色上接到 Mint 的 token：--cal-blue / --w-bg1 / --w-bg2 /
+ * --op-rgb 与原站 --gavin-* 一一对应，因此明暗两套能自动跟随。
+ * ============================================================ */
+
+/* ---------- 卡片外壳：原站 .cardHover + #aside-content .card-widget ---------- */
+.mint-sidebar .card-widget {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 15px;            /* 原站 --card-gap: 15px */
+  padding: 10px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-card);   /* 与列表卡同圆角（原站 13px） */
+  /* 背景色不自己定：保持透明，让 body 的 fixed 双色光从卡片所在位置透出来；
+     再叠一层自上而下递增的卡片色，形成「页面底色 → 卡片底色」的自然递减。 */
+  background-color: transparent;
+  background-image: linear-gradient(180deg,
+    color-mix(in srgb, var(--bg-card) 28%, transparent) 0%,
+    color-mix(in srgb, var(--bg-card) 64%, transparent) 42%,
+    var(--bg-card) 100%);
+  box-shadow: var(--w-shadow);
+  transition: .3s;
+}
+
+/* 卡片正文里的文字默认色：原站 `.card-times a,.card-times div{color:var(--dis-f-0)}` */
+.mint-sidebar .card-times a,
+.mint-sidebar .card-times div {
+  color: var(--text-heading);
+}
+
+/* ---------- 侧栏卡片底：采样页面当前位置的光 ----------
+ * body 的两团 radial-gradient 是 background-attachment: fixed，卡片背景透明时，
+ * 透出来的就是「这张卡所在屏幕位置」的页面底色，不会每张卡各画一套光源。
+ * 外壳那层 28%→64%→92% 的 --bg-card 渐变负责收边：像一束光从页面底色里
+ * 透上来，到卡片下缘自然落回卡片本色。明暗两套由 --bg-card 自动跟随。 */
+
+/* ============================================================
+ * ① 做客卡片
+ * ============================================================ */
+/* 1201–1363 侧栏被 responsive.css 的 clamp 收到 264–299px（原站按 320 画的），
+   这版卡的信息区是绝对定位：名字 left:120 + 24px 六个字 = 264，正好顶到右边缘；
+   三列统计也从 120 起排，会被挤成竖排标签。所以窄卡切一版紧凑排布（见文件末尾）。
+   容器查询挂在卡自己身上，跟随实际宽度而不是视口断点 —— --sidebar-w 允许被
+   layout.sidebar_width 覆盖，绑视口会失配。position: relative 本来就有，
+   加 container-type 不会改变包含块。 */
+.card-info { height: 200px; container: card-info / inline-size; }
+
+.card-info .card-info-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 95px;
+  overflow: hidden;
+}
+/* 封面图来自 source/images/（默认 author-cover.svg，可用 _config.yml 的
+   author_card.cover 换成任意一张图）。用 object-fit 铺满 95px 高的顶栏，
+   换任何尺寸的图片都不会变形、也不会露出底色 */
+.card-info .card-info-bg img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 40%;
+}
+/* 没有配置封面图时：用一组偏深的蓝绿渐变顶上。
+   这里刻意不用 --cover-a/--cover-b（那两档太浅，白色名字会看不清），
+   保证「白名字 + 白图标」时始终有足够对比度，明暗模式下都成立 */
+.card-info .card-info-bg--gen {
+  background:
+    var(--brand-grad-deep);
+}
+.card-info .card-info-bg--gen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(140px 90px at 16% 18%, rgba(255, 255, 255, .22), transparent 70%),
+    radial-gradient(180px 100px at 86% 6%, rgba(184, 198, 251, .16), transparent 72%);
+}
+
+.card-info .author-avatar {
+  position: relative;
+  top: 25px;
+  left: 10px;
+  width: 80px;
+  height: 80px;
+  margin: 0;
+  border: 3px solid var(--bg-card);
+  border-radius: 50%;
+  background: var(--bg-card);
+  /* main.css 里旧的 .author-avatar 是「58px + overflow:hidden」的文字头像，
+     这里必须显式放开，否则右下角的蓝勾会被头像圆裁成一小块扇形 */
+  overflow: visible;
+}
+.card-info .author-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* 右下角蓝勾徽章：必须用 ::after 而不是 ::before —— ::before 会排在头像
+   <img> 之前被它压住，只剩圆外的一小块露出，看起来像被裁掉的半月。
+   蓝底留在 CSS（跟随 --cal-blue2，明暗两套色），勾本身来自
+   source/images/icon-check.svg */
+.card-info .author-avatar::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  width: 23px;
+  height: 23px;
+  box-sizing: border-box;
+  border: 3px solid var(--bg-card);
+  border-radius: 50%;
+  background: var(--cal-blue2) url("/images/icon-check.svg") center / 11px 11px no-repeat;
+}
+
+.card-info .author-info-name {
+  position: absolute;
+  top: 55px;
+  left: 120px;
+  font-size: 24px;
+  line-height: 35px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 2px rgba(0, 0, 0, .7);
+}
+
+.card-info .author-info-desc {
+  position: absolute;
+  top: 120px;
+  left: 20px;
+  max-width: calc(100% - 40px);
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 24px;
+  color: rgba(var(--op-rgb), .5);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.card-info .blog-info {
+  position: absolute;
+  top: 98px;
+  left: 120px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.card-info .blog-info a {
+  display: flex;
+  align-items: center;
+  color: var(--text-heading);
+}
+.card-info .blog-info a:hover { color: var(--cal-blue); }
+.card-info .blog-info .blog-info-num {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--text-heading);
+}
+.card-info .blog-info .blog-info-headline {
+  margin-left: 2px;
+  font-size: 14px;
+  line-height: 18px;
+  color: rgba(var(--op-rgb), .5);
+}
+
+.card-info .card-btns {
+  position: absolute;
+  top: 150px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 40px);
+}
+.card-info .card-btns a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 30px;
+  font-size: 15px;
+  line-height: 30px;
+  transition: .3s;
+}
+/* 按钮里的图标来自 source/images/icon-*.svg（.mico 遮罩），
+   颜色自动跟随按钮文字色：Follow 是白字 → 白图标，Email 是蓝字 → 蓝图标 */
+.card-info .card-btns a .mico { font-size: 16px; }
+.card-info .card-btns a span:not(.mico) { margin-left: 6px; }
+.card-info .card-btns .btn-left {
+  border-radius: 5px;
+  background: var(--brand-grad);
+  color: #fff;
+}
+.card-info .card-btns .btn-left:hover { background-color: var(--cal-blue2-hover); }
+.card-info .card-btns .btn-right {
+  border: 1px solid var(--cal-blue2);
+  border-radius: 5px;
+  color: var(--cal-blue2);
+}
+.card-info .card-btns .btn-right:hover {
+  border-color: var(--cal-blue2-hover);
+  color: var(--cal-blue2-hover);
+}
+
+.card-info .author-info-social {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 5px;
+}
+.card-info .author-info-social .social-icons {
+  display: flex;
+  gap: 5px;
+}
+.card-info .author-info-social .social-icons a {
+  opacity: 0;
+  pointer-events: none;
+}
+.card-info .author-info-social .social-icons.show a {
+  opacity: 1;
+  pointer-events: all;
+}
+.card-info .author-info-social a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .36);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #fff;
+  cursor: pointer;
+  transition: .3s;
+}
+.card-info .author-info-social a:hover { background: rgba(255, 255, 255, .55); }
+.card-info .author-info-social a .mico,
+.card-info .author-info-social a i { font-size: 16px; }
+.card-info .more-info .mico { font-size: 18px; }
+
+/* 窄卡（1201–1363 下侧栏 264–299px）：名字与统计整体左移、字号各降一档。
+   实测 264px：名字 120 宽止于 214，三列统计 153 宽止于 247，右边还余 17px。
+   统计加 nowrap + flex-shrink:0 —— 默认 flex 会把「文章」挤成竖排单字。 */
+@container card-info (max-width: 299px) {
+  .card-info .author-avatar { width: 68px; height: 68px; }
+  .card-info .author-info-name {
+    top: 48px;
+    left: 94px;
+    font-size: 20px;
+    line-height: 30px;
+  }
+  .card-info .blog-info {
+    top: 94px;
+    left: 94px;
+    gap: 6px;
+  }
+  .card-info .blog-info a { white-space: nowrap; flex-shrink: 0; }
+  .card-info .blog-info .blog-info-num,
+  .card-info .blog-info .blog-info-headline { font-size: 12px; }
+  .card-info .author-info-desc { top: 116px; }
+}
+
+/* ============================================================
+ * ② 日期卡
+ * 与作者卡等高 200px。内部改 flex 均匀铺开，取代原来的绝对定位堆叠：
+ * 无论当月是 5 行还是 6 行数据，都自动均分行高把卡片填满，
+ * 既不留白也不溢出，放到任何宽度、任何位置都成立。
+ * ============================================================ */
+#card-widget-calendar { height: 200px; container: calendar / inline-size; }
+#card-widget-calendar .item-content { display: flex; height: 100%; }
+
+#calendar-area-left { width: 45%; }
+#calendar-area-right { width: 55%; }
+#calendar-area-left,
+#calendar-area-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 4px;
+}
+
+/* 左栏（第 N 周 / 大号日期 / 公历 / 农历）四段 flex 均匀分布。
+   position:relative 只为右侧那条渐隐分隔线做定位基准。 */
+#calendar-area-left {
+  position: relative;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 6px 4px 6px 12px;
+  box-sizing: border-box;
+}
+/* 左栏右缘一条上下渐隐的细线，把「今日」与月历轻轻分开；
+   不用硬边框，符合主题「层次靠明度差、不靠描边」的基调。 */
+#calendar-area-left::after {
+  content: '';
+  position: absolute;
+  top: 8%; right: 18px; bottom: 8%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, var(--line) 35%, var(--line) 65%, transparent);
+}
+
+/* 周次胶囊：浅品牌底 + 品牌字，小而精，替代原来的一行裸字 */
+#calendar-week {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .3px;
+}
+/* 大日期：Aurora 品牌渐变文字，整张卡的视觉焦点。
+   字号仍由 JS 按一位/两位设为 64/48px；渐变走主题变量，明暗自动适配。
+   只比左对齐缩进一小段（margin-left），不是整块居中——居中会右移太多，
+   与左侧胶囊/公历/农历的左基线拉太开。 */
+#calendar-date {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-left: 18px;
+  flex: 0 0 auto;
+  height: 3rem;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 2px;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+#calendar-lunar,
+#calendar-solar {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  height: 1rem;
+  font-size: 12px;
+}
+#calendar-lunar { color: rgba(var(--op-rgb), .4); }
+
+/* 窄卡（≤299，与作者卡同一档）：左栏 45% 时内宽只有 103px，而
+   「2026年12月 第336天」12px 要 110px、「丙午马年 十月廿四」要 99px，
+   前者会折成两行、从 1rem 的固定行高里溢出来。左右改 50% 并禁止折行，
+   分隔线跟着右移，免得那 1px 竖线正好压在「天」上。 */
+@container calendar (max-width: 299px) {
+  #calendar-area-left { width: 50%; padding-left: 8px; }
+  #calendar-area-right { width: 50%; }
+  #calendar-solar,
+  #calendar-lunar { white-space: nowrap; }
+  #calendar-area-left::after { right: 4px; }
+}
+
+/* 七列小月历：表头 + 5~6 行，行高由 flex 均分卡片高度，格子随行高放大 */
+#calendar-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+#calendar-main > div {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+#calendar-main .calendar-d0,
+#calendar-main .calendar-d1,
+#calendar-main .calendar-d2,
+#calendar-main .calendar-d3,
+#calendar-main .calendar-d4,
+#calendar-main .calendar-d5,
+#calendar-main .calendar-d6 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(100% / 7);
+}
+#calendar-main a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(1.4rem, 70%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-body);
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+/* 表头：日/六（周末）用主题点缀色 brand-pop 区分，工作日保持弱化 */
+#calendar-main .calendar-rh a { color: rgba(var(--op-rgb), .4); }
+#calendar-main .calendar-rh .calendar-d0 a,
+#calendar-main .calendar-rh .calendar-d6 a { color: var(--brand-pop); }
+/* 今日：品牌渐变实心圆 + 一层柔和光晕（半透明同色描边，非投影），比纯色更精致 */
+#calendar-main a.now {
+  background: var(--brand-grad);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), .14);
+}
+/* 其它日期轻悬停反馈，纯 CSS，不改变布局 */
+@media (hover: hover) {
+  #calendar-main a:not(.now):hover { background: var(--brand-tint); color: var(--brand); }
+}
+
+/* ============================================================
+ * ③ 春节倒计时
+ * ============================================================ */
+#card-widget-schedule .item-content { display: flex; }
+
+#schedule-area-left,
+#schedule-area-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+}
+/* 左右内边距都收到「距卡边 21px」：左边 = 卡内边距 10 + 边框 1 + 10；
+   右边 = 11 + 10。原规则左栏居中、右栏只留 5px，导致左边比右边多缩进 20px */
+#schedule-area-left { width: 30%; }
+#schedule-area-right { width: 70%; padding: 0 10px 0 5px; }
+
+#schedule-area-left {
+  align-items: flex-start;
+  padding-left: 10px;
+}
+
+.schedule-r0,
+.schedule-r1,
+.schedule-r2 {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 2rem;
+}
+.schedule-d0 {
+  width: 30px;
+  margin-right: 5px;
+  font-size: 12px;
+  text-align: center;
+}
+.schedule-d1 {
+  display: flex;
+  align-items: center;
+  width: calc(100% - 35px);
+  height: 1.5rem;
+}
+.schedule-d1 progress {
+  width: 100%;
+  height: 1.5rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+progress::-webkit-progress-bar {
+  border-radius: 5px;
+  background: linear-gradient(to right,
+    rgba(var(--cal-blue-rgb), .03),
+    rgba(var(--cal-blue-rgb), .05),
+    rgba(var(--cal-blue-rgb), .12));
+}
+progress::-webkit-progress-value {
+  border-radius: 5px;
+  background: rgba(var(--cal-blue-rgb), .24);
+}
+/* Firefox 走这条，颜色取同一档 24% 蓝 */
+progress {
+  background: rgba(var(--cal-blue-rgb), .05);
+  color: rgba(var(--cal-blue-rgb), .24);
+}
+
+.aside-span1,
+.aside-span2 {
+  position: absolute;          /* top 留空 → 停在所在行的静态位置，与原站一致 */
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: 1rem;
+  font-size: 12px;
+}
+.aside-span1 { margin-left: 5px; }
+/* 「还剩 N 天」贴在进度条右端内侧：进度条末端距卡边 21px，
+   文字再留 8px 内缩，否则字会顶到圆角上、看着像溢出 */
+.aside-span2 { right: 28px; color: rgba(var(--op-rgb), .5); }
+.aside-span2 a { margin: 0 3px; }
+
+#schedule-title,
+#schedule-days,
+#schedule-date { display: flex; align-items: center; }
+#schedule-title {
+  height: 25px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+#schedule-days {
+  height: 40px;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--cal-blue);
+}
+#schedule-date {
+  height: 20px;
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(var(--op-rgb), .5);
+}
+
+/* ============================================================
+ * ④ 岁月日历
+ * ============================================================ */
+.card-archive-calendar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px;
+}
+.card-archive-calendar-head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;                     /* 清掉 UA 的 2px outset，否则深色底上会出现一圈亮边 */
+  background: transparent;
+  font-family: inherit;
+  color: var(--text-heading);
+  cursor: pointer;
+  transition: .3s;
+}
+/* 箭头来自 source/images/icon-arrow-left|right.svg */
+.card-archive-calendar-head button .mico { width: 18px; height: 18px; }
+.card-archive-calendar-head button:hover {
+  background: var(--w-bg2);
+  color: var(--text-heading);
+}
+.card-archive-calendar-center,
+.card-archive-calendar-head button {
+  border-radius: 8px;
+  background: var(--w-bg1);
+}
+.card-archive-calendar-center {
+  display: flex;
+  justify-content: flex-start;   /* 年份从最新一页开始显示，靠 JS 平移切换 */
+  width: 100px;
+  height: 30px;
+  overflow: hidden;
+}
+.card-archive-calendar-years {
+  display: flex;
+  flex-direction: row;
+  transition: .3s ease;
+}
+.card-archive-calendar-year-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100px;
+  font-size: 14px;
+  color: var(--text-heading);
+}
+.card-archive-calendar-year-item:hover {
+  background: var(--w-bg2);
+  color: var(--text-heading);
+}
+.card-archive-calendar-month-item span,
+.card-archive-calendar-year-item span { line-height: 1.3; }
+.card-archive-calendar-year-count { margin-left: 5px; }
+.card-archive-calendar-month-count,
+.card-archive-calendar-year-count { opacity: .4; }
+
+.card-archive-calendar-body {
+  display: flex;
+  justify-content: flex-start;   /* 页从左侧第一页（最新年份）开始 */
+  width: 100%;
+  height: 100%;
+  padding: 5px 0;
+  overflow: hidden;
+}
+.card-archive-calendar-pages {
+  display: flex;
+  flex-direction: row;
+  transition: .3s ease;
+}
+/* 与上面三张卡对齐：整块左右各留 5px，inside 的 head/body 再各自留 5px，
+   合起来距卡边 21px（11 + 5 + 5），月份格左边缘和日期卡文字左边缘一条线 */
+.card-archive-calendar { padding: 0 5px; }
+
+.card-archive-calendar-page {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 5px 2px;
+  /* 原站写死 calc(298px - 10px)（卡宽固定 320）。这里跟随侧栏宽度换算：
+     卡内容宽 − 2×5（.card-archive-calendar 内边距）− 2×5（页外边距）= sidebar-w − 42 */
+  width: calc(var(--sidebar-w) - 42px);
+  height: 100%;
+  margin: 0 5px;
+}
+.card-archive-calendar-month-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc((100% - 10px) / 6);
+  height: 45px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text-heading);
+  cursor: pointer;
+}
+.card-archive-calendar-month-item:hover {
+  background: var(--cal-blue);
+  color: #fff;
+}
+.card-archive-calendar-month-item:hover span { color: #fff; }
+.card-archive-calendar-head button.no-event,
+.card-archive-calendar-month-item.no-link {
+  opacity: .3;
+  pointer-events: none;
+}
+
+/* 窄屏：侧栏卡片在单列模式下不显示（由 responsive.css 统一隐藏 .mint-sidebar） */
+
+/* ============================================================
+ * 今日热门 — .card-hotpost
+ * 原站实测（1rem = 20px）：卡的 padding 8px 12px、行间 gap 8
+ *   标题行 32 高：火苗图标 19.5×18、文字 16px·700、右侧「更多↗」14px 灰字
+ *   条目 padding 6 / gap 4 / 圆角 12；序号 25×25 圆形，第 1 名实心主题色白字
+ *   标题 15px / 行高 1.38 / 两行截断；hover 整条变主题色底 + 白字
+ * ============================================================ */
+.mint-sidebar .card-widget.card-hotpost {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.card-hotpost .item-headline,
+.card-recent-post .item-headline,
+.card-home-tags .item-headline,
+.card-webinfo .item-headline,
+.card-categories .item-headline,
+.card-randompost .item-headline {
+  display: flex;
+  align-items: center;
+  gap: 0;                       /* 原站图标与文字之间只有 span 的 4px 左边距 */
+  height: 32px;
+  margin-left: 8px;
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+.card-hotpost .item-headline > i,
+.card-recent-post .item-headline > i,
+.card-home-tags .item-headline > i,
+.card-webinfo .item-headline > i,
+.card-categories .item-headline > i,
+.card-randompost .item-headline > i {
+  font-size: 18px;              /* 原站图标字号 18，字形盒 19.5×18 */
+  line-height: 18px;
+  color: var(--text-heading);
+}
+.card-hotpost .item-headline > span:not(.mico),
+.card-recent-post .item-headline > span:not(.mico),
+.card-home-tags .item-headline > span:not(.mico),
+.card-webinfo .item-headline > span:not(.mico),
+.card-categories .item-headline > span:not(.mico),
+.card-randompost .item-headline > span:not(.mico) {
+  margin-left: 4px;
+  line-height: 32px;            /* 与原站同基线，图标与文字垂直居中更稳 */
+}
+
+/* 右上角「更多↗」：只有 hover 才出现浅色胶囊底 */
+.card-hotpost .power-charge,
+.card-recent-post .power-charge,
+.card-home-tags .power-charge,
+.card-webinfo .power-charge,
+.card-categories .power-charge,
+.card-randompost .power-charge {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1;
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.card-hotpost .power-charge > i,
+.card-recent-post .power-charge > i,
+.card-home-tags .power-charge > i,
+.card-webinfo .power-charge > i,
+.card-categories .power-charge > i,
+.card-randompost .power-charge > i {
+  font-size: .9em;              /* 原站 12.6px */
+  line-height: 1;
+}
+.card-hotpost .power-charge:hover,
+.card-recent-post .power-charge:hover,
+.card-home-tags .power-charge:hover,
+.card-webinfo .power-charge:hover,
+.card-categories .power-charge:hover,
+.card-randompost .power-charge:hover {
+  background: var(--bg-subtle);
+  color: var(--text-heading);
+}
+
+#card-hotpost {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hot-post-link {
+  display: flex;
+  gap: 4px;
+  overflow: hidden;
+  padding: 6px;
+  border-radius: 12px;
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 30px;            /* 原站同值；标题自带 1.38，不受影响 */
+  transition: background .3s var(--ease), color .3s var(--ease);
+}
+.hot-post-link:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* 序号：25×25 正圆 + 1px 描边，只有第 1 名是实心主题色（原站 rank-1 独占） */
+.post-rank {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 25px;
+  margin: 2px 4px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--bg-subtle);
+  /* 原站是 #f7f7f9（比 --bg-subtle 再淡一点），往卡片底色里兑一半，明暗都自适应 */
+  background: color-mix(in srgb, var(--bg-subtle) 55%, var(--bg-card));
+  color: var(--text-body);
+  font-size: 15px;
+  line-height: 1;
+  transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
+}
+/* 只有第 1 名上色，其余全部走上面的中性浅槽 —— 照抄 héo 的榜单：
+   一排十格各有一色只会把侧栏变成调色板，强调留一格就够。 */
+.post-rank[data-rank="1"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+/* hover 时序号与整条反相：主题色底上的圆圈变成卡片底色 + 深色数字（原站同款） */
+.hot-post-link:hover .post-rank {
+  border-color: var(--bg-card);
+  background: var(--bg-card);
+  color: var(--text-heading);
+}
+
+.hot-post-link .post-title-container {
+  display: flex;
+  flex: 1 1 0%;
+  align-items: center;
+  min-width: 0;
+}
+/* 单行截断 —— 对齐 Butterfly source/css/_global/function.styl 的 .limit-one-line
+   （overflow:hidden + text-overflow:ellipsis + white-space:nowrap）。
+   完整标题由标题元素自带的 title 属性在 hover 时提示，与
+   Butterfly card_recent_post.pug 的 a.title(href title=title) 完全一致，
+   不需要任何自定义 tooltip / JS 浮层。 */
+.hot-post-link .post-title {
+  display: block;
+  flex: 1 1 0%;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;                    /* ★ main.css 的文章标题带 margin: 12px 0 16px，不清零每条会白长 28px */
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 15px;              /* main.css 里 .post-title 是文章大标题（30px），这里必须显式覆盖 */
+  line-height: 30px;
+}
+
+
+/* ============================================================
+ * 公众号订阅 — #card-wechat
+ *   60 高 / 左右 24 内距 / 绿色渐变 135deg #425AEF → #8FA4F8 / 12px 圆角
+ *   左侧图标 26 高 + 文字 18px·700 白 / 右侧 40×40 半透明白圆箭头
+ * ============================================================ */
+.mint-sidebar .card-widget.card-wechat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 60px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--brand-grad);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.mint-sidebar .card-widget.card-wechat:hover { box-shadow: var(--shadow-card-hover); }
+.wechat-card-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.wechat-card-icon {
+  display: block;
+  flex: none;
+  width: auto;
+  height: 26px;
+  color: #fff;
+}
+.wechat-card-text {
+  overflow: hidden;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.wechat-card-arrow {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 32px;
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.card-wechat:hover .wechat-card-arrow {
+  background: #fff;
+  color: var(--brand);
+  transform: scale(1.1);
+}
+
+/* ============================================================
+ * 标签云 — .card-home-tags
+ *   胶囊 padding 4 10 / 圆角 999 / 1px 描边 / 13.6px 字 / 行高 27
+ *   名字前一个「＃」，数量在右侧 11.2px·60% 灰；hover 反色
+ * ============================================================ */
+.mint-sidebar .card-widget.card-home-tags {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.card-home-tags .card-tag-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 2px 4px;
+}
+.card-home-tags .card-tag-cloud a {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--brand-soft);
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 13.6px;
+  line-height: 27px;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.card-home-tags .card-tag-cloud a:hover {
+  border-color: transparent;
+  background: var(--brand-grad);
+  box-shadow: var(--shadow-card);
+  color: var(--on-accent);
+}
+.card-home-tags .tags-punctuation {
+  margin-right: 2px;
+  opacity: .45;
+  transition: opacity var(--dur) var(--ease);
+}
+.card-home-tags .card-tag-cloud a:hover .tags-punctuation { opacity: .8; }
+.card-home-tags .tagsPageCount {
+  margin-left: 4px;
+  font-size: 11.2px;
+  line-height: 1;
+  opacity: .6;
+}
+
+/* ============================================================
+ * 网站统计 — .card-webinfo
+ *   行 padding 2 10 / 16px 字 / 左标签右数值 / 行高约 34
+ * ============================================================ */
+.mint-sidebar .card-widget.card-webinfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.card-webinfo .webinfo { display: block; }
+.card-webinfo .webinfo-item {
+  display: flex;
+  align-items: center;
+  padding: 2px 10px 0;
+  font-size: 16px;
+  line-height: 32px;
+}
+.card-webinfo .webinfo-item-title {
+  flex: 1 1 0%;
+  padding-right: 1rem;
+  min-width: 0;
+}
+.card-webinfo .item-name { color: var(--text-body); }
+.card-webinfo .item-count {
+  color: var(--text-heading);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+ * 分类卡 — 与「标签卡」同构的胶囊流，只换色系与前缀来区分语义
+ *   形状/字号/圆角/高度/内边距全部对齐 .card-tag-cloud a（999 胶囊、13.6px、27 行高）
+ *   标签 = 关键词（品牌淡紫底 + ＃前缀）｜分类 = 结构入口（中性底 + 品牌小圆点）
+ *   篇数常显（与标签一致），hover 同样走品牌渐变实底
+ *   刻意不用 2 列宫格：3 个分类在宫格里会留一个空位，流式排布更紧凑、也更像标签
+ * ============================================================ */
+.card-widget.card-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.card-categories .category-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 2px 4px;
+}
+.card-categories .category-link {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-body);
+  font-size: 13.6px;
+  line-height: 27px;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+/* 前缀小圆点：分类的「结构」语义标记，尺寸/取色与正文表格首列圆点同源 */
+.card-categories .category-link::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: .5;
+  transition: background var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.card-categories .category-link:hover {
+  border-color: transparent;
+  background: var(--brand-grad);
+  box-shadow: var(--shadow-card);
+  color: var(--on-accent);
+}
+.card-categories .category-link:hover::before { background: var(--on-accent); opacity: .9; }
+.card-categories .category-name {
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 篇数：与标签的 .tagsPageCount 同参数，常显，不再 hover 才浮出 */
+.card-categories .category-count {
+  flex: none;
+  margin-left: 4px;
+  font-size: 11.2px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  opacity: .6;
+  transition: opacity var(--dur) var(--ease);
+}
+.card-categories .category-link:hover .category-count { opacity: .95; }
+
+/* ============================================================
+ * 随机推荐 — 与「今日热门」共用条目样式（.hot-post-link），这里只补容器
+ * 列表结构与热门完全一致：同样的 4px 行间距、同样的 25px 序号圆 + 暖色阶
+ * ============================================================ */
+.card-widget.card-randompost {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+/* 缩略图列表：与「最近发布」的 .aside-list 同节奏（gap 8px） */
+#card-randompost { display: flex; flex-direction: column; gap: 8px; }
+
+/* 「换一批」点一下让图标转一圈，给即时反馈 */
+.card-randompost .power-charge {
+  user-select: none;            /* 连点时不把「换一批」三个字选成一片蓝 */
+  -webkit-user-select: none;
+}
+.card-randompost .power-charge > i { display: inline-block; }
+.card-randompost .power-charge.is-spin > i { animation: rp-spin .6s var(--ease); }
+@keyframes rp-spin { to { transform: rotate(360deg); } }
+
+/* ============================================================
+ * 最近发布 — .card-recent-post / .aside-list
+ * 原站实测（1rem = 20px）：卡片 padding .4rem .6rem；列表 gap 8；
+ *   条目 padding 2px 6px 8px / 圆角 12；缩略图 2.1em 方正 / 圆角 8 +
+ *   radial mask，图放大 140% object-fit:cover；标题 2 行加粗，分类 12px·.6。
+ * 色值与 hover 接 Mint token，不写死原站颜色。
+ * ============================================================ */
+.mint-sidebar .card-widget.card-recent-post {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.card-recent-post .aside-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card-recent-post .aside-list-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rc-gap, 12px);
+  min-width: 0;
+  padding: 2px 6px 8px;
+  border-radius: 12px;
+  color: var(--text-body);
+  cursor: pointer;
+  transition: transform .3s var(--ease);
+}
+/* 无紫色背景：hover 只保留图片呼吸 + 标题变色反馈 */
+.card-recent-post .aside-list-item:hover {
+  background: transparent;
+  color: inherit;
+}
+/* 缩略图：尺寸/圆角由容器变量统一控制（_config.yml → recentpost.thumb_*） */
+.card-recent-post .aside-list-item .thumbnail {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--rc-thumb-w, 8rem);
+  aspect-ratio: var(--rc-thumb-ratio, 16 / 9);
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: var(--rc-thumb-radius, 8px);
+}
+.card-recent-post .aside-list-item .thumbnail img,
+.card-recent-post .aside-list-item .thumbnail-css,
+.card-recent-post .aside-list-item .thumbnail-generated {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+  transition: transform .45s var(--ease);
+}
+/* 图片呼吸：滑过时持续循环缩放，幅度由 --rc-zoom 控制 */
+@keyframes rc-thumb-breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(var(--rc-zoom, 1.12)); }
+}
+.card-recent-post .aside-list-item:hover .thumbnail img,
+.card-recent-post .aside-list-item:hover .thumbnail-css,
+.card-recent-post .aside-list-item:hover .thumbnail-generated {
+  animation: rc-thumb-breathe 2s var(--ease) infinite;
+}
+/* 无封面时的生成缩略图，沿用全站封面配色 */
+.card-recent-post .aside-list-item .thumbnail-generated {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--gen-a), var(--gen-b));
+  color: var(--cover-title);
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-recent-post .aside-list-item .content {
+  display: flex;
+  flex: 1 1 0%;
+  flex-direction: column;
+  min-width: 0;
+}
+.card-recent-post .aside-list-item .content .title {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0 0 8px;
+  color: var(--text-heading);   /* 侧栏标题回归正文墨色，取消按标题哈希染色 */
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  transition: color .3s var(--ease);
+}
+/* 标题只变颜色，不缩放 */
+.card-recent-post .aside-list-item .article-recent_post_categories,
+.card-recent-post .aside-list-item time {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  opacity: .6;
+  transition: color .3s var(--ease), opacity .3s var(--ease);
+}
+.card-recent-post .aside-list-item time {
+  font-size: .75rem;
+  font-weight: 400;
+}
+.card-recent-post .aside-list-item:hover .title {
+  color: var(--accent-hover);
+}
+.card-recent-post .aside-list-item:hover .article-recent_post_categories,
+.card-recent-post .aside-list-item:hover time {
+  opacity: .9;
+}
+
+/* ---------- 最新评论卡片（借鉴 Butterfly newest-comments） ---------- */
+.widget-recentcomment .recentcomment-list { padding: 2px 0; }
+.widget-recentcomment .recentcomment-loading,
+.widget-recentcomment .recentcomment-empty,
+.widget-recentcomment .recentcomment-error {
+  padding: 10px 2px; color: var(--text-muted); font-size: 12.5px;
+}
+.widget-recentcomment .recentcomment-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 9px 2px; border-bottom: 1px solid var(--line);
+}
+.widget-recentcomment .recentcomment-item:last-child { border-bottom: 0; }
+.widget-recentcomment .recentcomment-avatar {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+  background: var(--bg-subtle);
+}
+.widget-recentcomment .recentcomment-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.widget-recentcomment .recentcomment-body { min-width: 0; flex: 1; }
+.widget-recentcomment .recentcomment-content {
+  display: block; color: var(--text-body); font-size: 12.5px; line-height: 1.5;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.widget-recentcomment .recentcomment-content:hover { color: var(--accent); }
+.widget-recentcomment .recentcomment-meta {
+  display: flex; justify-content: space-between; gap: 8px; margin-top: 3px;
+  color: var(--text-muted); font-size: 11px;
+}
+.widget-recentcomment .recentcomment-meta time { white-space: nowrap; }
+
+/* ---------- 图片灯箱 ----------
+ * 两个使用者：
+ *   · 评论区头像/截图（comments.js）：裸 <img>，点任意处关闭 —— 保持最简结构
+ *   · 正文图片（post_lightbox.js）：.mint-lightbox--post，带缩放/拖拽/切换
+ * 基础规则只负责「居中 + 锁滚动」，正文那套在下面单独覆盖。 */
+.mint-lightbox {
+  position: fixed; inset: 0; z-index: 9999; display: none;
+  align-items: center; justify-content: center; padding: 5vmin;
+  background: rgba(0, 0, 0, .82); cursor: zoom-out;
+}
+.mint-lightbox.is-open { display: flex; }
+.mint-lightbox img {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+  border-radius: 6px; box-shadow: 0 8px 40px rgba(0, 0, 0, .5);
+}
+/* 灯箱打开时锁住背后页面滚动，否则移动端会跟着滑动 */
+.mint-lightbox-open { overflow: hidden; }
+/* 正文里可放大的图给一个明确的可点击暗示 */
+#article-container img.mint-zoomable { cursor: zoom-in; }
+
+/* ---------- 正文灯箱：缩放 / 拖拽 / 组内切换 ---------- */
+.mint-lightbox--post {
+  flex-direction: column;
+  padding: 0;
+  background: rgba(8, 10, 18, .92);
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.mint-lightbox--post .mint-lightbox__stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  padding: 3.2vmin 5vmin 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+}
+.mint-lightbox--post .mint-lightbox__stage.is-panning { cursor: grabbing; }
+.mint-lightbox--post .mint-lightbox__img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 10px 48px rgba(0, 0, 0, .55);
+  transform-origin: 0 0;
+  will-change: transform;
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.mint-lightbox--post.is-zoomed .mint-lightbox__img { cursor: grab; }
+.mint-lightbox--post.is-zoomed .mint-lightbox__stage.is-panning .mint-lightbox__img { cursor: grabbing; }
+
+/* 左右切换：贴屏幕两侧，半透明圆形按钮 */
+.mint-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  margin-top: -23px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: rgba(255, 255, 255, .86);
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease, opacity .16s ease;
+}
+.mint-lightbox__nav:hover { background: rgba(255, 255, 255, .2); color: #fff; }
+.mint-lightbox__nav--prev { left: 16px; }
+.mint-lightbox__nav--next { right: 16px; }
+.mint-lightbox--post.is-single .mint-lightbox__nav { display: none; }
+
+/* 底栏：图注 / 计数 / 工具 */
+.mint-lightbox__bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 14px 8px 20px;
+  color: rgba(255, 255, 255, .8);
+  font-size: 13px;
+}
+.mint-lightbox__caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mint-lightbox__counter {
+  flex: 0 0 auto;
+  color: rgba(255, 255, 255, .55);
+  font-variant-numeric: tabular-nums;
+}
+.mint-lightbox__tools { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+.mint-lightbox__tool,
+.mint-lightbox__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .1);
+  color: rgba(255, 255, 255, .82);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.mint-lightbox__tool:hover,
+.mint-lightbox__close:hover { background: rgba(255, 255, 255, .22); color: #fff; }
+.mint-lightbox__close { margin-left: 4px; }
+
+@media (max-width: 767px) {
+  .mint-lightbox__nav { width: 40px; height: 40px; margin-top: -20px; }
+  .mint-lightbox__nav--prev { left: 8px; }
+  .mint-lightbox__nav--next { right: 8px; }
+  .mint-lightbox__bar { min-height: 52px; padding: 6px 10px 6px 14px; gap: 8px; }
+  .mint-lightbox__tool { display: none; }        /* 手机上靠手势，工具条留 1:1 之外的都收起 */
+  .mint-lightbox__tool[data-lb="reset"] { display: inline-flex; }
+}

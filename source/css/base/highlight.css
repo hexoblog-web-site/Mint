@@ -1,0 +1,375 @@
+/* ============================================================
+ * 代码块 —— mac 圆点工具条 + 通栏渐隐展开条
+ *
+ *   figure.highlight           圆角卡片 + 1px 边框
+ *     .highlight-tools         JS 注入：[三圆点] 语言名 …… 复制 / 折叠
+ *     table
+ *       td.gutter              行号：浅灰、右对齐、不参与选中、无线分隔
+ *       td.code                正文：--text-body，14px / 24px 绝对行高
+ *     .code-expand-btn         超长时通栏 60px（上 28 渐隐 + 下 32 条形）
+ *
+ * 与上一版的差别：标题栏从「透明 + 箭头在最左」换成「浅底 + 左侧
+ * 三颗 mac 圆点 + 箭头靠最右」；展开按钮从浮在遮罩上的胶囊换成通栏渐隐条 +
+ * 单颗呼吸箭头。功能（行数判定、精确裁切、复制去行号）一行没动。
+ *
+ * 三套底色：--code-bg 代码区 / --code-tools-bg 工具条与展开条 / --code-fade 渐隐。
+ * ============================================================ */
+
+/* ---------- 卡片外壳 ---------- */
+#article-container figure.highlight,
+.post-body figure.highlight {
+  position: relative;
+  margin: 20px 0;
+  border: 1px solid var(--card-line);
+  border-radius: 8px;          /* mac 版是 7px，取整到 8 与全站 4 的倍数对齐 */
+  background: var(--code-bg);
+  overflow: hidden;
+  /* 代码区底色：比卡片白再冷一点点，和纯白卡片拉开半档（#F7F9FE） */
+  --code-bg: #F7F9FE;
+  /* 工具条 / 展开条底色：比代码区深一档，形成「深头浅身」的层次。
+     亮色用全站次级面，暗色抬一档明度 —— 暗底上「更深」等于消失，只能提亮。 */
+  --code-tools-bg: var(--c-surface-2);
+  /* 渐隐起点：与代码区同色但全透明，避免 transparent(=黑) 在暗色下留暗带 */
+  --code-fade: rgba(250, 251, 255, 0);
+  /* 遮罩高度 = 上段过渡 + 下段实心条，两处必须同源。
+     40 = 8 过渡 + 32 条：条本身贴着第 10 行底边，8px 只为软化切边；
+     之前留 24px 渐隐，底部会空出一大块灰，看着像没加载完。 */
+  --code-fade-h: 40px;
+  --code-fade-top: 8px;
+}
+[data-theme="dark"] #article-container figure.highlight,
+[data-theme="dark"] .post-body figure.highlight {
+  --code-bg: #1B1C20;
+  --code-tools-bg: #17191D;
+  --code-fade: rgba(23, 26, 46, 0);
+}
+
+/* 折叠态：只留标题栏 */
+#article-container figure.highlight.is-closed > table,
+.post-body figure.highlight.is-closed > table { display: none; }
+
+/* 整块收起时，遮罩按钮必须一起消失。
+ * 它是 absolute; bottom:0 + z-index:3，figure 缩到只剩 34px 标题栏后，
+ * 76px 高的遮罩会整个盖住标题栏 —— 用户想点箭头展开，点到的是遮罩，
+ * 结果卡在「收起代码」那条上再也回不去。 */
+#article-container figure.highlight.is-closed > .code-expand-btn,
+.post-body figure.highlight.is-closed > .code-expand-btn { display: none; }
+
+/* ---------- 超长折叠（code.js 注入 .code-expand-btn） ----------
+ * 判定与裁切沿用上一版：数行号、实测第 10 行底边，不写死像素。
+ * 只换外观 —— 通栏一条「上渐隐 + 下实心」的条 + 中央一颗呼吸箭头，
+ * 不是浮在遮罩上的胶囊。60px = 28 渐隐 + 32 条形：渐隐让第 11 行自然淡出，
+ * 32px 条保证点击热区够大，也比胶囊更「安静」。
+ *
+ * 裁切高度 = --code-fold-h（第 10 行底边）+ --code-fade-h（渐隐 + 条）。
+ * 高度限制写在 figure 上而不是 table 上：table 是 display:table，
+ * Chrome 对它的 max-height 语义不一致；figure 是普通 block，max-height 一定生效。
+ */
+#article-container figure.highlight.has-expand:not(.expand-done),
+.post-body figure.highlight.has-expand:not(.expand-done) {
+  max-height: calc(var(--code-fold-h, 250px) + var(--code-fade-h));
+}
+
+figure.highlight > .code-expand-btn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--code-fade-h);
+  /* 不再用 padding-top 把箭头往下推：条本身就是「8 过渡 + 32 实心」，
+     居中于整条时箭头落在 y=20，正好在实心段的中段偏上，比贴底更稳 */
+  padding: 0;
+  border: 0;
+  /* 两层背景：上层是 0→28px 的渐隐（铺在实色之上），下层整块是工具条色。
+     渐变直接收到工具条色，衔接处没有硬边 —— 代码像沉进浅灰条里。 */
+  background:
+    linear-gradient(180deg, var(--code-fade) 0, var(--code-tools-bg) 100%) top / 100% var(--code-fade-top) no-repeat,
+    var(--code-tools-bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  outline: none;
+  transition: color var(--dur) var(--ease);
+}
+
+/* 那颗箭头一直在缓慢呼吸，是「这里能点」唯一的提示。
+   照搬它的 1.2s 会太急，放慢到 2.4s、幅度收到 2px，读代码时几乎不干扰。 */
+figure.highlight > .code-expand-btn i {
+  font-size: 22px;
+  line-height: 1;
+  animation: code-breath 2.4s var(--ease) infinite;
+}
+@keyframes code-breath {
+  0%, 100% { opacity: .55; transform: translateY(0); }
+  50%      { opacity: 1;   transform: translateY(2px); }
+}
+
+/* 只换字色，不做「整条变主色」——60px 的色块会压过代码本身 */
+figure.highlight > .code-expand-btn:hover,
+figure.highlight > .code-expand-btn:focus-visible { color: var(--brand); }
+figure.highlight > .code-expand-btn:active i { transform: translateY(3px); }
+
+/* 展开态：渐隐收掉，只留 32px 工具条色的「收起」条，箭头翻 180° 且停止呼吸 */
+#article-container figure.highlight.expand-done > table,
+.post-body figure.highlight.expand-done > table { margin-bottom: 32px; }
+figure.highlight.expand-done > .code-expand-btn {
+  height: 32px;
+  padding: 0;
+  background: var(--code-tools-bg);
+  border-top: 1px solid var(--line);
+}
+figure.highlight.expand-done > .code-expand-btn i {
+  transform: rotate(180deg);
+  animation: none;
+  opacity: .85;
+}
+
+/* ---------- 工具条（code.js 注入） ----------
+ * 布局：左端三颗 mac 圆点 → 语言名靠左 → 右端「复制 · 折叠」。
+ * DOM 顺序仍是 折叠 / 语言 / 复制（code.js 不用改序），靠 order 摆位置。
+ * 高度 30px = 2.15em，比上一版 34 更薄，代码区占比更大。
+ */
+figure.highlight > .highlight-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 9px 0 14px;
+  background: var(--code-tools-bg);
+  border-bottom: 1px solid var(--line);
+  box-sizing: border-box;
+}
+
+/* 三颗 mac 圆点：用 box-shadow 复制两份，不额外加 DOM。
+   margin-right 40px 是给后两颗让位（间距 20px），否则语言名会压在第一颗上
+   —— 三颗点视觉占 51px，语言名落在 x≈73，与 75px 参考值对齐。 */
+figure.highlight > .highlight-tools::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  margin-right: 40px;
+  border-radius: 50%;
+  background: #FC625D;
+  box-shadow: 20px 0 0 #FDBC40, 40px 0 0 #35CD4B;
+  pointer-events: none;   /* 三颗点是装饰，不该被点中 */
+}
+
+/* 语言名可能不存在（plaintext 块不渲染它），所以右推交给复制按钮的
+   margin-left: auto —— 若把 auto 留在语言名上，无语言名时右端会贴着文字。 */
+figure.highlight .code-lang {
+  order: 1;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  user-select: none;
+}
+
+figure.highlight .copy-button {
+  order: 2;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+
+figure.highlight .code-toggle {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+figure.highlight .code-toggle i { font-size: 15px; line-height: 1; transition: transform var(--dur) var(--ease); }
+figure.highlight .code-toggle:hover { color: var(--brand); background: var(--brand-soft); }
+figure.highlight.is-closed .code-toggle i { transform: rotate(-90deg); }
+figure.highlight .copy-button i { font-size: 15px; line-height: 1; }
+figure.highlight .copy-button:hover { color: var(--brand); background: var(--brand-soft); }
+figure.highlight .copy-button.is-done { color: #57BD6A; }
+
+/* ---------- 表格 / 行号 / 正文 ---------- */
+#article-container figure.highlight table,
+.post-body figure.highlight table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  table-layout: auto;
+  background: transparent;
+  overflow: visible;
+}
+#article-container figure.highlight td,
+.post-body figure.highlight td {
+  padding: 0;
+  border: 0;
+  vertical-align: top;
+  background: transparent;
+}
+
+#article-container figure.highlight .gutter,
+.post-body figure.highlight .gutter { width: 1%; }
+
+#article-container figure.highlight .gutter pre,
+.post-body figure.highlight .gutter pre {
+  margin: 0;
+  padding: 14px 12px 14px 14px;
+  border: 0;
+  /* 行号列没有竖分隔线，靠右对齐 + 淡色与代码拉开；
+     上一版那条 1px border-right 在窄屏上会和代码的缩进线打架。 */
+  background: transparent;
+  color: var(--text-faint);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  /* 行号与代码必须用同一个「绝对」行高：两边字号不同（13 / 14），
+     若各写倍数行高，会逐行累积错位；两边都锁死同一个绝对像素值最稳。
+     手机端收到 22px（14px 字号 ≈1.57），比原来 24px 更紧凑好扫读。 */
+  line-height: 24px;
+  text-align: right;
+  user-select: none;
+}
+
+#article-container figure.highlight .code pre,
+.post-body figure.highlight .code pre {
+  margin: 0;
+  padding: 14px 18px 14px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-body);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 24px;
+  overflow-x: auto;
+}
+
+/* 行内代码 */
+#article-container :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: .9em;
+}
+
+/* ---------- 语法着色（Aurora 色阶） ---------- */
+.post-body .comment,
+.post-body .quote,
+.post-body .hljs-comment,
+.post-body .hljs-quote { color: #7A7B8C; font-style: italic; }
+
+.post-body .keyword,
+.post-body .literal,
+.post-body .selector-tag,
+.post-body .hljs-keyword,
+.post-body .hljs-literal,
+.post-body .hljs-selector-tag { color: #3446C9; }
+
+.post-body .number,
+.post-body .symbol,
+.post-body .hljs-number,
+.post-body .hljs-symbol { color: #425AEF; }
+
+.post-body .string,
+.post-body .attr,
+.post-body .regexp,
+.post-body .bullet,
+.post-body .link,
+.post-body .hljs-string,
+.post-body .hljs-attr,
+.post-body .hljs-regexp,
+.post-body .hljs-bullet,
+.post-body .hljs-link { color: #0891B2; }
+
+.post-body .title,
+.post-body .section,
+.post-body .function,
+.post-body .hljs-title,
+.post-body .hljs-section,
+.post-body .hljs-function { color: #3446C9; }
+
+.post-body .built_in,
+.post-body .type,
+.post-body .class,
+.post-body .hljs-built_in,
+.post-body .hljs-type,
+.post-body .hljs-class { color: #3446C9; }
+
+.post-body .meta,
+.post-body .decorator,
+.post-body .hljs-meta,
+.post-body .hljs-decorator { color: #7A7B8C; }
+
+.post-body .tag,
+.post-body .name,
+.post-body .selector-id,
+.post-body .selector-class { color: #3446C9; }
+
+.post-body .params,
+.post-body .variable,
+.post-body .template-variable,
+.post-body .hljs-variable,
+.post-body .hljs-template-variable { color: #363636; }
+
+.post-body .emphasis { font-style: italic; }
+.post-body .strong { font-weight: 700; }
+
+/* ---------- 暗色 ---------- */
+[data-theme="dark"] .post-body .comment,
+[data-theme="dark"] .post-body .quote { color: #7A7B8C; }
+[data-theme="dark"] .post-body .keyword,
+[data-theme="dark"] .post-body .literal { color: #5B76F5; }
+[data-theme="dark"] .post-body .number,
+[data-theme="dark"] .post-body .symbol { color: #B8C6FB; }
+[data-theme="dark"] .post-body .string,
+[data-theme="dark"] .post-body .attr { color: #8FA4F8; }
+[data-theme="dark"] .post-body .title,
+[data-theme="dark"] .post-body .section { color: #F7F7FA; }
+[data-theme="dark"] .post-body .built_in,
+[data-theme="dark"] .post-body .type { color: #B8C6FB; }
+[data-theme="dark"] .post-body .params,
+[data-theme="dark"] .post-body .variable { color: #DCDDE2; }
+
+/* ---------- 移动端：渐隐压矮，工具条同步收 2px ---------- */
+@media (max-width: 767px) {
+  #article-container figure.highlight,
+  .post-body figure.highlight {
+    /* 34 = 6 过渡 + 28 条；手机上代码区本来就窄，遮罩不能再吃掉两行 */
+    --code-fade-h: 34px;
+    --code-fade-top: 6px;
+  }
+  /* 手机端代码行高 24 → 22px：14px 字号下 ≈1.57，行更紧凑、一屏多看两行。
+     行号与代码必须同时改同一个绝对值，否则第 10 行起会逐行错位。 */
+  .post-body figure.highlight .gutter pre,
+  #article-container figure.highlight .gutter pre,
+  #article-container figure.highlight .code pre,
+  .post-body figure.highlight .code pre {
+    line-height: 22px;
+  }
+  figure.highlight > .highlight-tools {
+    height: 28px;
+    padding: 0 6px 0 10px;
+  }
+  figure.highlight > .code-expand-btn i { font-size: 20px; }
+  figure.highlight.expand-done > .code-expand-btn { height: 28px; }
+  #article-container figure.highlight.expand-done > table,
+  .post-body figure.highlight.expand-done > table { margin-bottom: 28px; }
+}

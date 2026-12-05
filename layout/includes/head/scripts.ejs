@@ -1,0 +1,132 @@
+<%
+  var assetJs = function (p) {
+    var v = (typeof mint_asset_v === 'function') ? mint_asset_v(p) : '1';
+    return url_for(p) + '?v=' + v;
+  };
+%>
+<% if (theme.features && theme.features.back_to_top) { %>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="回到顶部" title="回到顶部">
+  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 16V4M4.5 9.5L10 4l5.5 5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<% } %>
+<script src="<%= assetJs('/js/core/main.js') %>" defer></script>
+<script src="<%= assetJs('/js/core/sidebar.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/banner.js') %>" defer></script>
+<% if (typeof is_home === 'function' && is_home()) { %>
+<script src="<%= assetJs('/js/modules/home-card.js') %>" defer></script>
+<% } %>
+<script src="<%= assetJs('/js/modules/list.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/cards.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/randompost.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/footer.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/essay.js') %>" defer></script>
+<% if (page.layout === 'memos') { %>
+<script src="<%= assetJs('/js/modules/memos.js') %>" defer></script>
+<% } %>
+<% if (page.layout === 'message') { %>
+<script src="<%= assetJs('/js/modules/message.js') %>" defer></script>
+<% } %>
+<script src="<%= assetJs('/js/modules/search.js') %>" defer></script>
+<script src="<%= assetJs('/js/core/nav.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/code.js') %>" defer></script>
+<% if (page.layout === 'about') { %>
+<script src="<%= assetJs('/js/modules/about_skills.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/about_stats.js') %>" defer></script>
+<% } %>
+<% if ((typeof is_post === 'function' && is_post()) || page.layout === 'post') { %>
+<script src="<%= assetJs('/js/modules/dialog.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/poster.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/randomjump.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/post_lightbox.js') %>" defer></script>
+<script src="<%= assetJs('/js/modules/tabs.js') %>" defer></script>
+<% if (!(theme.features && theme.features.reading_mode === false)) { %>
+<script src="<%= assetJs('/js/modules/readmode.js') %>" defer></script>
+<% } %>
+<% } %>
+<%
+  var cmtRaw = (theme.comments && theme.comments.use) || [];
+  var cmtOn = Array.isArray(cmtRaw) ? cmtRaw.length > 0 : String(cmtRaw).trim().length > 0;
+%>
+<% if (cmtOn) { %>
+<script src="<%= assetJs('/js/modules/comments.js') %>" defer></script>
+<% } %>
+<%
+  // 互动统计：beacon 的 e.js —— 上报 pv、批量取点赞数，页面上没有相关元素就什么都不做
+  var engageCfg = theme.engage || {};
+  var engageServer = engageCfg.server ? String(engageCfg.server).replace(/\/+$/, '') : '';
+%>
+<% if (engageCfg.enable !== false && engageServer) { %>
+<script src="<%= engageServer %>/e.js" data-server="<%= engageServer %>" defer></script>
+<% } %>
+<%
+  // 首页方块卡的评论数：DOM 里带 data-twikoo-count，走轻量计数脚本（与归档页同口径）
+  var hcCmtUse = (theme.comments && theme.comments.use) || [];
+  var hcUseTwikoo = Array.isArray(hcCmtUse)
+    ? hcCmtUse.some(function (n) { return /^twikoo$/i.test(String(n)); })
+    : /twikoo/i.test(String(hcCmtUse));
+%>
+<% if (((typeof is_home === 'function' && is_home()) || (typeof is_post === 'function' && is_post())) && hcUseTwikoo) { %>
+<script id="mint-twikoo-count" type="application/json"><%- JSON.stringify({ envId: (theme.twikoo && theme.twikoo.envId) || '' }) %></script>
+<script src="<%= assetJs('/js/modules/twikoo_count.js') %>" defer></script>
+<% } %>
+<% if ((theme.sidebar_widgets || []).indexOf('recentcomment') > -1) { %>
+<script src="<%= assetJs('/js/modules/recent_comments.js') %>" defer></script>
+<% } %>
+<%
+  // 不蒜子：只在开启时加载，async 不阻塞；src 可换镜像（官方域名偶有不稳）
+  var bz = theme.busuanzi || {};
+%>
+<% if (bz.enable === true) { %>
+<script src="<%= bz.src || '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js' %>" async></script>
+<% } %>
+<%
+  /* mermaid / chartjs：库都不小，只有正文里真的出现对应块才加载。
+     page.content 在模板层已经渲染完，直接查标记即可，不用额外记账。 */
+  var pageHtml = (page && page.content) ? String(page.content) : '';
+  var hasMermaid = pageHtml.indexOf('class="mermaid"') > -1;
+  var hasChart = pageHtml.indexOf('class="mint-chart"') > -1;
+  var cdnCfg = theme.cdn || {};
+  var npmmirror = (cdnCfg.provider || 'npmmirror') !== 'jsdelivr';
+  var mermaidUrl = (typeof cdnCfg.mermaid === 'string' && cdnCfg.mermaid)
+    ? cdnCfg.mermaid
+    : (npmmirror
+        ? 'https://registry.npmmirror.com/mermaid/11.4.1/files/dist/mermaid.esm.min.mjs'
+        : 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs');
+  var chartUrl = (typeof cdnCfg.chartjs === 'string' && cdnCfg.chartjs)
+    ? cdnCfg.chartjs
+    : (npmmirror
+        ? 'https://registry.npmmirror.com/chart.js/4.4.7/files/dist/chart.umd.js'
+        : 'https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js');
+%>
+<% if (hasMermaid || hasChart) { %>
+<script src="<%= assetJs('/js/modules/diagram.js') %>"
+        <%- hasMermaid ? 'data-mermaid="' + mermaidUrl + '"' : '' %>
+        <%- hasChart ? 'data-chartjs="' + chartUrl + '"' : '' %> defer></script>
+<% } %>
+<% if (theme.inject && theme.inject.bottom) { %><%- theme.inject.bottom %><% } %>
+<%
+  /* Service Worker 注册：放在最后、等 load 之后再注册，
+     不和首屏资源抢带宽。sw.js 的缓存策略见 scripts/events/pwa.js。 */
+  var pwaSw = (theme.pwa || {});
+%>
+<% if (pwaSw.enable === true && pwaSw.sw !== false) { %>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('<%= url_for('/sw.js') %>').catch(function () {});
+  });
+}
+</script>
+<% } %>
+
+<%#
+  悬停预取（P0）：instant.page 5.2.0，本地内置，11KB / gzip 约 4KB。
+  · 桌面：鼠标悬停链接 65ms 后 prefetch；按下鼠标立刻取。
+  · 手机：手指按下（touchstart）时 prefetch，几乎与页面跳转同时。
+  · 只取同源链接（库内部判断 origin），外链、download、target=_blank 全部跳过。
+  · 尊重 Save-Data；页面完全加载后才开始，不抢首屏带宽。
+  关掉：features.prefetch: false
+%>
+<% if (!(theme.features && theme.features.prefetch === false)) { %>
+<script src="<%= assetJs('/js/vendor/instantpage.js') %>" defer></script>
+<% } %>
