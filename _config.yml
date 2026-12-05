@@ -418,7 +418,7 @@ waline:
 
 # Twikoo / https://github.com/imaegoo/twikoo
 twikoo:
-  envId: https://twikoo.manimblog.cn
+  envId: https://twikoo.hexoblog.cn
   region:
   visitor: false
   option:

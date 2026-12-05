@@ -1207,57 +1207,63 @@ progress {
 }
 /* 时间轴：整体左缩进留出头像位，竖线由容器左边界承担 */
 .widget-recentcomment .rc-timeline {
-  list-style: none; margin: 0 0 0 55px; padding: 0;
+  list-style: none; margin: 0 0 0 52px; padding: 0;
   border-left: 1px solid var(--line); overflow: visible;
 }
 .widget-recentcomment .rc-item {
-  position: relative; z-index: 1; height: 60px;
+  position: relative; z-index: 1; min-height: 70px; padding-bottom: 8px;
 }
-.widget-recentcomment .rc-item:last-child { height: 50px; padding-bottom: 10px; margin-bottom: 10px; }
-/* 空心蓝点（连到竖线）+ 横线 */
+.widget-recentcomment .rc-item:last-child { min-height: 62px; padding-bottom: 6px; margin-bottom: 6px; }
+/* 空心蓝点（连到竖线）+ 横线：对齐评论内容第一行中线 */
 .widget-recentcomment .rc-item > strong {
   width: 6px; height: 6px; display: block; background: var(--bg-card);
   border: 1px solid var(--brand); border-radius: 50%;
-  position: absolute; left: -4px; top: 22px; z-index: 2;
+  position: absolute; left: -4px; top: 7px; z-index: 2;
   transition: background .3s var(--ease);
 }
 .widget-recentcomment .rc-item > b {
-  width: 13px; height: 1px; background: var(--line);
-  position: absolute; z-index: 2; top: 24px; left: -17px;
+  width: 9px; height: 1px; background: var(--line);
+  position: absolute; z-index: 2; top: 9px; left: -12px;
 }
-.widget-recentcomment .rc-info { position: absolute; left: 12px; top: 0; word-break: break-all; }
-/* 头像：绝对定位到竖线左侧 77px 处，40px 圆 + 2px 浅底 */
+/* 内容区：left/right 双向定位，右侧留出边距，避免文字顶到卡片边框被裁 */
+.widget-recentcomment .rc-info {
+  position: absolute; left: 12px; right: 6px; top: 0; overflow: hidden;
+}
+/* 头像：绝对定位到竖线左侧，36px 圆（图片与占位尺寸一致） */
 .widget-recentcomment .rc-avatar {
-  font-size: 12px; color: var(--text-muted);
-  position: absolute; left: -77px; width: 50px; text-align: center; top: 5px;
+  font-size: 11px; color: var(--text-muted);
+  position: absolute; left: -56px; width: 36px; text-align: center; top: 0;
 }
 .widget-recentcomment .rc-avatar a { display: block; }
 .widget-recentcomment .rc-avatar img {
-  width: 40px; height: 40px; border-radius: 50%; padding: 2px; background: var(--bg-subtle);
+  width: 36px; height: 36px; border-radius: 50%; padding: 2px;
+  background: var(--bg-subtle); box-sizing: border-box;
 }
 .widget-recentcomment .rc-avatar-ph {
   display: flex; align-items: center; justify-content: center;
-  width: 44px; height: 44px; border-radius: 50%; padding: 2px;
-  background: var(--brand-soft); color: var(--brand); font-size: 15px; font-weight: 700;
+  width: 36px; height: 36px; border-radius: 50%; padding: 2px; box-sizing: border-box;
+  background: var(--brand-soft); color: var(--brand); font-size: 14px; font-weight: 700;
 }
-/* 评论内容：14px/600，单行省略 */
+/* 评论内容：13px/600，行高 19px，最多两行，第二行末尾省略号 */
 .widget-recentcomment .rc-text {
-  margin-top: 5px; font-weight: 600; font-size: 14px; max-height: 20px;
-  line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  margin-top: 1px; font-weight: 600; font-size: 13px;
+  line-height: 19px; max-height: 38px;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  line-clamp: 2; overflow: hidden; text-overflow: ellipsis; word-break: break-all;
   transition: color var(--dur) var(--ease);
 }
 .widget-recentcomment .rc-text a { color: var(--text-body); }
 .widget-recentcomment .rc-text a:hover { color: var(--accent); }
-/* 昵称 · 日期：12px 灰字，单行省略 */
+/* 昵称 · 日期：11.5px 灰字，单行省略 */
 .widget-recentcomment .rc-meta {
-  position: relative; color: var(--text-muted); line-height: 1.6; font-size: 12px;
-  margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: relative; color: var(--text-muted); line-height: 18px; font-size: 11.5px;
+  margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .widget-recentcomment .rc-meta em { color: var(--text-body); font-style: normal; }
 /* 昵称与日期之间的小圆点 */
 .widget-recentcomment .rc-meta .spot { color: var(--line); padding: 0 8px 0 6px; }
 .widget-recentcomment .rc-meta .spot::after {
-  content: ''; position: absolute; top: 9px; width: 3px; height: 3px;
+  content: ''; position: absolute; top: 8px; width: 3px; height: 3px;
   border-radius: 50%; background: var(--brand-2); transform: translateY(-50%);
 }
 
