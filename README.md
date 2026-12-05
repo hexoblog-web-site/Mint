@@ -4,7 +4,14 @@
 
 > 一张图看全主题：首页 Banner 与双列封面卡片、侧栏卡片组（最新评论 / 网站统计）、文章页吸顶目录、Twikoo 评论区、归档页时间轴。展示图采用**浅青蓝 → 浅紫 → 浅青**三色渐变背景，Banner 取薄荷绿 `#3EC87C` 帧。仿安知鱼多设备展示图，素材见 `docs/screenshots/clean/`，合成源文件 `device_preview.html`。
 
-[![Hexo 6+](https://img.shields.io/badge/Hexo-6%2B-425AEF?style=flat-square)](https://hexo.io/zh-cn/) [![Node 18+](https://img.shields.io/badge/Node-18%2B-3EC87C?style=flat-square)](https://nodejs.org/zh-cn/) [![License](https://img.shields.io/github/license/hexoblog-web-site/Mint?style=flat-square&color=3EC87C)](https://github.com/hexoblog-web-site/Mint/blob/master/LICENSE) [![Release](https://img.shields.io/github/v/release/hexoblog-web-site/Mint?style=flat-square&color=425AEF)](https://github.com/hexoblog-web-site/Mint/releases)
+<table border="0" cellpadding="0" cellspacing="0">
+  <tr>
+    <td><a href="https://hexo.io/zh-cn/"><img src="https://img.shields.io/badge/Hexo-6%2B-425AEF?style=flat-square" alt="Hexo 6+"></a></td>
+    <td><a href="https://nodejs.org/zh-cn/"><img src="https://img.shields.io/badge/Node-18%2B-3EC87C?style=flat-square" alt="Node 18+"></a></td>
+    <td><a href="https://github.com/hexoblog-web-site/Mint/blob/master/LICENSE"><img src="https://img.shields.io/badge/License-MIT-3EC87C?style=flat-square" alt="License MIT"></a></td>
+    <td><a href="https://github.com/hexoblog-web-site/Mint/tags"><img src="https://img.shields.io/github/v/tag/hexoblog-web-site/Mint?style=flat-square&color=425AEF&label=version" alt="Version"></a></td>
+  </tr>
+</table>
 
 一款**单一蓝绿色相、零构建链**的 Hexo 主题 —— 简洁、清爽、开箱即用。
 
