@@ -515,6 +515,192 @@ hexo clean && hexo g
 
 **关于页内容数据源**：所有页面文案、图片路径与联系方式已迁到站点 `source/_data/about.yml`，Hexo 自动加载为 `site.data.about`；`layout/about.ejs` 通过 `A(path, fallback)` 读取，字段缺失时回退内置默认值。主题配置 `themes/mint/_config.yml` 不再存放页面正文，换主题或升级主题时内容不会丢。
 
+<details>
+<summary>📄 站点数据文件 <code>source/_data/about.yml</code> 完整内容（本地丢失时复制下方代码恢复）</summary>
+
+```yaml
+# Mint 主题关于页内容
+# 模板读取：site.data.about
+# 说明：这里只存页面内容；卡片结构、SVG 图标、布局样式仍保留在 themes/mint/layout/about.ejs
+
+profile:
+  title: "关于本站"
+  avatar: "/images/avatar.jpg"
+  tags_left:
+    - "🤖️ 数码科技爱好者"
+    - "🔍 分享与热心帮助"
+    - "🏠 智能家居小能手"
+    - "🔨 设计开发一条龙"
+  tags_right:
+    - "专修交互与设计 🤝"
+    - "脚踏实地行动派 🏃"
+    - "团队小组发动机 🧱"
+    - "壮汉人狠话不多 💢"
+
+wish:
+  title: "博主心愿"
+  subtitle: "把复杂的数学，讲成看得懂的故事"
+  image: "/images/about/intro-adventure.png"
+
+blog:
+  title: "博客介绍"
+
+skills:
+  title: "技能"
+  subtitle: "开启创造力"
+  tiles:
+    - { title: "Java", background: "#ffffff", image: "/images/java.png" }
+    - { title: "Docker", background: "#57b6e6", image: "/images/docker.png" }
+    - { title: "Photoshop", background: "#4082c3", image: "/images/photoshop.png" }
+    - { title: "Node", background: "#333333", image: "/images/node.png" }
+    - { title: "Webpack", background: "#2e3a41", image: "/images/webpack.png" }
+    - { title: "Pinia", background: "#ffffff", image: "/images/pinia.png" }
+    - { title: "Python", background: "#ffffff", image: "/images/python.png" }
+    - { title: "Vite", background: "#937df7", image: "/images/vite.png" }
+    - { title: "Flutter", background: "#4499e4", image: "/images/flutter.png" }
+    - { title: "Vue", background: "#b8f0ae", image: "/images/vue.png" }
+    - { title: "React", background: "#222222", image: "/images/react.png" }
+    - { title: "CSS3", background: "#2c51db", image: "/images/css3.png" }
+    - { title: "JS", background: "#f7cb4f", image: "/images/js.png" }
+    - { title: "HTML", background: "#e9572b", image: "/images/html.png" }
+    - { title: "Git", background: "#df5b40", image: "/images/git.png" }
+    - { title: "Apifox", background: "#e65164", image: "/images/apifox.png" }
+
+careers:
+  title: "生涯"
+  subtitle: "博客的发展"
+  items:
+    - { date: "2026-11-10", text: "调整网站的整体风格" }
+    - { date: "2026-05-13", text: "关于页焕新，建站历程成线" }
+    - { date: "2025-09-02", text: "启用简约 Logo，告别文字站名" }
+    - { date: "2025-02-01", text: "文章破百，重整标签与分类" }
+    - { date: "2024-11-20", text: "接入 CDN，访问更稳" }
+    - { date: "2024-08-15", text: "博客开张，写下第一篇" }
+
+hobbies:
+  title: "特长"
+  subtitle: "生活不止代码，还有热爱"
+  items:
+    - { icon: "code", title: "编程开发", desc: "热爱编程，享受解决问题" }
+    - { icon: "book", title: "阅读学习", desc: "坚持阅读，持续充电" }
+    - { icon: "pen", title: "技术写作", desc: "记录笔记，分享知识" }
+    - { icon: "game", title: "休闲娱乐", desc: "劳逸结合，享受生活" }
+
+personality:
+  title: "性格与价值观"
+  subtitle: "执政官 ESFJ-A · 外向、可靠、热心"
+  paragraphs:
+    - "外向、务实、乐于照顾身边的人——这是「执政官」给我的标签。我习惯把复杂的事讲成大家都能听懂的样子，也在意每句话有没有说清楚。写下的每一篇，都是把「我懂了」变成「你也懂了」的尝试。"
+  lead: "在"
+  links:
+    - { text: "16personalities", href: "https://www.16personalities.com/", rel: "noopener nofollow" }
+    - { text: "执政官", href: "https://www.16personalities.com/ch/esfj-%E4%BA%BA%E6%A0%BC", rel: "noopener external nofollow" }
+  middle: "了解更多关于"
+  image: "/images/about/f3ee544695d2.svg"
+  image_alt: "人格"
+
+maxim:
+  title: "座右铭"
+  subtitle: "生活明朗，万物可爱"
+  text: "道虽迩，不行不至；事虽小，不为不成。"
+  translation: "路再近，不走也到不了；事再小，不做也成不了。"
+  source: "——《荀子 · 修身》"
+
+story:
+  title: "心路历程"
+  subtitle: "边学边做，边做边记"
+  paragraphs:
+    - "最开始写博客，只是想给自己留个备忘。那时在自学 Manim，一个动画效果调半天，查到的资料要么太零碎，要么直接给一段代码不解释。于是我把踩过的坑、调通的参数、终于跑出来的那几秒画面，一条条记下来。没想到这些随手记的笔记，后来成了这个博客最早的骨架。"
+    - "慢慢地，我发现把东西讲给别人听，自己才真的懂。写教程时得先想清楚：这一步为什么这么写、换个参数会怎样、初学者最容易卡在哪。为了回答这些问题，我常常要回头把 API 再翻一遍，把例子重跑一遍。看似是在整理知识，其实每一次都在重新学习。"
+    - "后来陆续加了 GeoGebra 的动态几何课件，也把文章按主题归进分类和标签。站点从几篇零散的笔记，长成了今天这个有章法的样子。中间改过好几次版式，删掉过花哨但没用的东西，最后留下的，是我觉得真正对阅读有帮助的部分——干净、好读、能照着做。"
+    - "这个博客没什么宏大的目标，就是边学边做、边做边记。如果某篇教程刚好帮你少走了一段弯路，或者让你觉得“原来这个也能做”，那这些熬夜写下的文字就没有白费。往后的日子，还会继续写下去，写那些值得被记下来的东西。"
+  sign: "谢谢你来读我的故事。"
+
+projects:
+  title: "我的项目"
+  subtitle: "动手做出来的才算数"
+  items:
+    - { icon: "cube", href: "https://github.com/hexoblog-web-site/Mint", name: "Mint 主题", state: "开源", desc: "本站正在用的 Hexo 主题，关于页、文章卡与暗色模式都在这里持续打磨。" }
+    - { icon: "chart", href: "https://beacon.manimblog.cn", name: "Beacon 统计", state: "自建", desc: "自己写的访问统计与服务监控，PV、点赞和站点状态在一块看。" }
+
+now:
+  title: "最近在整改的事儿"
+  subtitle: "手上的活儿，摊开给你看"
+  items:
+    - { title: "关于页整体重构", desc: "把十几个模块重新排序，删掉从模板搬来的示例数据，换成本站真实内容。", date: "2026-11" }
+    - { title: "全站标题样式收口", desc: "以「内容导航」为基准，统一每个卡片的图标、字号与分隔线。", date: "2026-11" }
+    - { title: "平板与手机断点修正", desc: "照片卡、联系卡、十年之约在窄屏的挤压与错位逐个收掉。", date: "2026-11" }
+    - { title: "行距与留白统一", desc: "全页每行间距归到 18px，卡片内边距按同一套刻度走。", date: "2026-11" }
+
+ten_years:
+  title: "十年之约"
+  subtitle: "不忘初心，持续记录，坚持分享。"
+  start: "2024-08-15"
+  target: "2034-08-15"
+  quote: "“ 认真记录的每一天，都是最好的投资。 ”"
+
+content_nav:
+  title: "内容导航"
+  subtitle: "从这里找到想看的内容"
+  cats_label: "按分类浏览"
+  posts_label: "入门推荐"
+  cta_text: "浏览全部文章"
+  cta_href: "/archives/"
+
+site_data:
+  title: "站点数据"
+  subtitle: "一点一点攒出来的"
+  boxes:
+    - { label: "文章", unit: "篇", key: "posts" }
+    - { label: "分类", unit: "个", key: "categories" }
+    - { label: "标签", unit: "个", key: "tags" }
+    - { label: "运行天数", unit: "天", key: "days" }
+
+community:
+  title: "站长常去+一个值得常看的社区"
+  link: "https://hexo.io/zh-cn/"
+  image: "/images/hexo-official.svg"
+  image_alt: "Hexo 官方网站"
+  author_label: "站长推荐"
+  category_label: "博客框架"
+  post_title: "Hexo · 快速、简洁且高效的博客框架"
+  excerpt: "Node.js 驱动的静态博客框架，Markdown 写作、插件生态丰富。本站正是用它搭建，主题魔改的每一步都从这里起步。"
+  date_label: "持续更新"
+  cta: "访问官网"
+
+architecture:
+  title: "网站架构"
+  subtitle: "能静态就不查库"
+  units:
+    - { role: "构建", name: "hexo", note: "Markdown → 静态 HTML" }
+    - { role: "运行时", name: "node", note: "统计 / 评论 / 探活" }
+  lead: "前台只有静态文件，服务都放在后台。"
+
+recommend:
+  title: "精选文章"
+  subtitle: "挑几篇还算用心的"
+
+reader:
+  title: "感恩读者"
+  subtitle: "谢谢你，愿意读到这里"
+  paragraphs:
+    - "感谢每一个认真读到这里的人。你的停留、留言和回访，都会让这个小站变得更有温度。"
+    - "这里不追求喧闹，只希望成为一处可以慢下来读几行字的地方。若某篇文章刚好与你相遇，那就是很好的缘分。"
+
+contact:
+  title: "联系与足迹"
+  subtitle: "邮箱、订阅与友链"
+  items:
+    - { icon: "mail", href: "mailto:hello@manimblog.cn", title: "邮箱联系", text: "hello@manimblog.cn" }
+    - { icon: "rss", href: "/atom.xml", title: "RSS 订阅", text: "订阅我的最新文章" }
+    - { icon: "sitemap", href: "/sitemap.xml", title: "站点地图", text: "查看全部页面" }
+    - { icon: "link", href: "/links/", title: "友链", text: "看看同路人" }
+```
+
+> 恢复方法：在站点根目录新建 `source/_data/`，把上面代码保存为 `about.yml`，然后执行 `hexo clean && hexo g` 即可。注意 `ten_years` 只保留 `start` / `target` / `quote`，进度与里程碑由脚本实时计算，不要回填旧快照字段。
+
+</details>
+
 **关于页「十年之约」**：`source/_data/about.yml` 只保留 `start` / `target` 与引言；进度条、已同行时长、剩余时间与里程碑全部由 `source/js/modules/about_ten_years.js` 按起止日期和浏览器当前时间实时计算。里程碑规则：已经过的年份逐年显示（金色），未到的年份按 1/3、2/3、终点跳跃显示（蓝色）；构建期 EJS 也输出一份兜底值，无需手填任何日期快照或里程碑数字。
 
 **关于页「博客介绍」**：`layout/about.ejs` 的 `az-mission-card` 标题读取 `site.data.about.blog.title`，副标题读取 `config.description`（无则回退 `config.subtitle`），正文由 `config.title`、`config.keywords`、`site.posts` / `site.categories` 数量拼出，改 `_config.yml` 后重新生成即可同步。
