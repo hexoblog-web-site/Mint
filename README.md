@@ -372,21 +372,146 @@ aside: false                  # 可选：该页不显示侧栏
 - 侧栏优先级：页面 `aside: false` 或 `layout: page-full` → 无侧栏；`aside: true` → 强制显示；都没写则看主题 `layout.sidebar`（`right` / `left` / `none`）。
 - 推荐文章可在 `recommend.featured` 里手动列标题或路径，留空则自动取置顶/最早文章。
 
-### 6.2 常用独立页
+### 6.2 常用独立页（必须自建）
 
-在站点 `source/` 下创建目录与 `index.md`：
+主题包**不含这些页面文件**，需要在站点 `source/` 下自建；否则对应 URL 直接返回 **404**（不是模板渲染报错）。触发方式由 front-matter 决定：
 
-| 页面 | 路径 | front-matter 关键字段 |
-|------|------|----------------------|
-| 关于 | `source/about/index.md` | `layout: about` |
-| 友链 | `source/links/index.md` | `type: links` |
-| 分类总览 | `source/categories/index.md` | `type: categories`、`aside: false` |
-| 标签总览 | `source/tags/index.md` | `type: tags`、`aside: false` |
-| 文章推荐 | `source/recommend/index.md` | `layout: recommend` |
-| 留言板 | `source/message/index.md` | `layout: message` |
-| 动态/朋友圈 | `source/memos/index.md` | `layout: memos` / `moment` |
+| 页面 | 文件 | 触发字段 | 渲染模板 |
+|------|------|----------|----------|
+| 分类总览 | `source/categories/index.md` | `type: categories` | `page.ejs` → `includes/widget/category_index.ejs` |
+| 标签总览 | `source/tags/index.md` | `type: tags` | `page.ejs` → `includes/widget/tag_index.ejs` |
+| 关于 | `source/about/index.md` | `layout: about` | `layout/about.ejs` |
+| 友链 | `source/links/index.md` | `type: links` | `page.ejs` → `includes/widget/flink.ejs` |
+| 文章推荐 | `source/recommend/index.md` | `layout: recommend` | `layout/recommend.ejs` |
+| 留言板 | `source/message/index.md` | `layout: message` | `layout/message.ejs` |
+| 微语 | `source/memos/index.md` | `layout: memos` | `layout/memos.ejs` |
+| 朋友圈 | `source/friends/index.md` | `type: friends` | `page.ejs` 朋友圈分支 |
 
-> 主题包**不含这些页面文件**，需要自己在站点的 `source/` 下建立；否则导航点进去是 404。
+`aside: false` 让这些页面通栏显示；`comments: false` 关掉页脚评论框（按需）。
+
+#### 6.2.1 一次建好所有页面
+
+在站点根目录执行：
+
+```bash
+mkdir -p source/categories source/tags source/about source/links source/recommend source/message source/memos source/friends
+```
+
+然后按下面的完整内容逐个创建文件。
+
+**`source/categories/index.md`**
+
+```yaml
+---
+title: 分类
+type: categories
+aside: false
+date: 2026-12-05 19:40:00
+comments: false
+---
+```
+
+**`source/tags/index.md`**
+
+```yaml
+---
+title: 标签
+type: tags
+aside: false
+date: 2026-12-05 19:40:00
+comments: false
+---
+```
+
+**`source/about/index.md`**
+
+```yaml
+---
+title: 关于
+layout: about
+aside: false
+date: 2026-12-05 19:45:00
+comments: false
+---
+```
+
+**`source/links/index.md`**
+
+```yaml
+---
+title: 友链
+type: links
+aside: false
+date: 2026-12-05 19:45:00
+comments: false
+---
+```
+
+**`source/recommend/index.md`**
+
+```yaml
+---
+title: 文章推荐
+layout: recommend
+aside: false
+date: 2026-12-05 19:45:00
+comments: false
+---
+```
+
+**`source/message/index.md`**
+
+```yaml
+---
+title: 留言板
+layout: message
+aside: false
+date: 2026-12-05 19:45:00
+comments: false
+---
+```
+
+**`source/memos/index.md`**
+
+```yaml
+---
+title: 微语
+layout: memos
+aside: false
+date: 2026-12-05 19:45:00
+comments: false
+---
+```
+
+**`source/friends/index.md`**
+
+```yaml
+---
+title: 朋友圈
+type: friends
+aside: false
+date: 2026-12-05 19:45:00
+comments: false
+---
+```
+
+建完后重新生成并部署：
+
+```bash
+hexo clean && hexo g
+```
+
+#### 6.2.2 样式文件在哪里
+
+这些页面的样式**不会**以 `category-index.css`、`taxonomy-page.css`、`about.css` 等名字单独出现在浏览器请求里。主题在构建期由 `scripts/events/css_bundle.js` 按 `source/css/_bundle.css` 的顺序合并分包：
+
+- `category-index.css` / `tag-index.css` / `taxonomy-page.css` 已合入 **`/css/core.css`**；
+- `about.css` 合入 `about.css` 分包，`fclite.css` / `memos.css` / `message.css` 各有自己的分包；
+- 页面 `<head>` 里只会看到 `/css/core.css?v=...` 和对应分包，看不到单文件名是正常的。
+
+改完这些 CSS 后执行 `hexo clean && hexo g` 更新内容 hash，浏览器才会重新拉取。
+
+> 关于页模板里引用了 `/medias/about/*` 与 `/medias/manim.jpg` 等装饰图，主题包未自带。需要的话把同名素材放到 `themes/mint/source/medias/` 对应路径，或直接改 `layout/about.ejs` 指向自己的图片。
 
 ---
 
