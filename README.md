@@ -1,22 +1,16 @@
 # Mint（绿芥末）
 
-[![Hexo Version](https://img.shields.io/badge/Hexo-%3E%3D%206.0-orange?style=flat)](https://hexo.io/zh-cn/) [![Node Version](https://img.shields.io/badge/Node-%3E%3D%2018-yellowgreen?style=flat)](https://nodejs.org/zh-cn/) [![License](https://img.shields.io/github/license/hexoblog-web-site/Mint?style=flat)](https://github.com/hexoblog-web-site/Mint/blob/master/LICENSE) [![Release](https://img.shields.io/github/v/release/hexoblog-web-site/Mint?style=flat)](https://github.com/hexoblog-web-site/Mint/releases)
+![Mint 主题功能展示](docs/screenshots/preview.png)
+
+> 一张图看全主题：首页 Banner 与双列封面卡片、侧栏卡片组（最新评论 / 网站统计）、文章页吸顶目录、Twikoo 评论区、归档页时间轴。展示图采用**浅青蓝 → 浅紫 → 浅青**三色渐变背景，Banner 取薄荷绿 `#3EC87C` 帧。仿安知鱼多设备展示图，素材见 `docs/screenshots/clean/`，合成源文件 `device_preview.html`。
+
+[![Hexo 6+](https://img.shields.io/badge/Hexo-6%2B-425AEF?style=flat-square)](https://hexo.io/zh-cn/) [![Node 18+](https://img.shields.io/badge/Node-18%2B-3EC87C?style=flat-square)](https://nodejs.org/zh-cn/) [![License](https://img.shields.io/github/license/hexoblog-web-site/Mint?style=flat-square&color=3EC87C)](https://github.com/hexoblog-web-site/Mint/blob/master/LICENSE) [![Release](https://img.shields.io/github/v/release/hexoblog-web-site/Mint?style=flat-square&color=425AEF)](https://github.com/hexoblog-web-site/Mint/releases)
 
 一款**单一蓝绿色相、零构建链**的 Hexo 主题 —— 简洁、清爽、开箱即用。
 
 > 基于 EJS 模板 + 原生 CSS/JS，**不依赖 webpack / postcss 构建链**。自带首页幻灯片与双列封面卡片、侧栏卡片组、文章页、归档/分类/标签、友链页、本地搜索、数学公式、代码块、打赏/订阅/分享海报与完整页脚。
 
 预览：👍 [Hexo魔改笔记](https://www.laoblog.dpdns.org/)　｜　文档：📖 [本页详细文档](#详细文档)
-
----
-
-## 📷 部分功能展示
-
-一张图看全主题：首页 Banner 与双列封面卡片、侧栏卡片组（最新评论 / 网站统计）、文章页吸顶目录、Twikoo 评论区、归档页时间轴。
-
-![Mint 主题功能展示](docs/screenshots/preview.png)
-
-> 仿安知鱼主题的多设备展示图。展示图采用**浅青蓝 → 浅紫 → 浅青**三色渐变背景，Banner 取薄荷绿 `#3EC87C` 帧——与「Mint（绿芥末）」定位和蓝绿色系最契合，推荐作为默认展示配色。单屏素材见 `docs/screenshots/clean/`（绿色帧为 `01-hero-green.png`、`mobile-green.png`），合成源文件 `device_preview.html`。
 
 ---
 
