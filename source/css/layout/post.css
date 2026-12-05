@@ -430,14 +430,16 @@
   #article-container h3,
   #article-container h4 { scroll-margin-top: 72px; }
 }
-#article-container a {
+/* 只在文章正文里加下划线；分类/标签等独立页共用 #article-container 这个 id，
+   不能让正文链接样式漏到那些页面的列表卡里（否则会出现蓝色下边框）。 */
+#article-container.post-body a {
   padding: 0 4px;
   border-bottom: 2px solid var(--accent);
   border-radius: 4px 4px 0 0;
   color: var(--text-body);
   text-decoration: none;
 }
-#article-container a:hover { color: var(--accent); }
+#article-container.post-body a:hover { color: var(--accent); }
 /* Hexo 会在每个标题前插一个空的 <a class="headerlink"></a>（锚点，点标题可复制 #hash）。
  * 它没有文字，却继承了上面 .a 的左右 padding 4px 与 2px 下边框：
  * 0 宽 + 8px padding + 紫色 border-bottom = 标题左侧那条 8px 的紫色短横。
