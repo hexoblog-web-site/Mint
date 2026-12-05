@@ -66,7 +66,7 @@ hexo clean && hexo g
 
 ![Mint 主题功能展示](docs/screenshots/preview.png)
 
-> 仿安知鱼主题的多设备展示图，_screen 素材见 `docs/screenshots/clean/`，合成源文件 `device_preview.html`。
+> 仿安知鱼主题的多设备展示图。展示图采用**浅青蓝 → 浅紫 → 浅青**三色渐变背景，Banner 取薄荷绿 `#3EC87C` 帧——与「Mint（绿芥末）」定位和蓝绿色系最契合，推荐作为默认展示配色。单屏素材见 `docs/screenshots/clean/`（绿色帧为 `01-hero-green.png`、`mobile-green.png`），合成源文件 `device_preview.html`。
 
 ---
 
@@ -255,7 +255,7 @@ features:
 comments:
   use: Twikoo
 twikoo:
-  envId: https://twikoo.manimblog.cn
+  envId: https://twikoo.hexoblog.cn
 ```
 
 > 评论 SDK 已改为 **CDN 加载**（Twikoo v1.6.44）：主源 `registry.npmmirror.com`，依次回退 unpkg / jsdelivr。`source/lib/twikoo.all.min.js` 不再随主题打包，主题体积因此减少约 596 KB。
@@ -268,7 +268,7 @@ twikoo:
 
 ### 5.1 首页
 
-- **幻灯片**：`home_banner.enable` 控制；`slides` 里手动指定标题/封面/摘要/链接/主题色，留空则按 `posts` 或最新文章自动取。`interval: 0` 关闭自动轮播。
+- **幻灯片**：`home_banner.enable` 控制；`slides` 里手动指定标题/封面/摘要/链接/主题色，留空则按 `posts` 或最新文章自动取。`interval: 0` 关闭自动轮播。每张的 `color` 决定顶部光晕与底部蒙版，毛玻璃遮罩会随切换联动；推荐薄荷绿 `#3EC87C`，另有暖黄 `#FFC93C`、浅紫 `#9B59D0` 可选。
 - **列表卡**：双列封面卡，桌面两列、平板两列、手机单列；封面比例 16:9，无封面时按 `cover.generated_fallback` 自动生成。
 - **即刻条**：`essay` 配置开启后，在首页导航下方显示横条。
 
@@ -394,6 +394,19 @@ aside: false                  # 可选：该页不显示侧栏
 3. **夜间模式**：`features.dark_mode` 开启后跟随系统 + 手动切换 + 记忆。
 4. **第三方资源**：`cdn` / `inject` 段默认全关；需要统计或额外脚本时再开，主题本体零外部请求。
 5. **资源缓存**：`scripts/helpers/asset.js` 给 CSS/JS 自动加内容 md5 参数，改完文件跑一次 `hexo g` 浏览器就会重拉，无需硬刷。
+6. **首页 Banner 配色**：在 `themes/mint/_config.yml` 的 `home_banner.slides[].color` 设置每张幻灯片主题色（同时影响顶部光晕、底部蒙版与毛玻璃）。推荐把首帧设为绿色，与展示图和主题定位一致：
+
+   ```yaml
+   home_banner:
+     slides:
+       - title: 首页推荐文章
+         cover: /uploads/xxx/thumb.png
+         excerpt: 一句话摘要
+         link: /articles/xxx.html
+         color: "#3EC87C"   # 薄荷绿，推荐默认
+   ```
+
+   当前主题包示例中的三色为 `#FFC93C`（暖黄）、`#9B59D0`（浅紫）、`#3EC87C`（薄荷绿）；`cover` 也支持直接写 CSS 渐变值。
 
 ---
 
