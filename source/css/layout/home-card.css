@@ -157,7 +157,8 @@
 }
 #home-card-list .hc-title {
   margin: 0;
-  line-height: var(--card-title-lh);
+  /* zhheo 标题行高固定 30px */
+  line-height: 30px;
 }
 #home-card-list .hc-title a {
   display: -webkit-box;
@@ -168,10 +169,12 @@
   min-height: 2lh;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--text-heading);
-  /* 封面是主角：标题退到 14.5px / 500，不再用大粗体和封面争焦点 */
-  font-size: 14.5px;
-  font-weight: 500;
+  color: var(--c-text);
+  /* 对齐 zhheo 列表卡：20px / 700 / 行高 30px / 两行截断 / #363636，
+     字体栈也用 zhheo 同款（PingFang SC 起头，不带 Segoe UI）。 */
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
   text-decoration: none;
   transition: color var(--dur) var(--ease);
 }
@@ -232,10 +235,10 @@
      两者相加 = 底栏上下各一档，视觉上不再是「贴着线」的一行字。 */
   padding-top: var(--card-rule);
   border-top: 1px solid var(--line);
-  /* 12 → 12.5：与手机端同档。桌面屏幕大、观看距离远，辅助文字反而
-     不该比手机更小；12px 中文在 1440 下已经接近「要眯眼」的临界。 */
-  font-size: 12.5px;
-  color: var(--text-muted);
+  /* 对齐 zhheo 的 <time>：13px / 400 / 行高 26px / #363636 */
+  font-size: 13px;
+  line-height: 26px;
+  color: var(--c-text);
 }
 #home-card-list .hc-author {
   display: inline-flex;
@@ -302,11 +305,13 @@
   }
   /* 字号收拢成一档：标题 15.5–16，底栏 12.5（与桌面/手机统一），
      上下不再拉出大反差。原来底栏 11.5 反而比手机 12.5 还小，不合逻辑。 */
-  #home-card-list .hc-title a { font-size: clamp(13.5px, 1.4vw, 14.5px); }
-  #home-card-list .hc-footer { font-size: 12px; }
+  /* zhheo 桌面口径：平板仍 20px/700；列宽较窄时最多收到 18px */
+  #home-card-list .hc-title a { font-size: clamp(18px, 1.6vw, 20px); }
+  #home-card-list .hc-title { line-height: 28px; }
+  #home-card-list .hc-footer { font-size: 13px; }
   #home-card-list .hc-avatar { width: 18px; height: 18px; }
   #home-card-list .hc-stat i { font-size: 12px; }
-  #home-card-list .hc-badge { font-size: 11px; padding: 2px 7px; }
+  #home-card-list .hc-badge { font-size: 12px; padding: 2px 7px; }
 
   /* 标签最多 2 枚：本档文本区只有 319–449px，分类胶囊 + 3 枚标签必折第二行，
      而且第二行只剩一枚孤零零的胶囊，把卡片拉高 24px。模板按 limit:3 输出、
@@ -317,8 +322,8 @@
      才收得进一行 —— 把胶囊本身压一档：12→11.5px 字、内距 8→6、间隙 6→5，
      三枚合计约 296px，留 23px 余量，任何一篇文章都不会再把标签顶到第二行。 */
   #home-card-list .hc-meta { gap: 5px; }
-  #home-card-list .hc-tag { height: 21px; padding: 0 6px; font-size: 11.5px; }
-  #home-card-list .hc-tag i { font-size: 11.5px; }
+  #home-card-list .hc-tag { height: 21px; padding: 0 6px; font-size: 12px; }
+  #home-card-list .hc-tag i { font-size: 12px; }
 }
 
 /* ---------- 手机 ≤767：单列竖卡 ----------
@@ -357,7 +362,7 @@
     --card-pad-y: 10px;
     --card-gap: 10px;
     --card-rule: 10px;
-    --card-title-lh: 1.4;
+    --card-title-lh: 26px;
     --hc-tag-gap: 6px;
     gap: 12px;
   }
@@ -368,7 +373,7 @@
     overflow: hidden;
     min-height: 0;
     max-height: none;
-    font-size: clamp(13px, 3.6vw, 14.5px);
+    font-size: 18px;
     white-space: nowrap;
     text-overflow: ellipsis;
     text-wrap: nowrap;
@@ -384,14 +389,14 @@
     line-height: 1.45;
   }
   #home-card-list .hc-meta .hc-tag:nth-child(n + 4) { display: none; }
-  #home-card-list .hc-tag { height: 20px; padding: 0 6px; font-size: 11px; }
-  #home-card-list .hc-tag i { font-size: 11px; }
+  #home-card-list .hc-tag { height: 20px; padding: 0 6px; font-size: 12px; }
+  #home-card-list .hc-tag i { font-size: 12px; }
   /* 底栏 12 → 12.5：中文 12px 是「能看清但不舒服」的临界，
      作者名 / 日期 / 浏览量都在这条线上，抬 0.5px 只增加约 2px 行宽，不破单行。 */
-  #home-card-list .hc-footer { font-size: 12.5px; line-height: 1.3; }
+  #home-card-list .hc-footer { font-size: 13px; line-height: 26px; }
   #home-card-list .hc-avatar { width: 19px; height: 19px; }
   #home-card-list .hc-stat i { font-size: 12px; }
-  #home-card-list .hc-badge { font-size: 11px; padding: 2px 7px; }
+  #home-card-list .hc-badge { font-size: 12px; padding: 2px 7px; }
 }
 /* ≤380 的窄屏（iPhone SE / 老安卓 360）：文本区只剩 296px，
    分类 + 2 枚标签仍会顶到第二行，再收一枚 → 分类 + 1 枚标签，
