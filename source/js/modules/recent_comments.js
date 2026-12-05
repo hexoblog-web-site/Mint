@@ -83,17 +83,22 @@
     var html = '';
     items.forEach(function (item) {
       var url = escapeHtml(item.url || '#');
-      html += '<div class="recentcomment-item">';
+      var nick = escapeHtml(item.nick || '');
+      var content = escapeHtml(item.content || '');
+      // 整条是一个可点击的蓝色胶囊：头像在左，昵称+签名两行在右
+      html += '<a class="recentcomment-item" href="' + url + '" target="_blank" rel="noopener" title="' + content + '">';
       if (cfg.avatar && item.avatar) {
-        html += '<a class="recentcomment-avatar" href="' + url + '" target="_blank" rel="noopener">' +
-          '<img src="' + escapeHtml(item.avatar) + '" alt="" loading="lazy"></a>';
+        html += '<span class="recentcomment-avatar">' +
+          '<img src="' + escapeHtml(item.avatar) + '" alt="" loading="lazy"></span>';
+      } else {
+        // 头像缺失时用昵称首字占位，保持「头像+两行文字」的完整布局
+        var initial = (item.nick || '?').trim().charAt(0);
+        html += '<span class="recentcomment-avatar recentcomment-avatar-ph">' + escapeHtml(initial) + '</span>';
       }
-      html += '<div class="recentcomment-body">' +
-        '<a class="recentcomment-content" href="' + url + '" target="_blank" rel="noopener" title="' +
-        escapeHtml(item.content) + '">' + escapeHtml(item.content) + '</a>' +
-        '<div class="recentcomment-meta"><span>' + escapeHtml(item.nick) + '</span>' +
-        '<time datetime="' + escapeHtml(item.date) + '">' + escapeHtml(diffDate(item.date)) + '</time></div>' +
-        '</div></div>';
+      html += '<span class="recentcomment-body">' +
+        '<span class="recentcomment-nick">' + nick + '</span>' +
+        '<span class="recentcomment-content">' + content + '</span>' +
+        '</span></a>';
     });
     list.innerHTML = html;
   }
