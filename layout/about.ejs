@@ -41,25 +41,17 @@
   var azTenElapsedText = azTenDuration(azTenDateParts(azTenStart, azTenClampDate));
   var azTenRemainText = azTenDuration(azTenDateParts(azTenClampDate, azTenTarget));
 
-  // 里程碑年份由 start + 偏移量推导，target 年份自动作为终点
-  var azTenStartYear = Number(azTenStart.slice(0, 4)) || new Date(azTenStartMs).getUTCFullYear();
-  var azTenTargetYear = Number(azTenTarget.slice(0, 4)) || new Date(azTenTargetMs).getUTCFullYear();
-  var azTenMilestoneOffsets = AL('ten_years.milestone_offsets');
-  if (!azTenMilestoneOffsets.length) {
-    azTenMilestoneOffsets = AL('ten_years.milestones').map(function (m) {
-      var t = (typeof m === 'string') ? m : m.text;
-      return /^\d{4}$/.test(t) ? (Number(t) - azTenStartYear) : 0;
+  // 里程碑完全由 start / target 按时间比例推导：起点、1/3、2/3、终点
+  var azTenMilestoneCount = 4;
+  var azTenMilestoneLabels = [];
+  for (var azTenMi = 0; azTenMi < azTenMilestoneCount; azTenMi++) {
+    var azTenPointMs = azTenStartMs + azTenTotalMs * (azTenMi / (azTenMilestoneCount - 1));
+    var azTenPointYear = new Date(azTenPointMs + 8 * 3600 * 1000).getUTCFullYear();
+    azTenMilestoneLabels.push({
+      text: azTenMi === 0 ? '启程' : String(azTenPointYear),
+      year: azTenPointYear,
+      done: azTenMi === 0 || azTenPointMs <= Date.now()
     });
-  }
-  azTenMilestoneOffsets = azTenMilestoneOffsets.map(function (v) { return Number(v) || 0; })
-    .filter(function (v, i, arr) { return arr.indexOf(v) === i; })
-    .sort(function (a, b) { return a - b; });
-  var azTenMilestoneLabels = azTenMilestoneOffsets.map(function (offset) {
-    var year = azTenStartYear + offset;
-    return { text: offset === 0 ? '启程' : String(year), year: year, done: offset === 0 || year <= Number(azTenNowDate.slice(0, 4)) };
-  });
-  if (!azTenMilestoneLabels.length || azTenMilestoneLabels[azTenMilestoneLabels.length - 1].year !== azTenTargetYear) {
-    azTenMilestoneLabels.push({ text: String(azTenTargetYear), year: azTenTargetYear, done: azTenTargetYear <= Number(azTenNowDate.slice(0, 4)) });
   }
 
   var azSitePostCount = (site.posts && site.posts.length) || 0;
@@ -254,7 +246,7 @@
           <div class="about-module__omGEuW__item az-ten-card">
             <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 20 4-1 10-10-3-3L5 16l-1 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 6 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('ten_years.title', '十年之约') %></h2><span><%= A('ten_years.subtitle', '不忘初心，持续记录，坚持分享。') %></span>
             </div>
-            <div class="az-ten-body" style="--az-ten-progress: <%= azTenProgressText %>;" data-ten-start="<%= azTenStart %>" data-ten-target="<%= azTenTarget %>" data-ten-offsets="<%= encodeURIComponent(JSON.stringify(azTenMilestoneOffsets)) %>">
+            <div class="az-ten-body" style="--az-ten-progress: <%= azTenProgressText %>;" data-ten-start="<%= azTenStart %>" data-ten-target="<%= azTenTarget %>">
               <div class="az-ten-row">
                 <div class="az-ten-date"><span>开始日期</span><strong><%= azTenStart %></strong>
                 </div>

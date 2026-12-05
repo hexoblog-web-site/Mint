@@ -515,7 +515,7 @@ hexo clean && hexo g
 
 **关于页内容数据源**：所有页面文案、图片路径与联系方式已迁到站点 `source/_data/about.yml`，Hexo 自动加载为 `site.data.about`；`layout/about.ejs` 通过 `A(path, fallback)` 读取，字段缺失时回退内置默认值。主题配置 `themes/mint/_config.yml` 不再存放页面正文，换主题或升级主题时内容不会丢。
 
-**关于页「十年之约」**：`source/_data/about.yml` 只保留 `start` / `target` / `milestone_offsets`（相对起始年份的偏移量，如 `[0, 2, 5]`）与引言；进度、已同行时长、剩余时间、里程碑年份与点亮状态由 `source/js/modules/about_ten_years.js` 按起止日期和浏览器当前时间实时计算（目标年份自动作为终点里程碑），构建期 EJS 也输出一份兜底值，无需手填日期快照。
+**关于页「十年之约」**：`source/_data/about.yml` 只保留 `start` / `target` 与引言；进度条、已同行时长、剩余时间、4 个里程碑年份（起点、1/3、2/3、终点）与点亮状态全部由 `source/js/modules/about_ten_years.js` 按起止日期和浏览器当前时间实时计算，构建期 EJS 也输出一份兜底值，无需手填任何日期快照或里程碑数字。
 
 **关于页「博客介绍」**：`layout/about.ejs` 的 `az-mission-card` 标题读取 `site.data.about.blog.title`，副标题读取 `config.description`（无则回退 `config.subtitle`），正文由 `config.title`、`config.keywords`、`site.posts` / `site.categories` 数量拼出，改 `_config.yml` 后重新生成即可同步。
 

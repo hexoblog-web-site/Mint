@@ -62,35 +62,16 @@
     setStat('progress', Math.round(percent) + '%');
     setStat('remaining', remainText);
 
-    var offsets = [];
-    try {
-      var raw = body.getAttribute('data-ten-offsets') || '';
-      offsets = JSON.parse(decodeURIComponent(raw));
-    } catch (e) { offsets = []; }
-    if (!Array.isArray(offsets) || !offsets.length) {
-      try {
-        var legacy = JSON.parse(decodeURIComponent(body.getAttribute('data-ten-milestones') || ''));
-        var sy = Number(start.slice(0, 4));
-        offsets = (legacy || []).map(function (m) {
-          var text = typeof m === 'string' ? m : (m && m.text) || '';
-          return /^\d{4}$/.test(text) ? (Number(text) - sy) : 0;
-        });
-      } catch (e) { offsets = []; }
-    }
-    if (!Array.isArray(offsets) || !offsets.length) offsets = [0];
-
-    var startYear = Number(start.slice(0, 4));
-    var targetYear = Number(target.slice(0, 4));
-    var currentYear = Number(now.slice(0, 4));
-    var labels = offsets.map(function (v) { return Number(v) || 0; })
-      .filter(function (v, i, arr) { return arr.indexOf(v) === i; })
-      .sort(function (a, b) { return a - b; })
-      .map(function (offset) {
-        var year = startYear + offset;
-        return { text: offset === 0 ? '启程' : String(year), year: year, done: offset === 0 || year <= currentYear };
+    var milestoneCount = 4;
+    var labels = [];
+    for (var i = 0; i < milestoneCount; i++) {
+      var pointMs = startMs + totalMs * (i / (milestoneCount - 1));
+      var pointYear = new Date(pointMs + 8 * 3600 * 1000).getUTCFullYear();
+      labels.push({
+        text: i === 0 ? '启程' : String(pointYear),
+        year: pointYear,
+        done: i === 0 || pointMs <= Date.now()
       });
-    if (!labels.length || labels[labels.length - 1].year !== targetYear) {
-      labels.push({ text: String(targetYear), year: targetYear, done: targetYear <= currentYear });
     }
 
     var items = body.querySelectorAll('.az-ten-milestone-item');
