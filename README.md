@@ -66,7 +66,7 @@ hexo clean && hexo g
 
 ![Mint 主题功能展示](docs/screenshots/preview.png)
 
-> 单张原图见 `docs/screenshots/01-home.png` ～ `05-archives.png`。合成源文件 `merge_preview.html`。
+> 仿安知鱼主题的多设备展示图，_screen 素材见 `docs/screenshots/clean/`，合成源文件 `device_preview.html`。
 
 ---
 
