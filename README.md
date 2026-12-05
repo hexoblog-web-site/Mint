@@ -511,7 +511,7 @@ hexo clean && hexo g
 
 改完这些 CSS 后执行 `hexo clean && hexo g` 更新内容 hash，浏览器才会重新拉取。
 
-> 关于页模板里引用了 `/medias/about/intro-adventure.png`、`/medias/about/f3ee544695d2.svg` 与 `/medias/manim.jpg` 等装饰图，主题包未自带。这些是**站点素材**，需要放到站点根目录的 `source/medias/about/` 与 `source/medias/` 下（构建后才会输出到 `/medias/...`），不是放进 `themes/mint/source/`。也可以直接改 `layout/about.ejs` 指向自己的图片。
+> 关于页模板里引用了 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg` 与 `/images/manim.jpg` 等装饰图，主题包未自带。这些是**站点素材**，需要放到站点根目录的 `source/images/about/` 与 `source/images/` 下（构建后才会输出到 `/images/...`），不是放进 `themes/mint/source/`。也可以直接改 `layout/about.ejs` 指向自己的图片。
 
 ---
 

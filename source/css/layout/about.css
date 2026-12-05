@@ -639,6 +639,7 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
   .az-about .az-recommend-list{margin-left:0;margin-right:0}
   .az-about .az-recommend-list>.col-lg-6,.az-about .az-recommend-list>.col-lg-12{padding-left:0;padding-right:0}
   .az-about .az-split-row{grid-template-columns:minmax(0,1fr)}
+  .az-about .az-data-row{grid-template-columns:minmax(0,1fr)}
 }
 
 /* 平板竖屏（561-768）：联系卡保持 2 列、十年之约保持 3 列、头像标签恢复 */
@@ -676,11 +677,19 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .az-rec-item .meta-views{display:flex;align-items:center;gap:4px}
 .az-about .az-rec-item .meta-views svg{width:12px;height:12px;flex:0 0 auto;opacity:.7}
 
-/* 1024 左右的窄桌面：社区卡放不下 220px 大图，缩到 130px 保证右侧文字可读 */
-@media (min-width:768px) and (max-width:1200px){
+/* 平板：数据行已上下堆叠，社区卡恢复 200px 大图，文字列留足宽度 */
+@media (min-width:768px) and (max-width:1023px){
+  .az-about .az-community-card .az-rec-item .entry-media{width:200px;margin-right:16px}
+  .az-about .az-community-card .az-rec-item .entry-header .entry-title{font-size:15px;line-height:22px}
+  .az-about .az-community-card .az-rec-item .entry-excerpt{font-size:13px;line-height:22px}
+  .az-about .az-community-card .az-rec-item .post-meta-box .meta-date{white-space:nowrap}
+}
+/* 1024 左右的窄桌面：社区卡仍是 59:39 分栏，缩到 130px 保证右侧文字可读 */
+@media (min-width:1024px) and (max-width:1200px){
   .az-about .az-community-card .az-rec-item .entry-media{width:130px;margin-right:14px}
   .az-about .az-community-card .az-rec-item .entry-header .entry-title{font-size:14px;line-height:20px}
   .az-about .az-community-card .az-rec-item .entry-excerpt{font-size:12px;line-height:19px}
+  .az-about .az-community-card .az-rec-item .post-meta-box .meta-date{white-space:nowrap}
 }
 
 /* 暗色：推荐列表沿用浅色主题的深色标题与底栏，这里跟随主题变量 */
