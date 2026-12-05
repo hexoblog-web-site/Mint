@@ -1225,9 +1225,11 @@ progress {
   width: 9px; height: 1px; background: var(--line);
   position: absolute; z-index: 2; top: 9px; left: -12px;
 }
-/* 内容区：left/right 双向定位，右侧留出边距，避免文字顶到卡片边框被裁 */
+/* 内容区：left/right 双向定位，右侧留出边距，避免文字顶到卡片边框被裁。
+ * 注意：不能加 overflow:hidden —— 头像 .rc-avatar 是本元素的子元素、
+ * 绝对定位在 left:-56px（父元素左边界之外），会被裁掉。省略交给 .rc-text/.rc-meta 自己处理。 */
 .widget-recentcomment .rc-info {
-  position: absolute; left: 12px; right: 6px; top: 0; overflow: hidden;
+  position: absolute; left: 12px; right: 6px; top: 0;
 }
 /* 头像：绝对定位到竖线左侧，36px 圆（图片与占位尺寸一致） */
 .widget-recentcomment .rc-avatar {

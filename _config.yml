@@ -168,8 +168,8 @@ sidebar_widgets:
   - randompost        # 随机推荐（借热门框架，刷新换 5 篇）
   - tags              # 标签云（card-home-tags）
   - categories        # 分类（借热门框架，双列 + hover 显示篇数）
-  - webinfo           # 网站统计（card-webinfo）
   - recentcomment     # 最新评论卡（读 Twikoo，localStorage 缓存 7 天，失败回退旧数据）
+  - webinfo           # 网站统计（card-webinfo）
 # 已移除：wechat（公众号订阅）、countdown（倒计时）、archive_calendar（文章归档日期表）
 
 # 最新评论卡片
