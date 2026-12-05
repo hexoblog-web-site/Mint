@@ -75,31 +75,43 @@
     return Math.floor(d / 365) + ' 年前';
   }
 
+  // itlaoli 口径的绝对日期：YYYY-MM-DD（本地时区）
+  function formatDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+
   function generateHtml(items) {
     if (!items || !items.length) {
       list.innerHTML = '<div class="recentcomment-empty">' + escapeHtml(cfg.empty) + '</div>';
       return;
     }
-    var html = '';
+    var html = '<ul class="rc-timeline">';
     items.forEach(function (item) {
       var url = escapeHtml(item.url || '#');
       var nick = escapeHtml(item.nick || '');
       var content = escapeHtml(item.content || '');
-      // 布局：头像在左；右上评论内容，右下评论时间。昵称进 title 供悬停查看
-      html += '<a class="recentcomment-item" href="' + url + '" target="_blank" rel="noopener" title="' + nick + '：' + content + '">';
+      var when = escapeHtml(item.date ? formatDate(item.date) : diffDate(item.date));
+      // itlaoli 时间轴结构：<strong>蓝点 + <b>横线 + info(头像/内容/昵称·日期)
+      html += '<li class="rc-item">';
+      html += '<strong></strong><b></b>';
+      html += '<div class="rc-info">';
+      // 头像：绝对定位到竖线左侧；缺失时用昵称首字占位
       if (cfg.avatar && item.avatar) {
-        html += '<span class="recentcomment-avatar">' +
-          '<img src="' + escapeHtml(item.avatar) + '" alt="" loading="lazy"></span>';
+        html += '<div class="rc-avatar"><a href="' + url + '" target="_blank" rel="noopener" title="' + nick + '">' +
+          '<img src="' + escapeHtml(item.avatar) + '" alt="" loading="lazy"></a></div>';
       } else {
-        // 头像缺失时用昵称首字占位，保持「头像+两行文字」的完整布局
         var initial = (item.nick || '?').trim().charAt(0);
-        html += '<span class="recentcomment-avatar recentcomment-avatar-ph">' + escapeHtml(initial) + '</span>';
+        html += '<div class="rc-avatar"><a href="' + url + '" target="_blank" rel="noopener" title="' + nick + '">' +
+          '<span class="rc-avatar-ph">' + escapeHtml(initial) + '</span></a></div>';
       }
-      html += '<span class="recentcomment-body">' +
-        '<span class="recentcomment-content">' + content + '</span>' +
-        '<time class="recentcomment-time" datetime="' + escapeHtml(item.date) + '">' + escapeHtml(diffDate(item.date)) + '</time>' +
-        '</span></a>';
+      html += '<div class="rc-text"><a href="' + url + '" target="_blank" rel="noopener" title="' + content + '">' + content + '</a></div>';
+      html += '<div class="rc-meta"><em title="' + nick + '">' + nick + '</em><span class="spot"></span>' + when + '</div>';
+      html += '</div></li>';
     });
+    html += '</ul>';
     list.innerHTML = html;
   }
 
