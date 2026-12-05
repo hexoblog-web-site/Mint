@@ -10,9 +10,9 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0;
   background-color: var(--bg-page);
-  background-image:
-    radial-gradient(900px 520px at 8% -8%, rgba(66, 90, 239, .035), transparent 70%),
-    radial-gradient(780px 480px at 96% 4%, rgba(66, 90, 239, .022), transparent 72%);
+  /* 中性画框：去掉原来的蓝色光晕，页面保持纯中性浅灰白，
+     让高饱和封面成为整页唯一有色块。 */
+  background-image: none;
   background-attachment: fixed;
   color: var(--text-body);
   font-family: var(--font-sans);

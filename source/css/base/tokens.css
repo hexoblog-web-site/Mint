@@ -31,11 +31,11 @@
   --brand-tint:      rgba(66, 90, 239, .05);
 
   /* ---------- 中性灰面：héo 的四级明度 ---------- */
-  --c-bg:            #F7F9FE;   /* 页面底（héo --heo-background） */
-  --c-surface-2:     #EDF0F7;   /* 页脚 / TOC / 槽内（héo --heo-card-btn-bg） */
-  --c-surface-3:     #F2F5FB;   /* 静面块（上一篇/下一篇）：只比页面深一档 */
+  --c-bg:            #F7F8FA;   /* 页面底：中性浅灰白，让高饱和封面跳出来 */
+  --c-surface-2:     #ECEEF1;   /* 页脚 / TOC / 槽内：中性灰，不带蓝 */
+  --c-surface-3:     #F1F2F4;   /* 静面块（上一篇/下一篇）：只比页面深一档 */
   --c-card:          #FFFFFF;   /* 卡片（héo --heo-card-bg） */
-  --c-border:        #E3E8F7;   /* 描边（héo --heo-card-border） */
+  --c-border:        #E5E6E8;   /* 描边：中性灰描边 */
 
   /* ---------- 文字：纯灰阶，不带蓝紫 ----------
    * héo 的 fontcolor 是 #363636，正文与标题同色，层级靠字重而不是色相。 */

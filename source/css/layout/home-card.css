@@ -14,8 +14,9 @@
 #home-card-list {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-4);
+  /* 封面墙：桌面三列、间距 12px，一屏 6 张封面形成密集节奏 */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   align-items: stretch;
   user-select: none;
 
@@ -25,21 +26,19 @@
   --card-gap:  12px;
   --card-rule: 12px;
   --hc-tag-gap: 6px;
-  /* 封面白边：卡片内衬一圈，封面像「压在白卡纸上」，不再顶到卡边。
-     参照线上列表卡：卡内 20px 内衬；封面圆角按 12px 外框内收两档取 10px。 */
-  --hc-card-pad: 20px;
+  /* zhheo 口径：封面贴顶满宽，与卡片共用同一个外框圆角。
+     卡片不再有白色内衬，正文区自己留左右 padding（见 .hc-body）。 */
+  --hc-card-pad: 0px;
+  --hc-body-pad-x: 16px;
 }
 
 #home-card-list .hc-card {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  /* 封面四周留白由卡片内衬提供，正文区不再各自留左右 padding */
-  padding: var(--hc-card-pad);
+  /* 封面贴顶：卡片本身不留 padding，正文区单独留 */
+  padding: 0;
   overflow: hidden;
-  /* 与线上列表卡一致：整卡落在 --bg-card 的实底上。这层实底同时就是
-     封面的「白色底片」——内衬露出来的部分全是它，半透明会让页面光晕
-     从底片里透出来，白边就不白了。 */
   background-color: var(--bg-card);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-card);
@@ -53,20 +52,20 @@
   transform: translateY(-2px);
 }
 
-/* ---------- 缩略图：内衬里的 16:9，自带圆角 ---------- */
+/* ---------- 缩略图：贴顶满宽，上沿两角跟卡片外框同圆角 ---------- */
 #home-card-list .hc-thumb {
   position: relative;
   width: 100%;
   overflow: hidden;
-  /* 嵌在 12px 圆角的卡片里，取小两档做「内圆角」，与外框保持同心 */
-  border-radius: calc(var(--radius-card) - 2px);
+  /* 只让上沿跟随卡片外框圆角，下沿保持直角接正文 */
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
   background: var(--bg-subtle);
 }
 #home-card-list .hc-thumb > a {
   position: relative;
   display: block;
   width: 100%;
-  padding-bottom: 56.25%;        /* 16:9 缩略图 */
+  padding-bottom: 50%;           /* 2:1，匹配四字缩略图 1000×500，完整显示不裁切 */
   overflow: hidden;
 }
 #home-card-list .hc-thumb-art,
@@ -153,9 +152,8 @@
   flex-direction: column;
   gap: var(--card-gap);
   min-width: 0;
-  /* 左右内衬已由卡片统一给，正文只要上下呼吸；底部同样交给卡内衬，
-     所以这里只留上沿，封面到正文的距离仍由 --card-pad-y 决定。 */
-  padding: var(--card-pad-y) 0 0;
+  /* 封面已贴顶满宽，正文区自己留左右内衬；底部留一档呼吸。 */
+  padding: var(--card-pad-y) var(--hc-body-pad-x) var(--card-pad-y);
 }
 #home-card-list .hc-title {
   margin: 0;
@@ -171,8 +169,9 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   color: var(--text-heading);
-  font-size: 18px;
-  font-weight: 700;                /* héo 的卡片标题是 700：层级靠字重，不靠色相 */
+  /* 封面是主角：标题退到 14.5px / 500，不再用大粗体和封面争焦点 */
+  font-size: 14.5px;
+  font-weight: 500;
   text-decoration: none;
   transition: color var(--dur) var(--ease);
 }
@@ -224,10 +223,11 @@
 #home-card-list .hc-tag:focus-visible { background: var(--brand-tint); color: var(--accent); }
 
 /* ---------- 底行：作者 · 时间 · 统计 ---------- */
+/* 精简元信息：封面墙口径下只留日期（模板已移除头像与统计节点） */
 #home-card-list .hc-footer {
   display: flex;
   align-items: center;
-  gap: var(--sp-3);
+  gap: 12px;
   /* 分隔线到内容留 --card-rule；线上方的呼吸由 .hc-body 的 gap 提供，
      两者相加 = 底栏上下各一档，视觉上不再是「贴着线」的一行字。 */
   padding-top: var(--card-rule);
@@ -288,21 +288,22 @@
  * 但 1023 视口的文本区有 449px，钉死 15.5 会显得字太小，故用 1.9vw 流式跟随：
  *   768 → 15.5（封底）  820 → 15.6  860 → 16.3  900+ → 17（封顶）
  * 这样整档 1 行，字也不至于在宽平板上被压扁。 */
-@media screen and (min-width: 768px) and (max-width: 1200px) {
+@media screen and (min-width: 768px) and (max-width: 1023px) {
   /* 节奏收一档：内距 16→14、块间距 12→10、分隔线留白 12→10；
      三档之间只缩这组值，文字与留白的比例保持不变。 */
   #home-card-list {
-    --hc-card-pad: 14px;
+    --hc-card-pad: 0px;
+    --hc-body-pad-x: 14px;
     --card-pad-y: 14px;
     --card-gap: 10px;
     --card-rule: 10px;
     --hc-tag-gap: 5px;
-    gap: var(--sp-3);
+    gap: 12px;
   }
   /* 字号收拢成一档：标题 15.5–16，底栏 12.5（与桌面/手机统一），
      上下不再拉出大反差。原来底栏 11.5 反而比手机 12.5 还小，不合逻辑。 */
-  #home-card-list .hc-title a { font-size: clamp(15.5px, 1.7vw, 16px); }
-  #home-card-list .hc-footer { font-size: 12.5px; }
+  #home-card-list .hc-title a { font-size: clamp(13.5px, 1.4vw, 14.5px); }
+  #home-card-list .hc-footer { font-size: 12px; }
   #home-card-list .hc-avatar { width: 18px; height: 18px; }
   #home-card-list .hc-stat i { font-size: 12px; }
   #home-card-list .hc-badge { font-size: 11px; padding: 2px 7px; }
@@ -351,22 +352,23 @@
    *   卡片之间 12px（--sp-3），比卡内块间距大一级，一眼能分出「卡片边界」。 */
   #home-card-list {
     grid-template-columns: minmax(0, 1fr);
-    --hc-card-pad: 14px;
+    --hc-card-pad: 0px;
+    --hc-body-pad-x: 14px;
     --card-pad-y: 10px;
     --card-gap: 10px;
     --card-rule: 10px;
     --card-title-lh: 1.4;
     --hc-tag-gap: 6px;
-    gap: var(--sp-3);
+    gap: 12px;
   }
-  /* 封面在所有断点统一 16:9（基础规则 padding-bottom: 56.25%）。
-     不在手机端改比例：原图本身就是 16:9，改横幅比例会裁掉画面上下内容。 */
+  /* 封面在所有断点统一 2:1（基础规则 padding-bottom: 50%），与四字缩略图同源，不裁切。
+     不在手机端改比例：原图本身就是 2:1，改横幅比例会裁掉画面上下内容。 */
   #home-card-list .hc-title a {
     display: block;
     overflow: hidden;
     min-height: 0;
     max-height: none;
-    font-size: clamp(14px, 3.9vw, 16px);
+    font-size: clamp(13px, 3.6vw, 14.5px);
     white-space: nowrap;
     text-overflow: ellipsis;
     text-wrap: nowrap;

@@ -116,7 +116,7 @@ about:
 
 # 首页幻灯片
 home_banner:
-  enable: true
+  enable: false                    # 收起幻灯片，让四字封面墙直接顶上（zhheo 口径）
   count: 5                         # slides 留空时自动取的最多张数
   interval: 5000                   # 毫秒；0 关闭
   label: 全站推荐                  # 标题下方「★ xxx」里的文字

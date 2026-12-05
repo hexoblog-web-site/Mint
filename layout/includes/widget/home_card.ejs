@@ -87,31 +87,9 @@ var useTwikoo = Array.isArray(cmtRaw)
     <% } %>
 
     <div class="hc-footer">
-      <% if (authorName) { %>
-      <a class="hc-author" href="<%= authorHref %>" title="关于作者">
-        <img class="hc-avatar" src="<%= url_for(cfgAuthor) %>" alt="" loading="lazy" decoding="async"
-             onerror="this.onerror=null;this.src='<%= url_for('/images/avatar.svg') %>'">
-        <span><%= authorName %></span>
-      </a>
-      <% } %>
       <time class="hc-time" datetime="<%= date_xml(post.date) %>" title="<%= full_date(post.date) %>">
         <i class="ri-calendar-line" aria-hidden="true"></i><%= date(post.date, 'MM-DD') %>
       </time>
-      <% if (engageOn) { %>
-      <div class="hc-stats">
-        <span class="hc-stat" title="浏览量">
-          <i class="ri-eye-line" aria-hidden="true"></i><span data-engage-count="pv" data-engage-path="<%= statPath %>">0</span>
-        </span>
-        <span class="hc-stat" title="点赞">
-          <i class="ri-heart-3-line" aria-hidden="true"></i><span data-engage-count="like" data-engage-path="<%= statPath %>">0</span>
-        </span>
-        <% if (useTwikoo) { %>
-        <span class="hc-stat" title="评论">
-          <i class="ri-chat-3-line" aria-hidden="true"></i><span data-twikoo-count="<%= statPath %>">0</span>
-        </span>
-        <% } %>
-      </div>
-      <% } %>
     </div>
   </div>
 </article>
