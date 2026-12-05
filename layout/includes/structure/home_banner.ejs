@@ -109,7 +109,7 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
 <div class="home-center" id="home-center" data-interval="<%= Number(hb.interval) || 0 %>">
   <div class="home-center-content">
     <div class="home-center-left">
-      <div class="home-center-banner">
+      <div class="home-center-banner" style="--home-center-theme:<%= slides[0].color %>">
         <% slides.forEach(function (s, i) { %>
         <%
           var color = s.color;
@@ -138,9 +138,11 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
             </div>
             <% } %>
           </div>
-          <div class="home-center-mask" aria-hidden="true"></div>
         </div>
         <% }); %>
+        <%# 毛玻璃遮罩独立成层：不随 item 的 opacity 淡入淡出，避免切换时
+            毛玻璃慢半拍；主题色由 JS 写 --home-center-theme 同步切换。 %>
+        <div class="home-center-mask" aria-hidden="true"></div>
       </div>
       <div class="home-center-title">
         <a href="<%= slides[0].link %>" title="<%= slides[0].title %>"><%= slides[0].title %></a>

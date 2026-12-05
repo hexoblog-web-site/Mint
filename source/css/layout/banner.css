@@ -169,7 +169,14 @@
   height: 120px;
   backdrop-filter: blur(16px) saturate(1.2);
   -webkit-backdrop-filter: blur(16px) saturate(1.2);
-  background: linear-gradient(to top, var(--home-center-theme, #425aef) 0%, transparent 100%);
+  /* 两层叠加：上层深色托底做出「底部深、向上淡出」的层次，下层主题色
+     保留随幻灯片染色。深色只压底部一档，不盖掉主题色的辨识度。 */
+  background:
+    linear-gradient(to top,
+      rgba(8, 14, 36, .48) 0%,
+      rgba(8, 14, 36, .18) 38%,
+      transparent 100%),
+    linear-gradient(to top, var(--home-center-theme, #425aef) 0%, transparent 100%);
   -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
   mask-image: linear-gradient(to top, #000 0%, transparent 100%);
   pointer-events: none;

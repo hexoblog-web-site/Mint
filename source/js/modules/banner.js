@@ -17,6 +17,7 @@
   var titleLink = root.querySelector('.home-center-title > a');
   var excerptEl = root.querySelector('.home-center-excerpt');
   var tint = document.getElementById('home_top_tint');
+  var bannerStage = root.querySelector('.home-center-banner');
   var prevBtn = root.querySelector('.home-center-banner-arrow.prev');
   var nextBtn = root.querySelector('.home-center-banner-arrow.next');
 
@@ -36,10 +37,12 @@
     items[current].classList.add('active');
     if (dots[current]) dots[current].classList.add('active');
 
-    // 主题色联动：把当前张的颜色写进页面顶部色带（--current-banner-theme）
-    if (tint) {
-      var color = items[current].getAttribute('data-color') || '';
-      if (color) tint.style.backgroundColor = color + '30';
+    // 主题色联动：顶部色带 + 毛玻璃遮罩共用当前张颜色。
+    // 遮罩写在 banner 舞台变量上而非每个 item，避免它跟 item 一起淡入淡出而慢半拍。
+    var color = items[current].getAttribute('data-color') || '';
+    if (color) {
+      if (tint) tint.style.backgroundColor = color + '30';
+      if (bannerStage) bannerStage.style.setProperty('--home-center-theme', color);
     }
 
     var title = items[current].getAttribute('data-title') || '';
