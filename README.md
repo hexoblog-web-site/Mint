@@ -515,8 +515,7 @@ hexo clean && hexo g
 
 **关于页内容数据源**：所有页面文案、图片路径与联系方式已迁到站点 `source/_data/about.yml`，Hexo 自动加载为 `site.data.about`；`layout/about.ejs` 通过 `A(path, fallback)` 读取，字段缺失时回退内置默认值。主题配置 `themes/mint/_config.yml` 不再存放页面正文，换主题或升级主题时内容不会丢。
 
-<details>
-<summary>📄 站点数据文件 <code>source/_data/about.yml</code> 完整内容（本地丢失时复制下方代码恢复）</summary>
+#### 📄 备份：`source/_data/about.yml` 完整内容（本地丢失时复制下方代码恢复）
 
 ```yaml
 # Mint 主题关于页内容
@@ -698,8 +697,6 @@ contact:
 ```
 
 > 恢复方法：在站点根目录新建 `source/_data/`，把上面代码保存为 `about.yml`，然后执行 `hexo clean && hexo g` 即可。注意 `ten_years` 只保留 `start` / `target` / `quote`，进度与里程碑由脚本实时计算，不要回填旧快照字段。
-
-</details>
 
 **关于页「十年之约」**：`source/_data/about.yml` 只保留 `start` / `target` 与引言；进度条、已同行时长、剩余时间与里程碑全部由 `source/js/modules/about_ten_years.js` 按起止日期和浏览器当前时间实时计算。里程碑规则：已经过的年份逐年显示（金色），未到的年份按 1/3、2/3、终点跳跃显示（蓝色）；构建期 EJS 也输出一份兜底值，无需手填任何日期快照或里程碑数字。
 
