@@ -331,17 +331,21 @@
 /* 大日期：Aurora 品牌渐变文字，整张卡的视觉焦点。
    字号仍由 JS 按一位/两位设为 64/48px；渐变走主题变量，明暗自动适配。
    只比左对齐缩进一小段（margin-left），不是整块居中——居中会右移太多，
-   与左侧胶囊/公历/农历的左基线拉太开。 */
+   与左侧胶囊/公历/农历的左基线拉太开。
+   高度不能用固定 3rem：64px 字号 × 1.3 行高 ≈ 83px，文字溢出容器后，
+   background-clip:text 的渐变只绘制在元素背景区内，溢出底部的字形就没了
+   颜色，看起来像「底部被遮住」。改为 height:auto + 行高 1.05，让背景
+   区域完整包住字形；数值再右移一点，与左侧胶囊拉开距离。 */
 #calendar-date {
   display: flex;
   align-items: center;
   align-self: flex-start;
-  margin-left: 18px;
+  margin-left: 26px;
   flex: 0 0 auto;
-  height: 3rem;
+  height: auto;
   font-size: 64px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.05;
   letter-spacing: 2px;
   background: var(--brand-grad);
   -webkit-background-clip: text;
