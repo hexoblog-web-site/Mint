@@ -14,8 +14,8 @@
 #home-card-list {
   position: relative;
   display: grid;
-  /* 封面墙：桌面三列、间距 12px，一屏 6 张封面形成密集节奏 */
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* 封面墙：每行两张，间距 12px，保持封面尺寸足够大 */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   align-items: stretch;
   user-select: none;
@@ -288,7 +288,7 @@
  * 但 1023 视口的文本区有 449px，钉死 15.5 会显得字太小，故用 1.9vw 流式跟随：
  *   768 → 15.5（封底）  820 → 15.6  860 → 16.3  900+ → 17（封顶）
  * 这样整档 1 行，字也不至于在宽平板上被压扁。 */
-@media screen and (min-width: 768px) and (max-width: 1023px) {
+@media screen and (min-width: 768px) and (max-width: 1200px) {
   /* 节奏收一档：内距 16→14、块间距 12→10、分隔线留白 12→10；
      三档之间只缩这组值，文字与留白的比例保持不变。 */
   #home-card-list {
