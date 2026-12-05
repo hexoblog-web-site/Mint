@@ -116,28 +116,28 @@ about:
 
 # 首页幻灯片
 home_banner:
-  enable: false                    # 收起幻灯片，让四字封面墙直接顶上（zhheo 口径）
+  enable: true                     # 恢复首页幻灯片；封面用四字缩略图，与封面墙同语言
   count: 5                         # slides 留空时自动取的最多张数
   interval: 5000                   # 毫秒；0 关闭
   label: 全站推荐                  # 标题下方「★ xxx」里的文字
   # 手动幻灯片：以下四项都可显式给出，留空的字段从 post 指向的文章自动取。
   # cover 支持图片路径（走 <img> + 破图兜底）或 CSS 渐变值（走背景）。
   slides:
-    - title: Manim边学边做：曲线交点怎么自动求？
-      cover: /uploads/allimg/2026/0813/封面-曲线交点怎么自动求.jpg
-      excerpt: 用 SymPy 的 nsolve 数值求解曲线交点，从单初值求一个根到多初值找齐全部交点。
-      link: /articles/6e1c8cb0.html
-      color: "#2b6cb0"                 # 主题色：顶部光晕与底部蒙版随切换联动
-    - title: Manim 入门第三篇：中文字体与公式排版
-      cover: /uploads/allimg/2026/0918/封面-中文、字体与公式排版.jpg
-      excerpt: 中文文字用 Text，公式用 MathTex，两种字体各司其职。
-      link: /articles/18fc0aaa.html
-      color: "#7048e8"
-    - title: Manim API 官方介绍汇总
-      cover: /uploads/allimg/2026/1005/封面-ManimAPI官方介绍汇总.jpg
-      excerpt: 把 Manim Community 各 API 的官方说明汇总到一处，随用随查。
-      link: /articles/bdfe84de.html
-      color: "#0c8599"
+    - title: 利用Vercel + OneDrive搭建个人网盘
+      cover: /uploads/allimg/2026/1205/thumb-002.png
+      excerpt: 用 Vercel 搭配 OneDrive，搭一套免费、免服务器的个人网盘。
+      link: /articles/e87ec7ea.html
+      color: "#FFC93C"                 # 主题色：顶部光晕与底部蒙版随切换联动
+    - title: Hexo 文章目录吸顶导航实现
+      cover: /uploads/allimg/2026/1205/thumb-003.png
+      excerpt: 目录卡片吸顶、平滑跟随滚动，长文导航不再迷路。
+      link: /articles/5182947fe3.html
+      color: "#9B59D0"
+    - title: Hexo 站内本地搜索：无后端全文检索
+      cover: /uploads/allimg/2026/1205/thumb-007.png
+      excerpt: 不依赖后端服务，纯前端实现全站全文检索。
+      link: /articles/ee8588008a.html
+      color: "#3EC87C"
   posts:                           # slides 留空时：指定文章路径；再留空自动取最新
 
 # 封面
