@@ -513,9 +513,9 @@ hexo clean && hexo g
 
 > 关于页模板里引用了 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg` 与 `/images/manim.jpg` 等装饰图，主题包未自带。这些是**站点素材**，需要放到站点根目录的 `source/images/about/` 与 `source/images/` 下（构建后才会输出到 `/images/...`），不是放进 `themes/mint/source/`。也可以直接改 `layout/about.ejs` 指向自己的图片。
 
-**关于页「博客介绍」**： 的  标题固定为「博客介绍」，副标题读取 （无则回退 ），正文由 、、 /  数量拼出，改  后重新生成即可同步。
+**关于页「博客介绍」**：`layout/about.ejs` 的 `az-mission-card` 标题固定为「博客介绍」，副标题读取 `config.description`（无则回退 `config.subtitle`），正文由 `config.title`、`config.keywords`、`site.posts` / `site.categories` 数量拼出，改 `_config.yml` 后重新生成即可同步。
 
-**关于页「社区推荐」**： 指向 Hexo 官网 ，封面用 （需放到站点 ）。
+**关于页「社区推荐」**：`az-community-card` 指向 Hexo 官网 `https://hexo.io/zh-cn/`，封面用 `source/images/hexo-official.svg`（需放到站点 `source/images/`）。
 
 **关于页「内容导航」动态调用**：`layout/about.ejs` 顶部从 `site.categories` 按文章数降序取前 4 个分类（副标题显示篇数），从 `site.posts` 随机取 3 篇文章（副标题显示所属分类与日期）。均为构建时生成，每次 `hexo g` 随机文章会变化；完全无硬编码分类/文章 ID，新增文章后自动纳入。
 
