@@ -513,7 +513,9 @@ hexo clean && hexo g
 
 > 关于页模板里引用了 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg` 与 `/images/manim.jpg` 等装饰图，主题包未自带。这些是**站点素材**，需要放到站点根目录的 `source/images/about/` 与 `source/images/` 下（构建后才会输出到 `/images/...`），不是放进 `themes/mint/source/`。也可以直接改 `layout/about.ejs` 指向自己的图片。
 
-**关于页「博客介绍」**：`layout/about.ejs` 的 `az-mission-card` 标题固定为「博客介绍」，副标题读取 `config.description`（无则回退 `config.subtitle`），正文由 `config.title`、`config.keywords`、`site.posts` / `site.categories` 数量拼出，改 `_config.yml` 后重新生成即可同步。
+**关于页内容数据源**：所有页面文案、图片路径与联系方式已迁到站点 `source/_data/about.yml`，Hexo 自动加载为 `site.data.about`；`layout/about.ejs` 通过 `A(path, fallback)` 读取，字段缺失时回退内置默认值。主题配置 `themes/mint/_config.yml` 不再存放页面正文，换主题或升级主题时内容不会丢。
+
+**关于页「博客介绍」**：`layout/about.ejs` 的 `az-mission-card` 标题读取 `site.data.about.blog.title`，副标题读取 `config.description`（无则回退 `config.subtitle`），正文由 `config.title`、`config.keywords`、`site.posts` / `site.categories` 数量拼出，改 `_config.yml` 后重新生成即可同步。
 
 **关于页「社区推荐」**：`az-community-card` 指向 Hexo 官网 `https://hexo.io/zh-cn/`，封面用 `source/images/hexo-official.svg`（需放到站点 `source/images/`）。
 

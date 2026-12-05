@@ -62,57 +62,8 @@ breadcrumb:
   tag_text: 标签
 
 # 关于页（source/about/index.md 里 layout: about）
-# 页面结构 / 样式在 layout/about.ejs + css/layout/about.css，本段只管文案与数据。
-# 站点数据（文章数 / 分类数 / 标签数 / 运行天数）与十年之约进度都是实时算的，不用手填。
-about:
-  subtitle: 用代码画数学，用动画讲清楚
-  profile:
-    name: Manim 边学边做
-    desc: 「边学边做」是这儿唯一的方法论：不先啃完文档，挑一个想看的画面，边查 API 边把它画出来。写下来的每一篇都是当时真实的摸索过程——踩过的坑、绕过的弯、最后跑通的那几行代码，都留在里面。
-    avatar: /images/avatar.jpg
-    # icon 可选：book / sprout / code / pen / leaf / user / bars / calendar / folder / tag / file / smile / mail / feed / rss / link / map
-    tags:
-      - { text: 独立博客, icon: book }
-      - { text: 数学动画, icon: sprout }
-      - { text: 技术笔记, icon: code }
-      - { text: 边学边做, icon: pen }
-  story:
-    title: 关于我
-    paragraphs:
-      - 我不是数学老师，也不是科班出身的设计师，只是喜欢「抽象的东西动起来」的样子。第一次看到 Manim 把一个公式拆成一步步动画时，那种「原来可以这样讲」的震动，到现在还记得。
-      - 学的过程并不顺。文档是英文的，参数多到记不住，一个场景报错十几次是常事。最开始只能照着别人的代码改数字，改到画面动起来就算成功；后来才慢慢能自己搭结构、算坐标、调时间轴。真正难的不是 API，是「怎么把一个数学概念讲明白」。
-      - 这个站就是那段时间的笔记本，顺手也记一些 GeoGebra 的用法——它和 Manim 是两种节奏：一个在纸上推演，一个在时间轴上演出。两边来回切换，反而更容易想清楚一件事该怎么拆。
-      - 没有宏大的目标，也不打算写成教程书。只是把学会的东西整理成别人能看懂的样子——能教给别人的知识，才算真的学会了。如果某篇刚好帮你省下半天，那它就值得被写下来。
-    sign: ——— 谢谢你来读这些笔记。
-  covenant:
-    title: 十年之约
-    note: 不定目标，只定日子，写满十年。
-    start: 2024-07-28        # 站内第一篇文章的日期
-    target: 2034-07-28
-    # 里程碑：写年份会在当年自动点亮，写「启程」永远点亮，「…」是省略号
-    milestones: [启程, 2026, 2028, "…", 2034]
-    quote: “ 认真记下的每一篇，都是留给以后自己的礼物。 ”
-  timeline:
-    title: 建站历程
-    items:
-      - { date: 2026-11-15, text: 主题样式整体重做：首页、列表与内容页统一到 mint，新增标签页头图 }
-      - { date: 2026-11-15, text: 友链独立成 /links/，加申请表单与头像墙 }
-      - { date: 2026-11-06, text: 新增「微语」与「留言」两个页面 }
-      - { date: 2026-10-09, text: 朋友圈页上线，聚合友链站点的最新文章 }
-      - { date: 2024-07-28, text: 写下第一篇 GeoGebra 笔记，站点开始运转 }
-  stats:
-    title: 站点数据
-  reader:
-    title: 关于读者
-    paragraphs:
-      - 感谢每一个认真读到这里的人。你的停留、留言和回访，都会让这个小站变得更有温度。
-      - 这里不追求喧闹，只希望成为一处可以慢下来读几行字的地方。若某篇文章刚好与你相遇，那就是很好的缘分。
-  contacts_title: 联系与足迹
-  contacts:
-    - { icon: mail, title: 邮箱联系, text: hello@manimblog.cn, link: "mailto:hello@manimblog.cn" }
-    - { icon: rss, title: RSS, text: 订阅我的最新文章, link: /atom.xml }
-    - { icon: map, title: 站点地图, text: 查看全部页面, link: /sitemap.xml }
-    - { icon: link, title: 友链, text: 看看同路人, link: /links/ }
+# 页面文案与数据已迁到站点 source/_data/about.yml，模板通过 site.data.about 读取。
+# 主题配置不再存放页面内容；新增或修改内容请编辑站点数据文件。
 
 # 首页幻灯片
 home_banner:

@@ -1,8 +1,26 @@
 <%
+  var AZ = site.data.about || {};
+  function A(path, fallback) {
+    var parts = String(path).split('.');
+    var cur = AZ;
+    for (var i = 0; i < parts.length; i++) {
+      if (cur == null) return fallback;
+      cur = cur[parts[i]];
+    }
+    return (cur == null || cur === '') ? fallback : cur;
+  }
+  function AL(path) {
+    var v = A(path, []);
+    return Array.isArray(v) ? v : [];
+  }
+
   var azSitePostCount = (site.posts && site.posts.length) || 0;
   var azSiteCatCount  = (site.categories && site.categories.length) || 0;
   var azSiteTagCount  = (site.tags && site.tags.length) || 0;
-  var azRunDays = Math.max(0, Math.floor((Date.now() - new Date('2024-08-15T00:00:00+08:00').getTime()) / 86400000));
+  var azSiteDataCounts = { posts: azSitePostCount, categories: azSiteCatCount, tags: azSiteTagCount, days: 0 };
+  var azRunDays = Math.max(0, Math.floor((Date.now() - new Date(String(A('ten_years.start', '2024-08-15')) + 'T00:00:00+08:00').getTime()) / 86400000));
+  azSiteDataCounts.days = azRunDays;
+
   var azPostAll = site.posts.sort('-date').toArray();
   var azFeaturedPosts = azPostAll.filter(function (p) { return p.featured === true || p.sticky; });
   if (azFeaturedPosts.length < 4) {
@@ -28,28 +46,50 @@
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>',
     '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 13 11 22l-9-9 9-9h6l3 3v6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/></svg>'
   ];
+  var azHobbyIcons = {
+    code: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M2 20h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6c-2-1.3-5-1.7-8-1v12c3-.7 6-.3 8 1 2-1.3 5-1.7 8-1V5c-3-.7-6-.3-8 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6v12" stroke="currentColor" stroke-width="1.6"/></svg>',
+    pen: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    game: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-1 4a2.5 2.5 0 0 1-4.3 1.7L15 17H9l-1.6 2.7A2.5 2.5 0 0 1 3.1 18l-1-4A5 5 0 0 1 7 8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 12v3M5.5 13.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="12.5" r="1" fill="currentColor"/><circle cx="18" cy="14.5" r="1" fill="currentColor"/></svg>'
+  };
+  var azProjectIcons = {
+    cube: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.5 7.2 12 11.6l7.5-4.4M12 11.6V21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="11" width="3.2" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="11.4" y="7" width="3.2" height="10" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="16.8" y="13" width="3.2" height="4" rx="1" stroke="currentColor" stroke-width="1.6"/></svg>'
+  };
+  var azContactIcons = {
+    mail: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16v10H4V7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m5 8 7 5 7-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    rss: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 6a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="1.5" fill="currentColor"/></svg>',
+    sitemap: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h12v16H6V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  var azSiteDataIcons = [
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v16H7z" stroke="currentColor" stroke-width="1.7"/><path d="M10 8h4M10 12h4M10 16h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h7l2 3h7v9H4V7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 13 11 22l-9-9 9-9h6l3 3v6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4v3M17 4v3M5 9h14M5 6h14v14H5V6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  ];
 %>
 <div class="az-about-page">
   <div class="az-about">
     <div class="about-module__omGEuW__aboutContainer">
       <div class="about-module__omGEuW__authorBox">
-        <div class="about-module__omGEuW__authorTagLeft"><span class="about-module__omGEuW__authorTag">🤖️ 数码科技爱好者</span><span class="about-module__omGEuW__authorTag">🔍 分享与热心帮助</span><span class="about-module__omGEuW__authorTag">🏠 智能家居小能手</span><span class="about-module__omGEuW__authorTag">🔨 设计开发一条龙</span>
+        <div class="about-module__omGEuW__authorTagLeft"><% AL('profile.tags_left').forEach(function (tag) { %><span class="about-module__omGEuW__authorTag"><%= tag %></span><% }); %>
         </div>
-        <div class="about-module__omGEuW__authorImg"><img alt="avatar" src="/images/avatar.jpg">
+        <div class="about-module__omGEuW__authorImg"><img alt="avatar" src="<%= A('profile.avatar', '/images/avatar.jpg') %>">
         </div>
-        <div class="about-module__omGEuW__authorTagRight"><span class="about-module__omGEuW__authorTag">专修交互与设计 🤝</span><span class="about-module__omGEuW__authorTag">脚踏实地行动派 🏃</span><span class="about-module__omGEuW__authorTag">团队小组发动机 🧱</span><span class="about-module__omGEuW__authorTag">壮汉人狠话不多 💢</span>
+        <div class="about-module__omGEuW__authorTagRight"><% AL('profile.tags_right').forEach(function (tag) { %><span class="about-module__omGEuW__authorTag"><%= tag %></span><% }); %>
         </div>
       </div>
-      <h1 class="about-module__omGEuW__authorTitle">关于本站</h1>
+      <h1 class="about-module__omGEuW__authorTitle"><%= A('profile.title', '关于本站') %></h1>
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__myInfoAndSayHello az-hook-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H8l-4 2 1.2-4.2A8 8 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 9.3a2.4 2.4 0 1 1 3.6 2.1c-.9.6-1.3 1.1-1.3 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.9" cy="16.3" r="1" fill="currentColor"/></svg><h2>博主心愿</h2><span>把复杂的数学，讲成看得懂的故事</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H8l-4 2 1.2-4.2A8 8 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9.6 9.3a2.4 2.4 0 1 1 3.6 2.1c-.9.6-1.3 1.1-1.3 2.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="11.9" cy="16.3" r="1" fill="currentColor"/></svg><h2><%= A('wish.title', '博主心愿') %></h2><span><%= A('wish.subtitle', '把复杂的数学，讲成看得懂的故事') %></span>
           </div>
-          <div class="az-hook-art" aria-hidden="true"><img src="/images/about/intro-adventure.png" alt="">
+          <div class="az-hook-art" aria-hidden="true"><img src="<%= A('wish.image', '/images/about/intro-adventure.png') %>" alt="">
           </div>
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__aboutSiteTips az-mission-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2>博客介绍</h2><span><%= config.description || config.subtitle || '记录与分享' %></span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2><%= A('blog.title', '博客介绍') %></h2><span><%= config.description || config.subtitle || '记录与分享' %></span>
           </div>
           <div class="az-mission-body"><p>这里是 <%= config.title %>，一个聚焦 <%= (config.keywords || '').split(/[,，]/).map(function (k) { return String(k).trim(); }).filter(Boolean).slice(0, 4).join('、') || '博客建站与主题魔改' %> 的 Hexo 站点。目前已收录 <%= azSitePostCount %> 篇文章、<%= azSiteCatCount %> 个分类，把主题定制、样式调整与部署优化中踩过的坑和可复用的做法，整理成别人也能照着做的文字。</p>
           </div>
@@ -58,42 +98,14 @@
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__skills">
           <div class="about-module__omGEuW__cardContent">
-            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .9 1.6h5.2c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2>技能</h2><span>开启创造力</span>
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 18h6M10 21h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .9 1.6h5.2c.1-.6.4-1.2.9-1.6A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2><%= A('skills.title', '技能') %></h2><span><%= A('skills.subtitle', '开启创造力') %></span>
             </div>
             <div class="about-module__omGEuW__skillsStyleGroup">
               <div class="az-skill-grid">
-                <div class="az-skill-tile" title="Java" style="background:#ffffff"><img src="/images/java.png" alt="Java">
+                <% AL('skills.tiles').forEach(function (t) { %>
+                <div class="az-skill-tile" title="<%= t.title %>" style="background:<%= t.background %>"><img src="<%= t.image %>" alt="<%= t.title %>">
                 </div>
-                <div class="az-skill-tile" title="Docker" style="background:#57b6e6"><img src="/images/docker.png" alt="Docker">
-                </div>
-                <div class="az-skill-tile" title="Photoshop" style="background:#4082c3"><img src="/images/photoshop.png" alt="Photoshop">
-                </div>
-                <div class="az-skill-tile" title="Node" style="background:#333333"><img src="/images/node.png" alt="Node">
-                </div>
-                <div class="az-skill-tile" title="Webpack" style="background:#2e3a41"><img src="/images/webpack.png" alt="Webpack">
-                </div>
-                <div class="az-skill-tile" title="Pinia" style="background:#ffffff"><img src="/images/pinia.png" alt="Pinia">
-                </div>
-                <div class="az-skill-tile" title="Python" style="background:#ffffff"><img src="/images/python.png" alt="Python">
-                </div>
-                <div class="az-skill-tile" title="Vite" style="background:#937df7"><img src="/images/vite.png" alt="Vite">
-                </div>
-                <div class="az-skill-tile" title="Flutter" style="background:#4499e4"><img src="/images/flutter.png" alt="Flutter">
-                </div>
-                <div class="az-skill-tile" title="Vue" style="background:#b8f0ae"><img src="/images/vue.png" alt="Vue">
-                </div>
-                <div class="az-skill-tile" title="React" style="background:#222222"><img src="/images/react.png" alt="React">
-                </div>
-                <div class="az-skill-tile" title="CSS3" style="background:#2c51db"><img src="/images/css3.png" alt="CSS3">
-                </div>
-                <div class="az-skill-tile" title="JS" style="background:#f7cb4f"><img src="/images/js.png" alt="JS">
-                </div>
-                <div class="az-skill-tile" title="HTML" style="background:#e9572b"><img src="/images/html.png" alt="HTML">
-                </div>
-                <div class="az-skill-tile" title="Git" style="background:#df5b40"><img src="/images/git.png" alt="Git">
-                </div>
-                <div class="az-skill-tile" title="Apifox" style="background:#e65164"><img src="/images/apifox.png" alt="Apifox">
-                </div>
+                <% }); %>
               </div>
               <div class="az-skill-pills">
               </div>
@@ -102,21 +114,13 @@
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__careers">
           <div class="about-module__omGEuW__cardContent">
-            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="15" r="1.3" fill="currentColor"/><circle cx="9" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/><circle cx="18" cy="6" r="1.3" fill="currentColor"/></svg><h2>生涯</h2><span>博客的发展</span>
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M5 15l4-4 3 2 6-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="5" cy="15" r="1.3" fill="currentColor"/><circle cx="9" cy="11" r="1.3" fill="currentColor"/><circle cx="12" cy="13" r="1.3" fill="currentColor"/><circle cx="18" cy="6" r="1.3" fill="currentColor"/></svg><h2><%= A('careers.title', '生涯') %></h2><span><%= A('careers.subtitle', '博客的发展') %></span>
             </div>
             <div class="az-site-timeline">
-              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="2026-11-10">2026-11-10</time><span class="az-site-timeline-text">调整网站的整体风格</span>
+              <% AL('careers.items').forEach(function (it) { %>
+              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="<%= it.date %>"><%= it.date %></time><span class="az-site-timeline-text"><%= it.text %></span>
               </div>
-              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="2026-05-13">2026-05-13</time><span class="az-site-timeline-text">关于页焕新，建站历程成线</span>
-              </div>
-              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="2025-09-02">2025-09-02</time><span class="az-site-timeline-text">启用简约 Logo，告别文字站名</span>
-              </div>
-              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="2025-02-01">2025-02-01</time><span class="az-site-timeline-text">文章破百，重整标签与分类</span>
-              </div>
-              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="2024-11-20">2024-11-20</time><span class="az-site-timeline-text">接入 CDN，访问更稳</span>
-              </div>
-              <div class="az-site-timeline-item"><time class="az-site-timeline-date" datetime="2024-08-15">2024-08-15</time><span class="az-site-timeline-text">博客开张，写下第一篇</span>
-              </div>
+              <% }); %>
             </div>
           </div>
         </div>
@@ -124,144 +128,112 @@
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__buff">
           <div class="about-module__omGEuW__cardContent">
-            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.2 5.1 5.5.6-4.1 3.7 1.2 5.4L12 15.1l-4.8 2.7 1.2-5.4L4.3 8.7l5.5-.6L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2>特长</h2><span>生活不止代码，还有热爱</span>
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 2.2 5.1 5.5.6-4.1 3.7 1.2 5.4L12 15.1l-4.8 2.7 1.2-5.4L4.3 8.7l5.5-.6L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2><%= A('hobbies.title', '特长') %></h2><span><%= A('hobbies.subtitle', '生活不止代码，还有热爱') %></span>
             </div>
             <div class="az-hobby-grid">
+              <% AL('hobbies.items').forEach(function (it) { %>
               <div class="az-hobby-item">
-                <div class="az-hobby-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M2 20h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div>
-                <h3>编程开发</h3>
-                <p>热爱编程，享受解决问题</p>
+                <div class="az-hobby-ico"><%- azHobbyIcons[it.icon] || azHobbyIcons.code %></div>
+                <h3><%= it.title %></h3>
+                <p><%= it.desc %></p>
               </div>
-              <div class="az-hobby-item">
-                <div class="az-hobby-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 6c-2-1.3-5-1.7-8-1v12c3-.7 6-.3 8 1 2-1.3 5-1.7 8-1V5c-3-.7-6-.3-8 1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6v12" stroke="currentColor" stroke-width="1.6"/></svg></div>
-                <h3>阅读学习</h3>
-                <p>坚持阅读，持续充电</p>
-              </div>
-              <div class="az-hobby-item">
-                <div class="az-hobby-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
-                <h3>技术写作</h3>
-                <p>记录笔记，分享知识</p>
-              </div>
-              <div class="az-hobby-item">
-                <div class="az-hobby-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 8h10a5 5 0 0 1 4.9 6l-1 4a2.5 2.5 0 0 1-4.3 1.7L15 17H9l-1.6 2.7A2.5 2.5 0 0 1 3.1 18l-1-4A5 5 0 0 1 7 8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 12v3M5.5 13.5h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="12.5" r="1" fill="currentColor"/><circle cx="18" cy="14.5" r="1" fill="currentColor"/></svg></div>
-                <h3>休闲娱乐</h3>
-                <p>劳逸结合，享受生活</p>
-              </div>
+              <% }); %>
             </div>
           </div>
         </div>
       </div>
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__personalities az-persona-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2>性格与价值观</h2><span>执政官 ESFJ-A · 外向、可靠、热心</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('personality.title', '性格与价值观') %></h2><span><%= A('personality.subtitle', '执政官 ESFJ-A · 外向、可靠、热心') %></span>
           </div>
-          <div class="az-persona-body"><p>外向、务实、乐于照顾身边的人——这是「执政官」给我的标签。我习惯把复杂的事讲成大家都能听懂的样子，也在意每句话有没有说清楚。写下的每一篇，都是把「我懂了」变成「你也懂了」的尝试。</p>
-            <div class="az-persona-postTips">在 <a href="https://www.16personalities.com/" target="_blank" rel="noopener nofollow">16personalities</a> 了解更多关于 <a href="https://www.16personalities.com/ch/esfj-%E4%BA%BA%E6%A0%BC" target="_blank" rel="noopener external nofollow">执政官</a>
+          <div class="az-persona-body"><p><%= A('personality.paragraphs.0', '外向、务实、乐于照顾身边的人。') %></p>
+            <div class="az-persona-postTips"><%= A('personality.lead', '在') %> <% AL('personality.links').forEach(function (l, i) { %><a href="<%= l.href %>" target="_blank" rel="<%= l.rel %>"><%= l.text %></a><% if (i === 0) { %> <%= A('personality.middle', '了解更多关于') %> <% } %><% }); %>
             </div>
           </div>
-          <div class="about-module__omGEuW__personalityImage"><img alt="人格" src="/images/about/f3ee544695d2.svg">
+          <div class="about-module__omGEuW__personalityImage"><img alt="<%= A('personality.image_alt', '人格') %>" src="<%= A('personality.image', '/images/about/f3ee544695d2.svg') %>">
           </div>
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__maxim">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg><h2>座右铭</h2><span>生活明朗，万物可爱</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/></svg><h2><%= A('maxim.title', '座右铭') %></h2><span><%= A('maxim.subtitle', '生活明朗，万物可爱') %></span>
           </div>
           <div class="az-maxim-quote">
-            <p class="az-maxim-text">道虽迩，不行不至；事虽小，不为不成。</p>
-            <p class="az-maxim-trans">路再近，不走也到不了；事再小，不做也成不了。</p>
-            <cite class="az-maxim-from">——《荀子 · 修身》</cite>
+            <p class="az-maxim-text"><%= A('maxim.text', '道虽迩，不行不至；事虽小，不为不成。') %></p>
+            <p class="az-maxim-trans"><%= A('maxim.translation', '路再近，不走也到不了；事再小，不做也成不了。') %></p>
+            <cite class="az-maxim-from"><%= A('maxim.source', '——《荀子 · 修身》') %></cite>
           </div>
         </div>
       </div>
       <div class="about-module__omGEuW__customContentBlock" data-custom-block="">
         <div class="author-content">
           <div class="create-site-post author-content-item single">
-            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2>心路历程</h2><span>边学边做，边做边记</span>
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('story.title', '心路历程') %></h2><span><%= A('story.subtitle', '边学边做，边做边记') %></span>
             </div>
             <div class="az-aboutme-body">
-              <p>最开始写博客，只是想给自己留个备忘。那时在自学 Manim，一个动画效果调半天，查到的资料要么太零碎，要么直接给一段代码不解释。于是我把踩过的坑、调通的参数、终于跑出来的那几秒画面，一条条记下来。没想到这些随手记的笔记，后来成了这个博客最早的骨架。</p>
-              <p>慢慢地，我发现把东西讲给别人听，自己才真的懂。写教程时得先想清楚：这一步为什么这么写、换个参数会怎样、初学者最容易卡在哪。为了回答这些问题，我常常要回头把 API 再翻一遍，把例子重跑一遍。看似是在整理知识，其实每一次都在重新学习。</p>
-              <p>后来陆续加了 GeoGebra 的动态几何课件，也把文章按主题归进分类和标签。站点从几篇零散的笔记，长成了今天这个有章法的样子。中间改过好几次版式，删掉过花哨但没用的东西，最后留下的，是我觉得真正对阅读有帮助的部分——干净、好读、能照着做。</p>
-              <p>这个博客没什么宏大的目标，就是边学边做、边做边记。如果某篇教程刚好帮你少走了一段弯路，或者让你觉得“原来这个也能做”，那这些熬夜写下的文字就没有白费。往后的日子，还会继续写下去，写那些值得被记下来的东西。</p>
-              <div class="az-aboutme-sign">谢谢你来读我的故事。</div>
+              <% AL('story.paragraphs').forEach(function (p) { %>
+              <p><%= p %></p>
+              <% }); %>
+              <div class="az-aboutme-sign"><%= A('story.sign', '谢谢你来读我的故事。') %></div>
             </div>
           </div>
         </div>
       </div>
       <div class="az-split-row">
         <div class="about-module__omGEuW__item about-module__omGEuW__single az-project-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2>我的项目</h2><span>动手做出来的才算数</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 9.7v8.8A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5v-11Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2><%= A('projects.title', '我的项目') %></h2><span><%= A('projects.subtitle', '动手做出来的才算数') %></span>
           </div>
           <div class="az-project-grid">
-            <a class="az-project-item" href="https://github.com/hexoblog-web-site/Mint" target="_blank" rel="noopener noreferrer">
-              <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2L12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.5 7.2 12 11.6l7.5-4.4M12 11.6V21" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
-              <span class="az-project-body"><span class="az-project-name">Mint 主题<span class="az-project-state">开源</span></span><span class="az-project-desc">本站正在用的 Hexo 主题，关于页、文章卡与暗色模式都在这里持续打磨。</span></span>
+            <% AL('projects.items').forEach(function (it) { %>
+            <a class="az-project-item" href="<%= it.href %>" target="_blank" rel="noopener noreferrer">
+              <span class="az-project-icon"><%- azProjectIcons[it.icon] || azProjectIcons.cube %></span>
+              <span class="az-project-body"><span class="az-project-name"><%= it.name %><span class="az-project-state"><%= it.state %></span></span><span class="az-project-desc"><%= it.desc %></span></span>
             </a>
-            <a class="az-project-item" href="https://beacon.manimblog.cn" target="_blank" rel="noopener noreferrer">
-              <span class="az-project-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="11" width="3.2" height="6" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="11.4" y="7" width="3.2" height="10" rx="1" stroke="currentColor" stroke-width="1.6"/><rect x="16.8" y="13" width="3.2" height="4" rx="1" stroke="currentColor" stroke-width="1.6"/></svg></span>
-              <span class="az-project-body"><span class="az-project-name">Beacon 统计<span class="az-project-state">自建</span></span><span class="az-project-desc">自己写的访问统计与服务监控，PV、点赞和站点状态在一块看。</span></span>
-            </a>
+            <% }); %>
           </div>
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__single az-now-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><h2>最近在整改的事儿</h2><span>手上的活儿，摊开给你看</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg><h2><%= A('now.title', '最近在整改的事儿') %></h2><span><%= A('now.subtitle', '手上的活儿，摊开给你看') %></span>
           </div>
           <ol class="az-now-list">
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">关于页整体重构</span><span class="az-now-desc">把十几个模块重新排序，删掉从模板搬来的示例数据，换成本站真实内容。</span></span><time class="az-now-date" datetime="2026-11">2026-11</time>
+            <% AL('now.items').forEach(function (it) { %>
+            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title"><%= it.title %></span><span class="az-now-desc"><%= it.desc %></span></span><time class="az-now-date" datetime="<%= it.date %>"><%= it.date %></time>
             </li>
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">全站标题样式收口</span><span class="az-now-desc">以「内容导航」为基准，统一每个卡片的图标、字号与分隔线。</span></span><time class="az-now-date" datetime="2026-11">2026-11</time>
-            </li>
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">平板与手机断点修正</span><span class="az-now-desc">照片卡、联系卡、十年之约在窄屏的挤压与错位逐个收掉。</span></span><time class="az-now-date" datetime="2026-11">2026-11</time>
-            </li>
-            <li class="az-now-item"><span class="az-now-dot"></span><span class="az-now-body"><span class="az-now-title">行距与留白统一</span><span class="az-now-desc">全页每行间距归到 18px，卡片内边距按同一套刻度走。</span></span><time class="az-now-date" datetime="2026-11">2026-11</time>
-            </li>
+            <% }); %>
           </ol>
         </div>
       </div>
       <div class="az-ten-map-row">
         <div class="about-module__omGEuW__authorContent az-ten-wrap">
           <div class="about-module__omGEuW__item az-ten-card">
-            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 20 4-1 10-10-3-3L5 16l-1 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 6 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2>十年之约</h2><span>不忘初心，持续记录，坚持分享。</span>
+            <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 20 4-1 10-10-3-3L5 16l-1 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 6 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('ten_years.title', '十年之约') %></h2><span><%= A('ten_years.subtitle', '不忘初心，持续记录，坚持分享。') %></span>
             </div>
-            <div class="az-ten-body" style="--az-ten-progress: 22.9%;">
+            <div class="az-ten-body" style="--az-ten-progress: <%= A('ten_years.progress', '22.9%') %>;">
               <div class="az-ten-row">
-                <div class="az-ten-date"><span>开始日期</span><strong>2024-08-15</strong>
+                <div class="az-ten-date"><span>开始日期</span><strong><%= A('ten_years.start', '2024-08-15') %></strong>
                 </div>
                 <div class="az-ten-progress-wrap">
-                  <div class="az-ten-progress-title">十年之约进度 <span class="az-ten-progress-badge">已同行 2 年 3 个月</span>
+                  <div class="az-ten-progress-title">十年之约进度 <span class="az-ten-progress-badge"><%= A('ten_years.badge', '已同行 2 年 3 个月') %></span>
                   </div>
-                  <div class="az-ten-progress" aria-label="十年之约进度 22.9%"><i></i>
+                  <div class="az-ten-progress" aria-label="十年之约进度 <%= A('ten_years.progress_text', '22.9%') %>"><i></i>
                   </div>
                 </div>
-                <div class="az-ten-date"><span>目标日期</span><strong>2034-08-15</strong>
+                <div class="az-ten-date"><span>目标日期</span><strong><%= A('ten_years.target', '2034-08-15') %></strong>
                 </div>
               </div>
               <div class="az-ten-stat">
-                <div class="az-ten-stat-item"><span>已完成</span><strong>2 年 3 个月</strong>
+                <% AL('ten_years.stats').forEach(function (s) { %>
+                <div class="az-ten-stat-item"><span><%= s.label %></span><strong><%= s.value %></strong>
                 </div>
-                <div class="az-ten-stat-item"><span>进度</span><strong>22%</strong>
-                </div>
-                <div class="az-ten-stat-item"><span>剩余时间</span><strong>7 年 8 个月</strong>
-                </div>
+                <% }); %>
               </div>
               <div class="az-ten-milestone">
-                <div class="az-ten-milestone-item is-done">
+                <% AL('ten_years.milestones').forEach(function (m) { %>
+                <div class="az-ten-milestone-item<%= m.done ? ' is-done' : '' %>">
                   <div class="az-ten-milestone-dot">
-                  </div>启程
+                  </div><%= m.text %>
                 </div>
-                <div class="az-ten-milestone-item is-done">
-                  <div class="az-ten-milestone-dot">
-                  </div>2026
-                </div>
-                <div class="az-ten-milestone-item">
-                  <div class="az-ten-milestone-dot">
-                  </div>2029
-                </div>
-                <div class="az-ten-milestone-item">
-                  <div class="az-ten-milestone-dot">
-                  </div>2034
-                </div>
+                <% }); %>
               </div>
-              <div class="az-ten-quote">“ 认真记录的每一天，都是最好的投资。 ”
+              <div class="az-ten-quote"><%= A('ten_years.quote', '“ 认真记录的每一天，都是最好的投资。 ”') %>
               </div>
             </div>
           </div>
@@ -269,11 +241,11 @@
       </div>
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__single az-content-nav">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5a2.5 2.5 0 0 1 2.5 2V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2>内容导航</h2><span>从这里找到想看的内容</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5a2.5 2.5 0 0 1 2.5 2V5.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><h2><%= A('content_nav.title', '内容导航') %></h2><span><%= A('content_nav.subtitle', '从这里找到想看的内容') %></span>
           </div>
           <div class="az-nav-body">
             <div class="az-nav-section">
-              <div class="az-nav-label">按分类浏览
+              <div class="az-nav-label"><%= A('content_nav.cats_label', '按分类浏览') %>
               </div>
               <div class="az-nav-cats">
                 <% azNavCats.forEach(function (c, i) { %>
@@ -282,7 +254,7 @@
               </div>
             </div>
             <div class="az-nav-section">
-              <div class="az-nav-label">入门推荐
+              <div class="az-nav-label"><%= A('content_nav.posts_label', '入门推荐') %>
               </div>
               <div class="az-nav-posts">
                 <% azNavPosts.forEach(function (p) { %>
@@ -291,58 +263,41 @@
                 <% }); %>
               </div>
             </div>
-            <div class="az-nav-cta"><a class="az-nav-cta-btn" href="/archives/">浏览全部文章 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <div class="az-nav-cta"><a class="az-nav-cta-btn" href="<%= A('content_nav.cta_href', '/archives/') %>"><%= A('content_nav.cta_text', '浏览全部文章') %> <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
           </div>
         </div>
       </div>
       <div class="about-module__omGEuW__authorContent az-data-row">
         <div class="about-module__omGEuW__item az-site-data-card">
-          <div class="az-site-data-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><h2>站点数据</h2><span>一点一点攒出来的</span>
+          <div class="az-site-data-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 20V9M12 20V4M19 20v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><h2><%= A('site_data.title', '站点数据') %></h2><span><%= A('site_data.subtitle', '一点一点攒出来的') %></span>
           </div>
           <div class="az-site-data-grid">
+            <% AL('site_data.boxes').forEach(function (b, i) { %>
             <div class="az-site-data-box">
-              <div class="az-site-data-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4h10v16H7z" stroke="currentColor" stroke-width="1.7"/><path d="M10 8h4M10 12h4M10 16h2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-              </div>
-              <div class="az-site-data-text"><span>文章</span><strong><%= azSitePostCount %><em>篇</em></strong>
+              <div class="az-site-data-icon"><%- azSiteDataIcons[i] || azSiteDataIcons[0] %></div>
+              <div class="az-site-data-text"><span><%= b.label %></span><strong><%= azSiteDataCounts[b.key] %><em><%= b.unit %></em></strong>
               </div>
             </div>
-            <div class="az-site-data-box">
-              <div class="az-site-data-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h7l2 3h7v9H4V7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="az-site-data-text"><span>分类</span><strong><%= azSiteCatCount %><em>个</em></strong>
-              </div>
-            </div>
-            <div class="az-site-data-box">
-              <div class="az-site-data-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 13 11 22l-9-9 9-9h6l3 3v6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="az-site-data-text"><span>标签</span><strong><%= azSiteTagCount %><em>个</em></strong>
-              </div>
-            </div>
-            <div class="az-site-data-box">
-              <div class="az-site-data-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 4v3M17 4v3M5 9h14M5 6h14v14H5V6Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
-              <div class="az-site-data-text"><span>运行天数</span><strong><%= azRunDays %><em>天</em></strong>
-              </div>
-            </div>
+            <% }); %>
           </div>
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__single az-community-card">
-          <div class="az-site-data-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>站长常去+一个值得常看的社区</h2>
+          <div class="az-site-data-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2><%= A('community.title', '站长常去+一个值得常看的社区') %></h2>
           </div>
           <div class="az-recommend-list row posts-wrapper">
             <div class="col-lg-12">
               <article class="post post-list az-rec-item">
-                <div class="entry-media"><div class="placeholder az-community-placeholder"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer"><img src="/images/hexo-official.svg" alt="Hexo 官方网站" loading="lazy"></a></div></div>
+                <div class="entry-media"><div class="placeholder az-community-placeholder"><a href="<%= A('community.link', 'https://hexo.io/zh-cn/') %>" target="_blank" rel="noopener noreferrer"><img src="<%= A('community.image', '/images/hexo-official.svg') %>" alt="<%= A('community.image_alt', 'Hexo 官方网站') %>" loading="lazy"></a></div></div>
                 <div class="entry-wrapper">
                   <header class="entry-header">
-                    <div class="entry-meta"><span class="meta-author"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer">站长推荐</a></span><span class="meta-category"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer"><i class="dot"></i>博客框架</a></span></div>
-                    <h2 class="entry-title"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer" title="Hexo · 快速、简洁且高效的博客框架">Hexo · 快速、简洁且高效的博客框架</a></h2>
+                    <div class="entry-meta"><span class="meta-author"><a href="<%= A('community.link', 'https://hexo.io/zh-cn/') %>" target="_blank" rel="noopener noreferrer"><%= A('community.author_label', '站长推荐') %></a></span><span class="meta-category"><a href="<%= A('community.link', 'https://hexo.io/zh-cn/') %>" target="_blank" rel="noopener noreferrer"><i class="dot"></i><%= A('community.category_label', '博客框架') %></a></span></div>
+                    <h2 class="entry-title"><a href="<%= A('community.link', 'https://hexo.io/zh-cn/') %>" target="_blank" rel="noopener noreferrer" title="<%= A('community.post_title', 'Hexo · 快速、简洁且高效的博客框架') %>"><%= A('community.post_title', 'Hexo · 快速、简洁且高效的博客框架') %></a></h2>
                   </header>
-                  <div class="entry-excerpt u-text-format">Node.js 驱动的静态博客框架，Markdown 写作、插件生态丰富。本站正是用它搭建，主题魔改的每一步都从这里起步。</div>
+                  <div class="entry-excerpt u-text-format"><%= A('community.excerpt', 'Node.js 驱动的静态博客框架，Markdown 写作、插件生态丰富。本站正是用它搭建，主题魔改的每一步都从这里起步。') %></div>
                   <div class="entry-footer"><ul class="post-meta-box">
-                    <li class="meta-date"><time>持续更新</time></li>
-                    <li class="meta-views"><span>访问官网</span></li>
+                    <li class="meta-date"><time><%= A('community.date_label', '持续更新') %></time></li>
+                    <li class="meta-views"><span><%= A('community.cta', '访问官网') %></span></li>
                   </ul></div>
                 </div>
               </article>
@@ -352,27 +307,26 @@
       </div>
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item az-arch-card az-arch-card--band">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 12 8 4.5 8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 16.5 8 4.5 8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2>网站架构</h2><span>能静态就不查库</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 12 8 4.5 8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4 16.5 8 4.5 8-4.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2><%= A('architecture.title', '网站架构') %></h2><span><%= A('architecture.subtitle', '能静态就不查库') %></span>
           </div>
           <div class="az-arch-core">
-            <div class="az-arch-unit">
-              <span class="az-arch-role">构建</span>
-              <strong class="az-arch-name">hexo</strong>
-              <span class="az-arch-note">Markdown → 静态 HTML</span>
-            </div>
+            <% AL('architecture.units').forEach(function (u, i) { %>
+            <% if (i > 0) { %>
             <div class="az-arch-sep" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <% } %>
             <div class="az-arch-unit">
-              <span class="az-arch-role">运行时</span>
-              <strong class="az-arch-name">node</strong>
-              <span class="az-arch-note">统计 / 评论 / 探活</span>
+              <span class="az-arch-role"><%= u.role %></span>
+              <strong class="az-arch-name"><%= u.name %></strong>
+              <span class="az-arch-note"><%= u.note %></span>
             </div>
+            <% }); %>
           </div>
-          <p class="az-arch-lead">前台只有静态文件，服务都放在后台。</p>
+          <p class="az-arch-lead"><%= A('architecture.lead', '前台只有静态文件，服务都放在后台。') %></p>
         </div>
       </div>
       <div class="about-module__omGEuW__authorContent">
         <div class="about-module__omGEuW__item about-module__omGEuW__single az-recommend-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>精选文章</h2><span>挑几篇还算用心的</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><h2><%= A('recommend.title', '精选文章') %></h2><span><%= A('recommend.subtitle', '挑几篇还算用心的') %></span>
           </div>
           <div class="az-recommend-list row posts-wrapper">
             <% azFeaturedPosts.forEach(function (post) { %>
@@ -420,19 +374,18 @@
       </div>
       <div class="about-module__omGEuW__authorContent az-reader-contact-row">
         <div class="about-module__omGEuW__item az-reader-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 13c1.2 2 2.6 3 4 3s2.8-1 4-3M9 9h.01M15 9h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2>感恩读者</h2><span>谢谢你，愿意读到这里</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0Z" stroke="currentColor" stroke-width="1.7"/><path d="M8 13c1.2 2 2.6 3 4 3s2.8-1 4-3M9 9h.01M15 9h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('reader.title', '感恩读者') %></h2><span><%= A('reader.subtitle', '谢谢你，愿意读到这里') %></span>
           </div>
-          <div class="az-rc-body"><p>感谢每一个认真读到这里的人。你的停留、留言和回访，都会让这个小站变得更有温度。</p><p>这里不追求喧闹，只希望成为一处可以慢下来读几行字的地方。若某篇文章刚好与你相遇，那就是很好的缘分。</p>
+          <div class="az-rc-body"><% AL('reader.paragraphs').forEach(function (p) { %><p><%= p %></p><% }); %>
           </div>
         </div>
         <div class="about-module__omGEuW__item az-contact-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19c8 0 13-5 14-14C10 6 5 11 5 19Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 19c4-5 8-8 14-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2>联系与足迹</h2><span>邮箱、订阅与友链</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19c8 0 13-5 14-14C10 6 5 11 5 19Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 19c4-5 8-8 14-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('contact.title', '联系与足迹') %></h2><span><%= A('contact.subtitle', '邮箱、订阅与友链') %></span>
           </div>
           <div class="az-contact-grid">
-        <a class="az-contact-item" href="mailto:hello@manimblog.cn"><span class="az-contact-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h16v10H4V7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m5 8 7 5 7-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="az-contact-text"><strong>邮箱联系</strong><span>hello@manimblog.cn</span></span></a>
-        <a class="az-contact-item" href="/atom.xml"><span class="az-contact-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 11a8 8 0 0 1 8 8M5 6a13 13 0 0 1 13 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.5" cy="17.5" r="1.5" fill="currentColor"/></svg></span><span class="az-contact-text"><strong>RSS 订阅</strong><span>订阅我的最新文章</span></span></a>
-        <a class="az-contact-item" href="/sitemap.xml"><span class="az-contact-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 4h12v16H6V4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8h6M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="az-contact-text"><strong>站点地图</strong><span>查看全部页面</span></span></a>
-        <a class="az-contact-item" href="/links/"><span class="az-contact-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="az-contact-text"><strong>友链</strong><span>看看同路人</span></span></a>
+            <% AL('contact.items').forEach(function (it) { %>
+            <a class="az-contact-item" href="<%= it.href %>"><span class="az-contact-icon"><%- azContactIcons[it.icon] || azContactIcons.link %></span><span class="az-contact-text"><strong><%= it.title %></strong><span><%= it.text %></span></span></a>
+            <% }); %>
           </div>
         </div>
       </div>
