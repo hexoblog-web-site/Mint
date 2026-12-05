@@ -39,9 +39,16 @@
      可见时改 eager —— 原生 lazy 按「离视口多远」判定，这块卡片正好挂在
      首屏下沿，最后两条常被留在阈值外一直不取，界面上是两个空框，
      要滚动或 hover 触发重算才补上（图片又在 overflow:hidden + 圆角容器里，
-     Chromium 的重算更容易漏）。 */
+     Chromium 的重算更容易漏）。
+     DOMContentLoaded 时侧栏布局可能还没定型，offsetParent 会误判为不可见，
+     所以额外看卡片容器自身是否可见；只要侧栏在没有 display:none 的断点就按 eager。 */
   function isVisible(el) {
-    return !!el.offsetParent;
+    if (!!el.offsetParent) return true;
+    var card = el.closest && el.closest('.card-widget');
+    if (card && !!(card.offsetWidth || card.offsetHeight)) return true;
+    /* 桌面断点侧栏一定可见；只有当整个 aside 被隐藏才走 lazy */
+    var winWide = (window.innerWidth || 1024) > 900;
+    return winWide;
   }
 
   /* 与「最近发布」一致的缩略图DOM：img / css 渐变 / 生成字三种封面 */
@@ -55,17 +62,32 @@
 
     var cv = it.cv || {};
     if (cv.type === 'img' && cv.value) {
+      /* 占位层：图片没到之前用主色渐变 + 首字顶住，避免「最后一两张」出现白框。
+         img 加载完 / 失败后淡出占位；占位本身不拦截事件。 */
+      var ph = document.createElement('span');
+      ph.className = 'thumbnail-ph';
+      ph.setAttribute('aria-hidden', 'true');
+      ph.style.setProperty('--gen-a', cv.a || '#888');
+      ph.style.setProperty('--gen-b', cv.b || '#555');
+      ph.textContent = cv.m || (it.t || '').trim().charAt(0);
+      a.appendChild(ph);
+
       var img = document.createElement('img');
       img.alt = '';
       img.loading = eager ? 'eager' : 'lazy';   /* 先定 loading，再给 src */
-      if (eager) img.setAttribute('fetchpriority', 'low');
+      /* 不设 fetchpriority=low：侧栏首批图若被标低优先级，并发时排在最后，
+         偶尔就是「最后一两张不立即显示」。默认优先级让它们一起到。 */
       img.decoding = 'async';
-      img.src = cv.value;
+      var clearPh = function () { if (ph.parentNode) ph.parentNode.removeChild(ph); };
+      img.onload = clearPh;
       if (cv.err) {
-        img.onerror = function () { this.onerror = null; this.src = cv.err; };
+        img.onerror = function () { this.onerror = null; clearPh(); this.src = cv.err; };
       } else {
-        img.onerror = function () { this.onerror = null; this.style.display = 'none'; };
+        img.onerror = function () { this.onerror = null; clearPh(); this.style.display = 'none'; };
       }
+      img.src = cv.value;
+      /* 从缓存命中时 onload 可能已经错过，这里补一次判断 */
+      if (img.complete && img.naturalWidth) clearPh();
       a.appendChild(img);
     } else if (cv.type === 'css' && cv.value) {
       var css = document.createElement('span');

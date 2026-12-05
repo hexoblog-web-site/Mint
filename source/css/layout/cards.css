@@ -1117,6 +1117,19 @@ progress {
 .card-recent-post .aside-list-item:hover .thumbnail-generated {
   animation: rc-thumb-breathe 2s var(--ease) infinite;
 }
+/* 图片到达前的占位：主色渐变 + 首字，避免随机推荐最后两张出现纯白空框。
+   DOM 里占位在 img 之前，真图加载完由 JS 移除占位。 */
+.card-recent-post .aside-list-item .thumbnail .thumbnail-ph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--gen-a), var(--gen-b));
+  color: var(--cover-title);
+  font-size: 15px;
+  font-weight: 700;
+}
 /* 无封面时的生成缩略图，沿用全站封面配色 */
 .card-recent-post .aside-list-item .thumbnail-generated {
   display: flex;
