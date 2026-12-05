@@ -41,18 +41,19 @@
   var azTenElapsedText = azTenDuration(azTenDateParts(azTenStart, azTenClampDate));
   var azTenRemainText = azTenDuration(azTenDateParts(azTenClampDate, azTenTarget));
 
-  // 里程碑完全由 start / target 按时间比例推导：起点、1/3、2/3、终点
-  var azTenMilestoneCount = 4;
+  // 里程碑：已过去的年份逐年显示；未到的年份按 1/3、2/3、终点跳跃显示
+  var azTenStartYear = new Date(azTenStartMs + 8 * 3600 * 1000).getUTCFullYear();
+  var azTenTargetYear = new Date(azTenTargetMs + 8 * 3600 * 1000).getUTCFullYear();
+  var azTenCurrentYear = Number(azTenNowDate.slice(0, 4));
   var azTenMilestoneLabels = [];
-  for (var azTenMi = 0; azTenMi < azTenMilestoneCount; azTenMi++) {
-    var azTenPointMs = azTenStartMs + azTenTotalMs * (azTenMi / (azTenMilestoneCount - 1));
-    var azTenPointYear = new Date(azTenPointMs + 8 * 3600 * 1000).getUTCFullYear();
-    azTenMilestoneLabels.push({
-      text: azTenMi === 0 ? '启程' : String(azTenPointYear),
-      year: azTenPointYear,
-      done: azTenMi === 0 || azTenPointMs <= Date.now()
-    });
+  for (var azTenYear = azTenStartYear; azTenYear <= Math.min(azTenCurrentYear, azTenTargetYear); azTenYear++) {
+    azTenMilestoneLabels.push({ text: azTenYear === azTenStartYear ? '启程' : String(azTenYear), year: azTenYear, done: true });
   }
+  [1 / 3, 2 / 3, 1].forEach(function (ratio) {
+    var year = new Date(azTenStartMs + azTenTotalMs * ratio + 8 * 3600 * 1000).getUTCFullYear();
+    var exists = azTenMilestoneLabels.some(function (m) { return m.year === year; });
+    if (!exists && year <= azTenTargetYear) azTenMilestoneLabels.push({ text: String(year), year: year, done: year <= azTenCurrentYear });
+  });
 
   var azSitePostCount = (site.posts && site.posts.length) || 0;
   var azSiteCatCount  = (site.categories && site.categories.length) || 0;

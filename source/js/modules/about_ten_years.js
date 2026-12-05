@@ -62,17 +62,18 @@
     setStat('progress', Math.round(percent) + '%');
     setStat('remaining', remainText);
 
-    var milestoneCount = 4;
+    var startYear = new Date(startMs + 8 * 3600 * 1000).getUTCFullYear();
+    var targetYear = new Date(targetMs + 8 * 3600 * 1000).getUTCFullYear();
+    var currentYear = Number(now.slice(0, 4));
     var labels = [];
-    for (var i = 0; i < milestoneCount; i++) {
-      var pointMs = startMs + totalMs * (i / (milestoneCount - 1));
-      var pointYear = new Date(pointMs + 8 * 3600 * 1000).getUTCFullYear();
-      labels.push({
-        text: i === 0 ? '启程' : String(pointYear),
-        year: pointYear,
-        done: i === 0 || pointMs <= Date.now()
-      });
+    for (var y = startYear; y <= Math.min(currentYear, targetYear); y++) {
+      labels.push({ text: y === startYear ? '启程' : String(y), year: y, done: true });
     }
+    [1 / 3, 2 / 3, 1].forEach(function (ratio) {
+      var year = new Date(startMs + totalMs * ratio + 8 * 3600 * 1000).getUTCFullYear();
+      var exists = labels.some(function (m) { return m.year === year; });
+      if (!exists && year <= targetYear) labels.push({ text: String(year), year: year, done: year <= currentYear });
+    });
 
     var items = body.querySelectorAll('.az-ten-milestone-item');
     Array.prototype.forEach.call(items, function (el, i) {
