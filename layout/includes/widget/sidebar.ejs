@@ -438,8 +438,11 @@
 
   <% if (widget === 'recentcomment') { %>
   <% var rc = theme.recent_comments || {}; %>
-  <section class="widget widget-recentcomment" id="card-recentcomment">
-    <h2 class="widget-title"><%= rc.title || '最新评论' %></h2>
+  <section class="card-widget widget-recentcomment" id="card-recentcomment">
+    <div class="item-headline">
+      <i class="ri-chat-3-line" aria-hidden="true"></i>
+      <span><%= rc.title || '最新评论' %></span>
+    </div>
     <div class="recentcomment-list" data-recentcomment-list>
       <div class="recentcomment-loading"><%= rc.loading_text || '加载中…' %></div>
     </div>

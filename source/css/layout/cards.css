@@ -670,7 +670,8 @@ progress {
 .card-home-tags .item-headline,
 .card-webinfo .item-headline,
 .card-categories .item-headline,
-.card-randompost .item-headline {
+.card-randompost .item-headline,
+.widget-recentcomment .item-headline {
   display: flex;
   align-items: center;
   gap: 0;                       /* 原站图标与文字之间只有 span 的 4px 左边距 */
@@ -685,7 +686,8 @@ progress {
 .card-home-tags .item-headline > i,
 .card-webinfo .item-headline > i,
 .card-categories .item-headline > i,
-.card-randompost .item-headline > i {
+.card-randompost .item-headline > i,
+.widget-recentcomment .item-headline > i {
   font-size: 18px;              /* 原站图标字号 18，字形盒 19.5×18 */
   line-height: 18px;
   color: var(--text-heading);
@@ -695,7 +697,8 @@ progress {
 .card-home-tags .item-headline > span:not(.mico),
 .card-webinfo .item-headline > span:not(.mico),
 .card-categories .item-headline > span:not(.mico),
-.card-randompost .item-headline > span:not(.mico) {
+.card-randompost .item-headline > span:not(.mico),
+.widget-recentcomment .item-headline > span:not(.mico) {
   margin-left: 4px;
   line-height: 32px;            /* 与原站同基线，图标与文字垂直居中更稳 */
 }

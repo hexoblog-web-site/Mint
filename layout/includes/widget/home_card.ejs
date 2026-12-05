@@ -90,6 +90,13 @@ var useTwikoo = Array.isArray(cmtRaw)
       <time class="hc-time" datetime="<%= date_xml(post.date) %>" title="<%= full_date(post.date) %>">
         <i class="ri-calendar-line" aria-hidden="true"></i><%= date(post.date, 'MM-DD') %>
       </time>
+      <% if (engageOn) { %>
+      <div class="hc-stats" title="浏览量">
+        <span class="hc-stat">
+          <i class="ri-eye-line" aria-hidden="true"></i><span data-engage-count="pv" data-engage-path="<%= statPath %>">0</span>
+        </span>
+      </div>
+      <% } %>
     </div>
   </div>
 </article>
