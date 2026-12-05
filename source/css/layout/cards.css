@@ -1214,15 +1214,17 @@ progress {
   background: var(--brand-soft); color: var(--brand); font-size: 15px; font-weight: 700;
 }
 .widget-recentcomment .recentcomment-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.widget-recentcomment .recentcomment-nick {
-  display: block; color: var(--text-heading); font-size: 13px; font-weight: 600; line-height: 1.35;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+/* 右上：评论内容，主文字色，单行省略 */
 .widget-recentcomment .recentcomment-content {
-  display: block; color: var(--text-muted); font-size: 11.5px; line-height: 1.4;
+  display: block; color: var(--text-body); font-size: 12.5px; line-height: 1.4;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-.widget-recentcomment .recentcomment-item:hover .recentcomment-nick { color: var(--accent); }
+/* 右下：评论时间，弱化小字 */
+.widget-recentcomment .recentcomment-time {
+  display: block; color: var(--text-muted); font-size: 11px; line-height: 1.35;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.widget-recentcomment .recentcomment-item:hover .recentcomment-content { color: var(--accent); }
 
 /* ---------- 图片灯箱 ----------
  * 两个使用者：

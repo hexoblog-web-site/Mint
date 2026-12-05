@@ -85,8 +85,8 @@
       var url = escapeHtml(item.url || '#');
       var nick = escapeHtml(item.nick || '');
       var content = escapeHtml(item.content || '');
-      // 整条是一个可点击的蓝色胶囊：头像在左，昵称+签名两行在右
-      html += '<a class="recentcomment-item" href="' + url + '" target="_blank" rel="noopener" title="' + content + '">';
+      // 布局：头像在左；右上评论内容，右下评论时间。昵称进 title 供悬停查看
+      html += '<a class="recentcomment-item" href="' + url + '" target="_blank" rel="noopener" title="' + nick + '：' + content + '">';
       if (cfg.avatar && item.avatar) {
         html += '<span class="recentcomment-avatar">' +
           '<img src="' + escapeHtml(item.avatar) + '" alt="" loading="lazy"></span>';
@@ -96,8 +96,8 @@
         html += '<span class="recentcomment-avatar recentcomment-avatar-ph">' + escapeHtml(initial) + '</span>';
       }
       html += '<span class="recentcomment-body">' +
-        '<span class="recentcomment-nick">' + nick + '</span>' +
         '<span class="recentcomment-content">' + content + '</span>' +
+        '<time class="recentcomment-time" datetime="' + escapeHtml(item.date) + '">' + escapeHtml(diffDate(item.date)) + '</time>' +
         '</span></a>';
     });
     list.innerHTML = html;
