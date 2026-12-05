@@ -62,25 +62,11 @@ hexo clean && hexo g
 
 ## 📷 部分功能展示
 
-**首页 Banner 与双列封面卡片**　沉浸首屏，毛玻璃随幻灯片变色。
+一张图看全主题：首页 Banner 与双列封面卡片、侧栏卡片组（最新评论 / 网站统计）、文章页吸顶目录、Twikoo 评论区、归档页时间轴。
 
-![首页 Banner 与双列封面卡片](docs/screenshots/01-home.png)
+![Mint 主题功能展示](docs/screenshots/preview.png)
 
-**侧栏卡片组**　最新评论时间轴、网站统计、日历、最近发布一目了然。
-
-![侧栏卡片组与最新评论](docs/screenshots/02-sidebar-comments.png)
-
-**文章页**　封面头图、面包屑、元信息、吸顶目录与阅读模式。
-
-![文章页顶部与吸顶目录](docs/screenshots/03-post-top.png)
-
-**Twikoo 评论区**　评论、回复、点赞与头像一应俱全。
-
-![文章页评论区](docs/screenshots/04-post-comments.png)
-
-**归档页**　按年份分组，封面缩略图列表。
-
-![归档页](docs/screenshots/05-archives.png)
+> 单张原图见 `docs/screenshots/01-home.png` ～ `05-archives.png`。合成源文件 `merge_preview.html`。
 
 ---
 

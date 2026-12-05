@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+     width: 1600px; height: 1420px; overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    background: linear-gradient(135deg, #eef3fb 0%, #e3ebf8 45%, #dbe6f6 100%);
+    padding: 54px 60px 60px;
+    position: relative;
+  }
+  body::before {
+    content: ""; position: absolute; width: 700px; height: 700px; right: -180px; top: -220px;
+    background: radial-gradient(circle, rgba(120,160,230,.28), rgba(120,160,230,0) 70%);
+    pointer-events: none;
+  }
+  body::after {
+    content: ""; position: absolute; width: 620px; height: 620px; left: -200px; bottom: -240px;
+    background: radial-gradient(circle, rgba(140,190,235,.22), rgba(140,190,235,0) 70%);
+    pointer-events: none;
+  }
+  .head { text-align: center; margin-bottom: 34px; position: relative; z-index: 1; }
+  .head h1 {
+    font-size: 62px; font-weight: 800; letter-spacing: 4px; color: #2b3b57; line-height: 1;
+  }
+  .head h1 span { color: #4a7fd4; }
+  .head p { margin-top: 14px; font-size: 21px; color: #7789a5; letter-spacing: 1px; }
+  .grid {
+    position: relative; z-index: 1;
+    display: grid;
+    grid-template-columns: 980px 460px;
+    grid-template-rows: 653px 487px;
+    gap: 22px 22px;
+  }
+  .win {
+    background: #fff; border-radius: 13px; overflow: hidden;
+    box-shadow: 0 18px 46px rgba(43, 59, 87, .17), 0 2px 8px rgba(43, 59, 87, .08);
+    border: 1px solid rgba(255,255,255,.7);
+  }
+  .bar {
+    height: 34px; background: #f5f7fb; display: flex; align-items: center;
+    padding: 0 13px; gap: 7px; border-bottom: 1px solid #e7ecf4;
+  }
+  .bar .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+  .bar .d1 { background: #ff6059; } .bar .d2 { background: #ffbd2e; } .bar .d3 { background: #28c840; }
+  .bar .url {
+    flex: 1; text-align: center; font-size: 12px; color: #8b97ab;
+    background: #eceff5; border-radius: 6px; padding: 3px 0; margin-left: 6px; font-weight: 500;
+  }
+  .win img { display: block; width: 100%; height: calc(100% - 34px); object-fit: cover; object-position: top center; }
+  .stack { display: grid; grid-template-rows: 1fr 1fr; gap: 22px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <h1>Mint <span>·</span> Hexo Theme</h1>
+    <p>简洁现代 · 双列封面 · 毛玻璃 banner · 侧栏卡片 · Twikoo 评论</p>
+  </div>
+  <div class="grid">
+    <div class="win">
+      <div class="bar"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><div class="url">www.laoblog.dpdns.org · 首页</div></div>
+      <img src="01-home.png">
+    </div>
+    <div class="stack">
+      <div class="win">
+        <div class="bar"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><div class="url">侧栏 · 最新评论 / 网站统计</div></div>
+        <img src="02-sidebar-comments.png">
+      </div>
+      <div class="win">
+        <div class="bar"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><div class="url">文章页 · 顶部 / 吸顶目录</div></div>
+        <img src="03-post-top.png">
+      </div>
+    </div>
+    <div class="win">
+      <div class="bar"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><div class="url">文章页 · Twikoo 评论区</div></div>
+      <img src="04-post-comments.png">
+    </div>
+    <div class="win">
+      <div class="bar"><i class="dot d1"></i><i class="dot d2"></i><i class="dot d3"></i><div class="url">归档页 · 时间轴</div></div>
+      <img src="05-archives.png">
+    </div>
+  </div>
+</body>
+</html>
