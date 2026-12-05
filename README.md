@@ -1,13 +1,92 @@
-# Mint（绿芥末）· Hexo 主题使用说明
+# Mint（绿芥末）
 
-> **版本** v0.2.0 ｜ **要求** Hexo ≥ 6 / Node ≥ 18 ｜ **本机** Hexo 8.1.2 + Node v22.23.4
->
-> 定位：**单一蓝绿色相、零构建链**的 Hexo 主题。EJS 模板 + 原生 CSS/JS，不跑 webpack / postcss。
-> 自带首页幻灯片与双列卡片、侧栏卡片组、文章页、归档/分类/标签、友链页、本地搜索、数学公式、代码块、打赏/订阅/分享海报、完整页脚。
->
-> 本文按**实际下载到的主题文件**编写（2026-12-04 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
+[![Hexo Version](https://img.shields.io/badge/Hexo-%3E%3D%206.0-orange?style=flat)](https://hexo.io/zh-cn/) [![Node Version](https://img.shields.io/badge/Node-%3E%3D%2018-yellowgreen?style=flat)](https://nodejs.org/zh-cn/) [![License](https://img.shields.io/github/license/hexoblog-web-site/Mint?style=flat)](https://github.com/hexoblog-web-site/Mint/blob/master/LICENSE) [![Release](https://img.shields.io/github/v/release/hexoblog-web-site/Mint?style=flat)](https://github.com/hexoblog-web-site/Mint/releases)
+
+一款**单一蓝绿色相、零构建链**的 Hexo 主题 —— 简洁、清爽、开箱即用。
+
+> 基于 EJS 模板 + 原生 CSS/JS，**不依赖 webpack / postcss 构建链**。自带首页幻灯片与双列封面卡片、侧栏卡片组、文章页、归档/分类/标签、友链页、本地搜索、数学公式、代码块、打赏/订阅/分享海报与完整页脚。
+
+预览：👍 [Hexo魔改笔记](https://www.laoblog.dpdns.org/)　｜　文档：📖 [本页详细文档](#详细文档)
 
 ---
+
+## 💻 安装
+
+在博客根目录里安装最新版【推荐】：
+
+```bash
+git clone https://github.com/hexoblog-web-site/Mint.git themes/mint
+```
+
+国内网络下 `git clone` 传大文件容易卡住，可改用镜像下载 zip 后解压到 `themes/mint`（zip 方式不含 `.git`，后续更新需重新下载覆盖，见 [§详细文档](#1-安装与启用)）。
+
+安装主题运行依赖：
+
+```bash
+npm install --save katex ejs hexo-util jpeg-js js-yaml pngjs qrcode
+```
+
+## ⚙ 应用主题
+
+修改博客根目录的 `_config.yml`：
+
+```yaml
+theme: mint
+public_dir: public
+```
+
+然后生成预览：
+
+```bash
+hexo clean && hexo g
+```
+
+## ✨ 功能特性
+
+- ✅ 无比详实的[使用文档](#详细文档)
+- ✅ 首页幻灯片 Banner，毛玻璃遮罩随幻灯片主题色联动
+- ✅ 双列封面卡片，四字缩略图 + 中性配色，可切换大图/缩略图双封面
+- ✅ 侧栏卡片组：作者卡、日历、最近发布、随机推荐、标签云、分类、网站统计、最新评论
+- ✅ Twikoo 评论系统，含最新评论时间轴调用与 localStorage 缓存
+- ✅ 文章页吸顶目录、阅读模式、字数/阅读时长统计
+- ✅ 本地搜索 / Algolia 搜索
+- ✅ 数学公式（KaTeX）与 Mermaid 流程图
+- ✅ 代码块复制、语言标签与长代码折叠
+- ✅ 15 个标签插件 / 18 个注册名，快速构建图文卡片
+- ✅ 分享海报生成、打赏、订阅
+- ✅ 友链页、留言板、朋友圈动态页
+- ✅ 深色模式、PWA 离线访问
+- ✅ 图片灯箱、封面主色提取
+- ✅ 自定义 CDN 静态资源
+- ✅ 零构建链：EJS + 原生 CSS/JS，改样式即改即见
+
+## 📷 部分功能展示
+
+**首页 Banner 与双列封面卡片**　沉浸首屏，毛玻璃随幻灯片变色。
+
+![首页 Banner 与双列封面卡片](docs/screenshots/01-home.png)
+
+**侧栏卡片组**　最新评论时间轴、网站统计、日历、最近发布一目了然。
+
+![侧栏卡片组与最新评论](docs/screenshots/02-sidebar-comments.png)
+
+**文章页**　封面头图、面包屑、元信息、吸顶目录与阅读模式。
+
+![文章页顶部与吸顶目录](docs/screenshots/03-post-top.png)
+
+**Twikoo 评论区**　评论、回复、点赞与头像一应俱全。
+
+![文章页评论区](docs/screenshots/04-post-comments.png)
+
+**归档页**　按年份分组，封面缩略图列表。
+
+![归档页](docs/screenshots/05-archives.png)
+
+---
+
+## 📖 详细文档
+
+> 以下内容按**实际主题文件**编写（v0.2.2 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
 
 ## 1. 安装与启用
 
