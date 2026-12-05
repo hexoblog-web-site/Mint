@@ -49,9 +49,9 @@
           </div>
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__aboutSiteTips az-mission-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2>写代码这点事</h2><span>用代码画数学，用动画讲清楚</span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2>博客介绍</h2><span><%= config.description || config.subtitle || '记录与分享' %></span>
           </div>
-          <div class="az-mission-body"><p>挑一个想看的画面，边查 API 边把它画出来。做着做着，那些陌生的函数就熟了；再把过程整理成别人能看懂的样子，讲给别人听一遍，记得更牢。</p>
+          <div class="az-mission-body"><p>这里是 <%= config.title %>，一个聚焦 <%= (config.keywords || '').split(/[,，]/).map(function (k) { return String(k).trim(); }).filter(Boolean).slice(0, 4).join('、') || '博客建站与主题魔改' %> 的 Hexo 站点。目前已收录 <%= azSitePostCount %> 篇文章、<%= azSiteCatCount %> 个分类，把主题定制、样式调整与部署优化中踩过的坑和可复用的做法，整理成别人也能照着做的文字。</p>
           </div>
         </div>
       </div>
@@ -333,13 +333,13 @@
           <div class="az-recommend-list row posts-wrapper">
             <div class="col-lg-12">
               <article class="post post-list az-rec-item">
-                <div class="entry-media"><div class="placeholder az-community-placeholder"><a href="https://www.manim.community/" target="_blank" rel="noopener noreferrer"><img src="/images/manim.jpg" alt="Manim Community" loading="lazy"></a></div></div>
+                <div class="entry-media"><div class="placeholder az-community-placeholder"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer"><img src="/images/hexo-official.svg" alt="Hexo 官方网站" loading="lazy"></a></div></div>
                 <div class="entry-wrapper">
                   <header class="entry-header">
-                    <div class="entry-meta"><span class="meta-author"><a href="https://www.manim.community/" target="_blank" rel="noopener noreferrer">站长推荐</a></span><span class="meta-category"><a href="https://www.manim.community/" target="_blank" rel="noopener noreferrer"><i class="dot"></i>开源社区</a></span></div>
-                    <h2 class="entry-title"><a href="https://www.manim.community/" target="_blank" rel="noopener noreferrer" title="Manim Community · 数学动画社区">Manim Community · 数学动画社区</a></h2>
+                    <div class="entry-meta"><span class="meta-author"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer">站长推荐</a></span><span class="meta-category"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer"><i class="dot"></i>博客框架</a></span></div>
+                    <h2 class="entry-title"><a href="https://hexo.io/zh-cn/" target="_blank" rel="noopener noreferrer" title="Hexo · 快速、简洁且高效的博客框架">Hexo · 快速、简洁且高效的博客框架</a></h2>
                   </header>
-                  <div class="entry-excerpt u-text-format">官方文档、示例 Gallery 与活跃的讨论区。动画效果卡壳时，翻一翻别人的实现，往往就能找到新的思路。</div>
+                  <div class="entry-excerpt u-text-format">Node.js 驱动的静态博客框架，Markdown 写作、插件生态丰富。本站正是用它搭建，主题魔改的每一步都从这里起步。</div>
                   <div class="entry-footer"><ul class="post-meta-box">
                     <li class="meta-date"><time>持续更新</time></li>
                     <li class="meta-views"><span>访问官网</span></li>
