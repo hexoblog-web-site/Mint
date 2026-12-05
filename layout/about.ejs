@@ -14,6 +14,54 @@
     return Array.isArray(v) ? v : [];
   }
 
+  // 十年之约：只从 start / target 与当前日期计算，不再手写进度值
+  function azTenDateParts(from, to) {
+    var d1 = new Date(String(from) + 'T00:00:00+08:00');
+    var d2 = new Date(String(to) + 'T00:00:00+08:00');
+    if (isNaN(d1.getTime()) || isNaN(d2.getTime())) return { years: 0, months: 0 };
+    var sign = d2 >= d1 ? 1 : -1;
+    if (sign < 0) { var tmp = d1; d1 = d2; d2 = tmp; }
+    var years = d2.getUTCFullYear() - d1.getUTCFullYear();
+    var months = d2.getUTCMonth() - d1.getUTCMonth();
+    if (d2.getUTCDate() < d1.getUTCDate()) months--;
+    if (months < 0) { years--; months += 12; }
+    return { years: sign * years, months: sign * months };
+  }
+  function azTenDuration(p) { return p.years + ' 年 ' + p.months + ' 个月'; }
+  var azTenStart = String(A('ten_years.start', '2024-08-15'));
+  var azTenTarget = String(A('ten_years.target', '2034-08-15'));
+  var azTenNowDate = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  var azTenClampDate = azTenNowDate > azTenTarget ? azTenTarget : azTenNowDate;
+  var azTenStartMs = new Date(azTenStart + 'T00:00:00+08:00').getTime();
+  var azTenTargetMs = new Date(azTenTarget + 'T00:00:00+08:00').getTime();
+  var azTenTotalMs = Math.max(0, azTenTargetMs - azTenStartMs);
+  var azTenElapsedMs = Math.max(0, Math.min(azTenTotalMs, Date.now() - azTenStartMs));
+  var azTenProgressText = (azTenTotalMs ? (azTenElapsedMs / azTenTotalMs * 100) : 0).toFixed(1) + '%';
+  var azTenProgressInt = Math.round(azTenTotalMs ? (azTenElapsedMs / azTenTotalMs * 100) : 0) + '%';
+  var azTenElapsedText = azTenDuration(azTenDateParts(azTenStart, azTenClampDate));
+  var azTenRemainText = azTenDuration(azTenDateParts(azTenClampDate, azTenTarget));
+
+  // 里程碑年份由 start + 偏移量推导，target 年份自动作为终点
+  var azTenStartYear = Number(azTenStart.slice(0, 4)) || new Date(azTenStartMs).getUTCFullYear();
+  var azTenTargetYear = Number(azTenTarget.slice(0, 4)) || new Date(azTenTargetMs).getUTCFullYear();
+  var azTenMilestoneOffsets = AL('ten_years.milestone_offsets');
+  if (!azTenMilestoneOffsets.length) {
+    azTenMilestoneOffsets = AL('ten_years.milestones').map(function (m) {
+      var t = (typeof m === 'string') ? m : m.text;
+      return /^\d{4}$/.test(t) ? (Number(t) - azTenStartYear) : 0;
+    });
+  }
+  azTenMilestoneOffsets = azTenMilestoneOffsets.map(function (v) { return Number(v) || 0; })
+    .filter(function (v, i, arr) { return arr.indexOf(v) === i; })
+    .sort(function (a, b) { return a - b; });
+  var azTenMilestoneLabels = azTenMilestoneOffsets.map(function (offset) {
+    var year = azTenStartYear + offset;
+    return { text: offset === 0 ? '启程' : String(year), year: year, done: offset === 0 || year <= Number(azTenNowDate.slice(0, 4)) };
+  });
+  if (!azTenMilestoneLabels.length || azTenMilestoneLabels[azTenMilestoneLabels.length - 1].year !== azTenTargetYear) {
+    azTenMilestoneLabels.push({ text: String(azTenTargetYear), year: azTenTargetYear, done: azTenTargetYear <= Number(azTenNowDate.slice(0, 4)) });
+  }
+
   var azSitePostCount = (site.posts && site.posts.length) || 0;
   var azSiteCatCount  = (site.categories && site.categories.length) || 0;
   var azSiteTagCount  = (site.tags && site.tags.length) || 0;
@@ -206,27 +254,29 @@
           <div class="about-module__omGEuW__item az-ten-card">
             <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4 20 4-1 10-10-3-3L5 16l-1 4Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m14 6 3 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><h2><%= A('ten_years.title', '十年之约') %></h2><span><%= A('ten_years.subtitle', '不忘初心，持续记录，坚持分享。') %></span>
             </div>
-            <div class="az-ten-body" style="--az-ten-progress: <%= A('ten_years.progress', '22.9%') %>;">
+            <div class="az-ten-body" style="--az-ten-progress: <%= azTenProgressText %>;" data-ten-start="<%= azTenStart %>" data-ten-target="<%= azTenTarget %>" data-ten-offsets="<%= encodeURIComponent(JSON.stringify(azTenMilestoneOffsets)) %>">
               <div class="az-ten-row">
-                <div class="az-ten-date"><span>开始日期</span><strong><%= A('ten_years.start', '2024-08-15') %></strong>
+                <div class="az-ten-date"><span>开始日期</span><strong><%= azTenStart %></strong>
                 </div>
                 <div class="az-ten-progress-wrap">
-                  <div class="az-ten-progress-title">十年之约进度 <span class="az-ten-progress-badge"><%= A('ten_years.badge', '已同行 2 年 3 个月') %></span>
+                  <div class="az-ten-progress-title">十年之约进度 <span class="az-ten-progress-badge" data-ten-badge>已同行 <%= azTenElapsedText %></span>
                   </div>
-                  <div class="az-ten-progress" aria-label="十年之约进度 <%= A('ten_years.progress_text', '22.9%') %>"><i></i>
+                  <div class="az-ten-progress" aria-label="十年之约进度 <%= azTenProgressText %>"><i></i>
                   </div>
                 </div>
-                <div class="az-ten-date"><span>目标日期</span><strong><%= A('ten_years.target', '2034-08-15') %></strong>
+                <div class="az-ten-date"><span>目标日期</span><strong><%= azTenTarget %></strong>
                 </div>
               </div>
               <div class="az-ten-stat">
-                <% AL('ten_years.stats').forEach(function (s) { %>
-                <div class="az-ten-stat-item"><span><%= s.label %></span><strong><%= s.value %></strong>
+                <div class="az-ten-stat-item" data-ten-stat="elapsed"><span>已完成</span><strong><%= azTenElapsedText %></strong>
                 </div>
-                <% }); %>
+                <div class="az-ten-stat-item" data-ten-stat="progress"><span>进度</span><strong><%= azTenProgressInt %></strong>
+                </div>
+                <div class="az-ten-stat-item" data-ten-stat="remaining"><span>剩余时间</span><strong><%= azTenRemainText %></strong>
+                </div>
               </div>
               <div class="az-ten-milestone">
-                <% AL('ten_years.milestones').forEach(function (m) { %>
+                <% azTenMilestoneLabels.forEach(function (m) { %>
                 <div class="az-ten-milestone-item<%= m.done ? ' is-done' : '' %>">
                   <div class="az-ten-milestone-dot">
                   </div><%= m.text %>
