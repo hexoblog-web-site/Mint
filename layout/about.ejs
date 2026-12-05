@@ -8,6 +8,26 @@
   if (azFeaturedPosts.length < 4) {
     azPostAll.forEach(function (p) { if (azFeaturedPosts.length < 4 && azFeaturedPosts.indexOf(p) === -1) azFeaturedPosts.push(p); });
   }
+  // 内容导航：按文章数取前 4 个分类；随机取 3 篇文章（构建时随机，每次 hexo g 会变化）
+  var azNavCats = (site.categories ? site.categories.toArray() : [])
+    .map(function (c) { return { name: c.name, path: c.path, count: (c.posts && c.posts.length) || 0 }; })
+    .filter(function (c) { return c.count > 0; })
+    .sort(function (a, b) { return b.count - a.count || String(a.name).localeCompare(String(b.name)); })
+    .slice(0, 4);
+  var azNavPosts = azPostAll.slice();
+  for (var azShuffleI = azNavPosts.length - 1; azShuffleI > 0; azShuffleI--) {
+    var azShuffleJ = Math.floor(Math.random() * (azShuffleI + 1));
+    var azShuffleTmp = azNavPosts[azShuffleI];
+    azNavPosts[azShuffleI] = azNavPosts[azShuffleJ];
+    azNavPosts[azShuffleJ] = azShuffleTmp;
+  }
+  azNavPosts = azNavPosts.slice(0, 3);
+  var azNavCatIcons = [
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 16c3 0 3-8 6-8s3 5 6 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 13 11 22l-9-9 9-9h6l3 3v6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/></svg>'
+  ];
 %>
 <div class="az-about-page">
   <div class="az-about">
@@ -256,19 +276,19 @@
               <div class="az-nav-label">按分类浏览
               </div>
               <div class="az-nav-cats">
-        <a class="az-nav-cat" href="/categories/manim/"><span class="az-nav-cat-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="az-nav-cat-text"><strong>Manim 教程</strong><span>动画 · 公式 · 坐标</span></span></a>
-        <a class="az-nav-cat" href="/categories/geogebra/"><span class="az-nav-cat-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 19V5M4 19h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6 16c3 0 3-8 6-8s3 5 6 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span class="az-nav-cat-text"><strong>GeoGebra</strong><span>动态几何课件</span></span></a>
-        <a class="az-nav-cat" href="/categories/"><span class="az-nav-cat-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="az-nav-cat-text"><strong>全部分类</strong><span>按主题系统浏览</span></span></a>
-        <a class="az-nav-cat" href="/tags/"><span class="az-nav-cat-ico"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 13 11 22l-9-9 9-9h6l3 3v6Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="8" r="1.4" fill="currentColor"/></svg></span><span class="az-nav-cat-text"><strong>标签索引</strong><span>按关键词查找</span></span></a>
+                <% azNavCats.forEach(function (c, i) { %>
+                <a class="az-nav-cat" href="<%= url_for(c.path) %>" title="<%= c.name %> · 共 <%= c.count %> 篇"><span class="az-nav-cat-ico"><%- azNavCatIcons[i % azNavCatIcons.length] %></span><span class="az-nav-cat-text"><strong><%= c.name %></strong><span>共 <%= c.count %> 篇文章</span></span></a>
+                <% }); %>
               </div>
             </div>
             <div class="az-nav-section">
               <div class="az-nav-label">入门推荐
               </div>
               <div class="az-nav-posts">
-        <a class="az-nav-post" href="/articles/79db3c5.html"><span class="az-nav-post-title">Manim 中的文本对象的创建和销毁</span><span class="az-nav-post-meta">Manim · 2024-08-18</span></a>
-        <a class="az-nav-post" href="/articles/168bec82.html"><span class="az-nav-post-title">边学边做 Manim 中动画效果知识总结</span><span class="az-nav-post-meta">Manim · 2024-08-18</span></a>
-        <a class="az-nav-post" href="/articles/14c1b5a.html"><span class="az-nav-post-title">Geogebra 使用折线指令创建折线</span><span class="az-nav-post-meta">GeoGebra · 2024-07-28</span></a>
+                <% azNavPosts.forEach(function (p) { %>
+                <% var pcat = (p.categories && p.categories.length) ? p.categories.toArray()[0] : null; %>
+                <a class="az-nav-post" href="<%= url_for(p.path) %>" title="<%= p.title %>"><span class="az-nav-post-title"><%= p.title %></span><span class="az-nav-post-meta"><%= (pcat && pcat.name && pcat.name.toLowerCase() !== 'uncategorized') ? pcat.name : '未分类' %> · <%= date(p.date, 'YYYY-MM-DD') %></span></a>
+                <% }); %>
               </div>
             </div>
             <div class="az-nav-cta"><a class="az-nav-cta-btn" href="/archives/">浏览全部文章 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>

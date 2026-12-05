@@ -513,6 +513,8 @@ hexo clean && hexo g
 
 > 关于页模板里引用了 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg` 与 `/images/manim.jpg` 等装饰图，主题包未自带。这些是**站点素材**，需要放到站点根目录的 `source/images/about/` 与 `source/images/` 下（构建后才会输出到 `/images/...`），不是放进 `themes/mint/source/`。也可以直接改 `layout/about.ejs` 指向自己的图片。
 
+**关于页「内容导航」动态调用**：`layout/about.ejs` 顶部从 `site.categories` 按文章数降序取前 4 个分类（副标题显示篇数），从 `site.posts` 随机取 3 篇文章（副标题显示所属分类与日期）。均为构建时生成，每次 `hexo g` 随机文章会变化；完全无硬编码分类/文章 ID，新增文章后自动纳入。
+
 ---
 
 ## 7. 自定义外观
