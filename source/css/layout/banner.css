@@ -156,21 +156,22 @@
 }
 .home-center-banner-item:hover .hb-art { transform: scale(1.03); }
 
-/* ---------- 底部蒙版：只留一层薄薄的深色渐变托住白字 ----------
- * 之前叠了两层（::after 深蓝 + 这里 44% 高的主题色渐变），把封面下半幅
- * 压得又暗又浑，这就是「底部糊得厉害」的来源。现在只留这一层 30% 高的
- * 中性深色渐变：够白字读，又不过度遮盖封面。主题色改由页面顶部色带表达。 */
+/* ---------- 底部蒙版：照搬 zhheo 的毛玻璃 + 随幻灯片变色的主题色遮罩 ----------
+ * backdrop-filter 把标题背后的封面模糊并提饱和，background 用每张 item 自带的
+ * --home-center-theme 染成当前主题色，mask-image 让遮罩自身向上淡出。
+ * 模糊度恒定 16px，变的是染色 —— 切到明黄/紫/青绿，标题区同步换色。 */
 .home-center-mask {
   position: absolute;
   left: 0;
   bottom: 0;
   z-index: 2;
   width: 100%;
-  height: 30%;
-  background: linear-gradient(to top,
-    rgba(8, 14, 36, .62) 0%,
-    rgba(8, 14, 36, .28) 48%,
-    transparent 100%);
+  height: 120px;
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  background: linear-gradient(to top, var(--home-center-theme, #425aef) 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
   pointer-events: none;
 }
 
