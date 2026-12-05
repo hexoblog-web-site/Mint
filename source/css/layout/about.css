@@ -437,10 +437,11 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 .az-about .az-ten-stat-item strong{font-size:calc(var(--az-unit)*1.125);color:var(--az-fg)}
 .az-about .az-ten-milestone{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;padding-top:calc(var(--az-unit)*.75)}
 .az-about .az-ten-milestone::before{content:"";position:absolute;left:10%;right:10%;top:calc(var(--az-unit)*.75 + 4px);height:2px;background:var(--az-border)}
-.az-about .az-ten-milestone-item{display:flex;flex-direction:column;align-items:center;gap:calc(var(--az-unit)*.375);font-size:calc(var(--az-unit)*.75);color:var(--az-muted-fg);position:relative}
-.az-about .az-ten-milestone-dot{width:calc(var(--az-unit)*.5);min-width:8px;height:calc(var(--az-unit)*.5);min-height:8px;border-radius:50%;background:var(--az-card);border:2px solid var(--az-border);box-shadow:0 0 0 3px var(--az-card)}
-.az-about .az-ten-milestone-item.is-done{color:var(--az-primary);font-weight:600}
-.az-about .az-ten-milestone-item.is-done .az-ten-milestone-dot{background:var(--az-primary);border-color:var(--az-primary)}
+.az-about .az-ten-body{--az-ten-gold:#d9a441}
+.az-about .az-ten-milestone-item{display:flex;flex-direction:column;align-items:center;gap:calc(var(--az-unit)*.375);font-size:calc(var(--az-unit)*.75);color:var(--az-primary);font-weight:600;position:relative}
+.az-about .az-ten-milestone-dot{width:calc(var(--az-unit)*.5);min-width:8px;height:calc(var(--az-unit)*.5);min-height:8px;border-radius:50%;background:var(--az-card);border:2px solid var(--az-primary);box-shadow:0 0 0 3px var(--az-card)}
+.az-about .az-ten-milestone-item.is-done{color:var(--az-ten-gold)}
+.az-about .az-ten-milestone-item.is-done .az-ten-milestone-dot{background:var(--az-ten-gold);border-color:var(--az-ten-gold)}
 .az-about .az-ten-milestone-item.is-ellipsis{letter-spacing:.2em}
 .az-about .az-ten-quote{padding:calc(var(--az-unit)*.625) calc(var(--az-unit)*.75);border-left:3px solid var(--az-primary);border-radius:0 calc(var(--az-unit)*.5) calc(var(--az-unit)*.5) 0;background:var(--az-muted);font-size:calc(var(--az-unit)*.875);color:var(--az-fg);opacity:.85}
 .az-about .az-ten-map-row{display:block;width:100%}
