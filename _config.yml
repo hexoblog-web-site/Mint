@@ -75,17 +75,17 @@ home_banner:
   # cover 支持图片路径（走 <img> + 破图兜底）或 CSS 渐变值（走背景）。
   slides:
     - title: 利用Vercel + OneDrive搭建个人网盘
-      cover: /uploads/allimg/2023/0225/202302250000003.jpg
+      cover: /uploads/litimg/2023/0225/202302250000001.jpg
       excerpt: 用 Vercel 搭配 OneDrive，搭一套免费、免服务器的个人网盘。
       link: /articles/e87ec7ea.html
       color: "#FFC93C"                 # 主题色：顶部光晕与底部蒙版随切换联动
     - title: Hexo 文章目录吸顶导航实现
-      cover: /uploads/allimg/2023/0301/202303011000003.jpg
+      cover: /uploads/litimg/2023/0301/202303011000001.jpg
       excerpt: 目录卡片吸顶、平滑跟随滚动，长文导航不再迷路。
       link: /articles/5182947fe3.html
       color: "#9B59D0"
     - title: Hexo 站内本地搜索：无后端全文检索
-      cover: /uploads/allimg/2023/0329/202303291000003.jpg
+      cover: /uploads/litimg/2023/0329/202303291000001.jpg
       excerpt: 不依赖后端服务，纯前端实现全站全文检索。
       link: /articles/ee8588008a.html
       color: "#3EC87C"
@@ -98,6 +98,7 @@ cover:
   archives_enable: true            # 归档 / 分类 / 标签列表
   default_cover:                   # 留空不补图
   error_img: /images/cover-error.jpg    # 破图兜底
+  use_thumb: false                 # 封面已统一为四字大字图，不再做 cover->thumb 推导
   generated_fallback: true         # 无图时生成封面
   use_post_title_when_empty: true
   title_font: serif
