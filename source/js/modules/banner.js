@@ -15,7 +15,6 @@
 
   var dots = Array.prototype.slice.call(root.querySelectorAll('.home-center-indicator'));
   var titleLink = root.querySelector('.home-center-title > a');
-  var excerptEl = root.querySelector('.home-center-excerpt');
   var tint = document.getElementById('home_top_tint');
   var bannerStage = root.querySelector('.home-center-banner');
   var prevBtn = root.querySelector('.home-center-banner-arrow.prev');
@@ -52,7 +51,6 @@
       titleLink.setAttribute('title', title);
       titleLink.setAttribute('href', link);
     }
-    if (excerptEl) excerptEl.textContent = items[current].getAttribute('data-excerpt') || '';
   }
 
   function stop() {

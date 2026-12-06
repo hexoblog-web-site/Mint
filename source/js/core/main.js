@@ -221,6 +221,7 @@
           if (target) {
             var top = target.getBoundingClientRect().top + window.scrollY - 70;
             window.scrollTo({ top: top, behavior: 'smooth' });
+            if (window.history && history.replaceState) history.replaceState(null, '', '#' + id);
           }
           closeTocDrawer();
         });
@@ -257,6 +258,26 @@
       window.addEventListener('resize', scrollHandler);
       scrollHandler();
     }
+  }
+
+  /* 标题锚点点击：照搬 Butterfly 的 anchor.click_to_scroll。
+   * CSS 已把 .headerlink 摊成覆盖整行标题的透明热区，点标题任意位置即命中它。
+   * 默认 <a href="#id"> 会让浏览器瞬间跳、且不平滑；这里拦截成平滑滚动，
+   * 并把 #id 写进地址栏（replaceState，不新增历史记录），与目录点击体验一致。 */
+  if (articleBody) {
+    $$('#article-container.post-body .headerlink').forEach(function (link) {
+      link.addEventListener('click', function (e) {
+        var href = link.getAttribute('href') || '';
+        if (href.charAt(0) !== '#') return;
+        var id = href.slice(1);
+        var target = doc.getElementById(id);
+        if (!target) return;
+        e.preventDefault();
+        var top = target.getBoundingClientRect().top + window.scrollY - 70;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+        if (window.history && history.replaceState) history.replaceState(null, '', href);
+      });
+    });
   }
 
   /* 移动端目录抽屉：按钮 / 遮罩 / 关闭键 / Esc 都能开合，开时锁滚动 */

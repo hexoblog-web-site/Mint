@@ -207,19 +207,6 @@
   transition: color .3s;
 }
 
-/* 幻灯片简介：标题与「★ 标签」之间，单行截断，白字半透明 */
-.home-center-excerpt {
-  margin: 8px 0 0;
-  color: rgba(255, 255, 255, .82);
-  font-size: 13px;
-  line-height: 1.5;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, .28);
-  pointer-events: none;
-}
-
 .home-center-title-bottom {
   display: flex;
   align-items: flex-end;

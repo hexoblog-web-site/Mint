@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var SERVER = 'https://beacon.manimblog.cn';
+  var SERVER = 'https://beacon.laoblog.dpdns.org';
   var API = SERVER + '/api/e/counts';
   var PAGE_PATH = '/about';
   var HOME_PATH = '/';

@@ -440,14 +440,40 @@
   text-decoration: none;
 }
 #article-container.post-body a:hover { color: var(--accent); }
-/* Hexo 会在每个标题前插一个空的 <a class="headerlink"></a>（锚点，点标题可复制 #hash）。
- * 它没有文字，却继承了上面 .a 的左右 padding 4px 与 2px 下边框：
- * 0 宽 + 8px padding + 紫色 border-bottom = 标题左侧那条 8px 的紫色短横。
- * 清掉视觉即可，锚点跳转不依赖它可见。 */
-#article-container .headerlink {
+/* ---------- 标题锚点（照搬 Butterfly 的 headerlink 机制）----------
+ * Hexo 会在每个标题文字前插一个空 <a class="headerlink" href="#标题id"></a>。
+ * 之前它排在标题前面又继承了正文链接的上下边框，于是标题左侧多出一条
+ * 蓝色短横线——那不是装饰，是这个空锚点被链接样式染色了。
+ * Butterfly 的处理：把这个空 a 摊成覆盖整个标题的透明热区——点标题任意
+ * 位置都能定位到该锚点，视觉上完全隐形。这里照做。 */
+#article-container.post-body h1,
+#article-container.post-body h2,
+#article-container.post-body h3,
+#article-container.post-body h4 { position: relative; }
+
+/* 选择器必须带 .post-body 与 a（优先级 1,2,1），否则盖不住正文链接的
+   `#article-container.post-body a`（1,1,1）那条 border-bottom。 */
+#article-container.post-body a.headerlink {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   color: inherit;
+  background: transparent;
+  z-index: 1;
+}
+/* 标题内部若真有链接（非锚点），压在热区上层保持可点击。 */
+#article-container.post-body h1 a:not(.headerlink),
+#article-container.post-body h2 a:not(.headerlink),
+#article-container.post-body h3 a:not(.headerlink),
+#article-container.post-body h4 a:not(.headerlink) {
+  position: relative;
+  z-index: 2;
 }
 #article-container img { max-width: 100%; height: auto; border-radius: 16px; }
 /* 视频：43 篇文章里两种写法，之前都没有 CSS 约束，窄屏表现是错的。

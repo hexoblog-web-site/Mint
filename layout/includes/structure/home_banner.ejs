@@ -7,7 +7,7 @@
  *     .home-center-left
  *       .home-center-banner         幻灯片舞台（绝对定位叠放，opacity 切换）
  *         .home-center-banner-item  每张：封面层 + 蒙版层 + 主题色
- *       .home-center-title          左下角标题 + 简介 + ★标签 + 指示点 + 左右箭头
+ *       .home-center-title          左下角标题 + ★标签 + 指示点 + 左右箭头
  *
  * 内容来源优先级：
  *   1) theme.home_banner.slides —— yml 里显式给 title / cover / excerpt / link，
@@ -121,7 +121,6 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
              data-color="<%= color %>"
              data-link="<%= s.link %>"
              data-title="<%= s.title %>"
-             data-excerpt="<%= s.excerpt %>"
              style="--home-center-theme:<%= color %>;--home-center-theme-op:<%= color %>23;--home-center-theme-half:<%= color %>80;--home-center-theme-op-deep:<%= color %>dd;background-color:<%= color %>">
           <div class="home-center-cover">
             <% if (isImageCover(cover)) { %>
@@ -146,9 +145,6 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
       </div>
       <div class="home-center-title">
         <a href="<%= slides[0].link %>" title="<%= slides[0].title %>"><%= slides[0].title %></a>
-        <% if (slides.some(function (s) { return s.excerpt; })) { %>
-        <p class="home-center-excerpt"><%= slides[0].excerpt %></p>
-        <% } %>
         <div class="home-center-title-bottom">
           <div class="home-center-title-left">
             <div class="home-center-title-tag">

@@ -228,7 +228,7 @@ author_card:
   name:                            # 留空取 config.author
   description: 记录生活、理财与折腾
   github: https://github.com/      # Follow 按钮，留空则只显示 Email
-  email: hello@manimblog.cn        # Email 按钮（mailto），留空则只显示 Follow
+  email: hello@laoblog.dpdns.org        # Email 按钮（mailto），留空则只显示 Follow
   social:                          # 卡片右上角 ⋮ 展开的联系方式
     - icon: /images/icon-github.svg  # 图片路径或图标类名
       title: GitHub
@@ -302,7 +302,7 @@ archives:
 # 互动统计（beacon engage）
 engage:
   enable: true                     # 引入 e.js：pv 上报 + 批量取点赞数
-  server: https://beacon.manimblog.cn
+  server: https://beacon.laoblog.dpdns.org
 
 # 不蒜子：站点总访问量 / 独立访客，显示在页脚底栏（无需后端）
 # 站点已用 engage 统计 pv，这里默认关闭避免重复计数；需要时改 true 即可
@@ -455,7 +455,7 @@ links:
   random: false            # 打乱组内顺序
   content_first: false     # true 则正文在前
   error_img: /images/avatar.svg   # 头像破图兜底
-  api_url: https://beacon.manimblog.cn/api/e/link.json
+  api_url: https://beacon.laoblog.dpdns.org/api/e/link.json
 
   apply:
     enable: true
@@ -464,7 +464,7 @@ links:
     note: ''
     site:
       name: Manim边学边做
-      url: https://www.manimblog.cn
+      url: https://www.laoblog.dpdns.org
       desc: Manim 中文动画教程与数学可视化实战
       avatar: /images/avatar.jpg
     footnote: 友链外链统一带 rel="nofollow"，不影响贵站权重；「推荐」分组留给参与开发、提供灵感或捐助过本站的博主。
@@ -482,7 +482,7 @@ friends_link:
   enable: true
   fclite_css_url: /css/fclite.css            # CSS
   fclite_js_url: /js/fclite.js               # JS
-  private_api_url: https://beacon.manimblog.cn/api/e/moments.json   # 取 JSON 的接口
+  private_api_url: https://beacon.laoblog.dpdns.org/api/e/moments.json   # 取 JSON 的接口
   page_turning_number: 48                    # 每页条数
   post_limit_enable: true                   # 条数开关：false = 一次显示全部文章
   error_img: /images/avatar.jpg              # 头像破图兜底
@@ -539,7 +539,7 @@ message:
     button: 写一条留言              # 主按钮文案
   wall: true                       # 最近留言墙开关
   wall_count: 6                    # 拉几条，最多 12
-  mail: hello@manimblog.cn         # 表单左侧的邮件兜底，留空取 _config.yml 的 email
+  mail: hello@laoblog.dpdns.org         # 表单左侧的邮件兜底，留空取 _config.yml 的 email
   form_notes:                      # 表单左侧三条说明
     - 支持 Markdown 与代码块
     - 邮箱只用来显示头像，不会公开
@@ -592,7 +592,7 @@ footer:
   socialBar:
     enable: true
     left:
-      - { icon: ri-mail-line, link: "mailto:hello@manimblog.cn", title: 邮件 }
+      - { icon: ri-mail-line, link: "mailto:hello@laoblog.dpdns.org", title: 邮件 }
       - { icon: ri-weibo-line, link: "https://weibo.com/", title: 微博 }
       - { icon: ri-bilibili-line, link: "https://www.bilibili.com/", title: Bilibili }
       - { icon: ri-dribbble-line, link: "https://dribbble.com/", title: Dribbble }
@@ -641,7 +641,7 @@ footer:
     - { name: 订阅, link: /atom.xml }
     - { name: 打赏, link: /about/ }
     - { name: 主题, link: /archives/ }
-    - { name: 举报与反馈, link: "mailto:hello@manimblog.cn" }
+    - { name: 举报与反馈, link: "mailto:hello@laoblog.dpdns.org" }
 
 # 第三方资源
 cdn:
