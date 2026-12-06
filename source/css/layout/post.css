@@ -445,15 +445,27 @@
  * 之前它排在标题前面又继承了正文链接的上下边框，于是标题左侧多出一条
  * 蓝色短横线——那不是装饰，是这个空锚点被链接样式染色了。
  * Butterfly 的处理：把这个空 a 摊成覆盖整个标题的透明热区——点标题任意
- * 位置都能定位到该锚点，视觉上完全隐形。这里照做。 */
-#article-container.post-body h1,
-#article-container.post-body h2,
-#article-container.post-body h3,
-#article-container.post-body h4 { position: relative; }
+ * 位置都能定位到该锚点，视觉上完全隐形。这里照做。
+ * 开关 anchor.click_to_scroll 由 head.ejs 写进 html class：关掉后只保留
+ * 清视觉规则，锚点回归隐形、不铺热区（与 Butterfly 关闭时一致）。 */
 
-/* 选择器必须带 .post-body 与 a（优先级 1,2,1），否则盖不住正文链接的
+/* 清视觉：任何开关状态下都不能让空锚点被正文链接样式染出短横线。
+   选择器必须带 .post-body 与 a（优先级 1,2,1），否则盖不住正文链接的
    `#article-container.post-body a`（1,1,1）那条 border-bottom。 */
 #article-container.post-body a.headerlink {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+}
+
+/* 热区：anchor.click_to_scroll 开启时（默认），空锚点覆盖整行标题。 */
+html:not(.mint-no-anchor-click) #article-container.post-body h1,
+html:not(.mint-no-anchor-click) #article-container.post-body h2,
+html:not(.mint-no-anchor-click) #article-container.post-body h3,
+html:not(.mint-no-anchor-click) #article-container.post-body h4 { position: relative; }
+
+html:not(.mint-no-anchor-click) #article-container.post-body a.headerlink {
   position: absolute;
   top: 0;
   right: 0;
@@ -461,17 +473,13 @@
   left: 0;
   width: 100%;
   height: 100%;
-  padding: 0;
-  border: 0;
-  color: inherit;
-  background: transparent;
   z-index: 1;
 }
 /* 标题内部若真有链接（非锚点），压在热区上层保持可点击。 */
-#article-container.post-body h1 a:not(.headerlink),
-#article-container.post-body h2 a:not(.headerlink),
-#article-container.post-body h3 a:not(.headerlink),
-#article-container.post-body h4 a:not(.headerlink) {
+html:not(.mint-no-anchor-click) #article-container.post-body h1 a:not(.headerlink),
+html:not(.mint-no-anchor-click) #article-container.post-body h2 a:not(.headerlink),
+html:not(.mint-no-anchor-click) #article-container.post-body h3 a:not(.headerlink),
+html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlink) {
   position: relative;
   z-index: 2;
 }

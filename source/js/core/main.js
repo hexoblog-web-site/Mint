@@ -93,6 +93,11 @@
     return Math.max(0, Math.min(100, Math.round(p * 100)));
   }
 
+  /* 标题锚点开关（对齐 Butterfly 的 anchor.*）：head.ejs 同步写到 html class，
+     缺省开启；用「关闭态」class 标记，避免开关脚本失效时功能全丢。 */
+  var anchorAutoUpdate = !root.classList.contains('mint-no-anchor-autoupdate');
+  var anchorClickScroll = !root.classList.contains('mint-no-anchor-click');
+
   if (articleBody && tocContents.length) {
     var heads = $$('h2, h3, h4', articleBody);
     var entries = [];
@@ -221,7 +226,7 @@
           if (target) {
             var top = target.getBoundingClientRect().top + window.scrollY - 70;
             window.scrollTo({ top: top, behavior: 'smooth' });
-            if (window.history && history.replaceState) history.replaceState(null, '', '#' + id);
+            if (anchorAutoUpdate && window.history && history.replaceState) history.replaceState(null, '', '#' + id);
           }
           closeTocDrawer();
         });
@@ -263,8 +268,9 @@
   /* 标题锚点点击：照搬 Butterfly 的 anchor.click_to_scroll。
    * CSS 已把 .headerlink 摊成覆盖整行标题的透明热区，点标题任意位置即命中它。
    * 默认 <a href="#id"> 会让浏览器瞬间跳、且不平滑；这里拦截成平滑滚动，
-   * 并把 #id 写进地址栏（replaceState，不新增历史记录），与目录点击体验一致。 */
-  if (articleBody) {
+   * 并按 anchor.auto_update 决定是否把 #id 写进地址栏（replaceState，不新增历史记录）。
+   * 配置关掉 click_to_scroll 时整块不执行：热区也没铺，锚点回归隐形。 */
+  if (anchorClickScroll && articleBody) {
     $$('#article-container.post-body .headerlink').forEach(function (link) {
       link.addEventListener('click', function (e) {
         var href = link.getAttribute('href') || '';
@@ -275,7 +281,7 @@
         e.preventDefault();
         var top = target.getBoundingClientRect().top + window.scrollY - 70;
         window.scrollTo({ top: top, behavior: 'smooth' });
-        if (window.history && history.replaceState) history.replaceState(null, '', href);
+        if (anchorAutoUpdate && window.history && history.replaceState) history.replaceState(null, '', href);
       });
     });
   }

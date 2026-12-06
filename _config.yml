@@ -282,6 +282,15 @@ post:
   subscribe:
     rss: /atom.xml
 
+# 标题锚点 / 目录定位：对齐 Butterfly 的 anchor 配置。
+# auto_update     —— 点击目录项或标题定位后，用 replaceState 把 #id 写进地址栏（不新增浏览历史）。
+# click_to_scroll —— 把标题前的空锚点摊成覆盖整行的透明热区，点标题任意位置平滑定位；
+#                    关闭后锚点回归隐形，标题前不出现符号，点标题也不滚动。
+# 两项默认开启（与 Butterfly 默认关闭不同，保留本站现有体验）；设为 false 即关闭对应行为。
+anchor:
+  auto_update: true
+  click_to_scroll: true
+
 # 文章过期提醒：发布超过 limit_day 天的文章，在正文顶部/底部提示内容可能过时
 # 单篇文章可用 front-matter `notice_outdate: false` 单独关闭
 notice_outdate:

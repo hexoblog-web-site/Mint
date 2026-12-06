@@ -201,6 +201,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `features` | 功能总开关：夜间模式、本地搜索、TOC、代码复制、字数、相关推荐、回顶、RSS |
 | `search` | 搜索面板标题、占位符、结果条数与摘要长度 |
 | `post` | 目录深度、版权文案、打赏码、RSS 地址 |
+| `anchor` | 标题锚点/目录定位：`auto_update`（定位后更新地址栏 hash）、`click_to_scroll`（点标题平滑定位的透明热区），默认均开启 |
 | `archives` | 归档页封面、年份筛选、摘要、统计 |
 | `comments` + 各服务商段 | 评论系统选择（Twikoo / Waline / Artalk / Giscus / Disqus 等） |
 | `links` / `friends_link` | 友链页数据、版式、申请加入配置 |
@@ -283,6 +284,17 @@ twikoo:
 - 阅读时长与字数（主题自带 helper）
 - 正文朗读（浏览器 Web Speech API）
 - 打赏 / 订阅 / 分享三个弹窗（收款码与 RSS 地址在 `post.reward` / `post.subscribe`）
+
+**标题锚点开关**（`anchor`，对齐 Butterfly，默认均开启）：
+
+```yaml
+anchor:
+  auto_update: true       # 点目录/标题定位后，把 #id 写进地址栏（replaceState，不新增历史）
+  click_to_scroll: true   # 把标题前空锚点摊成整行透明热区：点标题任意位置平滑定位
+```
+
+`click_to_scroll: false` 后锚点回归隐形（标题前不会出现符号），点标题不再滚动；
+`auto_update: false` 后定位不再改写地址栏。两项互不影响，目录的高亮/百分比/自动滚动照常工作。
 
 ### 5.3 归档 / 分类 / 标签
 

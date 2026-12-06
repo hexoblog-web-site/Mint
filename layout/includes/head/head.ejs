@@ -383,6 +383,10 @@ if (seoIsPost) {
      选项卡等渐进增强组件靠它决定「面板全展开」还是「只开一个」，
      写在 head 里同步执行，避免样式先按 no-js 渲染再闪一下。 */
   document.documentElement.classList.add('mint-js');
+  /* 标题锚点开关（对应 Butterfly 的 anchor.*）：同步写到 html class，
+     CSS 与 main.js 都从这里读；缺省视为开启，兼容尚未写 anchor 段的老配置。 */
+  document.documentElement.classList.toggle('mint-no-anchor-click', <%= !!(theme.anchor && theme.anchor.click_to_scroll === false) %>);
+  document.documentElement.classList.toggle('mint-no-anchor-autoupdate', <%= !!(theme.anchor && theme.anchor.auto_update === false) %>);
   try {
     var enabled = <%= !!(theme.features && theme.features.dark_mode) %>;
     var saved = localStorage.getItem('mint-theme');
