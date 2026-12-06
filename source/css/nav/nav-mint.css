@@ -49,7 +49,10 @@
   font-family: inherit;
   font-size: .78em;
   font-weight: 500;
-  line-height: 35px;
+  /* 行高不能压到 35px：中文字形的下伸出 em box，被按钮 35px 高 + flex
+     居中裁掉底部笔画（导航文字看着像「被吃掉一截」）。给足 1.5 行高，
+     按钮高度仍由 35px 撑住，胶囊对齐不变。 */
+  line-height: 1.5;
   letter-spacing: 0;
   color: var(--heo-fontcolor);
   cursor: pointer;
@@ -295,7 +298,9 @@ html.console-lock body { overflow: hidden; }
 #nav #site-name .nav-site-text {
   font-size: .78em;
   font-weight: 700;
-  line-height: 1;
+  /* 中文字形的下伸部分超出 line-height:1 的 em box，被外层 overflow:hidden
+     切平底部笔画。给到 1.5 行高后字形完整，胶囊 35px 高仍容得下。 */
+  line-height: 1.5;
   letter-spacing: .2px;
   color: inherit;
   white-space: nowrap;
