@@ -13,6 +13,8 @@
   var backHome = nav.querySelector('.back-home-button');
   /* 吸顶阈值：滚动超过这个高度导航条才切到 fixed 态 */
   var FIX_AT = 40;
+  /* navbar.sticky: false → 永远不吸顶（模板写入 data-sticky="0"） */
+  var stickyOn = header.getAttribute('data-sticky') !== '0';
 
   function scrollTop() {
     return window.pageYOffset || document.documentElement.scrollTop || 0;
@@ -22,7 +24,7 @@
 
   function onScroll() {
     var y = scrollTop();
-    var fixed = y > FIX_AT;
+    var fixed = stickyOn && y > FIX_AT;
     header.classList.toggle('nav-fixed', fixed);
     header.classList.toggle('nav-at-top', !fixed);
     /* 原站逻辑：吸顶后中间显示页面名，向上滚动才把菜单换出来（nav-visible） */
@@ -174,8 +176,11 @@
   }
 
   function syncConsole() {
-    if (!consoleEl) return;
     var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    /* 导航条上的深浅色按钮（navbar.buttons.dark 开启时才渲染） */
+    var navDark = document.getElementById('nav-darkmode');
+    if (navDark) navDark.classList.toggle('on', dark);
+    if (!consoleEl) return;
     var darkBtn = consoleEl.querySelector('[data-console-action="dark"]');
     var asideBtn = consoleEl.querySelector('[data-console-action="aside"]');
     if (darkBtn) darkBtn.classList.toggle('on', dark);
@@ -248,6 +253,9 @@
     } else if (action === 'toggle-menu') {
       e.preventDefault();
       nav.classList.toggle('nav-open');
+    } else if (action === 'dark') {
+      e.preventDefault();
+      toggleTheme();
     }
   });
 })();

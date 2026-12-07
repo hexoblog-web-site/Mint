@@ -9,14 +9,13 @@
  *         .home-center-banner-item  每张：封面层 + 蒙版层 + 主题色
  *       .home-center-title          左下角标题 + ★标签 + 指示点 + 左右箭头
  *
- * 内容来源优先级：
- *   1) theme.home_banner.slides —— yml 里显式给 title / cover / excerpt / link，
- *      留空的字段可用 post 或 link 反查文章自动补全
- *   2) theme.home_banner.posts  —— 指定文章顺序
- *   3) 以上都空 —— 置顶 + 最新 count 篇
+ * 内容来源（theme.home_banner.source）：
+ *   默认 category —— 按分类文章数降序取前 count 个分类，每类取最新一篇，
+ *      左下角标签显示分类名；主题色由前端从封面图提取，这里的 color 只是占位色。
+ *   仍保留 manual（slides / posts 手动指定）与自动兜底分支，方便主题复用。
  *
  * 封面：图片路径走 <img>（onerror 换 cover.error_img）；CSS 渐变值走背景；
- *       都没有时用 hb-art 生成封面。主题色取 main_color，底部蒙版同色托住白字。
+ *       都没有时用 hb-art 生成封面。底部蒙版取封面提色，托住白字。
  * ============================================================ */
 var hb = theme.home_banner || {};
 var slides = [];
@@ -38,18 +37,52 @@ if (hb.enable !== false && isFirstPage) {
     return null;
   };
 
-  // 把一张「源」规整成模板需要的五个字段
-  var normalize = function (title, cover, excerpt, link, color) {
+  // 把一张「源」规整成模板需要的字段；tag 用于左下角分类标签
+  var normalize = function (title, cover, excerpt, link, color, tag) {
     return {
       title: String(title || '无标题'),
       cover: String(cover || ''),
       excerpt: String(excerpt || ''),
       link: String(link || '#'),
-      color: hex6(color) || '#425aef'
+      color: hex6(color) || '#7E9BC4',
+      tag: String(tag || '')
     };
   };
-  // 模式 1：yml 显式幻灯片
-  if (Array.isArray(hb.slides) && hb.slides.length) {
+
+  var source = String(hb.source || 'category').toLowerCase();
+
+  // 模式 1：按分类文章数排序，每类取一篇
+  if (source === 'category') {
+    // 只是图片加载完成前显示几帧的占位色，前端会立即用封面提色覆盖
+    var placeholderColors = ['#7E9BC4', '#A88BB0', '#7FA98C', '#C79B79', '#B58484'];
+    var categories = site.categories.toArray().map(function (c) {
+      var first = c.posts && c.posts.first ? c.posts.first() : null;
+      return { cat: c, count: c.length || 0, latest: first ? first.date.valueOf() : 0 };
+    }).filter(function (item) {
+      var name = String(item.cat.name || '').toLowerCase();
+      // 未分类不进首页推荐，避免并列时被顶上来
+      return item.count > 0 && name !== 'uncategorized' && name !== '未分类' &&
+        item.cat.posts && item.cat.posts.length;
+    }).sort(function (a, b) {
+      // 数量相同时按最近更新排，避免每次生成顺序漂移
+      return b.count - a.count || b.latest - a.latest;
+    }).slice(0, limit);
+    categories.forEach(function (entry, ci) {
+      var cat = entry.cat;
+      var catPosts = cat.posts.sort('-date').toArray();
+      if (!catPosts.length) return;
+      var p = catPosts[0];
+      slides.push(normalize(
+        p.title,
+        p.cover,
+        mint_excerpt(p, 60),
+        url_for(p.link || p.path),
+        placeholderColors[ci % placeholderColors.length],
+        cat.name
+      ));
+    });
+  // 模式 2：yml 显式幻灯片
+  } else if (Array.isArray(hb.slides) && hb.slides.length) {
     hb.slides.forEach(function (s) {
       if (!s || typeof s !== 'object') return;
       var linked = String(s.link || s.post || '');
@@ -62,7 +95,7 @@ if (hb.enable !== false && isFirstPage) {
       slides.push(normalize(title, cover, excerpt, link, color));
     });
   } else if (Array.isArray(hb.posts) && hb.posts.length) {
-    // 模式 2：按 yml 指定的文章顺序
+    // 模式 3：按 yml 指定的文章顺序
     hb.posts.forEach(function (key) {
       var hit = matchPost(key);
       if (hit && !slides.some(function (s) { return s.link === url_for(hit.link || hit.path); })) {
@@ -76,7 +109,7 @@ if (hb.enable !== false && isFirstPage) {
       }
     });
   } else {
-    // 模式 3：置顶优先 + 最新补齐
+    // 模式 4：置顶优先 + 最新补齐
     var picked = [];
     pool.forEach(function (p) { if (p.top && picked.length < limit) picked.push(p); });
     pool.forEach(function (p) { if (picked.length < limit && picked.indexOf(p) < 0) picked.push(p); });
@@ -90,7 +123,6 @@ if (hb.enable !== false && isFirstPage) {
       ));
     });
   }
-  slides = slides.slice(0, Math.max(slides.length, 1));
 }
 
 // 图片路径 / 远程图 → <img>；其它（linear-gradient、颜色值）→ 走 CSS 背景
@@ -106,27 +138,42 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
     导航下方那一整片页面背景，而不是藏在幻灯片卡片背后的光晕。 %>
 <div class="home-top-tint" id="home_top_tint" aria-hidden="true"
      style="background-color:<%= slides[0].color %>30"></div>
-<div class="home-center" id="home-center" data-interval="<%= Number(hb.interval) || 0 %>">
+<%
+  var ce = hb.color_extract || {};
+  var numOr = function (v, def) {
+    var n = parseFloat(v);
+    return isFinite(n) ? n : def;
+  };
+  var ceEnabled = ce.enable !== false;
+  var ceMax = Math.round(Math.max(2, Math.min(12, numOr(ce.max_colors, 6))));
+  var ceMin = Math.max(0, Math.min(1, numOr(ce.min_saturation, 0.26)));
+  var ceMaxSat = Math.max(0, Math.min(1, numOr(ce.max_saturation, 0.46)));
+%>
+<div class="home-center" id="home-center" data-interval="<%= Number(hb.interval) || 0 %>"
+     data-extract="<%= ceEnabled %>" data-max-colors="<%= ceMax %>" data-min-sat="<%= ceMin %>" data-max-sat="<%= ceMaxSat %>">
   <div class="home-center-content">
     <div class="home-center-left">
-      <div class="home-center-banner" style="--home-center-theme:<%= slides[0].color %>">
+      <div class="home-center-banner" style="--home-center-theme:<%= slides[0].color %>;--home-center-theme-2:<%= slides[1] ? slides[1].color : slides[0].color %>">
         <% slides.forEach(function (s, i) { %>
         <%
           var color = s.color;
           var cover = s.cover;
           var colors = mint_cover_colors(s.title);
+          var accent = slides[(i + 1) % slides.length] ? slides[(i + 1) % slides.length].color : color;
         %>
         <div class="home-center-banner-item<%= i === 0 ? ' active' : '' %>"
              data-index="<%= i %>"
              data-color="<%= color %>"
+             data-accent="<%= accent %>"
              data-link="<%= s.link %>"
              data-title="<%= s.title %>"
-             style="--home-center-theme:<%= color %>;--home-center-theme-op:<%= color %>23;--home-center-theme-half:<%= color %>80;--home-center-theme-op-deep:<%= color %>dd;background-color:<%= color %>">
+             data-tag="<%= s.tag || hb.label || '全站推荐' %>"
+             style="--home-center-theme:<%= color %>;--home-center-theme-2:<%= accent %>;--home-center-theme-op:<%= color %>23;--home-center-theme-half:<%= color %>80;--home-center-theme-op-deep:<%= color %>dd;background-color:<%= color %>">
           <div class="home-center-cover">
             <% if (isImageCover(cover)) { %>
             <div class="home-center-cover-img is-image" role="img" aria-label="<%= s.title %>">
-              <img src="<%= url_for(cover) %>" alt="<%= s.title %> 封面图" loading="<%= i === 0 ? 'eager' : 'lazy' %>" decoding="async"
-                   onerror="this.onerror=null;this.src='<%= errImg %>'">
+              <img src="<%= url_for(cover) %>" alt="<%= s.title %> 封面图" loading="eager" decoding="async"
+                   onerror="this.dataset.error='1';this.onerror=null;this.src='<%= errImg %>'">
             </div>
             <% } else if (cover) { %>
             <div class="home-center-cover-img is-css" style="background:<%= cover %>" role="img" aria-label="<%= s.title %>"></div>
@@ -148,7 +195,7 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
         <div class="home-center-title-bottom">
           <div class="home-center-title-left">
             <div class="home-center-title-tag">
-              <span class="mico" data-ico="star" aria-hidden="true"></span><%= hb.label || '全站推荐' %>
+              <span class="mico" data-ico="star" aria-hidden="true"></span><span class="home-center-title-tag-text"><%= slides[0].tag || hb.label || '全站推荐' %></span>
             </div>
             <div class="home-center-indicators">
               <% slides.forEach(function (s, i) { %>

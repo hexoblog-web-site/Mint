@@ -14,7 +14,7 @@
 var mmCfg = theme.memos || {};
 var mmAuthor = mmCfg.author || {};
 var mName = mmAuthor.name || config.author || '';
-var mAvatar = mmAuthor.avatar || '/images/avatar.jpg';
+var mAvatar = mmAuthor.avatar || mint_avatar();
 var mTag = String(page.kind || '').trim();
 var mPlace = String(page.place || '').trim();
 var mMood = String(page.mood || '').trim();
@@ -55,7 +55,7 @@ var mMin = Math.max(1, Math.round(mWords / 400));
     </a>
     <span class="moment-sign">
       <img src="<%= url_for(mAvatar) %>" alt="" width="22" height="22" loading="lazy"
-           onerror="this.onerror=null;this.src='<%= url_for('/images/avatar.jpg') %>'">
+           onerror="this.onerror=null;this.src='<%= url_for(mint_avatar()) %>'">
       <span><%= mName %></span>
     </span>
   </footer>

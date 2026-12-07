@@ -44,7 +44,7 @@ if (!/^(https?:)?\/\//i.test(rssUrl)) {
 var ac = theme.author_card || {};
 var authorName = ac.name || config.author || config.title;
 var authorDesc = ac.description || config.subtitle || '';
-var avatar = ac.avatar || '/images/avatar.svg';
+var avatar = mint_avatar();
 
 /* 文章过期提醒：发布时间超过 limit_day 天，在正文顶部（或底部）提示内容可能过时。
    单篇文章可用 front-matter `notice_outdate: false` 关掉，

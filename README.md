@@ -75,7 +75,7 @@ hexo clean && hexo g
 
 ## 📖 详细文档
 
-> 以下内容按**实际主题文件**编写（v0.2.2 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
+> 以下内容按**实际主题文件**编写（v0.2.3 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
 
 ## 1. 安装与启用
 
@@ -185,8 +185,8 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 
 | 配置段 | 作用 |
 |--------|------|
-| `site` | logo 文字/图片、副标题、favicon |
-| `navbar` | 导航菜单（支持二级下拉）、搜索开关、夜间模式按钮、吸顶 |
+| `favicon` / `avatar` | 站点图标、站点头像（`avatar` 也可写在站点根 `_config.yml`，优先级更高） |
+| `navbar` | 导航条全部内容：中部菜单、左侧宫格面板、右侧功能按钮、吸顶 |
 | `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签 |
 | `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
 | `layout` | 容器宽度、侧栏位置/宽度、内容间距、列表摘要长度 |
@@ -211,32 +211,106 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 
 ### 4.2 常用示例
 
-**导航菜单**（`navbar.menu`，键为显示名，值为路径；嵌套一层即二级下拉）：
+**站点头像**（一处配置，全站生效）
+
+头像只有一个解析入口 `mint_avatar()`，导航、侧栏作者卡、文章页版权、归档、中控台、首屏载入层、关于页、SEO `og:image` 与 JSON-LD 都读它。取值优先级：
+
+1. 站点根 `_config.yml` 的 `avatar`（**推荐写这里**，根配置高于主题配置）
+2. 主题 `_config.yml` 的 `avatar`
+3. `author_card.avatar`
+4. 旧写法 `site.avatar`（兼容保留）
+5. 内置默认 `/images/avatar.svg`
+
+```yaml
+# 站点根目录 _config.yml
+avatar: /images/avatar.jpg     # 站内路径或完整外链都可以
+```
+
+> 只改根 yml 一行，全站头像同步变化；`author_card.avatar` 从此只是兜底，不必再两处维护。
+
+**导航条**（`navbar`：导航条拆成三块，配置也按这三块分开）
+
+| 配置段 | 控制哪一部分 |
+|---|---|
+| `menu` | 中部菜单：明处的几个一级项 + 点开的下拉子项 |
+| `back_menu` | 左侧宫格：点左上角徽标才展开的快捷面板（可整体关闭） |
+| `buttons` | 右侧按钮：搜索 / 夜间模式 / 中控台 / 回顶… |
+
+条目写法统一为 `显示名: 路径 || 图标`——图标可省；同一菜单下再嵌套一层就是二级下拉。
 
 ```yaml
 navbar:
+  # ① 中部菜单
   menu:
-    首页: /
-    教程:
-      Hexo 入门: /categories/Hexo/
-      Manim: /categories/Manim/
-    关于: /about/
-  show_search: true
-  show_dark_toggle: true
+    文库:
+      全部文章: /archives/ || ri-file-list-3-fill
+      分类列表: /categories/ || ri-folders-fill
+    专栏:
+      我的项目: /categories/我的项目/ || ri-apps-2-fill
+      经验分享: /categories/经验分享/ || ri-lightbulb-fill
+    友链:
+      友链列表: /links/ || ri-group-fill
+    我的:
+      关于本站: /about/ || ri-contacts-fill
+
+  # ② 左侧宫格。内容不多的站可以直接关掉：enable: false
+  #    图标既能写字体图标（ri-*），也能写图片地址
+  back_menu:
+    enable: true
+    logo: /images/logo.svg         # 常态站标，留空用内置 M 徽标
+    logo_hover_icon:               # 悬停替换：填 /images/x.svg 或 ri-xxx，留空即不替换
+    groups:
+      本站:
+        首页: / || ri-home-5-fill
+        全部文章: /archives/ || ri-file-list-3-fill
+      我的应用:
+        某工具: https://example.com/ || /images/app-tool.png
+    # 宫格底部的胶囊按钮（仿 heo 站「更多我的项目」），text 与 link 都填才渲染
+    bottom:
+      text: 更多推荐
+      link: /recommend/
+      icon:                        # 可填 /images/x.png 或 ri-xxx，留空只显示文字
+
+  # ③ 右侧按钮：true 显示 / false 隐藏
+  buttons:
+    travellings: true      # 开往
+    random: true           # 随机读一篇
+    search: true           # 站内搜索
+    dark: true             # 深浅色切换
+    console: true          # 中控台
+    totop: true            # 回到顶部
+  travellings_url: https://www.travellings.cn/train.html
+
+  sticky: false            # true = 滚动后导航吸顶
 ```
+
+> - 不配 `menu` 时用内置默认菜单（首页 / 归档 / 分类 / 标签），不会出现空导航条。
+> - `back_menu.enable: false` 关掉宫格后，左侧只剩 logo（不显示悬停图标与面板），手机端菜单按钮不受影响。
+> - `back_menu.logo` 是常态显示的站标，`back_menu.logo_hover_icon` 是鼠标悬停时替换它的图标。
+>   后者留空就不替换，鼠标经过时 logo 保持原样；主题不提供内置悬停图标。
+>   想做成「站标 → 九宫格」的常见效果，填 `ri-apps-fill` 即可（字体图标名见 `source/css/base/icons.css`）。
+> - `back_menu.bottom` 是宫格最下面的一条胶囊按钮，`text` 与 `link` 都填了才渲染；任一项留空就整块不出现，
+>   面板保持原样。`link` 写站外地址时自动补 `target="_blank"` 与 `rel="external nofollow"`。
+> - 旧版 `show_search` / `show_dark_toggle` 仍兼容（等价于 `buttons.search` / `buttons.dark`）。
+> 顶层 `logo_text` 留空用站点 `title`，`logo_image` 留空用内置 M 徽标（旧的 `site.xxx` 嵌套写法仍兼容）。
 
 **侧栏卡片**（`sidebar_widgets`，按列表顺序渲染；注释掉某一行即隐藏）：
 
 ```yaml
 sidebar_widgets:
-  - profile        # 作者卡
+  - toc            # 目录（仅文章页渲染）
+  - author         # 作者卡（旧名 profile 仍兼容）
   - timecard       # 日历卡
   - recentpost     # 最近发布（缩略图列表）
   - randompost     # 随机推荐
   - tags           # 标签云
   - categories     # 分类
+  - recentcomment  # 最新评论（读 Twikoo）
   - webinfo        # 网站统计
 ```
+
+> 也只有这 9 个值可用。`author`、`archives` 两个旧组件已彻底删除（模板 + CSS），
+> `wechat`、`countdown`、`archive_calendar` 模板分支还在但没有配置段，需要自行补 yaml 才能用。
 
 **功能开关**（`features`）：
 

@@ -35,8 +35,7 @@ if (cat && /^uncategori[sz]ed$/i.test(cat.name)) cat = { name: '未分类', path
 var tagList = mint_tags({ source: post.tags, limit: 3 });
 
 // 作者
-var cfgAuthor = (theme.author_card && theme.author_card.avatar) ||
-                (theme.site && theme.site.avatar) || '/images/avatar.svg';
+var cfgAuthor = mint_avatar();
 var authorName = config.author || '';
 var authorHref = url_for('/about/');
 

@@ -112,9 +112,11 @@
   background:
     linear-gradient(112deg,
       var(--home-center-theme-op-deep, rgba(66, 90, 239, .85)) 0%,
-      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 62%,
-      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 100%),
-    linear-gradient(135deg, var(--gen-a, var(--cover-a)), var(--gen-b, var(--cover-b)));
+      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 55%,
+      transparent 100%),
+    linear-gradient(135deg,
+      var(--home-center-theme-2, var(--gen-a, var(--cover-a))),
+      var(--home-center-theme, var(--gen-b, var(--cover-b))));
   transition: transform .6s cubic-bezier(.4, 0, .25, 1);
 }
 .hb-art::after {
@@ -127,9 +129,11 @@
   background:
     linear-gradient(112deg,
       var(--home-center-theme-op-deep, rgba(66, 90, 239, .85)) 0%,
-      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 62%,
-      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 100%),
-    linear-gradient(135deg, var(--cover-a), var(--cover-b));
+      var(--home-center-theme-half, rgba(66, 90, 239, .5)) 55%,
+      transparent 100%),
+    linear-gradient(135deg,
+      var(--home-center-theme-2, var(--cover-a)),
+      var(--home-center-theme, var(--cover-b)));
 }
 .hb-art-deco {
   position: absolute;

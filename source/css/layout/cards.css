@@ -1,7 +1,7 @@
 /* ============================================================
  * cards.css — 侧栏卡片
  * 1:1 复刻 https://blog.cancin.cn/ 侧栏：
- *   ① 做客卡片 (.card-info)      320×200
+ *   ① 做客卡片 (.card-author)      320×200
  *   ② 日期卡   (#card-widget-calendar) 320×145
  *   ③ 春节倒计时 (#card-widget-schedule) 320×122
  *   ④ 岁月日历 (.card-archives) 320×167
@@ -29,9 +29,9 @@
   transition: .3s;
 }
 
-/* 卡片正文里的文字默认色：原站 `.card-times a,.card-times div{color:var(--dis-f-0)}` */
-.mint-sidebar .card-times a,
-.mint-sidebar .card-times div {
+/* 卡片正文里的文字默认色：原站 `.card-calendar a,.card-calendar div{color:var(--dis-f-0)}` */
+.mint-sidebar .card-calendar a,
+.mint-sidebar .card-calendar div {
   color: var(--text-heading);
 }
 
@@ -50,9 +50,9 @@
    容器查询挂在卡自己身上，跟随实际宽度而不是视口断点 —— --sidebar-w 允许被
    layout.sidebar_width 覆盖，绑视口会失配。position: relative 本来就有，
    加 container-type 不会改变包含块。 */
-.card-info { height: 200px; container: card-info / inline-size; }
+.card-author { height: 200px; container: card-author / inline-size; }
 
-.card-info .card-info-bg {
+.card-author .card-author-bg {
   position: absolute;
   top: 0;
   left: 0;
@@ -63,7 +63,7 @@
 /* 封面图来自 source/images/（默认 author-cover.svg，可用 _config.yml 的
    author_card.cover 换成任意一张图）。用 object-fit 铺满 95px 高的顶栏，
    换任何尺寸的图片都不会变形、也不会露出底色 */
-.card-info .card-info-bg img {
+.card-author .card-author-bg img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -74,11 +74,11 @@
 /* 没有配置封面图时：用一组偏深的蓝绿渐变顶上。
    这里刻意不用 --cover-a/--cover-b（那两档太浅，白色名字会看不清），
    保证「白名字 + 白图标」时始终有足够对比度，明暗模式下都成立 */
-.card-info .card-info-bg--gen {
+.card-author .card-author-bg--gen {
   background:
     var(--brand-grad-deep);
 }
-.card-info .card-info-bg--gen::after {
+.card-author .card-author-bg--gen::after {
   content: '';
   position: absolute;
   inset: 0;
@@ -87,7 +87,7 @@
     radial-gradient(180px 100px at 86% 6%, rgba(184, 198, 251, .16), transparent 72%);
 }
 
-.card-info .author-avatar {
+.card-author .author-avatar {
   position: relative;
   top: 25px;
   left: 10px;
@@ -101,7 +101,7 @@
      这里必须显式放开，否则右下角的蓝勾会被头像圆裁成一小块扇形 */
   overflow: visible;
 }
-.card-info .author-avatar img {
+.card-author .author-avatar img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
@@ -111,7 +111,7 @@
    <img> 之前被它压住，只剩圆外的一小块露出，看起来像被裁掉的半月。
    蓝底留在 CSS（跟随 --cal-blue2，明暗两套色），勾本身来自
    source/images/icon-check.svg */
-.card-info .author-avatar::after {
+.card-author .author-avatar::after {
   content: '';
   position: absolute;
   right: 0;
@@ -125,7 +125,7 @@
   background: var(--cal-blue2) url("/images/icon-check.svg") center / 11px 11px no-repeat;
 }
 
-.card-info .author-info-name {
+.card-author .author-info-name {
   position: absolute;
   top: 55px;
   left: 120px;
@@ -136,7 +136,7 @@
   text-shadow: 0 0 2px rgba(0, 0, 0, .7);
 }
 
-.card-info .author-info-desc {
+.card-author .author-info-desc {
   position: absolute;
   top: 120px;
   left: 20px;
@@ -149,7 +149,7 @@
   text-overflow: ellipsis;
 }
 
-.card-info .blog-info {
+.card-author .blog-info {
   position: absolute;
   top: 98px;
   left: 120px;
@@ -157,25 +157,25 @@
   align-items: center;
   gap: 15px;
 }
-.card-info .blog-info a {
+.card-author .blog-info a {
   display: flex;
   align-items: center;
   color: var(--text-heading);
 }
-.card-info .blog-info a:hover { color: var(--cal-blue); }
-.card-info .blog-info .blog-info-num {
+.card-author .blog-info a:hover { color: var(--cal-blue); }
+.card-author .blog-info .blog-info-num {
   font-size: 14px;
   line-height: 18px;
   color: var(--text-heading);
 }
-.card-info .blog-info .blog-info-headline {
+.card-author .blog-info .blog-info-headline {
   margin-left: 2px;
   font-size: 14px;
   line-height: 18px;
   color: rgba(var(--op-rgb), .5);
 }
 
-.card-info .card-btns {
+.card-author .card-btns {
   position: absolute;
   top: 150px;
   left: 20px;
@@ -184,7 +184,7 @@
   gap: 10px;
   width: calc(100% - 40px);
 }
-.card-info .card-btns a {
+.card-author .card-btns a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -196,44 +196,44 @@
 }
 /* 按钮里的图标来自 source/images/icon-*.svg（.mico 遮罩），
    颜色自动跟随按钮文字色：Follow 是白字 → 白图标，Email 是蓝字 → 蓝图标 */
-.card-info .card-btns a .mico { font-size: 16px; }
-.card-info .card-btns a span:not(.mico) { margin-left: 6px; }
-.card-info .card-btns .btn-left {
+.card-author .card-btns a .mico { font-size: 16px; }
+.card-author .card-btns a span:not(.mico) { margin-left: 6px; }
+.card-author .card-btns .btn-left {
   border-radius: 5px;
   background: var(--brand-grad);
   color: #fff;
 }
-.card-info .card-btns .btn-left:hover { background-color: var(--cal-blue2-hover); }
-.card-info .card-btns .btn-right {
+.card-author .card-btns .btn-left:hover { background-color: var(--cal-blue2-hover); }
+.card-author .card-btns .btn-right {
   border: 1px solid var(--cal-blue2);
   border-radius: 5px;
   color: var(--cal-blue2);
 }
-.card-info .card-btns .btn-right:hover {
+.card-author .card-btns .btn-right:hover {
   border-color: var(--cal-blue2-hover);
   color: var(--cal-blue2-hover);
 }
 
-.card-info .author-info-social {
+.card-author .author-info-social {
   position: absolute;
   top: 10px;
   right: 10px;
   display: flex;
   gap: 5px;
 }
-.card-info .author-info-social .social-icons {
+.card-author .author-info-social .social-icons {
   display: flex;
   gap: 5px;
 }
-.card-info .author-info-social .social-icons a {
+.card-author .author-info-social .social-icons a {
   opacity: 0;
   pointer-events: none;
 }
-.card-info .author-info-social .social-icons.show a {
+.card-author .author-info-social .social-icons.show a {
   opacity: 1;
   pointer-events: all;
 }
-.card-info .author-info-social a {
+.card-author .author-info-social a {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -247,31 +247,31 @@
   cursor: pointer;
   transition: .3s;
 }
-.card-info .author-info-social a:hover { background: rgba(255, 255, 255, .55); }
-.card-info .author-info-social a .mico,
-.card-info .author-info-social a i { font-size: 16px; }
-.card-info .more-info .mico { font-size: 18px; }
+.card-author .author-info-social a:hover { background: rgba(255, 255, 255, .55); }
+.card-author .author-info-social a .mico,
+.card-author .author-info-social a i { font-size: 16px; }
+.card-author .more-info .mico { font-size: 18px; }
 
 /* 窄卡（1201–1363 下侧栏 264–299px）：名字与统计整体左移、字号各降一档。
    实测 264px：名字 120 宽止于 214，三列统计 153 宽止于 247，右边还余 17px。
    统计加 nowrap + flex-shrink:0 —— 默认 flex 会把「文章」挤成竖排单字。 */
-@container card-info (max-width: 299px) {
-  .card-info .author-avatar { width: 68px; height: 68px; }
-  .card-info .author-info-name {
+@container card-author (max-width: 299px) {
+  .card-author .author-avatar { width: 68px; height: 68px; }
+  .card-author .author-info-name {
     top: 48px;
     left: 94px;
     font-size: 20px;
     line-height: 30px;
   }
-  .card-info .blog-info {
+  .card-author .blog-info {
     top: 94px;
     left: 94px;
     gap: 6px;
   }
-  .card-info .blog-info a { white-space: nowrap; flex-shrink: 0; }
-  .card-info .blog-info .blog-info-num,
-  .card-info .blog-info .blog-info-headline { font-size: 12px; }
-  .card-info .author-info-desc { top: 116px; }
+  .card-author .blog-info a { white-space: nowrap; flex-shrink: 0; }
+  .card-author .blog-info .blog-info-num,
+  .card-author .blog-info .blog-info-headline { font-size: 12px; }
+  .card-author .author-info-desc { top: 116px; }
 }
 
 /* ============================================================
@@ -667,11 +667,11 @@ progress {
 
 .card-hotpost .item-headline,
 .card-recent-post .item-headline,
-.card-home-tags .item-headline,
+.card-tags .item-headline,
 .card-webinfo .item-headline,
 .card-categories .item-headline,
-.card-randompost .item-headline,
-.widget-recentcomment .item-headline {
+.card-random-post .item-headline,
+.card-recent-comments .item-headline {
   display: flex;
   align-items: center;
   gap: 0;                       /* 原站图标与文字之间只有 span 的 4px 左边距 */
@@ -683,28 +683,28 @@ progress {
 }
 .card-hotpost .item-headline > i,
 .card-recent-post .item-headline > i,
-.card-home-tags .item-headline > i,
+.card-tags .item-headline > i,
 .card-webinfo .item-headline > i,
 .card-categories .item-headline > i,
-.card-randompost .item-headline > i,
-.widget-recentcomment .item-headline > i {
+.card-random-post .item-headline > i,
+.card-recent-comments .item-headline > i {
   font-size: 18px;              /* 原站图标字号 18，字形盒 19.5×18 */
   line-height: 18px;
   color: var(--text-heading);
 }
 .card-hotpost .item-headline > span:not(.mico),
 .card-recent-post .item-headline > span:not(.mico),
-.card-home-tags .item-headline > span:not(.mico),
+.card-tags .item-headline > span:not(.mico),
 .card-webinfo .item-headline > span:not(.mico),
 .card-categories .item-headline > span:not(.mico),
-.card-randompost .item-headline > span:not(.mico),
-.widget-recentcomment .item-headline > span:not(.mico) {
+.card-random-post .item-headline > span:not(.mico),
+.card-recent-comments .item-headline > span:not(.mico) {
   margin-left: 4px;
   line-height: 32px;            /* 与原站同基线，图标与文字垂直居中更稳 */
 }
 /* 标题栏右上三个彩点（itlaoli 口径：一个红点 + box-shadow 生成黄、绿两点） */
-.widget-recentcomment .item-headline { position: relative; }
-.widget-recentcomment .item-headline::after {
+.card-recent-comments .item-headline { position: relative; }
+.card-recent-comments .item-headline::after {
   content: ''; position: absolute; right: 38px; top: 10px;
   width: 10px; height: 10px; border-radius: 50%;
   background: #FF5F57; box-shadow: 14px 0 #FEBC2E, 28px 0 #28C840;
@@ -713,10 +713,10 @@ progress {
 /* 右上角「更多↗」：只有 hover 才出现浅色胶囊底 */
 .card-hotpost .power-charge,
 .card-recent-post .power-charge,
-.card-home-tags .power-charge,
+.card-tags .power-charge,
 .card-webinfo .power-charge,
 .card-categories .power-charge,
-.card-randompost .power-charge {
+.card-random-post .power-charge {
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -731,19 +731,19 @@ progress {
 }
 .card-hotpost .power-charge > i,
 .card-recent-post .power-charge > i,
-.card-home-tags .power-charge > i,
+.card-tags .power-charge > i,
 .card-webinfo .power-charge > i,
 .card-categories .power-charge > i,
-.card-randompost .power-charge > i {
+.card-random-post .power-charge > i {
   font-size: .9em;              /* 原站 12.6px */
   line-height: 1;
 }
 .card-hotpost .power-charge:hover,
 .card-recent-post .power-charge:hover,
-.card-home-tags .power-charge:hover,
+.card-tags .power-charge:hover,
 .card-webinfo .power-charge:hover,
 .card-categories .power-charge:hover,
-.card-randompost .power-charge:hover {
+.card-random-post .power-charge:hover {
   background: var(--bg-subtle);
   color: var(--text-heading);
 }
@@ -890,23 +890,23 @@ progress {
 }
 
 /* ============================================================
- * 标签云 — .card-home-tags
+ * 标签云 — .card-tags
  *   胶囊 padding 4 10 / 圆角 999 / 1px 描边 / 13.6px 字 / 行高 27
  *   名字前一个「＃」，数量在右侧 11.2px·60% 灰；hover 反色
  * ============================================================ */
-.mint-sidebar .card-widget.card-home-tags {
+.mint-sidebar .card-widget.card-tags {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 8px 12px;
 }
-.card-home-tags .card-tag-cloud {
+.card-tags .card-tag-cloud {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   padding: 6px 2px 4px;
 }
-.card-home-tags .card-tag-cloud a {
+.card-tags .card-tag-cloud a {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
@@ -919,19 +919,19 @@ progress {
   transition: background var(--dur) var(--ease), color var(--dur) var(--ease),
               border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-.card-home-tags .card-tag-cloud a:hover {
+.card-tags .card-tag-cloud a:hover {
   border-color: transparent;
   background: var(--brand-grad);
   box-shadow: var(--shadow-card);
   color: var(--on-accent);
 }
-.card-home-tags .tags-punctuation {
+.card-tags .tags-punctuation {
   margin-right: 2px;
   opacity: .45;
   transition: opacity var(--dur) var(--ease);
 }
-.card-home-tags .card-tag-cloud a:hover .tags-punctuation { opacity: .8; }
-.card-home-tags .tagsPageCount {
+.card-tags .card-tag-cloud a:hover .tags-punctuation { opacity: .8; }
+.card-tags .tagsPageCount {
   margin-left: 4px;
   font-size: 11.2px;
   line-height: 1;
@@ -1045,22 +1045,22 @@ progress {
  * 随机推荐 — 与「今日热门」共用条目样式（.hot-post-link），这里只补容器
  * 列表结构与热门完全一致：同样的 4px 行间距、同样的 25px 序号圆 + 暖色阶
  * ============================================================ */
-.card-widget.card-randompost {
+.card-widget.card-random-post {
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 8px 12px;
 }
 /* 缩略图列表：与「最近发布」的 .aside-list 同节奏（gap 8px） */
-#card-randompost { display: flex; flex-direction: column; gap: 8px; }
+#card-random-post { display: flex; flex-direction: column; gap: 8px; }
 
 /* 「换一批」点一下让图标转一圈，给即时反馈 */
-.card-randompost .power-charge {
+.card-random-post .power-charge {
   user-select: none;            /* 连点时不把「换一批」三个字选成一片蓝 */
   -webkit-user-select: none;
 }
-.card-randompost .power-charge > i { display: inline-block; }
-.card-randompost .power-charge.is-spin > i { animation: rp-spin .6s var(--ease); }
+.card-random-post .power-charge > i { display: inline-block; }
+.card-random-post .power-charge.is-spin > i { animation: rp-spin .6s var(--ease); }
 @keyframes rp-spin { to { transform: rotate(360deg); } }
 
 /* ============================================================
@@ -1199,72 +1199,72 @@ progress {
  * 结构：左侧一条竖时间轴，每条留言一个空心蓝点 + 横线连到竖线；
  * 头像绝对定位在竖线左侧；右侧上方评论内容、下方「昵称 · 日期」。
  * CSS 原文来自 itlaoli hopelee 主题 style.css，配色接到 Mint token。 */
-.widget-recentcomment .recentcomment-list { padding: 0; }
-.widget-recentcomment .recentcomment-loading,
-.widget-recentcomment .recentcomment-empty,
-.widget-recentcomment .recentcomment-error {
+.card-recent-comments .recentcomment-list { padding: 0; }
+.card-recent-comments .recentcomment-loading,
+.card-recent-comments .recentcomment-empty,
+.card-recent-comments .recentcomment-error {
   padding: 10px 2px; color: var(--text-muted); font-size: 12.5px;
 }
 /* 时间轴：整体左缩进留出头像位，竖线由容器左边界承担 */
-.widget-recentcomment .rc-timeline {
+.card-recent-comments .rc-timeline {
   list-style: none; margin: 0 0 0 52px; padding: 0;
   border-left: 1px solid var(--line); overflow: visible;
 }
-.widget-recentcomment .rc-item {
+.card-recent-comments .rc-item {
   position: relative; z-index: 1; min-height: 70px; padding-bottom: 8px;
 }
-.widget-recentcomment .rc-item:last-child { min-height: 62px; padding-bottom: 6px; margin-bottom: 6px; }
+.card-recent-comments .rc-item:last-child { min-height: 62px; padding-bottom: 6px; margin-bottom: 6px; }
 /* 空心蓝点（连到竖线）+ 横线：对齐评论内容第一行中线 */
-.widget-recentcomment .rc-item > strong {
+.card-recent-comments .rc-item > strong {
   width: 6px; height: 6px; display: block; background: var(--bg-card);
   border: 1px solid var(--brand); border-radius: 50%;
   position: absolute; left: -4px; top: 7px; z-index: 2;
   transition: background .3s var(--ease);
 }
-.widget-recentcomment .rc-item > b {
+.card-recent-comments .rc-item > b {
   width: 9px; height: 1px; background: var(--line);
   position: absolute; z-index: 2; top: 9px; left: -12px;
 }
 /* 内容区：left/right 双向定位，右侧留出边距，避免文字顶到卡片边框被裁。
  * 注意：不能加 overflow:hidden —— 头像 .rc-avatar 是本元素的子元素、
  * 绝对定位在 left:-56px（父元素左边界之外），会被裁掉。省略交给 .rc-text/.rc-meta 自己处理。 */
-.widget-recentcomment .rc-info {
+.card-recent-comments .rc-info {
   position: absolute; left: 12px; right: 6px; top: 0;
 }
 /* 头像：绝对定位到竖线左侧，36px 圆（图片与占位尺寸一致） */
-.widget-recentcomment .rc-avatar {
+.card-recent-comments .rc-avatar {
   font-size: 11px; color: var(--text-muted);
   position: absolute; left: -56px; width: 36px; text-align: center; top: 0;
 }
-.widget-recentcomment .rc-avatar a { display: block; }
-.widget-recentcomment .rc-avatar img {
+.card-recent-comments .rc-avatar a { display: block; }
+.card-recent-comments .rc-avatar img {
   width: 36px; height: 36px; border-radius: 50%; padding: 2px;
   background: var(--bg-subtle); box-sizing: border-box;
 }
-.widget-recentcomment .rc-avatar-ph {
+.card-recent-comments .rc-avatar-ph {
   display: flex; align-items: center; justify-content: center;
   width: 36px; height: 36px; border-radius: 50%; padding: 2px; box-sizing: border-box;
   background: var(--brand-soft); color: var(--brand); font-size: 14px; font-weight: 700;
 }
 /* 评论内容：13px/600，行高 19px，最多两行，第二行末尾省略号 */
-.widget-recentcomment .rc-text {
+.card-recent-comments .rc-text {
   margin-top: 1px; font-weight: 600; font-size: 13px;
   line-height: 19px; max-height: 38px;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
   line-clamp: 2; overflow: hidden; text-overflow: ellipsis; word-break: break-all;
   transition: color var(--dur) var(--ease);
 }
-.widget-recentcomment .rc-text a { color: var(--text-body); }
-.widget-recentcomment .rc-text a:hover { color: var(--accent); }
+.card-recent-comments .rc-text a { color: var(--text-body); }
+.card-recent-comments .rc-text a:hover { color: var(--accent); }
 /* 昵称 · 日期：11.5px 灰字，单行省略 */
-.widget-recentcomment .rc-meta {
+.card-recent-comments .rc-meta {
   position: relative; color: var(--text-muted); line-height: 18px; font-size: 11.5px;
   margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.widget-recentcomment .rc-meta em { color: var(--text-body); font-style: normal; }
+.card-recent-comments .rc-meta em { color: var(--text-body); font-style: normal; }
 /* 昵称与日期之间的小圆点 */
-.widget-recentcomment .rc-meta .spot { color: var(--line); padding: 0 8px 0 6px; }
-.widget-recentcomment .rc-meta .spot::after {
+.card-recent-comments .rc-meta .spot { color: var(--line); padding: 0 8px 0 6px; }
+.card-recent-comments .rc-meta .spot::after {
   content: ''; position: absolute; top: 8px; width: 3px; height: 3px;
   border-radius: 50%; background: var(--brand-2); transform: translateY(-50%);
 }

@@ -12,7 +12,7 @@
 (function () {
   'use strict';
 
-  var CARD_ID = 'card-randompost';
+  var CARD_ID = 'card-random-post';
   var POOL_SEL = '.random-post-pool';
 
   /* Fisher–Yates 洗牌后取前 n 条 */

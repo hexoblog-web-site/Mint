@@ -32,7 +32,7 @@ var sb = ft.socialBar || {};
 var sbEnable = sb.enable !== false;
 var leftSocial = (Array.isArray(sb.left) && sb.left.length) ? sb.left : (Array.isArray(ft.social) ? ft.social : []);
 var rightSocial = Array.isArray(sb.right) ? sb.right : [];
-var centerImg = sb.centerImg || (theme.author_card && theme.author_card.avatar) || '/images/avatar.svg';
+var centerImg = sb.centerImg || mint_avatar();
 
 /* --- 链接分组 --- */
 var ls = ft.list || {};

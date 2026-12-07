@@ -1,47 +1,92 @@
-# Mint / 绿芥末 · Hexo theme
-# 需 hexo-renderer-ejs；配色统一在 source/css/tokens.css
+# 站点图标：单档 48×48 的常规 favicon.ico（主题 source/images 自带，换图改这里即可）
+favicon: /images/favicon.ico
 
-# 站点头部
-site:
-  logo_text:                       # 留空则使用站点 config.title
-  subtitle:                        # 留空则使用站点 config.subtitle
-  logo_image:                      # 可选，位于主题 source/ 下的路径
-  favicon: /images/favicon.svg
+# 站点头像：取值优先级（高 → 低）
+#   1) 站点根目录 _config.yml 的 avatar
+#   2) 本文件的 avatar
+#   3) author_card.avatar
+#   4) 旧写法 site.avatar（兼容）
+#   5) /images/avatar.svg
+# 一般只需在根目录 _config.yml 写一行 avatar，全站头像统一跟着变；
+# 这里留空即可，想改主题默认值再取消注释。
+# avatar: /images/avatar.jpg
+avatar:
 
 navbar:
+  # 导航左端宫格：true 显示 / false 只留 logo（不显示悬停图标与面板）
+  back_menu:
+    enable: true
+    logo: /images/logo.svg
+    logo_hover_icon: ri-apps-fill
+    groups:
+      本站:
+        首页: / || ri-home-5-fill
+        全部文章: /archives/ || ri-file-list-3-fill
+        关于本站: /about/ || ri-user-3-fill
+        留言板: /message/ || ri-chat-3-fill
+      内容:
+        分类: /categories/ || ri-folders-fill
+        标签: /tags/ || ri-price-tag-3-fill
+        微语: /memos/ || ri-chat-quote-fill
+        友链: /links/ || ri-links-fill
+      订阅:
+        RSS 订阅: /atom.xml || ri-rss-fill
+        站点地图: /sitemap.xml || ri-map-2-fill
+    # 宫格底部胶囊按钮（仿 heo 站「更多我的项目」）：
+    # text 与 link 都填了才渲染；留空则整块不出现，面板保持原样。
+    # icon 可填图片地址（/images/x.png）或字体图标类名（ri-star-fill），留空则只显示文字。
+    bottom:
+      text: 更多推荐
+      link: /recommend/
+      icon:
+
+  # 导航中部胶囊:
   menu:
-    首页: /
-    生活·见闻:
-      出去走走: /categories/出去走走/
-      消费实录: /categories/消费实录/
-      一些想法: /categories/一些想法/
-    理财·实录:
-      股票复盘: /categories/股票复盘/
-    技术·作品: /categories/技术·作品/
-    关于: /about/
-  show_search: true                # 侧栏搜索组件仍读这个开关
-  show_dark_toggle: true
+    文库:
+      全部文章: /archives/ || ri-file-list-3-fill
+      分类列表: /categories/ || ri-folders-fill
+      标签列表: /tags/ || ri-price-tag-3-fill
+    专栏:
+      分类总览: /categories/ || ri-folder-line
+    友链:
+      文章推荐: /recommend/ || ri-rss-fill
+      友链列表: /links/ || ri-group-fill
+    我的:
+      留言板: /message/ || ri-chat-3-fill
+      博主微语: /memos/ || ri-chat-quote-fill
+      关于本站: /about/ || ri-contacts-fill
+
+  # 导航右侧按钮：true 显示 / false 隐藏
+  buttons:
+    travellings: true
+    random: true
+    search: true
+    dark: true
+    console: true
+    totop: true
+  travellings_url: https://www.travellings.cn/train.html
+
   sticky: false
 
 # 中控台
 console:
-  avatar:                          # 留空用 author_card.avatar → /images/avatar.svg
-  greeting:                        # 留空 = Hi，我是<作者>
-  intro:                           # 留空用站点 subtitle
+  avatar:
+  greeting:
+  intro:
   about_url: /about/
   about_text: 关于本站
-  show_metrics: true               # 顶部四项：文章总数 / 标签数 / 运行天数 / 最近更新
-  recent_count: 12                 # 「最近文章」条数
-  featured: []                     # 留空自动取
+  show_metrics: true
+  recent_count: 12
+  featured: []
   featured_count: 10
-  tag_count: 12                    # 「热门标签」条数
+  tag_count: 12
 
-# 文章推荐页（导航「友链 → 文章推荐」映射的页面 /recommend/）
+# 文章推荐页
 recommend:
   title: 文章推荐
   description: 精心挑选的文章，按推荐顺序排列。
-  featured: []                     # 手动指定文章（标题或路径），留空自动取置顶文章
-  featured_count: 15               # 兜底条数：无置顶时取最早 N 篇（教程站＝入门序列）
+  featured: []
+  featured_count: 15
 
 # 布局
 layout:
@@ -61,35 +106,18 @@ breadcrumb:
   category_text: 分类
   tag_text: 标签
 
-# 关于页（source/about/index.md 里 layout: about）
-# 页面文案与数据已迁到站点 source/_data/about.yml，模板通过 site.data.about 读取。
-# 主题配置不再存放页面内容；新增或修改内容请编辑站点数据文件。
-
-# 首页幻灯片
+# 首页幻灯片：按分类文章数取前 count 类，每类取最新一篇
+# 主题色由封面图自动提取（MMCQ 量化 + 自适应柔和），无需手动配色
 home_banner:
-  enable: true                     # 恢复首页幻灯片；封面用四字缩略图，与封面墙同语言
-  count: 5                         # slides 留空时自动取的最多张数
-  interval: 5000                   # 毫秒；0 关闭
-  label: 全站推荐                  # 标题下方「★ xxx」里的文字
-  # 手动幻灯片：以下四项都可显式给出，留空的字段从 post 指向的文章自动取。
-  # cover 支持图片路径（走 <img> + 破图兜底）或 CSS 渐变值（走背景）。
-  slides:
-    - title: 利用Vercel + OneDrive搭建个人网盘
-      cover: /uploads/litimg/2023/0225/202302250000001.jpg
-      excerpt: 用 Vercel 搭配 OneDrive，搭一套免费、免服务器的个人网盘。
-      link: /articles/e87ec7ea.html
-      color: "#FFC93C"                 # 主题色：顶部光晕与底部蒙版随切换联动
-    - title: Hexo 文章目录吸顶导航实现
-      cover: /uploads/litimg/2023/0301/202303011000001.jpg
-      excerpt: 目录卡片吸顶、平滑跟随滚动，长文导航不再迷路。
-      link: /articles/5182947fe3.html
-      color: "#9B59D0"
-    - title: Hexo 站内本地搜索：无后端全文检索
-      cover: /uploads/litimg/2023/0329/202303291000001.jpg
-      excerpt: 不依赖后端服务，纯前端实现全站全文检索。
-      link: /articles/ee8588008a.html
-      color: "#3EC87C"
-  posts:                           # slides 留空时：指定文章路径；再留空自动取最新
+  enable: true
+  count: 5
+  interval: 5000
+  label: 全站推荐
+  color_extract:
+    enable: true
+    max_colors: 6                  # 量化色板数量，越大越细（2~12）
+    min_saturation: 0.26           # 柔和下限
+    max_saturation: 0.46           # 柔和上限
 
 # 封面
 cover:
@@ -113,8 +141,8 @@ cover:
 
 # 侧栏组件
 sidebar_widgets:
-  - toc               # 文章目录（仅文章页；≤1200 收进右下悬浮抽屉）
-  - profile           # 作者卡片（保留）
+  - toc
+  - author            # 作者卡（原 profile，旧名仍兼容）
   - timecard          # 日历卡：今日日期/农历（保留）
   - recentpost        # 最近发布（缩略图列表，替换原「今日热门」）
   - randompost        # 随机推荐（借热门框架，刷新换 5 篇）
@@ -122,7 +150,8 @@ sidebar_widgets:
   - categories        # 分类（借热门框架，双列 + hover 显示篇数）
   - recentcomment     # 最新评论卡（读 Twikoo，localStorage 缓存 7 天，失败回退旧数据）
   - webinfo           # 网站统计（card-webinfo）
-# 已移除：wechat（公众号订阅）、countdown（倒计时）、archive_calendar（文章归档日期表）
+# 已停用（模板分支还在，但没有对应配置段，加回名字需自行补 yaml）：wechat、countdown、archive_calendar
+# 已彻底移除（模板与 CSS 均已删除）：archives
 
 # 最新评论卡片
 recent_comments:

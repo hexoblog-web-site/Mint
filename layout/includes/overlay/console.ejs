@@ -48,7 +48,8 @@
   var lastDate = total ? allPosts[0].date : null;
   var days = firstDate ? Math.max(1, Math.ceil((Date.now() - firstDate.valueOf()) / 86400000)) : 0;
 
-  var avatar = cfg.avatar || (theme.author_card && theme.author_card.avatar) || '/images/avatar.svg';
+  /* 中控台头像：站点根 yml 的 avatar 最优先（与全站一致），其次才是 console.avatar 这把专用覆盖 */
+  var avatar = String(config.avatar || '').trim() || cfg.avatar || mint_avatar();
   var aboutUrl = cfg.about_url || '/about/';
 %>
 <div id="console" aria-hidden="true">

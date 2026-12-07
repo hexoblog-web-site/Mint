@@ -36,7 +36,7 @@ var assetUrl = function (rel) {
 var posts = page.posts || site.posts;
 
 var authorName = config.author || '';
-var authorAvatar = (theme.author_card && theme.author_card.avatar) || '';
+var authorAvatar = mint_avatar();
 var showAuthor = archCfg.author !== false && !!authorName;
 
 %>

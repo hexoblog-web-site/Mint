@@ -114,7 +114,7 @@ if (!seoImage && typeof is_home === 'function' && is_home()) {
     } catch (e) {}
   }
 }
-if (!seoImage) seoImage = '/images/avatar.jpg';
+if (!seoImage) seoImage = mint_avatar();
 if (seoImage && !/^https?:\/\//.test(seoImage)) seoImage = full_url_for(seoImage);
 
 /* 分页页（/page/2/、categories/manim/page/2/）标题和描述补页码：
@@ -234,7 +234,7 @@ if (seoIsPost) {
     publisher: {
       '@type': 'Organization',
       name: config.title,
-      logo: { '@type': 'ImageObject', url: full_url_for('/images/avatar.jpg') }
+      logo: { '@type': 'ImageObject', url: full_url_for(mint_avatar()) }
     }
   };
   if (seoImage) ldArticle.image = [seoImage];
@@ -328,7 +328,11 @@ if (seoIsPost) {
 <% } %>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="<%= seoImage %>">
-<link rel="icon" href="<%= url_for((theme.site && theme.site.favicon) || '/images/favicon.svg') %>">
+<%
+  /* 站点图标：默认一张 48×48 的 favicon.ico；用户自定义 theme.favicon 时原样输出。 */
+  var faviconPath = theme.favicon || '/images/favicon.ico';
+%>
+<link rel="icon" href="<%= url_for(faviconPath) %>" sizes="<%= faviconPath === '/images/favicon.ico' ? '48x48' : 'any' %>">
 <% if (theme.features && theme.features.rss) { %>
 <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for((config.feed && config.feed.path) || 'atom.xml') %>">
 <% } %>
@@ -352,7 +356,9 @@ if (seoIsPost) {
   if (cssLayoutName === 'post' || cssLayoutName === 'page') cssBundles.push('post');
   if (cssLayoutName === 'about') cssBundles.push('about');
   if (['link', 'links', 'flink', 'friends'].indexOf(cssPageType) > -1) cssBundles.push('fclite');
-  if (cssLayoutName === 'memos' || cssPageType === 'memos') cssBundles.push('memos');
+  /* 说说详情页（layout: moment）的 .moment-* 样式在 memos.css 里，必须一并下发，
+     否则 /moments/xxx/ 只剩 core，正文与页脚全裸 */
+  if (cssLayoutName === 'memos' || cssPageType === 'memos' || cssLayoutName === 'moment') cssBundles.push('memos');
   if (cssLayoutName === 'message') cssBundles.push('message');
 
   var cssBundleVer = function (name) {

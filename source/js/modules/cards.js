@@ -264,8 +264,8 @@
    * ① 做客卡片：社交图标展开
    * ============================================================ */
   function initProfile() {
-    var btn = document.querySelector('.card-info .more-info');
-    var icons = document.querySelector('.card-info .social-icons');
+    var btn = document.querySelector('.card-author .more-info');
+    var icons = document.querySelector('.card-author .social-icons');
     if (!btn || !icons) return;
     function toggle() { icons.classList.toggle('show'); }
     btn.addEventListener('click', function (e) {

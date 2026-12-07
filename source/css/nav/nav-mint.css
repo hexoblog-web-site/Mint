@@ -642,3 +642,59 @@ a.console_switchbutton i[class^="ri-"] {
 @media (prefers-reduced-motion: reduce) {
   #page-header > #nav::before { transition: none; }
 }
+
+/* 宫格条目用图片做图标时（back_menu 里写图片地址）：撑满 24×24 圆角，别被拉伸 */
+#nav .back-menu-item img.back-menu-item-icon {
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  flex: none;
+}
+
+/* ---------- 徽标：常态 logo / 悬停替换 ----------
+ * 悬停替换的动画沿用上面 .back-home-logo ↔ .back-home-button-icon 的既有规则，
+ * 这里只补两点：图片版悬停图标的尺寸，以及宫格关闭时的静态态。
+ * 静态态必须压掉 :hover 的淡出，否则 logo 会淡没、位置空出来。 */
+#nav .back-home-button img.back-home-button-icon {
+  width: 27px;
+  height: 27px;
+  display: block;
+  object-fit: contain;
+}
+
+#nav .back-home-button.is-static { cursor: default; }
+#nav .back-home-button.is-static:hover { background: transparent; box-shadow: none; }
+#nav .back-home-button.is-static .back-home-logo,
+#nav .back-home-button.is-static:hover .back-home-logo,
+#nav .back-home-button.is-static:focus-visible .back-home-logo,
+#nav .back-home-button.is-static.active .back-home-logo {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* 没配 logo_hover_icon 时：宫格照常可点，但 logo 不做淡出替换，否则鼠标一过就空一块。
+   与 is-static 的区别：is-static 是宫格整体关闭（连 hover 背景都没有），这里只是不换图标。 */
+#nav .back-home-button.no-hover-icon:hover .back-home-logo,
+#nav .back-home-button.no-hover-icon:focus-visible .back-home-logo,
+#nav .back-home-button.no-hover-icon.active .back-home-logo {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* 站标用图片（back_menu.logo 填路径）时的尺寸与阴影，与内置 SVG 徽标视觉一致 */
+#nav .back-home-button .back-home-logo img {
+  display: block;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(66, 90, 239, .35));
+}
+
+/* 宫格底部胶囊：字体图标档位（icon 填 ri-* 时为 <i>，图片档位由 nav-base 里的 img 规则管） */
+#nav a.back-menu-bottom-btn .back-menu-bottom-btn-icon--ri {
+  font-size: 20px;
+  line-height: 1;
+  display: inline-flex;
+}

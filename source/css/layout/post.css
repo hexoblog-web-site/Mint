@@ -908,7 +908,7 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
-#aside-content .card-info {
+#aside-content .card-author {
   position: relative;
   height: 320px;
   padding: 0 18px 18px;
@@ -916,43 +916,8 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   color: #fff;
   box-sizing: border-box;
 }
-[data-theme="dark"] #aside-content .card-info { background: linear-gradient(180deg, #23252C, #1B2340); }
-#aside-content .card-info-bg { height: 0; }
-.card-info-top {
-  display: inline-block;
-  margin-top: 16px;
-  padding: 4px 12px;
-  border-radius: 99px;
-  background: rgba(255,255,255,.18);
-  font-size: 12px;
-}
-.card-info-avatar {
-  display: block;
-  width: 88px;
-  height: 88px;
-  margin: 20px auto 12px;
-  border: 3px solid rgba(255,255,255,.7);
-  border-radius: 50%;
-  object-fit: cover;
-  box-sizing: content-box;
-}
-.card-info-name { text-align: center; font-size: 18px; font-weight: 700; }
-.card-info-desc { margin-top: 4px; text-align: center; font-size: 12px; opacity: .78; }
-.card-info-stats { display: flex; margin-top: 16px; }
-.card-info-stats a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; color: #fff; text-decoration: none; font-size: 11px; opacity: .85; }
-.card-info-stats strong { font-size: 17px; }
-.card-info-follow {
-  display: block;
-  margin-top: 14px;
-  padding: 8px 0;
-  border-radius: 99px;
-  background: rgba(255,255,255,.18);
-  color: #fff;
-  font-size: 13px;
-  text-align: center;
-  text-decoration: none;
-}
-.card-info-follow:hover { background: rgba(255,255,255,.3); }
+[data-theme="dark"] #aside-content .card-author { background: linear-gradient(180deg, #23252C, #1B2340); }
+#aside-content .card-author-bg { height: 0; }
 
 #aside-content .sticky_layout { display: flex; flex-direction: column; gap: 16px; }
 #aside-content #card-wechat {
@@ -1769,13 +1734,13 @@ html.toc-dismissed .post-layout #card-toc {
    关闭目录后上移到顶部接替，避免侧栏空白。
    目录卡 z-index:6 高于它，子目录展开时它自然藏到目录下方。 */
 @media (min-width: 1201px) {
-  .post-layout .card-recent-post:not(.card-randompost) {
+  .post-layout .card-recent-post:not(.card-random-post) {
     position: sticky;
     top: calc(85px + var(--toc-h, 368px));
     z-index: 5;
     background: var(--bg-card);
   }
-  html.toc-dismissed .post-layout .card-recent-post:not(.card-randompost) {
+  html.toc-dismissed .post-layout .card-recent-post:not(.card-random-post) {
     top: 70px;
   }
 }

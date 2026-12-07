@@ -23,7 +23,7 @@ var mmCfg = theme.memos || {};
 
 var mmAuthor = (mmCfg.author || {});
 var mmName = mmAuthor.name || config.author || '';
-var mmAvatarFallback = mmAuthor.avatar || '/images/avatar.jpg';
+var mmAvatarFallback = mmAuthor.avatar || mint_avatar();
 
 /* 每页多少条：由 scripts/generators/memos_pager.js 按同一个 page_size 切页，
    两处口径必须一致，否则第 2 页会和第 1 页对不上 */

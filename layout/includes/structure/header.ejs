@@ -4,16 +4,152 @@
      想换内容：改下面的菜单项与 back-menu 分组即可 */
   var root = url_for('/');
   var mailAddr = (theme.message && theme.message.mail) || '';
+
+  /* ---------- 导航菜单：全部来自 _config.yml 的 navbar.menu ----------
+   * 值为字符串 → 一级链接：      关于: /about/
+   * 值为对象   → 二级下拉：      技术·作品:
+   *                                Manim: /categories/manim/
+   * 子项想配图标就写成对象：      { url: /x/, icon: ri-movie-2-fill }
+   * 键顺序即显示顺序（YAML 对象保持插入顺序）。 */
+  var navbar = theme.navbar || {};
+
+  /* 未配置时的内置默认：开箱即有导航，不至于出现一条空导航 */
+  var NAV_DEFAULT_MENU = {
+    '首页': '/ || ri-home-5-fill',
+    '文章': {
+      '归档': '/archives/ || ri-archive-line',
+      '分类': '/categories/ || ri-folders-line',
+      '标签': '/tags/ || ri-price-tag-3-line'
+    }
+  };
+  var NAV_DEFAULT_BACK = {
+    '本站': {
+      '首页': '/ || ri-home-5-fill',
+      '全部文章': '/archives/ || ri-file-list-3-fill',
+      '关于本站': '/about/ || ri-user-3-fill',
+      '留言板': '/message/ || ri-chat-3-fill'
+    },
+    '内容': {
+      '分类': '/categories/ || ri-folders-fill',
+      '标签': '/tags/ || ri-price-tag-3-fill',
+      '微语': '/memos/ || ri-chat-quote-fill',
+      '友链': '/links/ || ri-links-fill'
+    }
+  };
+
+  var menuCfg = navbar.menu;
+  if (!menuCfg || typeof menuCfg !== 'object' || Array.isArray(menuCfg) || !Object.keys(menuCfg).length) {
+    menuCfg = NAV_DEFAULT_MENU;
+  }
+
+  /* 左侧宫格（点 M 徽标弹出的快捷菜单）：back_menu.groups，写法和 menu 一致 */
+  var backCfg = navbar.back_menu || {};
+  var backMenuOn = backCfg.enable !== false;
+  var backGroups = (backCfg.groups && typeof backCfg.groups === 'object' && !Array.isArray(backCfg.groups) &&
+    Object.keys(backCfg.groups).length) ? backCfg.groups : NAV_DEFAULT_BACK;
+  /* 徽标：back_menu.logo 常显（关掉宫格也留着）；back_menu.logo_hover_icon 悬停时替换它。
+     悬停图标不设内置值——留空就只是 logo 自己，不做任何替换。 */
+  var backLogoImg = backCfg.logo || '';
+  var backHoverRaw = String(backCfg.logo_hover_icon || '').trim();
+  var backHoverImg = (backHoverRaw && navIconIsImg(backHoverRaw)) ? backHoverRaw : '';
+  var backHoverGlyph = backHoverImg ? '' : (backHoverRaw ? navIcon(backHoverRaw) : '');
+  /* 没有悬停图标时 logo 不能淡出，否则鼠标一过就空一块（宫格仍可点开） */
+  var backLogoStatic = !backMenuOn || (!backHoverImg && !backHoverGlyph);
+  /* 宫格底部胶囊：back_menu.bottom（text / link / icon），text 与 link 都填才渲染 */
+  var backBottomCfg = (backCfg.bottom && typeof backCfg.bottom === 'object' && !Array.isArray(backCfg.bottom)) ? backCfg.bottom : {};
+  var backBottomText = String(backBottomCfg.text || '').trim();
+  var backBottomLink = String(backBottomCfg.link || backBottomCfg.url || '').trim();
+  var backBottomIconRaw = String(backBottomCfg.icon || '').trim();
+  var backBottomIconImg = navIconIsImg(backBottomIconRaw) ? backBottomIconRaw : '';
+  var backBottomIconGlyph = backBottomIconImg ? '' : (backBottomIconRaw ? navIcon(backBottomIconRaw) : '');
+  var backBottomShow = !!(backBottomText && backBottomLink);
+  var backBottomExternal = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(backBottomLink);
+
+  /* 右侧功能按钮：buttons.<name>，true/false 或 { enable: bool }；
+     不写则取默认（show_search / show_dark_toggle 是旧键，仍兼容） */
+  var navButtons = navbar.buttons || {};
+  function navBtn(key, fallback) {
+    var v = navButtons[key];
+    if (v === undefined || v === null) return fallback;
+    if (typeof v === 'object') return v.enable !== false;
+    return v !== false && v !== 'false';
+  }
+  var navShowTravellings = navBtn('travellings', true);
+  var navShowRandom = navBtn('random', true);
+  var navShowSearch = navBtn('search', navbar.show_search !== false);
+  var navShowDark = navBtn('dark', navbar.show_dark_toggle === true);
+  var navShowConsole = navBtn('console', true);
+  var navShowTotop = navBtn('totop', true);
+  var navTravellingsUrl = navbar.travellings_url || 'https://www.travellings.cn/train.html';
+  var navSticky = navbar.sticky !== false;
+
+  /* 左侧站点名与徽标：logo_text / logo_image，留空回落站点标题 + 内置 M 徽标 */
+  var siteCfg = theme.site || {};
+  var navTitle = theme.logo_text || siteCfg.logo_text || config.title;
+  var navLogoImage = backLogoImg || theme.logo_image || siteCfg.logo_image || '';
+
+  function navItem(v) {
+    if (typeof v === 'string' || typeof v === 'number') {
+      /* 支持 anzhiyu 写法："/archives/ || ri-box-archive" */
+      var s = String(v);
+      var bar = s.indexOf('||');
+      return {
+        url: (bar < 0 ? s : s.slice(0, bar)).trim(),
+        icon: bar < 0 ? '' : s.slice(bar + 2).trim()
+      };
+    }
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      return { url: String(v.url || v.path || v.link || ''), icon: String(v.icon || '') };
+    }
+    return { url: '', icon: '' };
+  }
+  function navHref(u) {
+    u = String(u || '').trim();
+    if (!u) return 'javascript:void(0);';
+    // 外链、锚点、协议链接原样输出；站内路径交给 url_for 处理根目录前缀
+    if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(u)) return u;
+    return url_for(u);
+  }
+  function navIcon(name) {
+    name = String(name || '').trim();
+    if (!name) return '';
+    // 已是完整类名就不动：ri-* / fa* / anzhiyu-icon-* 等字体前缀
+    if (/^(?:ri-|fa[bsrl]?[- ]|fas |far |fab |anzhiyu-icon-|icon-)/.test(name)) return name;
+    return 'ri-' + name;
+  }
+  /* 叶子项：字符串，或带 url/path/link 的对象（即 { url, icon } 写法）。
+     必须先判叶子，否则一级的 { url: /about/, icon: xx } 会被当成下拉菜单渲染。 */
+  function navIsLeaf(v) {
+    if (typeof v === 'string' || typeof v === 'number') return true;
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
+    return typeof v.url === 'string' || typeof v.path === 'string' || typeof v.link === 'string';
+  }
+  /* 图标是图片地址还是字体类名：宫格条目允许用 <img> 做图标（对齐 heo 站跨站导航的写法） */
+  function navIconIsImg(name) {
+    name = String(name || '').trim();
+    if (!name) return false;
+    if (/^(?:https?:)?\/\//.test(name) || /^[./]/.test(name)) return true;
+    return /\.(?:png|jpe?g|gif|svg|webp|avif|bmp|ico)(?:[?#]|$)/i.test(name);
+  }
+  function navChildren(v) {
+    if (!v || typeof v !== 'object' || Array.isArray(v) || navIsLeaf(v)) return [];
+    return Object.keys(v)
+      .filter(function (k) { return ['icon', 'url', 'path', 'link'].indexOf(k) < 0; })
+      .map(function (k) { return { label: k, item: navItem(v[k]) }; });
+  }
 %>
-<header class="not-top-img" id="page-header">
+<header class="not-top-img" id="page-header" data-sticky="<%= navSticky ? '1' : '0' %>">
   <nav id="nav" aria-label="站点导航" data-links-url="<%= url_for('/post-links.json') %>">
     <div id="nav-inner">
       <div id="nav-left">
         <div id="toggle-menu">
           <a class="site-page" rel="nofollow" href="javascript:void(0);" title="菜单" role="button" data-action="toggle-menu"><i class="ri-menu-5-fill"></i></a>
         </div>
-        <div class="back-home-button" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="打开快捷菜单">
+        <div class="back-home-button<% if (!backMenuOn) { %> is-static<% } else if (backLogoStatic) { %> no-hover-icon<% } %>"<% if (backMenuOn) { %> role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="打开快捷菜单"<% } %>>
           <span class="back-home-logo" aria-hidden="true">
+            <% if (navLogoImage) { %>
+            <img src="<%= url_for(navLogoImage) %>" alt="" width="27" height="27" loading="eager" decoding="async">
+            <% } else { %>
             <svg viewBox="2 4 20 18" width="27" height="27" focusable="false">
               <defs>
                 <linearGradient id="mintBackMGrad" x1="3" y1="4" x2="21" y2="21" gradientUnits="userSpaceOnUse">
@@ -34,42 +170,38 @@
               <polyline points="7,21 7,11 10.4,17 13.6,17 17,11 17,21" fill="none" stroke="#0B1020"
                         stroke-opacity=".16" stroke-width=".8" stroke-linejoin="round"/>
             </svg>
+            <% } %>
           </span>
-          <i class="back-home-button-icon ri-apps-2-fill" aria-hidden="true"></i>
+          <% if (backMenuOn) { %>
+          <% if (backHoverImg) { %>
+          <img class="back-home-button-icon back-home-button-icon--img" src="<%= url_for(backHoverImg) %>" alt="" width="27" height="27" loading="eager" decoding="async"/>
+          <% } else if (backHoverGlyph) { %>
+          <i class="back-home-button-icon <%= backHoverGlyph %>" aria-hidden="true"></i>
+          <% } %>
           <div class="back-menu-list-groups">
+            <% Object.keys(backGroups).forEach(function (gname) {
+                 var gitems = backGroups[gname];
+                 if (!gitems || typeof gitems !== 'object' || Array.isArray(gitems) || !Object.keys(gitems).length) return; %>
             <div class="back-menu-list-group">
-              <div class="back-menu-list-title">本站</div>
+              <div class="back-menu-list-title"><%= gname %></div>
               <div class="back-menu-list">
-                <a class="back-menu-item" href="<%= root %>" title="回到首页"><i class="back-menu-item-icon back-menu-item-icon--ri ri-home-5-fill" aria-hidden="true"></i><span class="back-menu-item-text">首页</span></a>
-                <a class="back-menu-item" href="<%= url_for('/archives/') %>" title="全部文章"><i class="back-menu-item-icon back-menu-item-icon--ri ri-file-list-3-fill" aria-hidden="true"></i><span class="back-menu-item-text">全部文章</span></a>
-                <a class="back-menu-item" href="<%= url_for('/about/') %>" title="关于本站"><i class="back-menu-item-icon back-menu-item-icon--ri ri-user-3-fill" aria-hidden="true"></i><span class="back-menu-item-text">关于本站</span></a>
-                <a class="back-menu-item" href="<%= url_for('/message/') %>" title="留言板"><i class="back-menu-item-icon back-menu-item-icon--ri ri-chat-3-fill" aria-hidden="true"></i><span class="back-menu-item-text">留言板</span></a>
+                <% Object.keys(gitems).forEach(function (label) {
+                     var it = navItem(gitems[label]);
+                     var isImg = navIconIsImg(it.icon); %>
+                <a class="back-menu-item" href="<%= navHref(it.url) %>" title="<%= label %>"><% if (isImg) { %><img class="back-menu-item-icon" src="<%= it.icon %>" alt="" loading="lazy" decoding="async"/><% } else { %><i class="back-menu-item-icon back-menu-item-icon--ri <%= navIcon(it.icon) || 'ri-link' %>" aria-hidden="true"></i><% } %><span class="back-menu-item-text"><%= label %></span></a>
+                <% }); %>
               </div>
             </div>
-            <div class="back-menu-list-group">
-              <div class="back-menu-list-title">内容</div>
-              <div class="back-menu-list">
-                <a class="back-menu-item" href="<%= url_for('/categories/') %>" title="按分类浏览"><i class="back-menu-item-icon back-menu-item-icon--ri ri-folders-fill" aria-hidden="true"></i><span class="back-menu-item-text">分类</span></a>
-                <a class="back-menu-item" href="<%= url_for('/tags/') %>" title="按标签浏览"><i class="back-menu-item-icon back-menu-item-icon--ri ri-price-tag-3-fill" aria-hidden="true"></i><span class="back-menu-item-text">标签</span></a>
-                <a class="back-menu-item" href="<%= url_for('/memos/') %>" title="博主微语"><i class="back-menu-item-icon back-menu-item-icon--ri ri-chat-quote-fill" aria-hidden="true"></i><span class="back-menu-item-text">微语</span></a>
-                <a class="back-menu-item" href="<%= url_for('/links/') %>" title="友情链接"><i class="back-menu-item-icon back-menu-item-icon--ri ri-links-fill" aria-hidden="true"></i><span class="back-menu-item-text">友链</span></a>
-              </div>
-            </div>
-            <div class="back-menu-list-group">
-              <div class="back-menu-list-title">订阅</div>
-              <div class="back-menu-list">
-                <a class="back-menu-item" href="<%= url_for('/atom.xml') %>" title="RSS 订阅"><i class="back-menu-item-icon back-menu-item-icon--ri ri-rss-fill" aria-hidden="true"></i><span class="back-menu-item-text">RSS 订阅</span></a>
-                <% if (mailAddr) { %>
-                <a class="back-menu-item" href="mailto:<%= mailAddr %>" title="邮件联系"><i class="back-menu-item-icon back-menu-item-icon--ri ri-mail-fill" aria-hidden="true"></i><span class="back-menu-item-text">邮箱</span></a>
-                <% } %>
-                <a class="back-menu-item" href="<%= url_for('/sitemap.xml') %>" title="站点地图"><i class="back-menu-item-icon back-menu-item-icon--ri ri-map-2-fill" aria-hidden="true"></i><span class="back-menu-item-text">站点地图</span></a>
-              </div>
-            </div>
+            <% }); %>
+            <% if (backBottomShow) { %>
+            <a class="back-menu-bottom-btn" href="<%= navHref(backBottomLink) %>" title="<%= backBottomText %>"<% if (backBottomExternal) { %> rel="external nofollow" target="_blank"<% } %>><% if (backBottomIconImg) { %><img class="back-menu-bottom-btn-icon" src="<%= url_for(backBottomIconImg) %>" alt="" width="24" height="24" loading="lazy" decoding="async"/><% } else if (backBottomIconGlyph) { %><i class="back-menu-bottom-btn-icon back-menu-bottom-btn-icon--ri <%= backBottomIconGlyph %>" aria-hidden="true"></i><% } %><span class="back-menu-bottom-btn-text"><%= backBottomText %></span></a>
+            <% } %>
           </div>
+          <% } %>
         </div>
         <% if (typeof is_home === 'function' && is_home()) { %><h1 class="nav-site-h1"><% } %>
-        <a id="site-name" href="<%= root %>" title="<%= config.title %>" aria-label="返回主页">
-          <span class="nav-site-text"><%= config.title %></span>
+        <a id="site-name" href="<%= root %>" title="<%= navTitle %>" aria-label="返回主页">
+          <span class="nav-site-text"><%= navTitle %></span>
           <i class="ri-home-5-fill nav-site-home" aria-hidden="true"></i>
         </a>
         <% if (typeof is_home === 'function' && is_home()) { %></h1><% } %>
@@ -79,59 +211,58 @@
 
       <div id="nav-middle">
         <div class="menus_items">
+          <% Object.keys(menuCfg).forEach(function (label) {
+               var item = navItem(menuCfg[label]);
+               var kids = navChildren(menuCfg[label]); %>
+          <% if (kids.length) { %>
           <div class="menus_item">
-            <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 文库</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
+            <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> <%= label %></span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
             <ul class="menus_item_child">
-              <li><a class="site-page child" href="<%= url_for('/archives/') %>"><i class="fa-fw ri-file-list-3-fill"></i><span> 全部文章</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/categories/') %>"><i class="fa-fw ri-folders-fill"></i><span> 分类列表</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/tags/') %>"><i class="fa-fw ri-price-tag-3-fill"></i><span> 标签列表</span></a></li>
+              <% kids.forEach(function (kid) { %>
+              <li><a class="site-page child" href="<%= navHref(kid.item.url) %>"<% if (kid.item.url) { %> title="<%= kid.label %>"<% } %>><% if (kid.item.icon) { %><i class="fa-fw <%= navIcon(kid.item.icon) %>"></i><% } %><span> <%= kid.label %></span></a></li>
+              <% }); %>
             </ul>
           </div>
+          <% } else { %>
           <div class="menus_item">
-            <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 专栏</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
-            <ul class="menus_item_child">
-              <li><a class="site-page child" href="<%= url_for('/categories/manim/') %>"><i class="fa-fw ri-movie-2-fill"></i><span> Manim</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/categories/geogebra/') %>"><i class="fa-fw ri-compasses-2-fill"></i><span> GeoGebra</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/categories/博客设置/') %>"><i class="fa-fw ri-settings-3-line"></i><span> 博客设置</span></a></li>
-            </ul>
+            <a class="site-page" href="<%= navHref(item.url) %>"<% if (item.url) { %> title="<%= label %>"<% } %>><% if (item.icon) { %><i class="fa-fw <%= navIcon(item.icon) %>"></i><% } %><span> <%= label %></span></a>
           </div>
-          <div class="menus_item">
-            <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 友链</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
-            <ul class="menus_item_child">
-              <li><a class="site-page child" href="<%= url_for('/recommend/') %>"><i class="fa-fw ri-rss-fill"></i><span> 文章推荐</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/links/') %>"><i class="fa-fw ri-group-fill"></i><span> 友链列表</span></a></li>
-              <% if (theme.friends_link && theme.friends_link.enable === true) { %>
-              <li><a class="site-page child" href="<%= url_for('/friends/') %>"><i class="fa-fw ri-newspaper-line"></i><span> 朋友圈</span></a></li>
-              <% } %>
-            </ul>
-          </div>
-          <div class="menus_item">
-            <button class="site-page" type="button" aria-haspopup="true" aria-expanded="false"><span> 我的</span><svg class="expand" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M8 11.2 2.6 5.8l1.2-1.2L8 8.8l4.2-4.2 1.2 1.2z"/></svg></button>
-            <ul class="menus_item_child">
-              <li><a class="site-page child" href="<%= url_for('/equipment/') %>"><i class="fa-fw ri-device-fill"></i><span> 我的装备</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/memos/') %>"><i class="fa-fw ri-chat-quote-fill"></i><span> 博主微语</span></a></li>
-              <li><a class="site-page child" href="<%= url_for('/about/') %>"><i class="fa-fw ri-contacts-fill"></i><span> 关于本站</span></a></li>
-            </ul>
-          </div>
+          <% } %>
+          <% }); %>
         </div>
       </div>
 
       <div id="nav-right">
+        <% if (navShowTravellings) { %>
         <div class="nav-button" id="travellings_button">
-          <a class="site-page" target="_blank" rel="noopener external nofollow" href="https://www.travellings.cn/train.html" title="前往开往项目" heotip="前往开往项目" aria-label="前往开往项目"><i class="ri-train-line"></i></a>
+          <a class="site-page" target="_blank" rel="noopener external nofollow" href="<%= navTravellingsUrl %>" title="前往开往项目" heotip="前往开往项目" aria-label="前往开往项目"><i class="ri-train-line"></i></a>
         </div>
+        <% } %>
+        <% if (navShowRandom) { %>
         <div class="nav-button" id="randomPost_button">
           <a class="site-page" href="javascript:void(0);" data-action="random" title="随机前往一个文章" heotip="随机前往一个文章" rel="nofollow" aria-label="随机前往一个文章"><i class="ri-dice-line"></i></a>
         </div>
+        <% } %>
+        <% if (navShowSearch) { %>
         <div class="nav-button" id="search-button">
           <a class="site-page social-icon search" href="javascript:void(0);" data-action="search" title="站内搜索" heotip="搜索" rel="nofollow" aria-label="站内搜索"><i class="ri-search-2-line"></i><span class="search-btn-spinner" aria-hidden="true"></span></a>
         </div>
+        <% } %>
+        <% if (navShowDark) { %>
+        <div class="nav-button" id="nav-darkmode">
+          <a class="site-page" href="javascript:void(0);" data-action="dark" title="深浅色切换" heotip="深浅色切换" rel="nofollow" aria-label="切换深浅色"><i class="ri-moon-clear-fill"></i></a>
+        </div>
+        <% } %>
+        <% if (navShowConsole) { %>
         <div class="nav-button" id="nav-console">
           <a class="console_switchbutton" href="javascript:void(0);" data-action="console" title="中控台" heotip="中控台" rel="external nofollow" aria-label="打开中控台"><img class="console-icon-avatar" id="navConsoleAvatar" alt="用户头像" style="display:none"/><i class="ri-dashboard-fill console-icon-dashboard"></i><i class="ri-close-line console-icon-close"></i></a>
         </div>
+        <% } %>
+        <% if (navShowTotop) { %>
         <div class="nav-button" id="nav-totop" heotip="返回顶部">
           <a class="totopbtn" rel="nofollow" href="javascript:void(0);" title="返回顶部" data-action="totop" aria-label="返回顶部"><i class="ri-arrow-up-line"></i><span id="percent">0</span></a>
         </div>
+        <% } %>
       </div>
     </div>
     <div class="nav-progress" aria-hidden="true"><span class="nav-progress__bar" id="nav-progress-bar"></span></div>

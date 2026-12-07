@@ -46,6 +46,7 @@ const registerContentHelpers = require('./helpers/content');
 const registerAssetHelpers = require('./helpers/asset');
 const registerQrHelper = require('./helpers/qr');
 const registerFlinkHelper = require('./helpers/flink');
+const registerAvatarHelper = require('./helpers/avatar');   // mint_avatar：站点 yml > 主题 yml
 const registerCoverFilter = require('./filters/normalize');
 const registerTagGuard = require('./common/tag-guard');  // 绕开 endbtn / endsite / endvideo 前缀误判
 const registerTypora = require('./filters/typora');      // Typora 语法：==高亮== / 脚注 / [TOC] / mermaid 围栏
@@ -95,6 +96,7 @@ const REGISTRARS = [
   registerAssetHelpers,    // mint_asset_v
   registerQrHelper,        // qr_pack（分享海报的二维码点阵）
   registerFlinkHelper,     // mint_flinks（友链页数据，1:1 对齐 Butterfly flink 契约）
+  registerAvatarHelper,    // mint_avatar（站点 yml avatar > 主题 yml > author_card.avatar）
   registerCoverFilter,     // before_post_render
   registerTagGuard,        // before_post_render：把撞前缀的行内标签换成别名
   registerTypora,          // before/after_post_render：Typora 语法兼容

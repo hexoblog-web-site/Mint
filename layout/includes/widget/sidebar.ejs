@@ -32,13 +32,14 @@
   <% } %>
   <% } %>
 
-  <% if (widget === 'profile') { %>
-  <section class="card-widget card-info">
-    <div class="card-info-bg<%= ac.cover ? '' : ' card-info-bg--gen' %>">
+  <% /* 作者卡：标识为 author，profile 为旧名兼容 */ %>
+  <% if (widget === 'author' || widget === 'profile') { %>
+  <section class="card-widget card-author">
+    <div class="card-author-bg<%= ac.cover ? '' : ' card-author-bg--gen' %>">
       <% if (ac.cover) { %><img src="<%= url_for(ac.cover) %>" alt="" loading="lazy"><% } %>
     </div>
     <div class="author-avatar">
-      <img src="<%= url_for(ac.avatar || '/images/avatar.svg') %>" alt="<%= authorName %>">
+      <img src="<%= url_for(mint_avatar()) %>" alt="<%= authorName %>">
     </div>
     <div class="author-info-name"><%= authorName %></div>
     <% if (ac.description) { %><div class="author-info-desc"><%= ac.description %></div><% } %>
@@ -99,7 +100,7 @@
   <% } %>
 
   <% if (widget === 'timecard') { %>
-  <section class="card-widget card-times" id="card-widget-calendar">
+  <section class="card-widget card-calendar" id="card-widget-calendar">
     <div class="item-content">
       <div id="calendar-area-left">
         <div id="calendar-week"></div>
@@ -113,7 +114,7 @@
   <% } %>
 
   <% if (widget === 'countdown') { %>
-  <section class="card-widget card-times" id="card-widget-schedule">
+  <section class="card-widget card-calendar" id="card-widget-schedule">
     <div class="item-content">
       <div id="schedule-area-left">
         <div id="schedule-title"><%= (theme.countdown && theme.countdown.title) || '距离春节' %></div>
@@ -171,19 +172,6 @@
           <% }); %>
         </div>
       </div>
-    </div>
-  </section>
-  <% } %>
-
-  <% if (widget === 'author') { %>
-  <section class="widget widget-author">
-    <div class="author-avatar"><img src="<%= url_for(ac.avatar || '/images/avatar.svg') %>" alt="" loading="lazy"></div>
-    <p class="author-name"><%= authorName %></p>
-    <% if (ac.description) { %><p class="author-desc"><%= ac.description %></p><% } %>
-    <div class="author-social">
-      <% (ac.social || []).forEach(function (s) { var it = Array.isArray(s) ? { title: s[0], link: s[1] } : s; %>
-      <a href="<%= url_for(it.link || '#') %>" rel="noopener noreferrer"><%= it.title %></a>
-      <% }); %>
     </div>
   </section>
   <% } %>
@@ -331,7 +319,7 @@
     var rpJson = JSON.stringify(rpPool).replace(/</g, '\\u003c');
   %>
   <% if (rpPool.length) { %>
-  <section class="card-widget card-randompost card-recent-post" style="<%= rpVars %>">
+  <section class="card-widget card-random-post card-recent-post" style="<%= rpVars %>">
     <div class="item-headline">
       <i class="ri-shuffle-fill" aria-hidden="true"></i>
       <span><%= rp.title || '随机推荐' %></span>
@@ -339,7 +327,7 @@
         <%= rp.refresh_text || '换一批' %><i class="ri-refresh-line" aria-hidden="true"></i>
       </a>
     </div>
-    <div id="card-randompost" class="aside-list" data-count="<%= rpCount %>"></div>
+    <div id="card-random-post" class="aside-list" data-count="<%= rpCount %>"></div>
     <script type="application/json" class="random-post-pool"><%- rpJson %></script>
   </section>
   <% } %>
@@ -347,7 +335,7 @@
 
   <% if (widget === 'tags') { %>
   <%
-    /* 标签云 — .card-home-tags */
+    /* 标签云 — .card-tags */
     var tagCfg = theme.tag_cloud || {};
     var tagLimit = Math.max(1, Number(tagCfg.count) || 9);
     /* 取数统一走 mint_tags（Butterfly cloudTags 的 options 语义）；
@@ -360,7 +348,7 @@
     });
   %>
   <% if (allTags.length) { %>
-  <section class="card-widget card-home-tags">
+  <section class="card-widget card-tags">
     <div class="item-headline">
       <i class="ri-price-tag-3-fill" aria-hidden="true"></i>
       <span><%= tagCfg.title || '标签' %></span>
@@ -424,21 +412,9 @@
   </section>
   <% } %>
 
-  <% if (widget === 'archives') { %>
-  <section class="widget widget-archives">
-    <h2 class="widget-title">归档</h2>
-    <% var years = {}; site.posts.forEach(function (p) { var y = date(p.date, 'YYYY'); if (y) years[y] = (years[y] || 0) + 1; }); %>
-    <ul class="widget-list widget-list--count">
-      <% Object.keys(years).sort().reverse().slice(0, 8).forEach(function (y) { %>
-      <li><a href="<%= url_for((config.archive_dir || 'archives') + '/' + y + '/') %>"><%= y %> 年</a><span><%= years[y] %></span></li>
-      <% }); %>
-    </ul>
-  </section>
-  <% } %>
-
   <% if (widget === 'recentcomment') { %>
   <% var rc = theme.recent_comments || {}; %>
-  <section class="card-widget widget-recentcomment" id="card-recentcomment">
+  <section class="card-widget card-recent-comments" id="card-recent-comments">
     <div class="item-headline">
       <i class="ri-chat-3-line" aria-hidden="true"></i>
       <span><%= rc.title || '最新评论' %></span>

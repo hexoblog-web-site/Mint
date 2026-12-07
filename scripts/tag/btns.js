@@ -29,7 +29,7 @@ function attr(s) {
 
 module.exports = function registerBtns(hexo) {
   const urlFor = require('hexo-util').url_for.bind(hexo);
-  const DEFAULT_ICON = urlFor('/images/favicon.svg');
+  const DEFAULT_ICON = urlFor('/images/favicon.ico');
 
   hexo.extend.tag.register('btns', function (args, content) {
     const cls = (args || []).map(function (s) { return String(s).trim(); }).filter(Boolean);
