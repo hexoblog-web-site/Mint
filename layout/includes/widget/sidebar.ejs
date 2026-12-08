@@ -1,12 +1,14 @@
-<aside class="mint-sidebar" data-follow="<%= (theme.sidebar_follow && theme.sidebar_follow.enable === false) ? 'off' : 'on' %>" data-follow-top="<%= Number(theme.sidebar_follow && theme.sidebar_follow.top_offset) || 66 %>" data-follow-bottom="<%= Number(theme.sidebar_follow && theme.sidebar_follow.bottom_gap) || 20 %>" aria-label="侧边栏">
 <%
-  var ac = theme.author_card || {};
-  var authorName = ac.name || config.author || config.title;
-  var postCount = site.posts.length;
-  var tagCount = site.tags.length;
-  var catCount = site.categories.length;
+  /* 跟随滚动的三个数来自 sidebar.follow（helper 已做数值归一化） */
+  var sbFollow = mint_sidebar().follow;
+%>
+<aside class="mint-sidebar" data-follow="<%= sbFollow.enable ? 'on' : 'off' %>" data-follow-top="<%= sbFollow.topOffset %>" data-follow-bottom="<%= sbFollow.bottomGap %>" aria-label="侧边栏">
+<%# .sidebar-inner 是「跟随层」：aside 本身只做轨道（被 grid 拉伸成整行高，
+    提供 sticky 行程），真正 sticky 的是这一层。两者高度差就是可跟随的距离。
+    详见 source/js/core/sidebar.js 顶部的三段状态说明。 %>
+<div class="sidebar-inner">
+<%
   var archiveRoot = '/' + (config.archive_dir || 'archives') + '/';
-  var monthNames = ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月'];
 
   // 岁月日历数据：按年聚合，每年 12 个月的篇数
   var calYears = [];
@@ -23,58 +25,63 @@
   });
   calYears.sort(function (a, b) { return Number(b.year) - Number(a.year); });
 %>
-<% (theme.sidebar_widgets || []).forEach(function (widget) { %>
+<%
+  /* 12 张卡共用同一道闸门：sidebar.widgets 决定「有哪张、什么顺序」，
+     xxx.enable 决定「此刻显不显示」。只在这里判一次，模板里不再各自判。 */
+%>
+<% mint_sidebar_widgets().forEach(function (widget) { %>
+<% if (mint_card(widget).enable === false) return; %>
 
   <% if (widget === 'toc') { %>
   <%# 目录只属于文章页：首页 / 归档 / 分类没有「本文标题」这个概念 %>
-  <% if ((typeof is_post === 'function' && is_post()) && !(theme.features && theme.features.toc === false)) { %>
+  <% if (typeof is_post === 'function' && is_post()) { %>
   <%- include('toc') %>
   <% } %>
   <% } %>
 
-  <% /* 作者卡：标识为 author，profile 为旧名兼容 */ %>
-  <% if (widget === 'author' || widget === 'profile') { %>
-  <section class="card-widget card-author">
+  <% /* 博主卡：标识为 author（与 author: 配置段同名）
+        结构写死在这里（哪些元素、在哪个坐标），内容全在 author 里；
+        唯一开关是 author.enable —— 它不带位置信息，关掉不会让版面变形。 */ %>
+  <% if (widget === 'author') { %>
+  <% var ac = mint_author_card(); %>
+  <%
+    /* 徽章三态：null 跟随主题（CSS 变量）／'' 不要／路径 = 整枚图 */
+    var badgeMode = ac.avatar.badge === null ? 'theme' : (ac.avatar.badge ? 'custom' : 'none');
+  %>
+  <section class="card-widget card-author<%= badgeMode === 'none' ? ' no-badge' : '' %><%= badgeMode === 'custom' ? ' has-badge-img' : '' %>"<% if (badgeMode === 'custom') { %> style="--author-badge-icon: url('<%= url_for(ac.avatar.badge) %>')"<% } %>>
     <div class="card-author-bg<%= ac.cover ? '' : ' card-author-bg--gen' %>">
       <% if (ac.cover) { %><img src="<%= url_for(ac.cover) %>" alt="" loading="lazy"><% } %>
     </div>
     <div class="author-avatar">
-      <img src="<%= url_for(mint_avatar()) %>" alt="<%= authorName %>">
+      <img src="<%= url_for(ac.avatar.image || mint_avatar()) %>" alt="<%= ac.name %>">
     </div>
-    <div class="author-info-name"><%= authorName %></div>
+    <div class="author-info-name"><%= ac.name %></div>
     <% if (ac.description) { %><div class="author-info-desc"><%= ac.description %></div><% } %>
     <div class="blog-info">
       <a href="<%= url_for(archiveRoot) %>">
-        <span class="blog-info-num"><%= postCount %></span><span class="blog-info-headline">文章</span>
+        <span class="blog-info-num"><%= site.posts.length %></span><span class="blog-info-headline"><%= ac.stats.labels.posts %></span>
       </a>
       <a href="<%= url_for('/' + (config.tag_dir || 'tags') + '/') %>">
-        <span class="blog-info-num"><%= tagCount %></span><span class="blog-info-headline">标签</span>
+        <span class="blog-info-num"><%= site.tags.length %></span><span class="blog-info-headline"><%= ac.stats.labels.tags %></span>
       </a>
       <a href="<%= url_for('/' + (config.category_dir || 'categories') + '/') %>">
-        <span class="blog-info-num"><%= catCount %></span><span class="blog-info-headline">分类</span>
+        <span class="blog-info-num"><%= site.categories.length %></span><span class="blog-info-headline"><%= ac.stats.labels.categories %></span>
       </a>
     </div>
+    <% if (ac.buttons.length) { %>
     <div class="card-btns">
-      <% var mailAddr = ac.email || config.email; %>
-      <% if (ac.github) { %>
-      <a class="btn-left" href="<%= ac.github %>" target="_blank" rel="noopener noreferrer" title="GitHub">
-        <span class="mico" data-ico="github" aria-hidden="true"></span><span>Follow</span>
+      <% ac.buttons.forEach(function (b, i) { %>
+      <a class="<%= i === 0 ? 'btn-left' : 'btn-right' %>" href="<%= b.href %>" title="<%= b.title %>"<% if (b.external) { %> target="_blank" rel="noopener noreferrer"<% } %>>
+        <span class="mico" data-ico="<%= b.icon %>" aria-hidden="true"></span><span><%= b.text %></span>
       </a>
-      <% } %>
-      <% if (mailAddr) { %>
-      <a class="btn-right" href="mailto:<%= mailAddr %>" title="Email">
-        <span class="mico" data-ico="mail" aria-hidden="true"></span><span>Email</span>
-      </a>
-      <% } %>
+      <% }); %>
     </div>
-    <% var socials = (ac.social || []).map(function (s) {
-         return Array.isArray(s) ? { title: s[0], link: s[1], icon: s[2] } : s;
-       }).filter(function (s) { return s && s.icon; }); %>
-    <% if (socials.length) { %>
+    <% } %>
+    <% if (ac.social.length) { %>
     <div class="author-info-social">
       <div class="social-icons">
-        <% socials.forEach(function (s) { %>
-        <a class="social-icon" href="<%= url_for(s.link || '#') %>" target="_blank" rel="noopener noreferrer" title="<%= s.title || '' %>">
+        <% ac.social.forEach(function (s) { %>
+        <a class="social-icon" href="<%= url_for(s.link || '#') %>" target="_blank" rel="noopener noreferrer" title="<%= s.title %>">
           <% if (/^ri-/.test(s.icon)) { %><i class="<%= s.icon %>" aria-hidden="true"></i><% } else { %><span class="mico" style="--mico: url('<%= url_for(s.icon) %>')" aria-hidden="true"></span><% } %>
         </a>
         <% }); %>
@@ -88,19 +95,47 @@
   <% } %>
 
   <% if (widget === 'wechat') { %>
-  <% var wc = theme.wechat || {}; %>
-  <a class="card-widget card-wechat" id="card-wechat" href="<%= url_for(wc.link || '/atom.xml') %>"
-     title="<%= wc.subtitle || wc.title || '公众号订阅' %>">
-    <div class="wechat-card-left">
-      <svg class="wechat-card-icon" viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="currentColor"><path d="M47.5360966,2.11813832 C82.1030966,-8.42086168 99.7190966,23.7951383 99.7190966,23.7951383 C93.3530966,20.3221383 74.2520966,16.4641383 53.8020966,27.0751383 C33.3520966,37.6861383 29.1070966,60.8391383 29.1070966,60.8391383 C20.7940966,51.9691383 20.4170966,37.6691383 20.4170966,37.6691383 C21.4000966,10.8301383 47.5360966,2.11813832 47.5360966,2.11813832 Z"></path><path d="M36.8570966,112.563138 C-13.1669034,102.868138 -1.78590339,59.1671383 10.7210966,39.9161383 C10.7210966,39.9161383 10.1580966,66.8951383 36.1550966,81.7911383 C36.1550966,81.7911383 39.2460966,83.1961383 38.2630966,87.6921383 L37.2790966,93.4531383 C37.2790966,93.4531383 35.9790966,97.3881383 38.4560966,97.8091383 C38.4560966,97.8091383 39.2470966,97.8091383 41.0730966,96.5441383 L50.6290966,90.2211383 C50.6290966,90.2211383 52.5960966,88.8161383 55.1250966,89.2371383 C57.6540966,89.6591383 73.8140966,93.8751383 89.8330966,80.5261383 C89.8320966,80.5261383 86.8820966,122.259138 36.8570966,112.563138 Z"></path><path d="M87.0220966,108.770138 C90.2540966,107.225138 105.992097,88.6751383 98.5430966,63.5231383 C91.0940966,38.3711383 65.8030966,32.7501383 65.8030966,32.7501383 C78.7310966,27.2701383 93.9070966,31.3441383 93.9070966,31.3441383 C116.952097,38.0891383 119.622097,60.0111383 119.622097,60.0111383 C124.118097,99.2141383 87.0220966,108.770138 87.0220966,108.770138 Z"></path></g></svg>
-      <div class="wechat-card-text"><%= wc.title || '公众号订阅' %></div>
+  <% var wc = mint_card('wechat'); %>
+  <section class="card-widget card-wechat" id="card-wechat">
+    <div class="item-headline">
+      <i class="ri-wechat-line" aria-hidden="true"></i>
+      <span><%= wc.title || '公众号' %></span>
     </div>
-    <i class="wechat-card-arrow ri-arrow-right-line" aria-hidden="true"></i>
-  </a>
+    <a class="wechat-entry" href="<%= url_for(wc.link || '/atom.xml') %>"
+       title="<%= wc.subtitle || wc.title || '公众号订阅' %>">
+    <div class="wechat-entry-left">
+      <svg class="wechat-entry-icon" viewBox="0 0 120 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g fill="currentColor"><path d="M47.5360966,2.11813832 C82.1030966,-8.42086168 99.7190966,23.7951383 99.7190966,23.7951383 C93.3530966,20.3221383 74.2520966,16.4641383 53.8020966,27.0751383 C33.3520966,37.6861383 29.1070966,60.8391383 29.1070966,60.8391383 C20.7940966,51.9691383 20.4170966,37.6691383 20.4170966,37.6691383 C21.4000966,10.8301383 47.5360966,2.11813832 47.5360966,2.11813832 Z"></path><path d="M36.8570966,112.563138 C-13.1669034,102.868138 -1.78590339,59.1671383 10.7210966,39.9161383 C10.7210966,39.9161383 10.1580966,66.8951383 36.1550966,81.7911383 C36.1550966,81.7911383 39.2460966,83.1961383 38.2630966,87.6921383 L37.2790966,93.4531383 C37.2790966,93.4531383 35.9790966,97.3881383 38.4560966,97.8091383 C38.4560966,97.8091383 39.2470966,97.8091383 41.0730966,96.5441383 L50.6290966,90.2211383 C50.6290966,90.2211383 52.5960966,88.8161383 55.1250966,89.2371383 C57.6540966,89.6591383 73.8140966,93.8751383 89.8330966,80.5261383 C89.8320966,80.5261383 86.8820966,122.259138 36.8570966,112.563138 Z"></path><path d="M87.0220966,108.770138 C90.2540966,107.225138 105.992097,88.6751383 98.5430966,63.5231383 C91.0940966,38.3711383 65.8030966,32.7501383 65.8030966,32.7501383 C78.7310966,27.2701383 93.9070966,31.3441383 93.9070966,31.3441383 C116.952097,38.0891383 119.622097,60.0111383 119.622097,60.0111383 C124.118097,99.2141383 87.0220966,108.770138 87.0220966,108.770138 Z"></path></g></svg>
+      <div class="wechat-entry-text"><%= wc.subtitle || '扫码关注，第一时间收到更新' %></div>
+    </div>
+    <i class="wechat-entry-arrow ri-arrow-right-line" aria-hidden="true"></i>
+    </a>
+  </section>
+  <% } %>
+
+  <% if (widget === 'rss') { %>
+  <% var rs = mint_card('rss'); %>
+  <%# 纯入口卡，不是内容卡：单行高度，不占侧栏的「一屏预算」 %>
+  <section class="card-widget card-rss" id="card-rss">
+    <a class="rss-entry" href="<%= url_for(rs.link || '/rss/') %>">
+      <span class="rss-entry-icon"><i class="ri-rss-fill" aria-hidden="true"></i></span>
+      <span class="rss-entry-text">
+        <span class="rss-entry-title"><%= rs.title || '订阅更新' %></span>
+        <span class="rss-entry-desc"><%= rs.desc || 'RSS 或公众号，新文章自动送达' %></span>
+      </span>
+      <i class="ri-arrow-right-line rss-entry-arrow" aria-hidden="true"></i>
+    </a>
+  </section>
   <% } %>
 
   <% if (widget === 'timecard') { %>
-  <section class="card-widget card-calendar" id="card-widget-calendar">
+  <% var cal = mint_calendar_card(); %>
+  <%# 四行文字由配置里的 format 决定（占位符见 scripts/helpers/calendar_cards.js），
+      data-* 交给 cards.js 在浏览器端替换；节点结构不随配置变化。 %>
+  <section class="card-widget card-calendar" id="card-widget-calendar"
+    data-week-start="<%= cal.weekStartIndex %>"
+    data-fmt-week="<%= cal.format.week %>"
+    data-fmt-solar="<%= cal.format.solar %>"
+    data-fmt-lunar="<%= cal.format.lunar %>">
     <div class="item-content">
       <div id="calendar-area-left">
         <div id="calendar-week"></div>
@@ -114,21 +149,28 @@
   <% } %>
 
   <% if (widget === 'countdown') { %>
-  <section class="card-widget card-calendar" id="card-widget-schedule">
+  <% var cd = mint_countdown_card(); %>
+  <%# target 交给浏览器端解析：spring_festival 由农历表算下一个春节，
+     也可写成 2026-12-31 这样的固定日期。右栏三条进度位置固定，只换文案。 %>
+  <section class="card-widget card-calendar" id="card-widget-schedule"
+    data-target="<%= cd.target %>"
+    data-label-year="<%= cd.labels.year %>"
+    data-label-month="<%= cd.labels.month %>"
+    data-label-week="<%= cd.labels.week %>">
     <div class="item-content">
       <div id="schedule-area-left">
-        <div id="schedule-title"><%= (theme.countdown && theme.countdown.title) || '距离春节' %></div>
+        <div id="schedule-title"><%= cd.title %></div>
         <div id="schedule-days">—</div>
         <div id="schedule-date"></div>
       </div>
       <div id="schedule-area-right">
-        <% ['本年', '本月', '本周'].forEach(function (label, i) { var k = ['year', 'month', 'week'][i]; %>
+        <% [['year', cd.labels.year], ['month', cd.labels.month], ['week', cd.labels.week]].forEach(function (it, i) { %>
         <div class="schedule-r<%= i %>">
-          <div class="schedule-d0"><%= label %></div>
+          <div class="schedule-d0"><%= it[1] %></div>
           <div class="schedule-d1">
-            <span id="p_span_<%= k %>" class="aside-span1"></span>
-            <span class="aside-span2" id="p_left_<%= k %>"></span>
-            <progress id="pBar_<%= k %>" max="100" value="0"></progress>
+            <span id="p_span_<%= it[0] %>" class="aside-span1"></span>
+            <span class="aside-span2" id="p_left_<%= it[0] %>"></span>
+            <progress id="pBar_<%= it[0] %>" max="100" value="0"></progress>
           </div>
         </div>
         <% }); %>
@@ -138,15 +180,20 @@
   <% } %>
 
   <% if (widget === 'archive_calendar') { %>
+  <% var arc = mint_archive_card(); %>
+  <%# 年份只渲染最近 max_years 年（0 = 全部）；月份名与计数单位来自
+      archive_calendar.month_style / count_unit，翻页逻辑在 cards.js 里按
+      DOM 数量自适应，少一年也能左右划过。 %>
+  <% var arcYears = arc.maxYears ? calYears.slice(0, arc.maxYears) : calYears; %>
   <section class="card-widget card-archives">
     <div class="card-archive-calendar">
       <div class="card-archive-calendar-head">
-        <button class="card-archive-calendar-left<%= calYears.length < 2 ? ' no-event' : '' %>" type="button" aria-label="更早一年">
+        <button class="card-archive-calendar-left<%= arcYears.length < 2 ? ' no-event' : '' %>" type="button" aria-label="更早一年">
           <span class="mico" data-ico="arrow-left" aria-hidden="true"></span>
         </button>
         <div class="card-archive-calendar-center">
           <div class="card-archive-calendar-years">
-            <% calYears.forEach(function (y) { %>
+            <% arcYears.forEach(function (y) { %>
             <a class="card-archive-calendar-year-item" href="<%= url_for(archiveRoot + y.year + '/') %>">
               <span class="card-archive-calendar-year"><%= y.year %></span>
               <span class="card-archive-calendar-year-count">[<%= y.count %>]</span>
@@ -154,18 +201,18 @@
             <% }); %>
           </div>
         </div>
-        <button class="card-archive-calendar-right<%= calYears.length < 2 ? ' no-event' : '' %>" type="button" aria-label="更晚一年">
+        <button class="card-archive-calendar-right<%= arcYears.length < 2 ? ' no-event' : '' %>" type="button" aria-label="更晚一年">
           <span class="mico" data-ico="arrow-right" aria-hidden="true"></span>
         </button>
       </div>
       <div class="card-archive-calendar-body">
         <div class="card-archive-calendar-pages">
-          <% calYears.forEach(function (y) { %>
+          <% arcYears.forEach(function (y) { %>
           <div class="card-archive-calendar-page">
-            <% y.months.forEach(function (n, i) { var mm = (i + 1) < 10 ? '0' + (i + 1) : '' + (i + 1); %>
-            <a class="card-archive-calendar-month-item<%= n === 0 ? ' no-link' : '' %>"<% if (n > 0) { %> href="<%= url_for(archiveRoot + y.year + '/' + mm + '/') %>"<% } %>>
-              <span class="card-archive-calendar-month"><%= monthNames[i] %></span>
-              <span class="card-archive-calendar-month-count"><%= n %>篇</span>
+            <% y.months.forEach(function (n, i) { %>
+            <a class="card-archive-calendar-month-item<%= n === 0 ? ' no-link' : '' %>"<% if (n > 0) { %> href="<%= url_for(archiveRoot + y.year + '/' + (i < 9 ? '0' + (i + 1) : '' + (i + 1)) + '/') %>"<% } %>>
+              <span class="card-archive-calendar-month"><%= arc.months[i] %></span>
+              <span class="card-archive-calendar-month-count"><%= n %><%= arc.countUnit %></span>
             </a>
             <% }); %>
           </div>
@@ -183,13 +230,13 @@
      * DOM 与原站一致：.thumbnail（缩略图）+ .content > .title / .article-recent_post_categories
      * 取数按时间倒序，count: 0 = 全部；封面统一走 mint_cover(post,'aside')
      * ============================================================ */
-    var rc = theme.recentpost || {};
+    var rc = mint_card('recentpost');
     var recentPool = site.posts.sort('-date').toArray();
     var recentLimit = Number(rc.count) === 0 ? recentPool.length : Math.max(1, Number(rc.count) || 5);
     var recentPosts = recentPool.slice(0, recentLimit);
     /* 缩略图批量样式：容器级变量，一处配置驱动所有条目 */
     var rcMeta = rc.meta || 'date';
-    var rcVars = '--rc-thumb-w:' + (rc.thumb_width || '8rem')
+    var rcVars = '--rc-thumb-w:' + (rc.thumb_width || '36%')
       + ';--rc-thumb-ratio:' + (rc.thumb_ratio || '16 / 9')
       + ';--rc-thumb-radius:' + (rc.thumb_radius || '8px')
       + ';--rc-gap:' + (rc.thumb_gap || '12px')
@@ -252,7 +299,7 @@
      * 每行两个：.category-grid 是 2 列 grid
      * 篇数默认藏起来，鼠标滑过该分类时才在右侧浮出（纯 CSS）
      * ============================================================ */
-    var catCfg = theme.category_card || {};
+    var catCfg = mint_card('categories');
     var catList = site.categories.sort('-length').toArray();
     /* count: 0 = 全部（此前写成 Math.max(1, count||0)，0 被抬成 1，只剩一个分类） */
     var catLimit = Number(catCfg.count) || 0;
@@ -283,21 +330,22 @@
   <% if (widget === 'randompost') { %>
   <%
     /* ============================================================
-     * 随机推荐 — 与「最近发布」共用缩略图列表样式
+     * 随便看看 — 与「最近发布」共用缩略图列表样式
      * 静态站没有服务端随机：模板把文章池（默认最近 40 篇，含封面信息）
      * 序列化进 JSON，由 js/randompost.js 洗牌抽 count 条渲染成同一套 DOM
      * ============================================================ */
-    var rp = theme.randompost || {};
+    var rp = mint_card('randompost');
     /* 对齐 Butterfly aside.card_recent_post.limit：0 = 显示全部 */
     var rpCount = Number(rp.count) === 0 ? site.posts.length : Math.max(1, Number(rp.count) || 5);
     var rpPoolSize = Math.max(rpCount, Number(rp.pool) || 40);
-    /* 缩略图样式沿用「最近发布」配置，两张卡片视觉统一 */
-    var rpStyle = theme.recentpost || {};
-    var rpVars = '--rc-thumb-w:' + (rpStyle.thumb_width || '8rem')
-      + ';--rc-thumb-ratio:' + (rpStyle.thumb_ratio || '16 / 9')
-      + ';--rc-thumb-radius:' + (rpStyle.thumb_radius || '8px')
-      + ';--rc-gap:' + (rpStyle.thumb_gap || '12px')
-      + ';--rc-zoom:' + (rpStyle.thumb_zoom || '1.12');
+    /* 缩略图样式：本卡自己的 thumb_* 优先，没写的才沿用「最近发布」，
+       这样两张卡默认视觉统一，但单独调随机推荐时不必去改另一张卡 */
+    var rpStyle = mint_card('recentpost');
+    var rpVars = '--rc-thumb-w:' + (rp.thumb_width || rpStyle.thumb_width || '36%')
+      + ';--rc-thumb-ratio:' + (rp.thumb_ratio || rpStyle.thumb_ratio || '16 / 9')
+      + ';--rc-thumb-radius:' + (rp.thumb_radius || rpStyle.thumb_radius || '8px')
+      + ';--rc-gap:' + (rp.thumb_gap || rpStyle.thumb_gap || '12px')
+      + ';--rc-zoom:' + (rp.thumb_zoom || rpStyle.thumb_zoom || '1.12');
     var rpPool = site.posts.sort('-date').toArray().slice(0, rpPoolSize).map(function (p) {
       var cv = mint_cover(p, 'aside');
       var cTitle = mint_cover_title(p);
@@ -322,7 +370,7 @@
   <section class="card-widget card-random-post card-recent-post" style="<%= rpVars %>">
     <div class="item-headline">
       <i class="ri-shuffle-fill" aria-hidden="true"></i>
-      <span><%= rp.title || '随机推荐' %></span>
+      <span><%= rp.title || '随便看看' %></span>
       <a class="power-charge" href="javascript:void(0)" id="random-post-refresh" title="<%= rp.refresh_text || '换一批' %>">
         <%= rp.refresh_text || '换一批' %><i class="ri-refresh-line" aria-hidden="true"></i>
       </a>
@@ -336,10 +384,10 @@
   <% if (widget === 'tags') { %>
   <%
     /* 标签云 — .card-tags */
-    var tagCfg = theme.tag_cloud || {};
+    var tagCfg = mint_card('tags');
     var tagLimit = Math.max(1, Number(tagCfg.count) || 9);
     /* 取数统一走 mint_tags（Butterfly cloudTags 的 options 语义）；
-       可选 tag_cloud.orderby / tag_cloud.order，默认仍是按篇数倒序 TopN。
+       可选 tags.orderby / tags.order，默认仍是按篇数倒序 TopN。
        下面的渲染结构 / 类名 / 数量保持原样。 */
     var allTags = mint_tags({
       limit: tagLimit,
@@ -370,7 +418,7 @@
   <% if (widget === 'webinfo') { %>
   <%
     /* 网站统计 — .card-webinfo */
-    var wi = theme.webinfo || {};
+    var wi = mint_card('webinfo');
     var totalPosts = site.posts.length;
     var totalWords = mint_total_words();
     var startDate = wi.start_date ? new Date(wi.start_date) : new Date();
@@ -413,15 +461,23 @@
   <% } %>
 
   <% if (widget === 'recentcomment') { %>
-  <% var rc = theme.recent_comments || {}; %>
-  <section class="card-widget card-recent-comments" id="card-recent-comments">
+  <%
+    /* ============================================================
+     * 最新评论 — 1:1 复刻 Butterfly #card-newest-comments
+     *   DOM 原样：.item-headline + .aside-list > .aside-list-item
+     *            > a.thumbnail > img + .content > .comment / .name
+     *   首屏只放「加载中」的 span，内容由 js/modules/recent_comments.js
+     *   取到 Twikoo 数据后按同一套结构渲染（与 Butterfly 的
+     *   window.newestComments 一一对应）。
+     * ============================================================ */
+    var rc = mint_card('recentcomment');
+  %>
+  <section class="card-widget card-recent-comments" id="card-newest-comments">
     <div class="item-headline">
       <i class="ri-chat-3-line" aria-hidden="true"></i>
       <span><%= rc.title || '最新评论' %></span>
     </div>
-    <div class="recentcomment-list" data-recentcomment-list>
-      <div class="recentcomment-loading"><%= rc.loading_text || '加载中…' %></div>
-    </div>
+    <div class="aside-list"><span><%= rc.loading_text || '加载中...' %></span></div>
     <script type="application/json" id="mint-recentcomment-config"><%- JSON.stringify({
       envId: (theme.twikoo && theme.twikoo.envId) || '',
       region: (theme.twikoo && theme.twikoo.region) || '',
@@ -434,5 +490,22 @@
   </section>
   <% } %>
 
+  <%# 兜底：名字写进了 sidebar.widgets 里，但上面没有任何分支匹配时，
+      以前是什么都不输出 —— 加了卡片却「消失」，只能回到代码里逐个比对。
+      这里直接渲染一张提示卡，让配置错误在页面上就能看见。
+      可用名单从 mint_sidebar_names() 取，不再维护第二份硬编码列表。 %>
+  <% if (mint_sidebar_names().indexOf(widget) === -1) { %>
+  <section class="card-widget card-unknown">
+    <div class="item-headline">
+      <i class="ri-question-line" aria-hidden="true"></i>
+      <span>未识别的侧栏组件</span>
+    </div>
+    <p class="card-unknown-tip">
+      <code><%= widget %></code> 写在了 <code>sidebar.widgets</code> 里，但模板没有这张卡。
+      可用：<%= mint_sidebar_names().join(' / ') %>
+    </p>
+  </section>
+  <% } %>
 <% }); %>
+</div>
 </aside>

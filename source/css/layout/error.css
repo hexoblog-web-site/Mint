@@ -192,17 +192,32 @@
 .error-recent-more:hover { color: var(--brand); }
 .error-recent-more:hover i { transform: translateX(2px); }
 
-/* home-card.css 把规则挂在 #home-card-list 下（默认两列），
-   这里 (id + class) 提高一级特异性覆盖成三列，并跟着断点自己降列 —— 
-   否则高分选择器会连它的 2 列 / 1 列断点一起盖掉。 */
-#home-card-list.error-card-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+/* 404 页的「最近更新」复用首页卡（Butterfly 版式 1），但这一屏只是补充信息，
+   不该每条都占 16.8em —— 收到 140px，封面压到 30%，摘要不展开。 */
+#home-card-list.error-card-list[data-layout] .recent-post-item {
+  height: 140px;
+  margin-bottom: 10px;
 }
-@media (max-width: 1023px) {
-  #home-card-list.error-card-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* 这一屏是固定 140 的紧凑条，封面比例交给卡高决定，不跟 index_ratio 走。
+   flex: none 是为了压掉首页那套 flex: 0 0 var(--hc-cover-width) ——
+   flex-basis 优先级高于 width，不关掉的话 30% 会被 42% 顶回去。 */
+#home-card-list.error-card-list[data-layout] .post_cover {
+  flex: none;
+  width: 30%;
+  height: 100%;
+  aspect-ratio: auto;
 }
+#home-card-list.error-card-list[data-layout] .recent-post-info { padding: 0 20px; }
+/* 不讲比例，只压字号：140 的固定条装不下首页那套流式尺度，
+   直接把三个变量收一档，规则仍然只有一个入口 */
+#home-card-list.error-card-list[data-layout] {
+  --hc-title: clamp(15px, 1.6cqw, 17px);
+  --hc-meta: 12px;
+  --hc-excerpt: 13px;
+  --hc-gap: 10px;
+}
+#home-card-list.error-card-list[data-layout] .content { display: none; }
+#home-card-list.error-card-list[data-layout] .article-meta-wrap { margin: 4px 0 0; }
 
 /* ---------- 平板 ---------- */
 @media (max-width: 1023px) {
@@ -221,5 +236,4 @@
   .error-actions { margin-top: 18px; }
   .error-btn { height: 35px; padding: 0 15px; font-size: 13px; }
   .error-recent { margin-top: 30px; padding-top: 18px; }
-  #home-card-list.error-card-list { grid-template-columns: minmax(0, 1fr); }
 }

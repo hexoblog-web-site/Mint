@@ -76,13 +76,15 @@
   --nav-maskbgdeep:  rgba(255, 255, 255, .85);
 
   /* 尺度 —— 不随配色改动
-   * 与顶部导航对齐：导航 #nav-inner 是 max-width:1400 + 左右 1.5rem 内边距，
-   * 1400 − 48 内边距 = 1352 内容宽，导航胶囊、即刻横条、列表卡片三条边完全对齐。 */
-  --container:  1400px;
+   * 与顶部导航对齐：导航 #nav-inner 的 max-width 现在是 var(--container)，
+   * 容器一改，导航胶囊、即刻横条、列表卡片三条边自动跟着走（以前这里是
+   * 硬编码 1336，改 _config.yml 只有正文变、导航不动，边就错开了）。
+   * 1440 − 48 内边距 = 1392 内容宽，正好拆成「正文 1048 + 栏距 24 + 侧栏 320」。 */
+  --container:  1440px;
   --header-h:   120px;
   --gap-section: 60px;
   --gap-card:   30px;
-  --sidebar-w:  393px;
+  --sidebar-w:  320px;
   --radius:     3px;
   --radius-sm:  2px;
   --radius-card: 12px;
@@ -109,7 +111,12 @@
   --card-title-lh: 1.45;
   --card-body-lh:  1.6;
 
-  /* 侧栏卡片：几何沿用原站，颜色接到主色 */
+  /* 侧栏卡片：几何沿用原站，颜色接到主色
+   * --side-card-pad 侧栏每张卡的外壳内边距。原先 10px 与 8px 12px 两套并存
+   * （作者卡/日历卡/评论卡 10px，热门/标签/站点信息/分类/最近发布 8px 12px），
+   * 同一栏里卡片内容离边框的距离不一致。统一到 8px 12px：竖向更紧、横向
+   * 留出边框呼吸，卡片内部元素一律以它为准，不再各自覆盖。 */
+  --side-card-pad:   8px 12px;
   --cal-blue:        var(--brand);
   --cal-blue-rgb:    66, 90, 239;
   --cal-blue2:       var(--brand-2);

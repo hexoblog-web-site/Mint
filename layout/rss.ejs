@@ -1,0 +1,173 @@
+<%
+/* ============================================================
+ * rss.ejs — 订阅落地页（/rss/）
+ *
+ * 由 source/rss/index.md 的 layout: rss 触发，参考 héo 的
+ * https://blog.zhheo.com/rss/ 的页面结构，按 Mint 的令牌重排：
+ *
+ *   1. .rss-hero        小字 kicker / 大标题（后半句走品牌渐变）/ 说明
+ *   2. .rss-plan-list   两枚大色块入口（公众号 / RSS），角标 + 说明 + 大图标
+ *   3. .rss-content     两张订阅卡：公众号（二维码）/ 全部文章（feed 地址 + 复制）
+ *   4. .rss-readers     一行阅读器推荐（外链）
+ *
+ * 分工：
+ *   内容 → 站点 source/_data/rss.yml（site.data.rss），改文案不动主题
+ *   模板 → 本文件；样式 → css/layout/rss.css；复制脚本 → js/modules/rss.js
+ *
+ * yml 里任一字段缺失或留空都走下面的默认值，不会渲染成空白块。
+ * 唯一跨页共用的两个值（公众号名称 / 二维码）留空时回退主题 _config.yml
+ * 的 wechat 段 —— 侧栏那张公众号卡用的是同一份数据。
+ * ============================================================ */
+var R = site.data.rss || {};
+var themeWx = theme.wechat || {};
+
+/* 取值：undefined / null / 空字符串都算「没写」，用默认值兜底。
+   0 和 false 是有意义的配置，必须保留。 */
+function pick(obj, key, dflt) {
+  var v = obj ? obj[key] : undefined;
+  return (v === undefined || v === null || v === '') ? dflt : v;
+}
+
+var hero = {
+  kicker: pick(R, 'kicker', 'SUBSCRIBE'),
+  kickerSub: pick(R, 'kicker_sub', '订阅'),
+  title: pick(R, 'title', '把更新，'),
+  highlight: pick(R, 'highlight', '收进你的阅读器'),
+  desc: pick(R, 'desc', '公众号收精选，RSS 收全量。挑一种顺手的，之后的更新就不用再回来看首页了。')
+};
+
+var planWx = R.plans && R.plans.wechat ? R.plans.wechat : {};
+var planRss = R.plans && R.plans.rss ? R.plans.rss : {};
+
+/* 公众号：本页 yml 优先，留空回退主题配置（侧栏共用） */
+var wx = R.wechat || {};
+var wxName = pick(wx, 'name', themeWx.name || '公众号');
+var wxQr = pick(wx, 'qrcode', themeWx.qrcode || '');
+
+/* feed：本页 yml 优先，留空回退站点 feed.path */
+var fd = R.feed || {};
+var rssFeedPath = pick(fd, 'path',
+  config.feed && config.feed.path ? '/' + String(config.feed.path).replace(/^\//, '') : '/atom.xml');
+var rssFeedHref = /^https?:\/\//.test(rssFeedPath) ? rssFeedPath : url_for(rssFeedPath);
+/* 展示与复制都用绝对地址，粘进阅读器才可用 */
+var rssFeedAbs = /^https?:\/\//.test(rssFeedPath)
+  ? rssFeedPath
+  : String(config.url || '').replace(/\/+$/, '') + url_for(rssFeedPath);
+
+/* 阅读器推荐：整段没写就不渲染这一块 */
+var readers = (R.readers && Array.isArray(R.readers.list)) ? R.readers.list : [];
+%>
+<article class="mint-page rss-page" id="article-container">
+
+  <%# ---------- 1. Hero ---------- %>
+  <section class="rss-hero">
+    <span class="rss-kicker">
+      <i class="ri-rss-line" aria-hidden="true"></i><%= hero.kicker %>
+      <span class="rss-kicker-sep" aria-hidden="true"></span><%= hero.kickerSub %>
+    </span>
+    <h1 class="rss-hero-title"><%= hero.title %><em><%= hero.highlight %></em></h1>
+    <p class="rss-hero-desc"><%= hero.desc %></p>
+  </section>
+
+  <%# ---------- 2. 两种订阅方式 ---------- %>
+  <div class="rss-plan-list">
+    <a class="rss-plan-item rss-plan-wechat" href="#rss-wechat">
+      <% if (pick(planWx, 'badge', '')) { %><span class="rss-plan-badge"><%= planWx.badge %></span><% } %>
+      <div class="rss-plan-description"><%= pick(planWx, 'top', '推送精选文章') %></div>
+      <div class="rss-plan-info-group">
+        <div class="rss-plan-title"><%= pick(planWx, 'title', '公众号') %></div>
+        <div class="rss-plan-info"><%= pick(planWx, 'info', '省心的订阅方式') %></div>
+      </div>
+      <i class="ri-wechat-fill rss-plan-icon" aria-hidden="true"></i>
+    </a>
+    <a class="rss-plan-item rss-plan-rss" href="<%= rssFeedHref %>" target="_blank" rel="noopener">
+      <div class="rss-plan-description"><%= pick(planRss, 'top', '推送全部文章') %></div>
+      <div class="rss-plan-info-group">
+        <div class="rss-plan-title"><%= pick(planRss, 'title', 'RSS') %></div>
+        <div class="rss-plan-info"><%= pick(planRss, 'info', '干净的订阅方式') %></div>
+      </div>
+      <i class="ri-rss-fill rss-plan-icon" aria-hidden="true"></i>
+    </a>
+  </div>
+
+  <%# ---------- 3. 两张订阅卡 ---------- %>
+  <div class="rss-content">
+
+    <section class="rss-card rss-card-wechat" id="rss-wechat">
+      <div class="rss-card-tips"><%= pick(wx, 'tips', '精选 · 公众号') %></div>
+      <h2 class="rss-card-title"><%= pick(wx, 'title', '精选文章订阅') %></h2>
+      <p class="rss-card-desc"><%= pick(wx, 'desc', '精选文章会先发到公众号。不想折腾阅读器、只想看值得看的那几篇，关注它就够了。') %></p>
+
+      <div class="rss-wechat-info">
+        <div class="rss-wechat-qr<%= wxQr ? '' : ' is-empty' %>">
+          <% if (wxQr) { %>
+          <img src="<%= url_for(wxQr) %>" alt="<%= wxName %> 公众号二维码" loading="lazy" decoding="async">
+          <% } else { %>
+          <i class="ri-qr-code-line" aria-hidden="true"></i>
+          <% } %>
+        </div>
+        <div class="rss-wechat-text">
+          <div class="rss-wechat-label">
+            <i class="ri-wechat-line" aria-hidden="true"></i><span><%= pick(wx, 'label', '公众号名称') %></span>
+          </div>
+          <div class="rss-wechat-name"><%= wxName %></div>
+          <div class="rss-wechat-hint"><%= pick(wx, 'hint', '微信扫一扫，或搜索公众号名称') %></div>
+        </div>
+      </div>
+
+      <div class="rss-card-bottom">
+        <span class="rss-card-note"><%= pick(wx, 'note', '精选，不是全部') %></span>
+        <% if (wxQr) { %>
+        <a class="rss-btn" href="<%= url_for(wxQr) %>" target="_blank" rel="noopener">
+          <%= pick(wx, 'button', '看大图') %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+        </a>
+        <% } %>
+      </div>
+    </section>
+
+    <section class="rss-card rss-card-feed" id="rss-feed">
+      <div class="rss-card-tips"><%= pick(fd, 'tips', '全部 · RSS') %></div>
+      <h2 class="rss-card-title"><%= pick(fd, 'title', '全部文章订阅') %></h2>
+      <p class="rss-card-desc"><%= pick(fd, 'desc', '不想漏掉任何一篇，就把下面这个地址粘进你常用的 RSS 阅读器。新文章发布后会自动出现在订阅列表里，没有算法、没有推荐流。') %></p>
+
+      <div class="rss-feed-box">
+        <div class="rss-feed-label">
+          <i class="ri-rss-line" aria-hidden="true"></i><span><%= pick(fd, 'label', 'RSS 订阅地址') %></span>
+        </div>
+        <div class="rss-feed-copy">
+          <span class="rss-feed-url"><%= rssFeedAbs %></span>
+          <button class="rss-copy-btn" type="button"
+            data-rss-copy="<%= rssFeedAbs %>"
+            data-rss-copy-done="<%= pick(fd, 'copied', '已复制') %>"
+            aria-label="复制 RSS 地址">
+            <i class="ri-file-copy-line" aria-hidden="true"></i><span><%= pick(fd, 'copy', '复制') %></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="rss-card-bottom">
+        <span class="rss-card-note"><%= pick(fd, 'note', '支持任意 RSS 客户端') %></span>
+        <a class="rss-btn" href="<%= rssFeedHref %>" target="_blank" rel="noopener">
+          <%= pick(fd, 'button', '打开 Feed') %><i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+        </a>
+      </div>
+    </section>
+
+  </div>
+
+  <%# ---------- 4. 阅读器推荐 — yml 里没写 readers.list 就整块不渲染 ---------- %>
+  <% if (readers.length) { %>
+  <div class="rss-readers">
+    <span class="rss-readers-label">
+      <i class="ri-book-open-line" aria-hidden="true"></i><%= pick(R.readers, 'label', '还没用过 RSS？') %>
+    </span>
+    <div class="rss-readers-list">
+      <% readers.forEach(function (r) { %>
+      <a href="<%= r.link %>" target="_blank" rel="noopener noreferrer"><%= r.name %></a>
+      <% }); %>
+    </div>
+    <span class="rss-readers-hint"><%= pick(R.readers, 'hint', '任选一个，把上面的地址粘进去即可') %></span>
+  </div>
+  <% } %>
+
+</article>

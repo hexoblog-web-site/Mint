@@ -201,7 +201,7 @@ if (seoIsPost) {
     }
   } catch (e) { ldCat = null; }
 
-  var ldAuthorName = (theme.author_card && theme.author_card.name) || config.author || config.title;
+  var ldAuthorName = mint_author_card().name || config.author || config.title;
   var ldPublished = page.date ? date_xml(page.date) : '';
   var ldModified = (page.updated || page.date) ? date_xml(page.updated || page.date) : ldPublished;
   /* 正文字数（去掉标签与实体，只数可见字符），用于 Article.wordCount */
@@ -372,11 +372,20 @@ if (seoIsPost) {
 <%- cssLinks %>
 <%
   // 布局尺寸：tokens.css 里给了默认值，_config.yml 的 layout.container_width /
-  // sidebar_width 写在这里覆盖。放在 style.css 之后，靠后加载覆盖默认值。
+  // sidebar.width 写在这里覆盖。放在 style.css 之后，靠后加载覆盖默认值。
   var layoutCfg = theme.layout || {};
+  var sidebarCfg = mint_sidebar();
+  /* 列表卡封面比例：只放行「数字 / 数字」这一种写法，其他值一律回落 2 / 1，
+     免得 yml 里写成 "16:9" 之类把 aspect-ratio 整条规则废掉。 */
+  var coverRatio = String((theme.cover || {}).index_ratio || '').trim();
+  if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(coverRatio)) coverRatio = '2 / 1';
+  /* 封面宽度：41.42% / 420px / 26em 都认；卡高由它 ÷ 比例算出来。
+     默认 41.42% = √2 − 1（银分割），此时卡宽高比 2(1+√2) = 4.83。 */
+  var coverWidth = String((theme.cover || {}).index_width || '').trim();
+  if (!/^\d+(\.\d+)?(%|px|em|rem)$/.test(coverWidth)) coverWidth = '41.42%';
 %>
-<% if (layoutCfg.container_width || layoutCfg.sidebar_width) { %>
-<style>:root{<% if (layoutCfg.container_width) { %>--container: <%= layoutCfg.container_width %>;<% } %><% if (layoutCfg.sidebar_width) { %>--sidebar-w: <%= layoutCfg.sidebar_width %>;<% } %>}</style>
+<% if (layoutCfg.container_width || sidebarCfg.width || coverRatio) { %>
+<style>:root{<% if (layoutCfg.container_width) { %>--container: <%= layoutCfg.container_width %>;<% } %><% if (sidebarCfg.width) { %>--sidebar-w: <%= sidebarCfg.width %>;<% } %>--hc-cover-ratio: <%= coverRatio %>;--hc-cover-width: <%= coverWidth %>;}</style>
 <% } %>
 <%
   /* 打开动画样式随总开关走：关掉后连样式都不发，避免空跑一份 @keyframes */

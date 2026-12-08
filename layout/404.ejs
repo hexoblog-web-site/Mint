@@ -32,17 +32,19 @@
 
   <%# 最近更新：直接复用首页那套方块卡（includes/widget/home_card.ejs），
       容器 id 保持 #home-card-list —— home-card.css 的全部规则都挂在这个 id 下；
-      三列排布由 error.css 的 .error-card-list 覆盖（首页是两列）。 %>
+      尺寸由 error.css 的 .error-card-list 收到 132px 紧凑档。 %>
   <% if (errRecent.length) { %>
   <section class="error-recent">
     <div class="error-recent-head">
       <h2 class="error-recent-title"><i class="ri-time-line" aria-hidden="true"></i>最近更新</h2>
       <a class="error-recent-more" href="<%= url_for('/archives/') %>" title="查看全部文章"><span>更多</span><i class="ri-arrow-right-s-line" aria-hidden="true"></i></a>
     </div>
-    <div id="home-card-list" class="home-card-list error-card-list">
-      <% errRecent.forEach(function (post) { %>
-      <%- include('includes/widget/home_card', { post: post }) %>
-      <% }); %>
+    <div id="home-card-list" class="home-card-list recent-posts error-card-list" data-layout="1">
+      <div class="recent-post-items">
+        <% errRecent.forEach(function (post, i) { %>
+        <%- include('includes/widget/home_card', { post: post, index: i }) %>
+        <% }); %>
+      </div>
     </div>
   </section>
   <% } %>

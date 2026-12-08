@@ -121,6 +121,19 @@
       var percentNodes = $$('[data-toc-percentage]');
 
       tocContents.forEach(function (content) {
+        /* 深度来自配置 toc.depth：以本篇最高级标题为
+           起点算，depth=3 表示「最多三层」。以前前端写死扫到 h4，配置项
+           形同虚设 —— 现在真的按它裁。 */
+        var wantDepth = Number(content.getAttribute('data-toc-depth')) || 3;
+        var baseLevel = 6;
+        entries.forEach(function (e) {
+          var lv = Number(e.tag.slice(1));
+          if (lv < baseLevel) baseLevel = lv;
+        });
+        var maxLevel = baseLevel + wantDepth - 1;
+        var list = entries.filter(function (e) { return Number(e.tag.slice(1)) <= maxLevel; });
+        if (!list.length) return;
+
         var rootOl = doc.createElement('ol');
         rootOl.className = 'toc';
         /* 用栈按标题级别嵌套，兼容任意起手级别：
@@ -128,7 +141,7 @@
            第一个 h3 就找不到父 li，整棵目录会被塞进游离节点而全空。
            栈里每项记 { level, li, childOl }，遇到同级/更高级就回退。 */
         var stack = [];
-        entries.forEach(function (it) {
+        list.forEach(function (it) {
           var level = Number(it.tag.slice(1));
           var li = doc.createElement('li');
           li.className = 'toc-item toc-level-' + level;

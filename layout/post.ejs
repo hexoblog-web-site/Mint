@@ -13,7 +13,7 @@
  *     .mint-sidebar            393（复用 includes/widget/sidebar.ejs，与首页同款组件/同宽）
  *
  * 样式：source/css/layout/post.css（无独立脚本：头图语音朗读已移除）
- * 首页 / 归档完全不动：layout.ejs 只在 is_post() 时走这套骨架；两侧共用同一份 sidebar_widgets。
+ * 首页 / 归档完全不动：layout.ejs 只在 is_post() 时走这套骨架；两侧共用同一份 sidebar.widgets。
  * ============================================================ */
 var postCfg = theme.post || {};
 var cmtCfg = theme.comments || {};
@@ -41,7 +41,9 @@ var rssUrl = url_for(rssPath);
 if (!/^(https?:)?\/\//i.test(rssUrl)) {
   rssUrl = (config.url || '').replace(/\/$/, '') + rssUrl;
 }
-var ac = theme.author_card || {};
+/* 统一走 mint_author_card()：name / description 在 yml 里是分组
+   （name.text / description.text），直接读会拿到对象 —— 一处归一化，别在模板里拆。 */
+var ac = mint_author_card();
 var authorName = ac.name || config.author || config.title;
 var authorDesc = ac.description || config.subtitle || '';
 var avatar = mint_avatar();
@@ -354,7 +356,7 @@ var nextPost = page.next || null;
     </div>
   </div>
 
-  <%# 侧栏复用首页同款 sidebar.ejs：由 sidebar_widgets 统一驱动，不再有文章页专属侧栏 %>
+  <%# 侧栏复用首页同款 sidebar.ejs：由 sidebar.widgets 统一驱动，不再有文章页专属侧栏 %>
   <%- include('includes/widget/sidebar') %>
 </div>
 
@@ -372,7 +374,7 @@ var nextPost = page.next || null;
 <% } %>
 
 <%# 移动端目录入口：≤1200 侧栏整段收起，这里接住「看本文有哪些节」的需求 %>
-<% if (!(theme.features && theme.features.toc === false)) { %>
+<% if (mint_card('toc').enable !== false) { %>
 <%- include('includes/widget/toc_mobile') %>
 <% } %>
 

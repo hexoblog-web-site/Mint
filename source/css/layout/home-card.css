@@ -1,424 +1,733 @@
 /* ============================================================
- * home-card.css — 首页幻灯片下方的文章卡（mirage 3.12 .vt-card-item 形态）
+ * home-card.css — 首页文章卡（1:1 移植 Butterfly 5.7 的 homepage.styl）
  *
- * 只作用于 #recent-posts .hc-card，归档 / 分类 / 标签 / 搜索页不受影响。
- * 三档形态（768 = 平板/手机分界）：
- *   电脑 ≥1024   两列卡片，标题 18px
- *   平板 768–1023 两列卡片，标题 17px（长标题允许折两行，见文件末尾说明）
- *   手机 ≤767    单列卡片，标题 16.5px
- * 三档都是「图在上、文在下」的竖卡；摘要与点赞/评论按 mirage 卡片模式隐藏。
- * 标题默认墨色，hover 才亮出该篇自己的 tone 色（tone-1..6，定义在 tokens.css）。
- * 色值全部走 mint 的 token，暗色自动跟随。
+ * 七种版式由 _config.yml 的 index_layout 决定，模板只输出一套 DOM，
+ * 这里按 #home-card-list[data-layout="N"] 切换，与 Butterfly 编译期
+ * 用 Stylus 判断等价，但改配置后不必动模板。
+ *
+ *   1 封面在左 41.42% / 信息 58.58%    卡高 = 封面高（cover.index_ratio 决定）
+ *   2 封面在右（order:1）
+ *   3 封面左右交替（模板给 .left / .right）
+ *   4 封面在上 100%×230，信息在下
+ *   5 封面铺满整卡 + 遮罩 + 白字压在图上（信息区 min-height 17em）
+ *   6 双列瀑布流（inline-block），封面在上 230
+ *   7 双列瀑布流 + 封面铺满 + 白字
+ *
+ * 数值按 Butterfly 的 em 原样搬：mint 的 --fs-base 同样是 16px，
+ * 所以 1em = 16px 的换算与源主题完全一致，不需要改成 px。
+ *
+ * 唯一偏离 Butterfly 的地方是「卡高」：原版写死 16.8em，封面框因此变成
+ * 1.55:1，而本站封面全部是 1000×500（2:1）的四字大字图，被 object-fit:cover
+ * 左右各裁 11%~14%。现在卡高由封面比例反推（见「版式 1/2/3」一节），
+ * 图完整、卡高一致、也不随窗口抖动。
  * ============================================================ */
 
+/* ============================================================
+ * 尺度系统（Scale System）
+ *
+ * 一张卡的几何只有两个自由量：卡宽 W 和封面占比 k。
+ *   封面宽 = kW        封面高 = kW / r（r = cover.index_ratio）
+ *   卡高   = kW / r  →  卡宽高比 = r / k
+ *
+ * 取 k = √2 − 1 = 41.42%（银分割），r = 2：
+ *   卡宽高比 = 2 / (√2−1) = 2(1+√2) = 4.8284  ← 银矩形条
+ *   1440 下 W=995 → 封面 412×206、卡高 206、文本宽 503
+ *
+ * 字号不是几个固定像素，而是「行长为不变量」的派生量：
+ *   中文一行容纳 N 字 ⟺ 字号 = 文本宽 / N
+ * 于是字号必须与卡宽同源 —— 全部用 cqw（容器宽百分比）表达，
+ * 卡片从 992 缩到 720 时，标题、摘要、元信息、内距等比一起缩，
+ * 版式关系（行长、层级、留白比例）在任何宽度下都不变。
+ *
+ * 三档字号取 1.25（大三度）模数阶梯，基准 13.5：
+ *   元信息 13.5（0 级）→ 摘要 16.9（+1 级）→ 标题 26.4（+3 级）
+ *   中间跳过的 21.1 留给正文 h3，层级序列不挤在一起。
+ * ============================================================ */
 #home-card-list {
   position: relative;
-  display: grid;
-  /* 封面墙：每行两张，间距 12px，保持封面尺寸足够大 */
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  align-items: stretch;
-  user-select: none;
+  /* 让后代能用 cqw 查询卡宽；容器查询不作用于自身，只在后代生效 */
+  container-type: inline-size;
+  container-name: hclist;
 
-  /* 卡片节奏：三档屏宽只覆盖这三个值，内部各块的相对关系永远不变。
-     --card-pad 同时决定「封面 → 标题」的垂直距离与左右留白。 */
-  --card-pad-y: 16px;
-  --card-gap:  12px;
-  --card-rule: 12px;
-  --hc-tag-gap: 6px;
-  /* zhheo 口径：封面贴顶满宽，与卡片共用同一个外框圆角。
-     卡片不再有白色内衬，正文区自己留左右 padding（见 .hc-body）。 */
-  --hc-card-pad: 0px;
-  --hc-body-pad-x: 16px;
+  /* k：封面占比（银分割），也用于推导内距与间距 */
+  --hc-k: 0.4142;
+  /* 信息区内距 = 卡宽 4%，与封面宽度同一个度量系统 */
+  --hc-pad: clamp(18px, 4cqw, 42px);
+  /* 卡间距 = 卡宽 2%，1440 下 20px */
+  --hc-gap: clamp(12px, 2cqw, 22px);
+  /* 三档字号（模数 1.25） */
+  --hc-meta: clamp(11.5px, 1.36cqw, 14px);
+  --hc-excerpt: clamp(13px, 1.7cqw, 17px);
+  --hc-title: clamp(17px, 2.65cqw, 27px);
+  /* 文字块的上抬量（光学重心），同样按卡宽走：995 卡宽 ≈ 10px */
+  --hc-lift: clamp(5px, 1cqw, 10px);
 }
 
-#home-card-list .hc-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  /* 封面贴顶：卡片本身不留 padding，正文区单独留 */
-  padding: 0;
-  overflow: hidden;
-  background-color: var(--bg-card);
-  border: 1px solid var(--card-line);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
-              transform var(--dur) var(--ease);
-}
-#home-card-list .hc-card:hover {
-  border-color: var(--accent);
-  box-shadow: var(--shadow-card-hover);
-  transform: translateY(-2px);
-}
-
-/* ---------- 缩略图：贴顶满宽，上沿两角跟卡片外框同圆角 ---------- */
-#home-card-list .hc-thumb {
+/* ---------- 卡片本体（Butterfly .cardHover）---------- */
+#home-card-list .recent-post-item {
   position: relative;
-  width: 100%;
   overflow: hidden;
-  /* 只让上沿跟随卡片外框圆角，下沿保持直角接正文 */
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  /* 间距跟着卡宽走：卡变小时间距同比收，不会在大卡里显松、小卡里显挤 */
+  margin-bottom: var(--hc-gap, 20px);
+  background: var(--bg-card);
+  border-radius: var(--radius-card, 12px);
+  box-shadow: var(--shadow-card);
+  transition: box-shadow .3s;
+}
+#home-card-list .recent-post-item:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* ---------- 封面 ---------- */
+/* 封面框比例由 cover.index_ratio 下发（默认 2 / 1，与本站 1000×500 的封面一致）。
+   以前这里是「42% 宽 × 固定 16.8em 高」= 1.55:1，object-fit:cover 一裁就左右各掉
+   11%~14%，四字大字图被切掉半个字。现在比例锁死，图片按原比例整张进框。 */
+#home-card-list .post_cover {
+  overflow: hidden;
+  flex: 0 0 auto;
   background: var(--bg-subtle);
 }
-#home-card-list .hc-thumb > a {
-  position: relative;
+#home-card-list .post_cover > a {
   display: block;
   width: 100%;
-  padding-bottom: 50%;           /* 2:1，匹配四字缩略图 1000×500，完整显示不裁切 */
-  overflow: hidden;
+  height: 100%;
 }
-#home-card-list .hc-thumb-art,
-#home-card-list .hc-thumb-img,
-#home-card-list .hc-thumb-css {
-  position: absolute;
-  inset: 0;
+#home-card-list .post-bg {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* 比例已经对齐，cover 只用于兜底「万一哪天塞进来一张非 2:1 的图」，
+     正常素材不会再被裁 */
+  object-position: center;
+  /* Butterfly 用负 z-index 把图压到卡片底色之下，再靠父级 overflow 裁切；
+     这样文字块即使没有背景色也不会被图挡住 */
+  z-index: -4;
+  transition: transform .6s cubic-bezier(.22, .61, .36, 1);
+}
+/* 悬停只做一层：1.1 的放大在 3:2 的小框里会糊成一片，收到 1.04 更稳 */
+#home-card-list .recent-post-item:hover .post-bg {
+  transform: scale(1.04);
 }
 
-/* 生成封面兜底：低饱和双色 + 柔光 + 右下大字首，和列表卡同一套语言 */
-#home-card-list .hc-thumb-art {
+/* 生成封面兜底（mint 独有：无图文章的双色封面 + 字首水印） */
+#home-card-list .post-bg--generated {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  background: linear-gradient(135deg, var(--hc-a, var(--cover-a)), var(--hc-b, var(--cover-b)));
-  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+  background: linear-gradient(135deg, var(--gen-a, var(--cover-a)), var(--gen-b, var(--cover-b)));
 }
-[data-theme="dark"] #home-card-list .hc-thumb-art {
+[data-theme="dark"] #home-card-list .post-bg--generated {
   background: linear-gradient(135deg,
-    color-mix(in srgb, var(--hc-a) 32%, #1B1C20),
-    color-mix(in srgb, var(--hc-b) 22%, #1B1C20));
+    color-mix(in srgb, var(--gen-a) 30%, #1B1C20),
+    color-mix(in srgb, var(--gen-b) 20%, #1B1C20));
 }
-/* 生成封面兜底：在中性柔光里插一段品牌色，和顶部 banner 的紫→青接上。
-   · 只叠在 CSS 画的 .hc-thumb-art 上，真实 <img> 封面不受影响
-   · 品牌色取 10% 透明，夹在 20% 白与 6% 黑之间，大字首仍清晰
-   · 明暗两套分别调 alpha，暗色少一层白、多一层黑，避免灰雾 */
-#home-card-list .hc-thumb-art::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(135deg,
-    rgba(255, 255, 255, .20) 0%,
-    color-mix(in srgb, var(--brand) 10%, transparent) 55%,
-    rgba(0, 0, 0, .06) 100%);
-}
-[data-theme="dark"] #home-card-list .hc-thumb-art::after {
-  background: linear-gradient(135deg,
-    rgba(255, 255, 255, .10) 0%,
-    color-mix(in srgb, var(--brand) 8%, transparent) 55%,
-    rgba(0, 0, 0, .10) 100%);
-}
-#home-card-list .hc-mark {
-  position: relative;
-  z-index: 1;
+#home-card-list .post-bg-mark {
   font-family: var(--font-serif);
-  font-size: clamp(64px, 8vw, 110px);
+  font-size: clamp(56px, 7vw, 96px);
   line-height: 1;
   color: rgba(24, 32, 48, .10);
   pointer-events: none;
 }
-[data-theme="dark"] #home-card-list .hc-mark { color: rgba(255, 255, 255, .12); }
+[data-theme="dark"] #home-card-list .post-bg-mark { color: rgba(255, 255, 255, .12); }
 
-#home-card-list .hc-thumb-img {
-  z-index: 2;
-  transition: transform .6s cubic-bezier(.4, 0, .25, 1);
+/* ---------- 信息区 ---------- */
+#home-card-list .recent-post-info {
+  position: relative;
 }
-#home-card-list .hc-thumb-css { z-index: 1; }
-#home-card-list .hc-card:hover .hc-thumb-img,
-#home-card-list .hc-card:hover .hc-thumb-art { transform: scale(1.05); }
-
-/* 置顶徽章 */
-#home-card-list .hc-badge {
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 3;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px;
-  line-height: 1.4;
+/* 标题区包一层，是为了电脑端能把「分类 / 最新」提到标题上方（héo 的结构）；
+   平板及以下那一行整体隐藏，分类仍由下面的 .article-meta-wrap 承担，
+   所以这层包裹对 ≤1299 的排布是零影响。 */
+#home-card-list .recent-post-info-top {
+  width: 100%;
 }
-
-/* ---------- 内容区 ---------- */
-#home-card-list .hc-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: var(--card-gap);
-  min-width: 0;
-  /* 封面已贴顶满宽，正文区自己留左右内衬；底部留一档呼吸。 */
-  padding: var(--card-pad-y) var(--hc-body-pad-x) var(--card-pad-y);
+#home-card-list .recent-post-info-top-tips {
+  display: none;
 }
-#home-card-list .hc-title {
-  margin: 0;
-  /* zhheo 标题行高固定 30px */
-  line-height: 30px;
-}
-#home-card-list .hc-title a {
+#home-card-list .recent-post-info .article-title {
   display: -webkit-box;
   overflow: hidden;
-  /* 固定两行高度：标题一行 / 两行不再让卡片相差 26px，
-     同一屏里每一行的底边都对齐。2lh = 两倍自身行高，前一行给旧浏览器兜底。 */
-  min-height: 2.9em;
-  min-height: 2lh;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--c-text);
-  /* 对齐 zhheo 列表卡：20px / 700 / 行高 30px / 两行截断 / #363636，
-     字体栈也用 zhheo 同款（PingFang SC 起头，不带 Segoe UI）。 */
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  font-size: 20px;
+  color: var(--text-heading);
+  /* 标题 = 模数第 3 级（1.25³ × 13.5 ≈ 26.4px @995 卡宽），
+     一行约 19 字、两行 38 字，恰好覆盖本站最长标题（21 字）；
+     卡窄时随 cqw 同比缩小，行长（每行字数）始终不变 */
+  font-size: var(--hc-title, 1.65em);
   font-weight: 700;
+  line-height: 1.35;
+  /* 两行时让两行长度接近，避免「一行满、一行剩两字」的断崖 */
+  text-wrap: balance;
   text-decoration: none;
-  transition: color var(--dur) var(--ease);
+  transition: color .2s ease-in-out;
 }
-/* 默认墨色（颜色只留给封面），hover 统一亮成强调色 —— héo 的列表页只有这一支色 */
-#home-card-list .hc-card:hover .hc-title a {
+#home-card-list .recent-post-info .article-title:hover {
   color: var(--accent);
 }
+/* 置顶图钉：Butterfly 把 fa-thumbtack 转 45° 当图钉用 */
+#home-card-list .article-title .sticky {
+  margin-right: 10px;
+  color: #ff7242;
+  transform: rotate(45deg);
+}
 
-/* 摘要：本档已整条隐藏（见文件末尾），样式保留给需要恢复摘要时使用。
-   mirage 的 .media-list 行卡在 ≥769 显示摘要，而 .vt-column 卡片列表是
-   display:none（category.css:44）——首页取的是后者口径。 */
-#home-card-list .hc-excerpt {
-  display: -webkit-box;
-  margin: 0;
+#home-card-list .article-meta-wrap {
+  /* 竖向间距也按卡宽走（0.9cqw ≈ 9px @995），大卡不显空、小卡不粘连 */
+  margin: clamp(6px, .9cqw, 9px) 0 0;
+  color: var(--text-muted);
+  /* 模数第 0 级，全卡的度量基准 */
+  font-size: var(--hc-meta, .84em);
+}
+#home-card-list .article-meta-wrap i {
+  margin: 0 4px 0 0;
+}
+#home-card-list .article-meta-label {
+  padding-right: 4px;
+}
+#home-card-list .article-meta-separator {
+  margin: 0 6px;
+}
+#home-card-list .article-meta-link {
+  margin: 0 4px;
+}
+#home-card-list .post-meta-date {
+  cursor: default;
+}
+#home-card-list .article-meta-wrap a {
+  color: var(--text-muted);
+  text-decoration: none;
+}
+#home-card-list .article-meta-wrap a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+/* 「未分类」兜底时没有分类页可去，只当文字渲染，不要链接的手感 */
+#home-card-list .article-meta__categories.is-plain {
+  cursor: default;
+}
+
+/* ---------- 评论者头像堆（照 blog.zhheo.com 的 .comment-avatars 复刻） ----------
+   目标站给了两档：home.css 里 22px，主样式表里 26px。他的窄屏卡片用 22，
+   一屏两列的宽卡用 26 —— 头像相对正文字号的大小比正好落在 1.85 左右，
+   比 22（1.57）更"有脸"。这里照同一套：默认 24，≥1300 的双列卡 26。
+   叠压 -7px 与 1.5px 的卡片底色描边形成"负空间"，比留正间距更紧凑。
+   选择器都带上 .article-meta-wrap，是因为 `a` 的默认色规则 (1,1,1) 比单个类 (1,1,0) 高。 */
+#home-card-list .article-meta-wrap .comment-avatars {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  max-width: 100%;
+  vertical-align: middle;
+  /* 行内流（平板/手机/归档页）里与后面的日期拉开；桌面是 flex + gap 接管 */
+  margin-right: 8px;
+}
+/* 空壳不占位：脚本填完才出现，信息从左侧长出来，右侧日期不动（零位移） */
+#home-card-list .article-meta-wrap .comment-avatars:empty {
+  display: none;
+}
+#home-card-list .article-meta-wrap .comment-avatar {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin-right: -7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--bg-card);
+  background: var(--bg-subtle);
   overflow: hidden;
+  text-decoration: none;          /* 盖掉 .article-meta-wrap a 的下划线 */
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+#home-card-list .article-meta-wrap .comment-avatar:last-child {
+  margin-right: 0;
+}
+#home-card-list .article-meta-wrap .comment-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* 目标站是鼠标跟随放大（一段 JS 算 scale/shift），这里收成纯 CSS 的悬停放大：
+   少一个模块，手感到位，也不会在低端机上跟 mousemove 打架 */
+#home-card-list .article-meta-wrap .comment-avatar:hover {
+  z-index: 3;
+  transform: translateY(-2px) scale(1.12);
+  text-decoration: none;
+}
+#home-card-list .article-meta-wrap .comment-avatar-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-faint);
+  background: var(--bg-subtle);
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+}
+#home-card-list .article-meta-wrap a.comment-avatar-more:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+/* 一条评论都没有时的胶囊，文案由脚本给（默认「期待您的评论」） */
+#home-card-list .article-meta-wrap .comment-no-comment {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 11px;
+  border-radius: 99px;
+  font-size: 11px;
+  color: var(--text-faint);
+  background: var(--bg-subtle);
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color .2s;
+}
+#home-card-list .article-meta-wrap a.comment-no-comment:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+#home-card-list .recent-post-info .content {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: clamp(8px, 1.2cqw, 13px);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: var(--card-body-lh);
-}
-
-/* 分类 / 标签胶囊：héo 的口径 —— 中性浅底 + 常规字色、8px 圆角、无描边；
-   hover 时底色换成 5% 强调色、文字变强调色。全站只有一个语义色。 */
-#home-card-list .hc-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--hc-tag-gap);
-  margin-top: auto;
-  overflow: hidden;
-}
-#home-card-list .hc-tag {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 3px;
-  height: 22px;
-  padding: 0 7px;
-  border-radius: 8px;
-  background: var(--c-surface-3);
+  word-break: break-word;
   color: var(--text-body);
-  font-size: 12px;
-  line-height: 1;
-  text-decoration: none;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  /* 模数第 1 级（16.9px @995）：行长 30 字，落在中文舒适的 25–36 区间；
+     行高 1.7 让两行摘要不粘连，也不与标题的 1.35 抢节奏 */
+  font-size: var(--hc-excerpt, 1.05em);
+  line-height: 1.7;
 }
-#home-card-list .hc-tag i { font-size: 12px; }
-#home-card-list .hc-tag:hover,
-#home-card-list .hc-tag:focus-visible { background: var(--brand-tint); color: var(--accent); }
 
-/* ---------- 底行：作者 · 时间 · 统计 ---------- */
-/* 精简元信息：封面墙口径下只留日期（模板已移除头像与统计节点） */
-#home-card-list .hc-footer {
+/* ============================================================
+ * 版式 1 / 2 / 3：封面与文字左右排
+ *
+ * 卡高不再写死 —— 封面框带 aspect-ratio，宽度取 cover.index_width，
+ * 高度由它自己算出来。卡高 = 封面高，于是「图片完整」「卡高一致」
+ * 「随窗口不跳」三件事同时成立。
+ *
+ * 图文比例只有一个自由度 k（封面占卡宽），取值见文件头的银分割推导；
+ * 文字区的内距同样由 k 派生的 cqw 表达，所以封面一收，内距跟着收，
+ * 图文之间的"呼吸"比例恒定 —— 这正是 1:1 复刻做不到的那部分。
+ * ============================================================ */
+#home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .recent-post-item {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 12px;
-  /* 分隔线到内容留 --card-rule；线上方的呼吸由 .hc-body 的 gap 提供，
-     两者相加 = 底栏上下各一档，视觉上不再是「贴着线」的一行字。 */
-  padding-top: var(--card-rule);
-  border-top: 1px solid var(--line);
-  /* 对齐 zhheo 的 <time>：13px / 400 / 行高 26px / #363636 */
-  font-size: 13px;
-  line-height: 26px;
-  color: var(--c-text);
 }
-#home-card-list .hc-author {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+#home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover {
+  /* 宽度来自 cover.index_width（银分割 41.42%），高度由比例算出，
+     所以「改一个数 = 整张卡等比变大」，图始终完整；
+     yml 没写时回落到 --hc-k，保证 k 在整套样式里只有一个定义 */
+  flex: 0 0 var(--hc-cover-width, calc(var(--hc-k) * 100%));
+  width: var(--hc-cover-width, calc(var(--hc-k) * 100%));
+  height: auto;
+  aspect-ratio: var(--hc-cover-ratio, 2 / 1);
+}
+#home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover.right {
+  order: 1;
+}
+#home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .recent-post-info {
+  flex: 1 1 auto;
+  width: auto;
   min-width: 0;
-  color: var(--text-muted);
-  text-decoration: none;
+  /* 内距 = 卡宽 4%：495 宽的卡给 20，992 宽的卡给 40，等比不突兀。
+     下内距额外加 2×lift —— 在 align-items:center 的横排里，底部多出来的
+     这部分内距会让整块文字上移 lift，光学重心落在中线之上一点，比严格
+     几何居中"稳"。用内距而不是 transform：不新建合成层，文字不进 GPU
+     取整，小字号也不会发虚。 */
+  padding: 0 var(--hc-pad, 40px) calc(var(--hc-lift, 10px) * 2);
 }
-#home-card-list .hc-avatar {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  object-fit: cover;
+#home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .recent-post-info.no-cover {
+  width: 100%;
 }
-#home-card-list .hc-author span {
-  max-width: 90px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-#home-card-list .hc-time {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-#home-card-list .hc-stats {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-left: auto;
-}
-#home-card-list .hc-stat {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-#home-card-list .hc-stat i { font-size: 13px; }
 
 /* ============================================================
- * 三档版式
+ * 版式 4 / 5 / 6 / 7：封面整宽在上
  * ============================================================ */
-
-/* ---------- 平板 768–1023：仍是两列卡片，标题按卡片宽度流式缩小 ----------
- * 必须小到能装下最长的那篇（「使用Manim来绘制正弦函数和余弦函数的图像」，
- * 实测单行 343px@17 / 322.8@16 / 312.8@15.5）。768 视口下文本区只有 319px，
- * 所以 17 和 16 都会折行 —— 上限压下界 15.5 才刚好 1 行（余量 6px）。
- * 但 1023 视口的文本区有 449px，钉死 15.5 会显得字太小，故用 1.9vw 流式跟随：
- *   768 → 15.5（封底）  820 → 15.6  860 → 16.3  900+ → 17（封顶）
- * 这样整档 1 行，字也不至于在宽平板上被压扁。 */
-@media screen and (min-width: 768px) and (max-width: 1200px) {
-  /* 节奏收一档：内距 16→14、块间距 12→10、分隔线留白 12→10；
-     三档之间只缩这组值，文字与留白的比例保持不变。 */
-  #home-card-list {
-    --hc-card-pad: 0px;
-    --hc-body-pad-x: 14px;
-    --card-pad-y: 14px;
-    --card-gap: 10px;
-    --card-rule: 10px;
-    --hc-tag-gap: 5px;
-    gap: 12px;
-  }
-  /* 字号收拢成一档：标题 15.5–16，底栏 12.5（与桌面/手机统一），
-     上下不再拉出大反差。原来底栏 11.5 反而比手机 12.5 还小，不合逻辑。 */
-  /* zhheo 桌面口径：平板仍 20px/700；列宽较窄时最多收到 18px */
-  #home-card-list .hc-title a { font-size: clamp(18px, 1.6vw, 20px); }
-  #home-card-list .hc-title { line-height: 28px; }
-  #home-card-list .hc-footer { font-size: 13px; }
-  #home-card-list .hc-avatar { width: 18px; height: 18px; }
-  #home-card-list .hc-stat i { font-size: 12px; }
-  #home-card-list .hc-badge { font-size: 12px; padding: 2px 7px; }
-
-  /* 标签最多 2 枚：本档文本区只有 319–449px，分类胶囊 + 3 枚标签必折第二行，
-     而且第二行只剩一枚孤零零的胶囊，把卡片拉高 24px。模板按 limit:3 输出、
-     这里只“不显示”第 3 枚（DOM 不动，桌面仍是 3 枚）：分类胶囊是第 1 个子元素，
-     所以第 4 个子元素起隐藏 = 分类 + 标签 ×2。 */
-  #home-card-list .hc-meta .hc-tag:nth-child(n + 4) { display: none; }
-  /* 768 下三枚胶囊合计 325px（含 12px 间隙）> 319px，即使只剩两枚标签也还差 6px
-     才收得进一行 —— 把胶囊本身压一档：12→11.5px 字、内距 8→6、间隙 6→5，
-     三枚合计约 296px，留 23px 余量，任何一篇文章都不会再把标签顶到第二行。 */
-  #home-card-list .hc-meta { gap: 5px; }
-  #home-card-list .hc-tag { height: 21px; padding: 0 6px; font-size: 12px; }
-  #home-card-list .hc-tag i { font-size: 12px; }
+#home-card-list:is([data-layout="4"], [data-layout="5"], [data-layout="6"], [data-layout="7"]) .post_cover {
+  width: 100%;
+}
+#home-card-list:is([data-layout="4"], [data-layout="6"]) .post_cover {
+  height: 230px;
+}
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .post_cover {
+  height: 17em;
 }
 
-/* ---------- 手机 ≤767：单列竖卡 ----------
- * 手机是本站最大流量入口，字号按「一屏看清一篇」重排：
- *   标题 16px —— 这不是随手取的：最长一篇（「使用Manim来绘制正弦函数和余弦
- *     函数的图像」）在 16px 下单行 322.8px，而 390 视口文本区只有 326px，
- *     17px 就会折行。16 是「不拆标题」的上限，再大就得接受末字掉行。
- *   胶囊 11.5px / 21px 高、只留分类 + 2 枚标签 —— 4 枚 12px 时合计超 326px
- *     必折第二行，把卡片高度拉开 24px；收成 3 枚后整屏卡片等高，扫读更顺。
- *   底栏 12px（比平板大一档）—— 手机上日期与浏览量是主要锚点，11.5 偏小。
- *   头像 19px 跟 12px 文字同高，视觉不再「头大身子小」。 */
-@media screen and (max-width: 767px) {
-  /* 手机节奏：标题压到「一行放得下」为准，其余按它的比例配间距。
-   *
-   *   标题 clamp(14px, 3.9vw, 16px)。
-   *     上限由实测反推：本站最长标题「使用Manim来绘制正弦函数和余弦函数的图像」
-   *     折合 20.2em 宽，而文本区 = 视口 − 62px（容器 24 + 卡内距 28 + 卡间距 10）。
-   *     于是单行可容字号 ≈ (视口 − 62) / 20.2：
-   *       430 → 18.2   390 → 16.3   375 → 15.5   360 → 14.8   344 → 14.0
-   *     3.9vw 在 390 得 15.2、360 得 14.0，都留了 0.8px 以上的余量；
-   *     14px 下限兜住 344 这类老窄屏，16px 上限让小屏手机不至于再被拉大。
-   *     文字是等宽方块字，换字体（苹方 / 微软雅黑）宽度差极小，不会突然折行。
-   *   单行硬约束：block + nowrap + ellipsis，即便将来出现超长标题也只截尾，
-   *     不会把卡片撑成两行、「图 + 两行标题」把首屏挤掉半张卡。
-   *   封面 → 标题 10px：标题从 17 降到 15 左右，间距按 em 比例同步收紧
-   *     （原 12px ÷ 17px ≈ 0.7em，0.7 × 15 ≈ 10.5），视觉上标题仍「贴着」封面。
-   *   标题 → 胶囊 10px、胶囊 → 底栏 10px —— 与正文块间距同一档，
-   *     三段信息读起来是同一条竖线上的三节，而不是三块各自为政。
-   *   胶囊 11px / 20px 高，分类 + 2 枚标签仍单行。
-   *   底栏 12px / 行高 1.2，作者、时间、浏览量同一基线，头像 19px 与字同高。
-   *   卡片之间 12px（--sp-3），比卡内块间距大一级，一眼能分出「卡片边界」。 */
-  #home-card-list {
-    grid-template-columns: minmax(0, 1fr);
-    --hc-card-pad: 0px;
-    --hc-body-pad-x: 14px;
-    --card-pad-y: 10px;
-    --card-gap: 10px;
-    --card-rule: 10px;
-    --card-title-lh: 26px;
-    --hc-tag-gap: 6px;
-    gap: 12px;
-  }
-  /* 封面在所有断点统一 2:1（基础规则 padding-bottom: 50%），与四字缩略图同源，不裁切。
-     不在手机端改比例：原图本身就是 2:1，改横幅比例会裁掉画面上下内容。 */
-  #home-card-list .hc-title a {
-    display: block;
-    overflow: hidden;
-    min-height: 0;
-    max-height: none;
-    font-size: 18px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    text-wrap: nowrap;
-  }
-  /* 手机端放一行摘要：Google 以移动渲染为主，display:none 的 1414 字摘要
-     拿不到可见正文信号；一行可见既补 SEO，也让读者在标题模糊时有判断依据。 */
-  #home-card-list .hc-excerpt {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-    font-size: 12.5px;
-    line-height: 1.45;
-  }
-  #home-card-list .hc-meta .hc-tag:nth-child(n + 4) { display: none; }
-  #home-card-list .hc-tag { height: 20px; padding: 0 6px; font-size: 12px; }
-  #home-card-list .hc-tag i { font-size: 12px; }
-  /* 底栏 12 → 12.5：中文 12px 是「能看清但不舒服」的临界，
-     作者名 / 日期 / 浏览量都在这条线上，抬 0.5px 只增加约 2px 行宽，不破单行。 */
-  #home-card-list .hc-footer { font-size: 13px; line-height: 26px; }
-  #home-card-list .hc-avatar { width: 19px; height: 19px; }
-  #home-card-list .hc-stat i { font-size: 12px; }
-  #home-card-list .hc-badge { font-size: 12px; padding: 2px 7px; }
+/* 版式 5 / 7：封面铺满整张卡，文字压在上面 */
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .post_cover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
 }
-/* ≤380 的窄屏（iPhone SE / 老安卓 360）：文本区只剩 296px，
-   分类 + 2 枚标签仍会顶到第二行，再收一枚 → 分类 + 1 枚标签，
-   整档卡片等高；标题在最窄屏会折两行，text-wrap: balance 已让两行等长。 */
-@media screen and (max-width: 375px) {
-  #home-card-list .hc-meta .hc-tag:nth-child(n + 3) { display: none; }
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .post_cover::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(18, 18, 18, .3);
+  background-image: linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .35) 45%, rgba(0, 0, 0, .68) 100%);
+  backdrop-filter: blur(3px);
 }
 
-/* ---------- 竖卡档精简（mirage .vt-column 口径） ----------
- * 原版卡片列表（category.css:44-50）在 .vt-column 下隐藏摘要与点赞/评论，
- * 只留分类标签 + 浏览量。桌面/平板保持这一口径；手机端例外，放一行摘要
- * 兼顾移动优先索引与读者判断（见上面的 ≤767 规则）。 */
+#home-card-list:is([data-layout="4"], [data-layout="5"], [data-layout="6"], [data-layout="7"]) .recent-post-info {
+  padding: 30px 30px 25px;
+}
+#home-card-list:is([data-layout="4"], [data-layout="5"], [data-layout="6"], [data-layout="7"]) .recent-post-info.no-cover {
+  padding: 35px 30px;
+}
+
+/* 白字：遮罩之上必须反白，否则深色封面会把标题吃掉 */
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  min-height: 17em;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .article-title {
+  color: #fff;
+}
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .article-title:hover {
+  color: rgba(255, 255, 255, .82);
+}
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .article-meta-wrap,
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .article-meta-wrap a {
+  color: rgba(255, 255, 255, .7);
+}
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .content {
+  color: rgba(255, 255, 255, .86);
+}
+
+/* ============================================================
+ * 版式 6 / 7：双列瀑布流（inline-block 自然交错，非真 masonry）
+ * ============================================================ */
+#home-card-list:is([data-layout="6"], [data-layout="7"]) .recent-post-item {
+  display: inline-block;
+  width: calc(100% / 2 - 8px);
+  vertical-align: top;
+}
+/* 两列时卡宽只有容器的一半，cqw 会按整行算，字号会大出一倍 ——
+   把三个系数按 0.5 折算（1cqw 容器 = 2cqw 卡宽），行长才和单列一致 */
+#home-card-list:is([data-layout="6"], [data-layout="7"]) {
+  --hc-title: clamp(18px, 2.7cqw, 26px);
+  --hc-excerpt: clamp(13px, 2cqw, 15px);
+  --hc-meta: clamp(11.5px, 1.7cqw, 13px);
+  --hc-pad: clamp(16px, 2cqw, 24px);
+}
+
+/* ============================================================
+ * 大屏 ≥2000：瀑布流三列
+ * （1/2/3 的卡高以前这里抬到 18.8em，现在由封面比例决定，
+ *   正文已被 container_width 锁在 1440，不再需要抬高）
+ * ============================================================ */
+@media screen and (min-width: 2000px) {
+  #home-card-list:is([data-layout="6"], [data-layout="7"]) .recent-post-item {
+    width: calc(100% / 3 - 8px);
+  }
+}
+
+/* ============================================================
+ * 只有一个断点需要干预：卡宽 < 380
+ *
+ * 把字号写成 cqw 之后，「文字块高度 / 卡高」变成一个纯常数问题：
+ *   文字块 ≈ 0.1512c + 20，卡高 = 0.2071c
+ *   相减得 0.0559c − 20，c 越小余量越少，c = 358 时归零。
+ * 也就是说 358 以上任何宽度都装得下（这正是流式字号的好处，
+ * 不再需要 768 / 1024 那一堆手写断点），到 358 才要减信息。
+ * ============================================================ */
 @media screen and (min-width: 768px) {
-  #home-card-list .hc-excerpt { display: none; }
+  @container hclist (max-width: 380px) {
+    #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .recent-post-info > .content {
+      display: none;
+    }
+  }
 }
-#home-card-list .hc-stat:nth-child(2),
-#home-card-list .hc-stat:nth-child(3) { display: none; }
+
+/* 不支持容器查询的浏览器（Chrome <105 / Safari <16）会把含 cqw 的
+   clamp 整条判为无效，变量随之失效。这里退回一组等价固定值，
+   版式关系不变，只是不再随卡宽缩放。 */
+@supports not (container-type: inline-size) {
+  #home-card-list {
+    --hc-pad: 40px;
+    --hc-gap: 20px;
+    --hc-meta: 13.5px;
+    --hc-excerpt: 17px;
+    --hc-title: 26px;
+    --hc-lift: 10px;
+  }
+}
 
 /* ============================================================
- * 标题色板（仅 hover）
- * 六色定义在 tokens.css（--tone-1..6，明暗各一套）；模板给锚点加 .tone-N，
- * 静态列表一律墨色，悬停时才由上面的规则取用该篇的 tone。
+ * 手机 ≤767：全部收成单列竖卡（封面在上，按 index_ratio 定高）
+ * 版式 5 / 7 除外 —— 它们本来就是封面铺满，不需要再切列
+ * 封面以前写死 230 高，在 375 宽的屏上等于 1.63:1，2:1 的图又被裁
+ * 一圈；改成跟着宽度走比例，手机上也是整张图。
+ *
+ * 字号另给一套 cqw 系数：竖卡时容器宽只有 343，横卡那套
+ * （2.65cqw → 9px）会被 clamp 下限兜成死值，反而是"一个固定数值"。
+ * 这里按手机的实际行长重算：343 宽、内距 16 → 文本 311，
+ *   标题 18.5px（17 字/行）· 摘要 13.7px（23 字/行）· 元信息 11.7px
  * ============================================================ */
+@media screen and (max-width: 767px) {
+  #home-card-list {
+    --hc-title: clamp(18px, 5.4cqw, 22px);
+    --hc-excerpt: clamp(13px, 4cqw, 15px);
+    --hc-meta: clamp(11.5px, 3.4cqw, 13px);
+  }
+  #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .recent-post-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover {
+    /* 竖排时 flex-basis 会按「高度」解释，41.42% 的百分比在这里没有意义，
+       交回给 width 100% + aspect-ratio 定高 */
+    flex: none;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--hc-cover-ratio, 2 / 1);
+  }
+  #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover.right {
+    order: 0;
+  }
+  #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .recent-post-info {
+    width: 100%;
+    padding: 20px clamp(16px, 4.6cqw, 26px) 24px;
+  }
 
+  #home-card-list:is([data-layout="4"], [data-layout="5"], [data-layout="6"], [data-layout="7"]) .post_cover {
+    width: 100%;
+    height: auto;
+  }
+  #home-card-list:is([data-layout="4"], [data-layout="6"]) .post_cover {
+    aspect-ratio: var(--hc-cover-ratio, 2 / 1);
+  }
+  #home-card-list:is([data-layout="6"], [data-layout="7"]) .recent-post-item {
+    width: 100%;
+  }
 
+  /* 手机上信息区只剩一列，日期 + 分类 + 头像堆会互相挤，
+     让头像堆和空态胶囊退场，保日期与分类 */
+  #home-card-list .article-meta-wrap .comment-avatars {
+    display: none;
+  }
+}
+
+/* ============================================================
+ * 电脑端（≥1300）：héo 双列大图卡
+ *
+ * 只在首页生效 —— index.ejs 给容器加了 data-heo，
+ * 归档 / 分类 / 标签页继续用上面那套图文交替（同一份模板、同一份样式，
+ * 靠这一个属性分叉，不复制第二套组件）。
+ *
+ * 数值直接照 https://blog.zhheo.com/ 的 home.css 抄（他的根字号是 20px，
+ * 所以 .5rem/.7rem 换算过来是 10/14px，这里一律写成 px 免得上游改根字号就崩）：
+ *
+ *   容器   flex + wrap，gap 10px，space-between
+ *   卡片   flex: 1 1 40% / max-width: calc(50% − 5px) → 一屏两列，
+ *          单数张时最后一张贴左、不被拉成整行；1px 描边 + 12px 圆角 + 极淡投影
+ *   封面   100% 宽，通栏压在信息区上方
+ *   信息   内距 18/32，min-height 165，flex column + space-between：
+ *          上块（分类·最新 + 标题）、下块（日期，靠右）
+ *   字号   标题 20/30 · 分类与"最新" 11 · 日期 13 · 元信息 14
+ *   悬停   描边转品牌色 + 品牌投影，封面 scale(1.03)
+ *
+ * 唯一偏离：封面高度不写死 210px，而是跟着 cover.index_ratio 走
+ * （2:1 → 卡宽 493 时 246）。本站封面全是 1000×500 的四字图，
+ * 写死 210 等于 2.35:1，object-fit:cover 会上下各切 7%，
+ * 又会回到"封面显示不完整"那个老问题。想要 héo 那个 210，改这一行即可。
+ * ============================================================ */
+@media screen and (min-width: 1300px) {
+  /* 两列：space-between + 半宽减半个 gap，单数张不会被撑开 */
+  #home-card-list[data-heo] .recent-post-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: flex-start;
+    align-content: flex-start;
+  }
+  #home-card-list[data-heo] .recent-post-item {
+    flex: 1 1 40%;
+    width: auto;
+    max-width: calc(50% - 5px);
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    border: 1px solid var(--card-line);
+    box-shadow: var(--shadow-card);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  #home-card-list[data-heo] .recent-post-item:hover {
+    border-color: rgba(var(--brand-rgb), .30);
+    box-shadow: 0 8px 12px -3px rgba(var(--brand-rgb), .14);
+  }
+
+  /* 封面：通栏在上，高度由比例算，图永远完整 */
+  #home-card-list[data-heo] .post_cover,
+  #home-card-list[data-heo] .post_cover.right {
+    flex: none;
+    order: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--hc-cover-ratio, 2 / 1);
+  }
+
+  /* 信息区：上下两块顶到边，中间留白由 min-height 撑出来 */
+  #home-card-list[data-heo] .recent-post-info,
+  #home-card-list[data-heo] .recent-post-info.no-cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    min-height: 165px;
+    /* 内距照 héo 的 18/32；横竖都写死，顺带把平板那套 4cqw 内距和上抬量清掉 */
+    padding: 18px 32px;
+  }
+
+  /* 分类 / 最新：标题上方那一行小米粒字 */
+  #home-card-list[data-heo] .recent-post-info-top-tips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  #home-card-list[data-heo] .recent-post-info-top-tips .original,
+  #home-card-list[data-heo] .recent-post-info-top-tips .lastestpost {
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--text-faint);
+    white-space: nowrap;
+  }
+
+  /* 「未读」：1:1 照 anzhiyu 的 homepage.styl（那里只有两条规则）。
+     它就是一个指向本文的 <a>，不带任何 JS —— 浏览器自己的 :visited
+     知道这个人读过没有，读过就把字色换成卡片底色，字还在、看不见了。
+     字号从 .75rem(12px) 收到 11px，与同一行的分类 / 最新对齐；
+     text-decoration 显式去掉，是因为「已读」状态只允许改颜色类属性，
+     万一继承来一条下划线，隐身的字会留一道横线。 */
+  #home-card-list[data-heo] .unvisited-post {
+    display: flex;
+    position: relative;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--text-muted);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  #home-card-list[data-heo] .unvisited-post:visited {
+    color: var(--bg-card);
+  }
+
+  /* 标题：20/30，两行截断（héo 的 .article-title 就是这个规格） */
+  #home-card-list[data-heo] .article-title {
+    font-size: 20px;
+    line-height: 30px;
+  }
+  #home-card-list[data-heo] .article-title .sticky {
+    margin-right: 8px;
+    font-size: 15px;
+  }
+
+  /* 底栏：只剩日期，靠右（剩下的位置留给评论者头像堆，还没接） */
+  #home-card-list[data-heo] .article-meta-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-muted);
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .article-meta {
+    /* 分类已经提到标题上方；标签、评论数 héo 的卡上也没有 */
+    display: none;
+  }
+  /* 头像堆同样带 .article-meta 类，得用同特异性的规则把它捞回来 */
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars {
+    display: inline-flex;
+    height: 26px;                 /* 大卡再放大一档，对齐目标站主样式表的 26 */
+    margin-right: 0;              /* 这一行有 gap: 8px，不必再补 */
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars:empty {
+    display: none;
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar {
+    width: 26px;
+    height: 26px;
+    margin-right: -8px;
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar:last-child {
+    margin-right: 0;
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar-more,
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-no-comment {
+    height: 26px;
+    font-size: 11px;
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar-more {
+    min-width: 26px;
+  }
+  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-no-comment {
+    padding: 0 12px;
+  }
+  #home-card-list[data-heo] .article-meta-wrap .post-meta-date {
+    margin-left: auto;
+  }
+  #home-card-list[data-heo] .article-meta-wrap .post-meta-date > i {
+    display: none;
+  }
+  #home-card-list[data-heo] .article-meta-wrap time {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 摘要：héo 的双列卡不放摘要，信息区靠 min-height 留白 */
+  #home-card-list[data-heo] .recent-post-info .content {
+    display: none;
+  }
+
+  /* ---- 版式 5 / 7 的「文字压封面」在桌面要抹平 ----
+   * 那两套把封面绝对定位铺满整卡、文字反白压在图上；héo 卡是封面在上、
+   * 文字在下、白底黑字，两者互斥。上面那些规则特异性不够（5/7 那几条
+   * 带 :not(.no-cover)，是 1,4,0），所以这里连同 :is(5,7) 一起写，
+   * 用同样的特异性 + 更靠后的顺序盖掉。桌面首页因此恒为 héo 卡，
+   * index_layout 选 5 或 7 只影响 ≤1299。 */
+  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .post_cover {
+    position: static;
+  }
+  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .post_cover::before {
+    display: none;
+  }
+  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .recent-post-info {
+    color: var(--text-body);
+    z-index: auto;
+    text-shadow: none;
+  }
+  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .recent-post-info .article-title {
+    color: var(--text-heading);
+  }
+  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .article-meta-wrap {
+    color: var(--text-muted);
+  }
+}

@@ -9,14 +9,13 @@
   );
 
   /* ---------- 侧栏三级判定 ----------
-   * 1) 全局：_config.yml 的 layout.sidebar（left | right | none）
+   * 1) 全局：_config.yml 的 sidebar.position（left | right | none）
    * 2) 页面：front-matter 的 aside（true / false，Butterfly 惯例）
    * 3) 页面：front-matter 的 layout === 'page-full'（等价 aside: false）
    * front-matter 优先级最高：分类总览这类要「内容独占整行」的页面写 aside: false 即可，
    * 不必为了一个页面把全站侧栏关掉。aside 缺省时完全回落到全局配置。
    * 注意 YAML 里 true/false 会解析成布尔；写成字符串 "false" 也一并认。 */
-  var cfgSidebar = String((theme.layout && theme.layout.sidebar) || 'right').toLowerCase();
-  if (['left', 'right', 'none'].indexOf(cfgSidebar) < 0) cfgSidebar = 'right';
+  var cfgSidebar = mint_sidebar().position;
   var pageAside = page.aside;
   var sidebarMode = cfgSidebar;
   var asideOff = pageAside === false || pageAside === 'false' || page.layout === 'page-full';

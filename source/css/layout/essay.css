@@ -29,7 +29,7 @@
   align-items: center;
   font-weight: 700;
   color: var(--heo-fontcolor);
-  /* 实白卡：与 #home-card-list .hc-card 同一套材质，标题栏以下整摞都是「白卡落在
+  /* 实白卡：与 #home-card-list .recent-post-item 同一套材质，标题栏以下整摞都是「白卡落在
      淡蓝底上」；不再用 backdrop-filter —— 下面是纯色页面底，没有内容可糊，
      只会白白多一层滚动时的合成开销。 */
   background: var(--bg-card);

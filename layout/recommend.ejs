@@ -86,11 +86,8 @@
       .rc-banner__content { padding: 1rem 1.2rem; }
       .rc-banner__desc { display: none; }
     }
-    /* 推荐页独占整行，卡片改成每排三列；手机端仍回落到单列 */
-    .recommend-page #home-card-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @media screen and (max-width: 767px) {
-      .recommend-page #home-card-list { grid-template-columns: minmax(0, 1fr); }
-    }
+    /* 推荐页与首页同一套整行横卡：列表卡改版后不再是两列网格，
+       这里不再覆盖列数（旧的 3 列规则会把 220 高的横卡挤成窄条）。 */
   </style>
   <header class="rc-banner">
     <div class="rc-banner__content">
@@ -98,9 +95,11 @@
       <span class="rc-banner__count">共 <%= featured.length %> 篇<span class="rc-banner__desc"> · <%= rcDesc %></span></span>
     </div>
   </header>
-  <div id="home-card-list" class="home-card-list">
-    <% featured.forEach(function (post) { %>
-    <%- include('includes/widget/home_card', { post: post }) %>
-    <% }); %>
+  <div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>">
+    <div class="recent-post-items">
+      <% featured.forEach(function (post, i) { %>
+      <%- include('includes/widget/home_card', { post: post, index: i }) %>
+      <% }); %>
+    </div>
   </div>
 </article>

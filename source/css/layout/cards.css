@@ -14,8 +14,8 @@
 .mint-sidebar .card-widget {
   position: relative;
   overflow: hidden;
-  margin: 0 0 15px;            /* 原站 --card-gap: 15px */
-  padding: 10px;
+  margin: 0 0 16px;            /* 原站 --card-gap: 15px；并入 8 的倍数节奏，与栏距 24 成 2:3 */
+  padding: var(--side-card-pad, 8px 12px);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-card);   /* 与列表卡同圆角（原站 13px） */
   /* 背景色不自己定：保持透明，让 body 的 fixed 双色光从卡片所在位置透出来；
@@ -44,11 +44,12 @@
 /* ============================================================
  * ① 做客卡片
  * ============================================================ */
-/* 1201–1363 侧栏被 responsive.css 的 clamp 收到 264–299px（原站按 320 画的），
-   这版卡的信息区是绝对定位：名字 left:120 + 24px 六个字 = 264，正好顶到右边缘；
-   三列统计也从 120 起排，会被挤成竖排标签。所以窄卡切一版紧凑排布（见文件末尾）。
+/* 侧栏在 1201–1400 被 responsive.css 的 clamp 收到 288–320px（原站按 320 画的）。
+   这版卡的信息区是绝对定位：名字 left:120 + 24px 六个字宽 144，统计三项共 160，
+   所以卡宽低于 296 时左右两侧会顶到边。窄档只把这两行的左缘收到 112、组距收到 12，
+   其余（字号、头像、top）全部沿用 320 版 —— 见文件末尾的 @container。
    容器查询挂在卡自己身上，跟随实际宽度而不是视口断点 —— --sidebar-w 允许被
-   layout.sidebar_width 覆盖，绑视口会失配。position: relative 本来就有，
+   sidebar.width 覆盖，绑视口会失配。position: relative 本来就有，
    加 container-type 不会改变包含块。 */
 .card-author { height: 200px; container: card-author / inline-size; }
 
@@ -97,6 +98,11 @@
   border: 3px solid var(--bg-card);
   border-radius: 50%;
   background: var(--bg-card);
+  /* 目标站没有全局 border-box，它的 80px 是内容盒 → 连描边实占 86px，
+     底边落在 111，超出 95px 封面 16px。我们全站是 border-box，同样写 80px
+     只有 80px 实高、底边 105、只超出 10px —— 这就是「头像太高、几乎全在
+     背景图里」的全部原因。这里单独改回 content-box，两档几何才与目标站一致。 */
+  box-sizing: content-box;
   /* main.css 里旧的 .author-avatar 是「58px + overflow:hidden」的文字头像，
      这里必须显式放开，否则右下角的蓝勾会被头像圆裁成一小块扇形 */
   overflow: visible;
@@ -109,20 +115,37 @@
 }
 /* 右下角蓝勾徽章：必须用 ::after 而不是 ::before —— ::before 会排在头像
    <img> 之前被它压住，只剩圆外的一小块露出，看起来像被裁掉的半月。
-   蓝底留在 CSS（跟随 --cal-blue2，明暗两套色），勾本身来自
-   source/images/icon-check.svg */
+   母版（默认）：底色跟随 --cal-blue2（亮色蓝 / 暗色金），勾是 11px 的遮罩图。
+   两种变体由配置 author_card.avatar.badge 决定，见 cards.css 顶部说明：
+     .no-badge      → 不画
+     .has-badge-img → 整枚图铺满内圆（颜色、形状都在图里，明暗恒定） */
 .card-author .author-avatar::after {
   content: '';
   position: absolute;
-  right: 0;
-  bottom: 0;
+  /* 绝对定位的偏移以「padding box」为基准，而头像有 3px 描边：
+     写 right/bottom: 0 会让徽章缩进描边里，看起来浮在脸颊下方、偏上。
+     取负值把徽章推到描边外沿，中心正好落在头像右下 45° 的弧线上，
+     竖向中心又刚好压在封面底边（95px）—— 上半个在图上、下半个在卡面上。 */
+  right: -3px;
+  bottom: -5px;
   z-index: 1;
   width: 23px;
   height: 23px;
   box-sizing: border-box;
   border: 3px solid var(--bg-card);
   border-radius: 50%;
-  background: var(--cal-blue2) url("/images/icon-check.svg") center / 11px 11px no-repeat;
+  background-color: var(--cal-blue2);
+  background-image: var(--author-badge-icon, url("/images/icon-check.svg"));
+  background-position: center;
+  background-size: 11px 11px;
+  background-repeat: no-repeat;
+}
+.card-author.no-badge .author-avatar::after { content: none; }
+/* 自定义整枚图：默认 background-origin 是 padding-box，图只铺 17×17 内圆，
+   外面 3px 由 border 的卡片底色继续「抠边」，和母版几何完全一致 */
+.card-author.has-badge-img .author-avatar::after {
+  background-color: transparent;
+  background-size: 100% 100%;
 }
 
 .card-author .author-info-name {
@@ -144,6 +167,9 @@
   overflow: hidden;
   font-size: 15px;
   line-height: 24px;
+  letter-spacing: .01em;
+  /* 与统计单位同一档次文本色（50%）：一张卡里只允许两种灰，
+     50% 在亮色下合成为 #808080，也就是目标站的 grey */
   color: rgba(var(--op-rgb), .5);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -151,28 +177,50 @@
 
 .card-author .blog-info {
   position: absolute;
-  top: 98px;
-  left: 120px;
+  /* 与名字同一条左基线（left:120）。改字号时别动这个数，
+     否则名字、统计、简介三行左缘会错开 —— 之前踩过。 */
+  /* 目标站是 98 / 120；这里再往右下走一档：下移 4px、右移 10px。
+     文字块 102–120，简介在 120（同为起点、行高 24，视觉上不压字）；
+     右端 130 + 160 = 290，内容右界 308，余 18px，仍放得下三位数。 */
+  top: 102px;
+  left: 130px;
   display: flex;
   align-items: center;
-  gap: 15px;
+  justify-content: center;
+  gap: 15px;                   /* 目标站 15 */
+  /* 目标站的字体栈：HarmonyOS → 苹方 → 微软雅黑。
+     它的数字走雅黑（0.5em = 8px/字符），我们全站走 Segoe UI（9px/字符），
+     同字号下每个数字宽 1px，三组就是 6px，右端位置就对不上。
+     这一行单独接目标站的字栈，字形与占位两侧才真正 1:1。 */
+  font-family: "HarmonyOS_Regular", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 .card-author .blog-info a {
   display: flex;
+  /* 目标站的 <a> 带 .c-c = flex + align-items:center + justify-content:center，
+     数字与单位是垂直居中，不是基线对齐 */
   align-items: center;
+  justify-content: center;
   color: var(--text-heading);
 }
 .card-author .blog-info a:hover { color: var(--cal-blue); }
+/* 数字：14px / 18px / 400 —— 三项全部照抄目标站，不放大、不加粗、不加字距，
+   也不加 tabular-nums（目标站没有）。整行因此回到 160px，与目标站同一落点。 */
 .card-author .blog-info .blog-info-num {
   font-size: 14px;
   line-height: 18px;
+  font-weight: 400;
   color: var(--text-heading);
 }
+/* 单位：14px / 18px / 400 / grey —— 与目标站完全一致。
+   grey 是目标站写死的值（#808080），这里照抄；暗色模式下它不会自动翻色，
+   对比度会偏低，若以后觉得暗色看不清，把它换成 rgba(var(--op-rgb), .5) 即可
+   （亮色下合成为同一个 #808080）。 */
 .card-author .blog-info .blog-info-headline {
   margin-left: 2px;
   font-size: 14px;
   line-height: 18px;
-  color: rgba(var(--op-rgb), .5);
+  font-weight: 400;
+  color: grey;
 }
 
 .card-author .card-btns {
@@ -200,7 +248,8 @@
 .card-author .card-btns a span:not(.mico) { margin-left: 6px; }
 .card-author .card-btns .btn-left {
   border-radius: 5px;
-  background: var(--brand-grad);
+  /* 目标站是纯色 background-color: var(--gavin-blue2)，不是渐变 */
+  background-color: var(--cal-blue2);
   color: #fff;
 }
 .card-author .card-btns .btn-left:hover { background-color: var(--cal-blue2-hover); }
@@ -252,26 +301,18 @@
 .card-author .author-info-social a i { font-size: 16px; }
 .card-author .more-info .mico { font-size: 18px; }
 
-/* 窄卡（1201–1363 下侧栏 264–299px）：名字与统计整体左移、字号各降一档。
-   实测 264px：名字 120 宽止于 214，三列统计 153 宽止于 247，右边还余 17px。
-   统计加 nowrap + flex-shrink:0 —— 默认 flex 会把「文章」挤成竖排单字。 */
-@container card-author (max-width: 299px) {
-  .card-author .author-avatar { width: 68px; height: 68px; }
-  .card-author .author-info-name {
-    top: 48px;
-    left: 94px;
-    font-size: 20px;
-    line-height: 30px;
-  }
+/* 窄卡（侧栏 288–296px）：只把两条信息行的左缘收 8px、组距收 3px。
+   字号、头像尺寸、top 全部与 320 版一模一样 —— 这一档不再"重新排版"，
+   只是同版式平移，所以两档读起来是同一张卡。
+   288 实测：名字 24px 六字宽 144，从 112 起止于 256（右界 274）；
+   统计三项 154 宽，从 112 起止于 266，右边余 8px。 */
+@container card-author (max-width: 296px) {
+  .card-author .author-info-name { left: 112px; }
   .card-author .blog-info {
-    top: 94px;
-    left: 94px;
-    gap: 6px;
+    left: 122px;               /* 与 320 版同样右移（120 → 130 对应 112 → 122） */
+    gap: 8px;                  /* 组距收 4px，右移后整行止于 268，右界 274 仍余 6px */
   }
   .card-author .blog-info a { white-space: nowrap; flex-shrink: 0; }
-  .card-author .blog-info .blog-info-num,
-  .card-author .blog-info .blog-info-headline { font-size: 12px; }
-  .card-author .author-info-desc { top: 116px; }
 }
 
 /* ============================================================
@@ -280,7 +321,14 @@
  * 无论当月是 5 行还是 6 行数据，都自动均分行高把卡片填满，
  * 既不留白也不溢出，放到任何宽度、任何位置都成立。
  * ============================================================ */
-#card-widget-calendar { height: 200px; container: calendar / inline-size; }
+/* ============================================================
+ * ② 日期卡 —— 结构、尺寸、逻辑与 blog.cancin.cn 1:1
+ *    左栏三分区：周次贴顶 / 日期在垂直中线 / 公历·农历钉底
+ *    右栏：七列月历，每行 1.2rem，整体垂直居中
+ * ============================================================ */
+/* 卡片 172 与目标站同高：右栏 6×1.2rem = 115，加内边距与空标题栏 ≈ 171。
+   固定高度而非内容撑开，避免每月 4/5/6 行变化时侧栏高度逐月跳动。 */
+#card-widget-calendar { height: 172px; }
 #card-widget-calendar .item-content { display: flex; height: 100%; }
 
 #calendar-area-left { width: 45%; }
@@ -293,100 +341,91 @@
   justify-content: center;
   height: 100%;
   padding: 4px;
-}
-
-/* 左栏（第 N 周 / 大号日期 / 公历 / 农历）四段 flex 均匀分布。
-   position:relative 只为右侧那条渐隐分隔线做定位基准。 */
-#calendar-area-left {
-  position: relative;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 6px 4px 6px 12px;
   box-sizing: border-box;
 }
-/* 左栏右缘一条上下渐隐的细线，把「今日」与月历轻轻分开；
-   不用硬边框，符合主题「层次靠明度差、不靠描边」的基调。 */
-#calendar-area-left::after {
-  content: '';
-  position: absolute;
-  top: 8%; right: 18px; bottom: 8%;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, var(--line) 35%, var(--line) 65%, transparent);
+
+/* 绝对定位基准放在左栏自身，不依赖卡片外壳：日期 / 公历 / 农历的
+   top、bottom 都以左栏高度为参照，卡片内边距或标题栏变化都不会挪动它们。
+   justify-content 改 flex-start，让周次贴顶（目标站此处为 center，
+   但三分区里周次必须在流水线的起点，居中会和日期抢同一条中线）。 */
+#calendar-area-left {
+  position: relative;
+  justify-content: flex-start;
 }
 
-/* 周次胶囊：浅品牌底 + 品牌字，小而精，替代原来的一行裸字 */
+/* 周次 + 星期：14px 加粗裸字，无胶囊底 */
 #calendar-week {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  height: auto;
-  padding: 3px 9px;
-  border-radius: 999px;
-  background: var(--brand-tint);
-  color: var(--brand);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: .3px;
-}
-/* 大日期：Aurora 品牌渐变文字，整张卡的视觉焦点。
-   字号仍由 JS 按一位/两位设为 64/48px；渐变走主题变量，明暗自动适配。
-   只比左对齐缩进一小段（margin-left），不是整块居中——居中会右移太多，
-   与左侧胶囊/公历/农历的左基线拉太开。
-   高度不能用固定 3rem：64px 字号 × 1.3 行高 ≈ 83px，文字溢出容器后，
-   background-clip:text 的渐变只绘制在元素背景区内，溢出底部的字形就没了
-   颜色，看起来像「底部被遮住」。改为 height:auto + 行高 1.05，让背景
-   区域完整包住字形；数值再右移一点，与左侧胶囊拉开距离。 */
-#calendar-date {
   display: flex;
   align-items: center;
-  align-self: flex-start;
-  margin-left: 26px;
-  flex: 0 0 auto;
-  height: auto;
-  font-size: 64px;
+  height: 1.2rem;
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: 2px;
-  background: var(--brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: 1px;
+  white-space: nowrap;
 }
+
+/* 日期：3rem 盒严格居中 -> top = 50% − 1.5rem。
+   目标站写 2.1rem，是因为它卡片里还有一层占位元素把中线抬高了；我们直接
+   按 3rem 盒算。原来跟着写 2.1rem，日期整体上浮 9.6px，上方贴着周次卡、
+   下方空出一截，这就是「高度不对」的直观来源。
+   字号由 JS 按当月行数给 36 / 48 / 64；纯色高亮而不是渐变 ——
+   渐变走 background-clip:text，要求背景区完整包住字形，字号一变大就得
+   同步改容器高度，目标站用纯色没有这层耦合。 */
+#calendar-date {
+  position: absolute;
+  top: calc(50% - 1.5rem);
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 3rem;
+  font-size: 64px;
+  line-height: 1.3;
+  letter-spacing: 3px;
+  font-weight: 700;
+  color: var(--brand);
+}
+
+/* 公历 / 农历：钉在左栏底部。间距不能用 rem 推——内容高 154 时，1rem/2.1rem
+   的组合会把两行抬到距底 16px，底部留白比顶部多一倍。改成 px 后：农历距底
+   4px、公历距底 26px（= 4 + 16 行高 + 6 行距），底部视觉留白与顶部 12px 对齐。
+   nowrap 兜住「闰十月」这类长农历，不让它顶成两行。 */
 #calendar-lunar,
 #calendar-solar {
+  position: absolute;
+  left: 0;
+  right: 0;
   display: flex;
   align-items: center;
-  flex: 0 0 auto;
+  justify-content: center;
   height: 1rem;
   font-size: 12px;
+  white-space: nowrap;
 }
-#calendar-lunar { color: rgba(var(--op-rgb), .4); }
+#calendar-solar { bottom: 26px; }
+#calendar-lunar { bottom: 4px; color: rgba(var(--op-rgb), .4); }
 
-/* 窄卡（≤299，与作者卡同一档）：左栏 45% 时内宽只有 103px，而
-   「2026年12月 第336天」12px 要 110px、「丙午马年 十月廿四」要 99px，
-   前者会折成两行、从 1rem 的固定行高里溢出来。左右改 50% 并禁止折行，
-   分隔线跟着右移，免得那 1px 竖线正好压在「天」上。 */
-@container calendar (max-width: 299px) {
-  #calendar-area-left { width: 50%; padding-left: 8px; }
-  #calendar-area-right { width: 50%; }
-  #calendar-solar,
-  #calendar-lunar { white-space: nowrap; }
-  #calendar-area-left::after { right: 4px; }
-}
-
-/* 七列小月历：表头 + 5~6 行，行高由 flex 均分卡片高度，格子随行高放大 */
+/* 七列小月历：height:100% + 每行 flex:1 —— 不管当月是 4 / 5 / 6 行，都铺满
+   右栏同一高度，行距按行数自动均分。原来固定 1.2rem/行，5 行月份只占 115px，
+   上下各空 19px，卡片底部就空出一块，和左栏农历那一行对不齐。 */
 #calendar-main {
   display: flex;
   flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
+  justify-content: center;
   width: 100%;
+  height: 100%;
 }
+/* flex:1 让行距按当月行数均分；max-height 1.6rem 兜住 4 行月份——
+   否则 4 行会被摊成 32px 行距，圆点孤零零悬在行中央。 */
 #calendar-main > div {
   display: flex;
   flex: 1 1 0;
+  max-height: 1.6rem;
   min-height: 0;
 }
+/* 表头单独定高：跟着 flex:1 放大会把「日一二三四五六」撑成 25px 行的空档 */
+#calendar-main > div:first-child { flex: 0 0 1.1rem; max-height: none; }
 #calendar-main .calendar-d0,
 #calendar-main .calendar-d1,
 #calendar-main .calendar-d2,
@@ -403,29 +442,15 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: min(1.4rem, 70%);
-  aspect-ratio: 1;
+  width: 1rem;
+  height: 1rem;
   border-radius: 50%;
-  font-size: 13px;
-  line-height: 1;
-  color: var(--text-body);
-  transition: background .25s var(--ease), color .25s var(--ease);
+  font-size: 12px;
+  line-height: 12px;
 }
-/* 表头：日/六（周末）用主题点缀色 brand-pop 区分，工作日保持弱化 */
 #calendar-main .calendar-rh a { color: rgba(var(--op-rgb), .4); }
-#calendar-main .calendar-rh .calendar-d0 a,
-#calendar-main .calendar-rh .calendar-d6 a { color: var(--brand-pop); }
-/* 今日：品牌渐变实心圆 + 一层柔和光晕（半透明同色描边，非投影），比纯色更精致 */
-#calendar-main a.now {
-  background: var(--brand-grad);
-  color: #fff;
-  font-weight: 500;
-  box-shadow: 0 0 0 3px rgba(var(--brand-rgb), .14);
-}
-/* 其它日期轻悬停反馈，纯 CSS，不改变布局 */
-@media (hover: hover) {
-  #calendar-main a:not(.now):hover { background: var(--brand-tint); color: var(--brand); }
-}
+/* 今日：实心品牌色圆 + 白字，与目标站一致（无外发光） */
+#calendar-main a.now { background: var(--brand); color: #fff; }
 
 /* ============================================================
  * ③ 春节倒计时
@@ -440,15 +465,10 @@
   justify-content: center;
   height: 100px;
 }
-/* 左右内边距都收到「距卡边 21px」：左边 = 卡内边距 10 + 边框 1 + 10；
-   右边 = 11 + 10。原规则左栏居中、右栏只留 5px，导致左边比右边多缩进 20px */
+/* 30 / 70 与目标站一致；左栏三行（标题 / 天数 / 日期）按目标站由
+   align-items:center 居中成一块，右栏只保留 5px 内边距。 */
 #schedule-area-left { width: 30%; }
-#schedule-area-right { width: 70%; padding: 0 10px 0 5px; }
-
-#schedule-area-left {
-  align-items: flex-start;
-  padding-left: 10px;
-}
+#schedule-area-right { width: 70%; padding: 0 5px; }
 
 .schedule-r0,
 .schedule-r1,
@@ -506,9 +526,8 @@ progress {
   font-size: 12px;
 }
 .aside-span1 { margin-left: 5px; }
-/* 「还剩 N 天」贴在进度条右端内侧：进度条末端距卡边 21px，
-   文字再留 8px 内缩，否则字会顶到圆角上、看着像溢出 */
-.aside-span2 { right: 28px; color: rgba(var(--op-rgb), .5); }
+/* 「还剩 N 天」贴在进度条右端内侧，内缩 20px（目标站值） */
+.aside-span2 { right: 20px; color: rgba(var(--op-rgb), .5); }
 .aside-span2 a { margin: 0 3px; }
 
 #schedule-title,
@@ -620,9 +639,10 @@ progress {
   flex-direction: row;
   flex-wrap: wrap;
   gap: 5px 2px;
-  /* 原站写死 calc(298px - 10px)（卡宽固定 320）。这里跟随侧栏宽度换算：
-     卡内容宽 − 2×5（.card-archive-calendar 内边距）− 2×5（页外边距）= sidebar-w − 42 */
-  width: calc(var(--sidebar-w) - 42px);
+  /* 跟随侧栏宽度换算：sidebar-w − 2(边框) − 24(卡内边距) − 2×5(日历内边距)
+     − 2×5(页外边距) = sidebar-w − 46。原式 −42 是按 393 侧栏写的，
+     侧栏收到 320 后每页宽 4px，右侧会被 overflow:hidden 裁掉一条。 */
+  width: calc(var(--sidebar-w) - 46px);
   height: 100%;
   margin: 0 5px;
 }
@@ -649,6 +669,66 @@ progress {
   pointer-events: none;
 }
 
+/* ============================================================
+ * 兜底卡 — 配置里写了 sidebar_widgets，但模板没有对应分支
+ * 目的只有一个：让「加了名字却看不到卡」变成一眼可见的提示，
+ * 而不是静默丢一张卡。样式只求可读，不追求好看。
+ * ============================================================ */
+.card-unknown { display: flex; flex-direction: column; gap: 6px; }
+.card-unknown .item-headline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-left: 8px;
+  color: var(--brand-pop);
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-unknown-tip {
+  margin: 0 8px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.card-unknown-tip code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  font-size: 12px;
+}
+
+/* ============================================================
+ * 兜底卡 — 配置里写了 sidebar_widgets，但模板没有对应分支
+ * 目的只有一个：让「加了名字却看不到卡」变成一眼可见的提示，
+ * 而不是静默丢一张卡。样式只求可读，不追求好看。
+ * ============================================================ */
+.card-unknown { display: flex; flex-direction: column; gap: 6px; }
+.card-unknown .item-headline {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  margin-left: 8px;
+  color: var(--brand-pop);
+  font-size: 15px;
+  font-weight: 700;
+}
+.card-unknown-tip {
+  margin: 0 8px 6px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.card-unknown-tip code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  color: var(--text-body);
+  font-size: 12px;
+}
+
 /* 窄屏：侧栏卡片在单列模式下不显示（由 responsive.css 统一隐藏 .mint-sidebar） */
 
 /* ============================================================
@@ -662,7 +742,6 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
 }
 
 .card-hotpost .item-headline,
@@ -702,13 +781,7 @@ progress {
   margin-left: 4px;
   line-height: 32px;            /* 与原站同基线，图标与文字垂直居中更稳 */
 }
-/* 标题栏右上三个彩点（itlaoli 口径：一个红点 + box-shadow 生成黄、绿两点） */
-.card-recent-comments .item-headline { position: relative; }
-.card-recent-comments .item-headline::after {
-  content: ''; position: absolute; right: 38px; top: 10px;
-  width: 10px; height: 10px; border-radius: 50%;
-  background: #FF5F57; box-shadow: 14px 0 #FEBC2E, 28px 0 #28C840;
-}
+/* 标题栏不再挂 itlaoli 那三个 macOS 彩点：Butterfly 的原式只有图标 + 文字 */
 
 /* 右上角「更多↗」：只有 hover 才出现浅色胶囊底 */
 .card-hotpost .power-charge,
@@ -828,66 +901,150 @@ progress {
 
 
 /* ============================================================
- * 公众号订阅 — #card-wechat
- *   60 高 / 左右 24 内距 / 绿色渐变 135deg #425AEF → #8FA4F8 / 12px 圆角
- *   左侧图标 26 高 + 文字 18px·700 白 / 右侧 40×40 半透明白圆箭头
+ * 订阅入口 — .card-rss
+ *   一个纯入口，不是内容卡：图标 + 标题 + 一行说明 + 箭头，单行高度，
+ *   不占侧栏的「一屏预算」。
+ *   配色沿用订阅页 /rss/ 里 RSS 色块的橙渐变（135deg #FFA94D → #E38100），
+ *   点进去前后是同一个颜色，读者能立刻建立「这张卡 = 那个页面」的对应。
  * ============================================================ */
-.mint-sidebar .card-widget.card-wechat {
+.mint-sidebar .card-widget.card-rss { padding: 0; }
+
+.rss-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  text-decoration: none;
+}
+.rss-entry-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #FFA94D 0%, #E38100 100%);
+  box-shadow: 0 4px 10px rgba(227, 129, 0, .2);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+}
+.rss-entry-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rss-entry-title {
+  color: var(--text-heading);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: color var(--dur) var(--ease);
+}
+.rss-entry-desc {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rss-entry-arrow {
+  flex: none;
+  color: var(--text-muted);
+  font-size: 18px;
+  line-height: 1;
+  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.rss-entry:hover .rss-entry-title,
+.rss-entry:hover .rss-entry-arrow { color: var(--accent); }
+.rss-entry:hover .rss-entry-arrow { transform: translateX(3px); }
+
+/* ============================================================
+ * 公众号订阅 — .card-wechat
+ *   与其它卡同一套外壳：标题行 32 + 内容区。
+ *   内部是一块品牌色入口：图标 26 + 一行提示文字 + 右侧箭头。
+ *   （原来是整张卡做成 60px 高的彩色条，混在白卡堆里既不像卡、
+ *    也无法承载标题，加进来总像是「没显示」。）
+ * ============================================================ */
+.card-wechat { display: flex; flex-direction: column; gap: 8px; }
+
+.card-wechat .item-headline {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  height: 32px;
+  margin-left: 8px;
+  color: var(--text-heading);
+  font-size: 16px;
+  font-weight: 700;
+}
+.card-wechat .item-headline > i {
+  font-size: 18px;
+  line-height: 18px;
+  color: var(--text-heading);
+}
+.card-wechat .item-headline > span {
+  margin-left: 4px;
+  line-height: 32px;
+}
+
+.wechat-entry {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  height: 60px;
-  padding: 0 24px;
-  border: 0;
+  gap: 10px;
+  padding: 12px 14px;
   border-radius: var(--radius-card);
   background: var(--brand-grad);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  color: #fff;
+  text-decoration: none;
   transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.mint-sidebar .card-widget.card-wechat:hover { box-shadow: var(--shadow-card-hover); }
-.wechat-card-left {
+/* hover 必须自己声明颜色：main.css 的 `a:hover{color:var(--accent)}` 特异性
+   (0,1,1) 高于 `.wechat-entry`(0,1,0)，而强调色 #425AEF 与 --brand-grad 同值，
+   于是字被刷成和底色一模一样 —— 看起来"划过去文字就没了"。
+   .wechat-entry:hover 是 (0,2,0)，足够压住那条通用规则。 */
+.wechat-entry:hover,
+.wechat-entry:focus-visible {
+  color: #fff;
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-1px);
+}
+.wechat-entry-left {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
-.wechat-card-icon {
+.wechat-entry-icon {
   display: block;
   flex: none;
   width: auto;
   height: 26px;
   color: #fff;
 }
-.wechat-card-text {
+.wechat-entry-text {
   overflow: hidden;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.wechat-card-arrow {
-  display: flex;
+.wechat-entry-arrow {
   flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 32px;
-  background: rgba(255, 255, 255, .2);
-  color: #fff;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  color: #fff;
+  opacity: .9;
+  transition: transform var(--dur) var(--ease);
 }
-.card-wechat:hover .wechat-card-arrow {
-  background: #fff;
-  color: var(--brand);
-  transform: scale(1.1);
-}
+.wechat-entry:hover .wechat-entry-arrow { transform: translateX(3px); }
 
 /* ============================================================
  * 标签云 — .card-tags
@@ -898,7 +1055,6 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
 }
 .card-tags .card-tag-cloud {
   display: flex;
@@ -946,7 +1102,6 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
 }
 .card-webinfo .webinfo { display: block; }
 .card-webinfo .webinfo-item {
@@ -980,7 +1135,6 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
 }
 .card-categories .category-grid {
   display: flex;
@@ -1049,7 +1203,6 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
 }
 /* 缩略图列表：与「最近发布」的 .aside-list 同节奏（gap 8px） */
 #card-random-post { display: flex; flex-direction: column; gap: 8px; }
@@ -1074,7 +1227,6 @@ progress {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 8px 12px;
 }
 .card-recent-post .aside-list {
   display: flex;
@@ -1104,7 +1256,7 @@ progress {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: var(--rc-thumb-w, 8rem);
+  width: var(--rc-thumb-w, 36%);
   aspect-ratio: var(--rc-thumb-ratio, 16 / 9);
   overflow: hidden;
   border: 1px solid var(--card-line);
@@ -1195,78 +1347,95 @@ progress {
   opacity: .9;
 }
 
-/* ---------- 最新评论卡片（照搬 itlaoli「最新留言」时间轴结构） ----------
- * 结构：左侧一条竖时间轴，每条留言一个空心蓝点 + 横线连到竖线；
- * 头像绝对定位在竖线左侧；右侧上方评论内容、下方「昵称 · 日期」。
- * CSS 原文来自 itlaoli hopelee 主题 style.css，配色接到 Mint token。 */
-.card-recent-comments .recentcomment-list { padding: 0; }
-.card-recent-comments .recentcomment-loading,
-.card-recent-comments .recentcomment-empty,
-.card-recent-comments .recentcomment-error {
-  padding: 10px 2px; color: var(--text-muted); font-size: 12.5px;
+/* ---------- 最新评论（1:1 复刻 Butterfly #card-newest-comments） ----------
+ * 结构：.aside-list > .aside-list-item > a.thumbnail > img + .content > .comment / .name
+ * Butterfly 原式：条目 padding 6/0、首尾去掉外沿；条目间 1px 虚线；
+ *   缩略图 4em 方正 / 圆角 8 / overflow:hidden；内容区左内距 10；
+ *   正文与昵称都是 -webkit-box 多行截断（正文 2 行、昵称 1 行）。
+ * 本主题正文基准 13px，4em ≈ 52px —— 与「最近发布」缩略图高度（57）同节奏。 */
+.mint-sidebar .card-widget.card-recent-comments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-/* 时间轴：整体左缩进留出头像位，竖线由容器左边界承担 */
-.card-recent-comments .rc-timeline {
-  list-style: none; margin: 0 0 0 52px; padding: 0;
-  border-left: 1px solid var(--line); overflow: visible;
+.card-recent-comments .aside-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
-.card-recent-comments .rc-item {
-  position: relative; z-index: 1; min-height: 70px; padding-bottom: 8px;
+/* 加载中 / 暂无评论 / 加载失败：Butterfly 用 .aside-list > span 居中一行 */
+.card-recent-comments .aside-list > span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-align: center;
 }
-.card-recent-comments .rc-item:last-child { min-height: 62px; padding-bottom: 6px; margin-bottom: 6px; }
-/* 空心蓝点（连到竖线）+ 横线：对齐评论内容第一行中线 */
-.card-recent-comments .rc-item > strong {
-  width: 6px; height: 6px; display: block; background: var(--bg-card);
-  border: 1px solid var(--brand); border-radius: 50%;
-  position: absolute; left: -4px; top: 7px; z-index: 2;
-  transition: background .3s var(--ease);
+.card-recent-comments .aside-list-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 0;
 }
-.card-recent-comments .rc-item > b {
-  width: 9px; height: 1px; background: var(--line);
-  position: absolute; z-index: 2; top: 9px; left: -12px;
+.card-recent-comments .aside-list-item:first-child { padding-top: 0; }
+.card-recent-comments .aside-list-item:last-child { padding-bottom: 0; }
+.card-recent-comments .aside-list-item:not(:last-child) {
+  border-bottom: 1px dashed var(--card-line);
 }
-/* 内容区：left/right 双向定位，右侧留出边距，避免文字顶到卡片边框被裁。
- * 注意：不能加 overflow:hidden —— 头像 .rc-avatar 是本元素的子元素、
- * 绝对定位在 left:-56px（父元素左边界之外），会被裁掉。省略交给 .rc-text/.rc-meta 自己处理。 */
-.card-recent-comments .rc-info {
-  position: absolute; left: 12px; right: 6px; top: 0;
+/* 缩略图 = 评论者头像：方形小圆角，与「最近发布」同一种块感 */
+.card-recent-comments .aside-list-item .thumbnail {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: 8px;
 }
-/* 头像：绝对定位到竖线左侧，36px 圆（图片与占位尺寸一致） */
-.card-recent-comments .rc-avatar {
-  font-size: 11px; color: var(--text-muted);
-  position: absolute; left: -56px; width: 36px; text-align: center; top: 0;
+.card-recent-comments .aside-list-item .thumbnail img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .45s var(--ease);
 }
-.card-recent-comments .rc-avatar a { display: block; }
-.card-recent-comments .rc-avatar img {
-  width: 36px; height: 36px; border-radius: 50%; padding: 2px;
-  background: var(--bg-subtle); box-sizing: border-box;
+.card-recent-comments .aside-list-item:hover .thumbnail img {
+  transform: scale(1.08);
 }
-.card-recent-comments .rc-avatar-ph {
-  display: flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; border-radius: 50%; padding: 2px; box-sizing: border-box;
-  background: var(--brand-soft); color: var(--brand); font-size: 14px; font-weight: 700;
+.card-recent-comments .aside-list-item .content {
+  flex: 1;
+  min-width: 0;
+  padding-left: 10px;
+  word-break: break-all;
 }
-/* 评论内容：13px/600，行高 19px，最多两行，第二行末尾省略号 */
-.card-recent-comments .rc-text {
-  margin-top: 1px; font-weight: 600; font-size: 13px;
-  line-height: 19px; max-height: 38px;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  line-clamp: 2; overflow: hidden; text-overflow: ellipsis; word-break: break-all;
-  transition: color var(--dur) var(--ease);
+.card-recent-comments .aside-list-item .content > .comment,
+.card-recent-comments .aside-list-item .content > .name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
 }
-.card-recent-comments .rc-text a { color: var(--text-body); }
-.card-recent-comments .rc-text a:hover { color: var(--accent); }
-/* 昵称 · 日期：11.5px 灰字，单行省略 */
-.card-recent-comments .rc-meta {
-  position: relative; color: var(--text-muted); line-height: 18px; font-size: 11.5px;
-  margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+/* 评论正文：两行截断，hover 变主题色（Butterfly 的 .comment:hover 同款反馈） */
+.card-recent-comments .aside-list-item .content > .comment {
+  color: var(--text-heading);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  transition: color .3s var(--ease);
 }
-.card-recent-comments .rc-meta em { color: var(--text-body); font-style: normal; }
-/* 昵称与日期之间的小圆点 */
-.card-recent-comments .rc-meta .spot { color: var(--line); padding: 0 8px 0 6px; }
-.card-recent-comments .rc-meta .spot::after {
-  content: ''; position: absolute; top: 8px; width: 3px; height: 3px;
-  border-radius: 50%; background: var(--brand-2); transform: translateY(-50%);
+.card-recent-comments .aside-list-item .content > .comment:hover {
+  color: var(--accent-hover);
+}
+/* 昵称 / 时间：Butterfly .85em 灰字（14px 基准 ≈ 12px），单行 */
+.card-recent-comments .aside-list-item .content > .name {
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
 }
 
 /* ---------- 图片灯箱 ----------

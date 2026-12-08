@@ -10,11 +10,10 @@
  *   avatar 完全无法生效。
  *
  * 优先级（高 → 低）：
- *   1) 站点根 _config.yml 的 avatar            config.avatar
- *   2) 主题 _config.yml 的 avatar              theme.avatar
- *   3) 侧栏作者卡 author_card.avatar           theme.author_card.avatar
- *   4) 旧写法 site.avatar（兼容，已废弃）       theme.site.avatar
- *   5) 内置默认                                /images/avatar.svg
+ *   1) 站点根 _config.yml 的 avatar       config.avatar
+ *   2) 主题 _config.yml 的 avatar         theme.avatar
+ *   3) 侧栏作者卡 author.avatar.image     theme.author.avatar.image
+ *   4) 内置默认                           /images/avatar.svg
  *
  * 之所以第 1 条要单独处理：Hexo 只把根 yml 的 theme_config: 合并进
  * 主题配置，顶层 avatar 是另一个键，不写代码就读不到。这样根 yml
@@ -35,13 +34,14 @@ function registerAvatarHelper(hexo) {
   hexo.extend.helper.register('mint_avatar', function () {
     const site = this.config || {};
     const theme = this.theme || {};
-    const authorCard = theme.author_card || {};
-    const legacySite = theme.site || {};
+    const authorCard = theme.author && typeof theme.author === 'object' ? theme.author : {};
+    const cardAvatar = authorCard.avatar && typeof authorCard.avatar === 'object'
+      ? pick(authorCard.avatar.image)
+      : '';
 
     return pick(site.avatar) ||
       pick(theme.avatar) ||
-      pick(authorCard.avatar) ||
-      pick(legacySite.avatar) ||
+      cardAvatar ||
       DEFAULT_AVATAR;
   });
 }

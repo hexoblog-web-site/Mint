@@ -44,6 +44,7 @@
 @import "layout/about.css";
 @import "layout/error.css";
 @import "layout/memos.css";
+@import "layout/rss.css";
 
 /* ---- 6. 评论与页脚 ---- */
 @import "layout/comments.css";

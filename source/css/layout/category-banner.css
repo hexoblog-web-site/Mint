@@ -19,7 +19,7 @@
 
 .cat-banner {
   position: relative;
-  /* 与下方卡片间隙对齐：home-card-list 的 gap 是 --sp-4 */
+  /* 与下方卡片间隙对齐：home-card-list 的 gap 是 10px */
   margin: 0 0 var(--sp-4);
   height: 256px;
   border-radius: var(--radius-card);

@@ -4,9 +4,8 @@ favicon: /images/favicon.ico
 # 站点头像：取值优先级（高 → 低）
 #   1) 站点根目录 _config.yml 的 avatar
 #   2) 本文件的 avatar
-#   3) author_card.avatar
-#   4) 旧写法 site.avatar（兼容）
-#   5) /images/avatar.svg
+#   3) 侧栏博主卡的 author.avatar.image
+#   4) /images/avatar.svg
 # 一般只需在根目录 _config.yml 写一行 avatar，全站头像统一跟着变；
 # 这里留空即可，想改主题默认值再取消注释。
 # avatar: /images/avatar.jpg
@@ -30,7 +29,7 @@ navbar:
         微语: /memos/ || ri-chat-quote-fill
         友链: /links/ || ri-links-fill
       订阅:
-        RSS 订阅: /atom.xml || ri-rss-fill
+        RSS 订阅: /rss/ || ri-rss-fill
         站点地图: /sitemap.xml || ri-map-2-fill
     # 宫格底部胶囊按钮（仿 heo 站「更多我的项目」）：
     # text 与 link 都填了才渲染；留空则整块不出现，面板保持原样。
@@ -66,7 +65,7 @@ navbar:
     totop: true
   travellings_url: https://www.travellings.cn/train.html
 
-  sticky: false
+  sticky: true
 
 # 中控台
 console:
@@ -90,10 +89,8 @@ recommend:
 
 # 布局
 layout:
-  container_width: 1400px           # 与导航同宽
+  container_width: 1440px           # 与导航同宽；1440 视口下正文 1048 = 1440 − 48 内距 − 24 栏距 − 320 侧栏
   header_height: 120px
-  sidebar: right                   # right | left | none
-  sidebar_width: 393px              # 侧栏宽度
   content_gap: 60px
 
   excerpt_length: 84               # 仅平板/手机
@@ -119,6 +116,29 @@ home_banner:
     min_saturation: 0.26           # 柔和下限
     max_saturation: 0.46           # 柔和上限
 
+# 首页文章列表版式（取值照 Butterfly 的 index_layout）
+# 只在 ≤1299（平板 / 手机）生效：电脑端（≥1300）首页固定是 héo 的双列大图卡，
+# 想看那套的话直接缩窗口到 1300 以下再切这个数字
+# 1 封面在左 / 2 封面在右 / 3 左右交替 / 4 封面在上 / 5 文字压在封面上
+# 6 双列瀑布流 / 7 双列瀑布流 + 文字压在封面上
+index_layout: 3
+
+# 首页摘要：1 只用 description，2 优先 description，3 截断正文（默认），false 不显示
+index_post_content:
+  method: 3
+  length: 500
+
+# 列表卡上的元信息
+post_meta:
+  page:
+    date_type: created             # created | updated | both
+    date_format: date              # date | relative
+    categories: true
+    tags: false
+    label: true                    # 是否显示「发表于」这类前缀词
+    unread: true                   # 未读标记：点开过的文章靠 :visited 自动隐去（电脑端卡片）
+    avatars: true                  # 卡片左下角的评论者头像堆（需要 Twikoo，无评论时显示「期待您的评论」）
+
 # 封面
 cover:
   index_enable: true               # 首页 / 列表卡
@@ -127,6 +147,8 @@ cover:
   default_cover:                   # 留空不补图
   error_img: /images/cover-error.jpg    # 破图兜底
   use_thumb: false                 # 封面已统一为四字大字图，不再做 cover->thumb 推导
+  index_ratio: "2 / 1"             # 列表卡封面框的宽高比；本站封面统一 1000×500，填 2 / 1 才不会被裁
+  index_width: 41.42%              # 封面占卡宽 = √2 − 1（银分割）；卡宽高比因此为 2(1+√2)=4.83，改这一个数即整卡等比缩放
   generated_fallback: true         # 无图时生成封面
   use_post_title_when_empty: true
   title_font: serif
@@ -139,48 +161,171 @@ cover:
     - ["#FAEEDA", "#E1F5EE"]
     - ["#EEEDFE", "#E6F1FB"]
 
-# 侧栏组件
-sidebar_widgets:
-  - toc
-  - author            # 作者卡（原 profile，旧名仍兼容）
-  - timecard          # 日历卡：今日日期/农历（保留）
-  - recentpost        # 最近发布（缩略图列表，替换原「今日热门」）
-  - randompost        # 随机推荐（借热门框架，刷新换 5 篇）
-  - tags              # 标签云（card-home-tags）
-  - categories        # 分类（借热门框架，双列 + hover 显示篇数）
-  - recentcomment     # 最新评论卡（读 Twikoo，localStorage 缓存 7 天，失败回退旧数据）
-  - webinfo           # 网站统计（card-webinfo）
-# 已停用（模板分支还在，但没有对应配置段，加回名字需自行补 yaml）：wechat、countdown、archive_calendar
-# 已彻底移除（模板与 CSS 均已删除）：archives
+sidebar:
+  position: right
+  width: 320px
+  follow:
+    enable: true
+    top_offset: 66
+    bottom_gap: 20
+  widgets:
+    - toc
+    - author
+    - wechat
+    - rss
+    - timecard
+    - countdown
+    - archive_calendar
+    - recentpost
+    - randompost
+    - tags
+    - categories
+    - recentcomment
+    - webinfo
 
-# 最新评论卡片
-recent_comments:
+toc:
+  enable: true
+  depth: 3
+
+author:
+  enable: true
+
+  cover:
+    image: /images/QEhcc.webp
+  avatar:
+    image: /images/avatar.jpg
+    badge:
+  name:
+    text:
+  description:
+    text: 记录生活、理财与折腾
+
+  stats:
+    labels:
+      posts: 文章
+      tags: 标签
+      categories: 分类
+
+  buttons:
+    github:
+      text: Follow
+      link: https://github.com/
+    email:
+      text: Email
+      link: hello@laoblog.dpdns.org
+
+  social:
+    items:
+      - icon: /images/icon-github.svg
+        title: GitHub
+        link: https://github.com/
+      - icon: /images/icon-rss.svg
+        title: RSS
+        link: /rss/
+
+wechat:
+  enable: true
+  title: 公众号订阅
+  # 点整条卡片去哪儿：默认落到订阅落地页 /rss/（页面见 source/rss/index.md）
+  link: /rss/
+  subtitle: 扫码关注，第一时间收到更新
+  # 订阅页 /rss/ 用：公众号名称 + 二维码图片（放 source/images/ 下）
+  name:
+  qrcode:
+
+# 订阅落地页（/rss/）—— héo 那种「选一种方式订阅」的页面
+# 页面本身由 source/rss/index.md 的 layout: rss 触发；
+# 模板 layout/rss.ejs，样式 css/layout/rss.css，脚本 js/modules/rss.js。
+rss:
+  # 侧栏「订阅入口」卡。这里只留开关和三个短文案 ——
+  # 订阅页 /rss/ 的全部内容在站点 source/_data/rss.yml，不放在主题里。
+  enable: true
+  title: 订阅更新
+  desc: RSS 或公众号，新文章自动送达
+  link: /rss/
+
+timecard:
+  # 侧栏卡片全开时总高曾达 3000px，远超一屏（≈814px），跟随在几何上无法成立。
+  # 三张日历类卡片（日期卡 / 倒计时 / 岁月日历）同一时段只留一张，其余关掉。
+  enable: true
+  week_start: sunday
+  format:
+    week: "第{week}周 {weekday}"
+    solar: "{year}年{month}月 第{dayOfYear}天"
+    lunar: "{ganzhi}{animal}年 {lunarMonth}{lunarDay}"
+
+countdown:
+  enable: false
+  title: 距离春节
+  target: spring_festival
+  labels:
+    year: 本年
+    month: 本月
+    week: 本周
+
+archive_calendar:
+  enable: false
+  month_style: cn
+  count_unit: 篇
+  max_years: 0
+
+recentpost:
+  enable: true
+  title: 最近发布
+  count: 5
+  thumb_width: 36%
+  thumb_ratio: 16 / 9
+  thumb_radius: 8px
+  thumb_gap: 12px
+  thumb_zoom: 1.12
+  meta: date
+  more_link: /archives/
+  more_text: 更多
+
+randompost:
+  # 暂时关闭：侧栏卡片总高远超一屏，跟随无法成立，先削减到能触发跟随的高度。
+  # 重新开启时标题已是「随便看看」。
+  enable: false
+  # 不叫「推荐」：随机不做相关性承诺，叫推荐会误导读者
+  title: 随便看看
+  count: 5
+  pool: 40
+  refresh_text: 换一批
+
+tags:
+  enable: true
+  title: 标签
+  more_text: 更多
+  count: 9
+  orderby: length
+  order: -1
+
+categories:
+  # 暂时关闭：削减侧栏总高，为触发吸顶跟随腾出空间
+  enable: false
+  title: 分类
+  more_text: 全部
+  count: 0
+
+recentcomment:
+  enable: true
   title: 最新评论
-  count: 5              # 显示条数
-  ttl: 7                # 缓存天数
-  avatar: true          # 显示头像
+  count: 5
+  ttl: 7
+  avatar: true
   loading_text: 加载中…
   empty_text: 暂无评论
   error_text: 评论加载失败，稍后再试
 
-# 侧栏跟随滚动
-sidebar_follow:
+webinfo:
   enable: true
-  top_offset: 66
-  bottom_gap: 20
+  title: 网站统计
+  more_text: 更多
+  more_link: /archives/
+  start_date: 2026-01-01
+  comments: 0
+  rows:
 
-# 随机推荐
-randompost:
-  title: 随机推荐
-  count: 5            # 显示几条（对齐 Butterfly aside.limit；0 = 显示全部）；缩略图样式，与最近发布统一
-  pool: 40            # 参与抽样的文章池（按时间倒序取前 N 篇）
-  refresh_text: 换一批
-
-# 分类卡
-category_card:
-  title: 分类
-  more_text: 全部
-  count: 0            # 显示多少个分类（按篇数倒序），0 = 全部
 
 # 分类 / 标签详情页的栏目头图（term_banner.ejs）
 # 版式：照片铺满 + 底部深色渐变 + 玻璃条（栏目名 + 篇数 + 描述）
@@ -195,7 +340,7 @@ tag_banner:
 
 # 分类总览页 /categories/（大字页头 + 统计胶囊 + 分类列表）
 # 页面本身不显示侧栏：由 source/categories/index.md 的 front-matter `aside: false` 控制，
-# 不需要为了这一页改全局 layout.sidebar。
+# 不需要为了这一页改全局 sidebar.position。
 category_index:
   title:                             # 页头标题文案，留空 = 页面标题「分类」；{count} 换成分类数
   show_stats: true                   # 顶部统计胶囊：分类数 / 文章数 / 标签数
@@ -215,65 +360,10 @@ tag_index:
   show_empty: false                  # 0 篇的标签是否也列出来
   icon: ri-price-tag-3-fill          # 标签竖标图标（remixicon 类名）
 
-# 公众号订阅
-wechat:
-  title: 公众号订阅
-  link: /atom.xml                  # 点整条去哪儿：RSS / 公众号介绍页 / 任意链接
-  subtitle: 扫码关注，第一时间收到更新   # 悬浮提示（title），留空用 title
-
-# 最近发布（侧栏缩略图列表）
-recentpost:
-  title: 最近发布
-  count: 5            # 显示几条；0 = 显示全部
-  # 缩略图批量样式：一处修改，列表内所有条目同步生效
-  thumb_width: 9rem    # 缩略图宽度，任意 CSS 长度（9rem = 144px，占侧栏约 37%）
-  thumb_ratio: 16 / 9  # 宽高比，高度自动计算
-  thumb_radius: 8px   # 圆角
-  thumb_gap: 12px     # 缩略图与文字间距
-  thumb_zoom: 1.12    # hover 图片呼吸放大峰值，1 = 不呼吸
-  meta: date          # 标题下方小字：date / category / both / none（对齐 wsxsb 显示日期）
-  more_link: /archives/   # 右上角「更多↗」去向；设 false 则不显示
-  more_text: 更多
-
-# 标签云
-tag_cloud:
-  title: 标签
-  more_text: 更多
-  count: 9                         # 显示多少个标签（按文章数倒序）
-
-# 网站统计
-webinfo:
-  title: 网站统计
-  more_text: 更多
-  more_link: /archives/            # 右上角「更多」去哪儿，留空则不显示
-  start_date: 2026-01-01           # 建站日期，用来算「建站天数」
-  comments: 0                      # 评论总数；填 0 则这一行不显示
-  rows:                            # 填了覆盖默认四项
-
-# 作者卡片
-author_card:
-  avatar: /images/avatar.jpg
-  cover: /images/QEhcc.webp  # 卡片顶部背景图；留空则退回主题渐变
-  name:                            # 留空取 config.author
-  description: 记录生活、理财与折腾
-  github: https://github.com/      # Follow 按钮，留空则只显示 Email
-  email: hello@laoblog.dpdns.org        # Email 按钮（mailto），留空则只显示 Follow
-  social:                          # 卡片右上角 ⋮ 展开的联系方式
-    - icon: /images/icon-github.svg  # 图片路径或图标类名
-      title: GitHub
-      link: https://github.com/
-    - icon: /images/icon-rss.svg
-      title: RSS
-      link: /atom.xml
-
-countdown:
-  title: 距离春节
-
 # 功能开关
 features:
   dark_mode: true                  # 跟随系统 + 手动切换 + localStorage 记忆
   local_search: true               # 自带 generator 生成 /search.json
-  toc: true
   code_copy: true
   wordcount: true                  # 自带 helper，无需 hexo-wordcount
   related_posts: true
@@ -298,7 +388,6 @@ search:
 
 # 文章页
 post:
-  toc_depth: 3
   license: 本文采用 CC BY-NC-SA 4.0 许可
   updated_badge: true
 
@@ -328,14 +417,10 @@ notice_outdate:
   position: top                    # top / bottom
   message_day: 本文发布于 {day} 天前（{date}），其中的技术信息可能已有更新，请留意时效。
 
-# 归档页
+# 归档页（列表与首页共用 home_card，版式跟上面首页的 index_layout 走，
+# 卡片内容跟 post_meta.page / index_post_content 走，这里只剩页头筛选一个开关）
 archives:
-  cover_enable: true               # 列表项左侧缩略图
-  filter_enable: true              # 顶部年份筛选
-  excerpt: true                    # 列表项摘要
-  tags: true                       # 分类 / 标签胶囊
-  author: true                     # 底部作者
-  stats_enable: true               # 底部浏览量 / 点赞 / 评论
+  filter_enable: true              # 页头右端的年份筛选胶囊（≤1200 自动隐藏）
 
 # 互动统计（beacon engage）
 engage:
@@ -637,7 +722,7 @@ footer:
     right:
       - { icon: ri-github-line, link: "https://github.com/", title: GitHub }
       - { icon: ri-global-line, link: /friends/, title: 站点导航 }
-      - { icon: ri-rss-line, link: /atom.xml, title: RSS }
+      - { icon: ri-rss-line, link: /rss/, title: RSS }
       - { icon: ri-arrow-up-line, link: "#top", title: 回到顶部 }
   # 页脚链接分组：精简为 5 组 + 友链 = 6 组，链接全部指向站点真实页面
   groups:
@@ -659,7 +744,7 @@ footer:
     - title: 聚合
       links:
         - { name: 站点地图, link: /sitemap.xml }
-        - { name: RSS 订阅, link: /atom.xml }
+        - { name: RSS 订阅, link: /rss/ }
         - { name: 归档, link: /archives/ }
         - { name: 标签云, link: /tags/ }
     - title: 协议
@@ -676,7 +761,7 @@ footer:
       more: { name: 更多, link: /friends/ }
   bar_links:
     - { name: 留言, link: /message/ }
-    - { name: 订阅, link: /atom.xml }
+    - { name: 订阅, link: /rss/ }
     - { name: 打赏, link: /about/ }
     - { name: 主题, link: /archives/ }
     - { name: 举报与反馈, link: "mailto:hello@laoblog.dpdns.org" }

@@ -1,101 +1,179 @@
 <%
 /* ============================================================
- * home_card.ejs — 首页幻灯片下方的方块卡片（mirage .vt-card-item 形态）
+ * home_card.ejs — 首页文章卡（1:1 照 Butterfly 5.7 的 indexPostUI.pug 搬过来）
  *
- * 只用于首页 index.ejs，不影响归档 / 分类 / 标签 / 搜索页（那些仍走 post_card.ejs）。
- * DOM 对齐 WordPress mirage 3.12 的 .vt-card-item：
- *   .hc-card
- *     .hc-thumb      缩略图（无图用生成封面兜底）+ 置顶徽章
- *     .hc-body
- *       .hc-title     标题（两行截断）
- *       .hc-excerpt   摘要（两行截断）
- *       .hc-meta      分类 / 标签胶囊
- *       .hc-footer    作者头像+名 · 时间 · 右侧浏览/点赞/评论统计
- * 统计数据沿用 mint 现有约定：e.js 的 data-engage-count / data-engage-path，
- * twikoo 的 data-twikoo-count，由各自的全局脚本统一填充，这里不重复造轮子。
+ * DOM 与 Butterfly 完全一致：
+ *   .recent-post-item
+ *     .post_cover(.left|.right)          封面（layout 2 全右、layout 3 左右交替）
+ *     .recent-post-info(.no-cover)
+ *       a.article-title                  标题 + 置顶图钉
+ *       .article-meta-wrap               日期 / 分类 / 标签 / 评论数
+ *       .content                         摘要（index_post_content 决定）
+ *
+ * 七种版式全部由 CSS 按 #home-card-list[data-layout] 切换，模板不写分支 ——
+ * 与 Butterfly 一致：同一套 DOM，靠 index_layout 一个数字换排法。
+ *
+ * 与 Butterfly 唯一的差异：图标用 Remix Icon（本站图标库），不用 FontAwesome。
  * ============================================================ */
 var href = url_for(post.link || post.path);
 var title = post.title || '无标题';
-var tone = mint_title_tone(title, 6);   // 1..6，按标题稳定哈希取色（见 scripts/helpers/view.js）
-var hasCover = mint_has_cover(post, 'index');
+var idx = (typeof index === 'number') ? index : 0;
+var layout = mint_index_layout();
+var side = layout === 3 ? (idx % 2 === 0 ? 'left' : 'right') : (layout === 2 ? 'right' : '');
 
-// 封面取值：真实图 img / css / 生成兜底，和列表卡 post_card 同一套 helper
+var coverOn = !(theme.cover && theme.cover.index_enable === false);
+var hasCover = coverOn && mint_has_cover(post, 'index');
 var ci = mint_cover(post, 'index');
 var errSrc = ci.errorImg ? url_for(ci.errorImg) : '';
+var realImg = (ci.type === 'img' && ci.value) ? url_for(ci.value) : '';
 var colors = mint_cover_colors(mint_cover_title(post) || title);
 var mark = String(mint_cover_title(post) || title || '').trim().charAt(0);
-var realImg = (ci.type === 'img' && ci.value) ? url_for(ci.value) : '';
 
-// 分类 / 标签
-var cat = null;
+/* post_meta.page：Butterfly 的四个开关，一项不少 */
+var meta = (theme.post_meta && theme.post_meta.page) || {};
+var dateType = String(meta.date_type || 'created').toLowerCase();
+var dateFmt = String(meta.date_format || 'date').toLowerCase();
+var showCats = meta.categories !== false;
+var showTags = meta.tags === true;
+var showLabel = meta.label !== false;
+var relTime = dateFmt === 'relative';
+
+/* 未读标记：照 anzhiyu 的 post-ui.pug 搬过来 —— 一个指向本文的 <a>，
+   不带任何 JS，靠浏览器自己的 :visited 判定「读过没有」：
+   读过之后 :visited 把字色改成卡片底色，字还在、看不见了。
+   开关取 post_meta.page.unread（对应 anzhiyu 的 post_meta.post.unread）。 */
+var unreadOn = meta.unread !== false;
+
+var isPinned = !!(post.sticky || post.top);
+
+/* 「最新」角标：只有真正最新的一篇（按 date 比较，不受置顶排序影响）。
+   注意 site.posts 默认是「日期升序」，.first() 拿到的是最老的一篇 ——
+   必须显式倒序再取第一个。它和分类一起放在标题上方那行
+   （.recent-post-info-top-tips），电脑端双列卡才显示，平板及以下整行隐藏。 */
+var isNewest = (idx === 0);
+try {
+  var newest = site.posts.sort('date', -1).first();
+  if (newest && newest.date && post.date) {
+    isNewest = newest.date.valueOf() === post.date.valueOf();
+  }
+} catch (e) { isNewest = (idx === 0); }
+
+/* 分类 / 标签
+   Hexo 给没分类的文章自动打一个 uncategorized，以前直接把它丢掉，
+   结果元信息行少一项、看着像"分类没出来"。这里改成改名为「未分类」照常出现，
+   与归档页、关于页的口径一致；文章真没写 categories 时也兜一个「未分类」。 */
+var cats = [];
 if (post.categories && typeof post.categories.forEach === 'function') {
-  post.categories.forEach(function (c) { if (!cat) cat = c; });
+  post.categories.forEach(function (c) {
+    if (!c || !c.name) return;
+    cats.push(/^uncategori[sz]ed$/i.test(String(c.name)) ? { name: '未分类', path: c.path } : c);
+  });
 }
-if (cat && /^uncategori[sz]ed$/i.test(cat.name)) cat = { name: '未分类', path: cat.path };
-var tagList = mint_tags({ source: post.tags, limit: 3 });
+if (!cats.length) cats.push({ name: '未分类', path: '' });
+var tags = [];
+if (post.tags && typeof post.tags.forEach === 'function') {
+  post.tags.forEach(function (t) { if (t && t.name) tags.push(t); });
+}
 
-// 作者
-var cfgAuthor = mint_avatar();
-var authorName = config.author || '';
-var authorHref = url_for('/about/');
-
-// 统计开关：沿用归档页口径 —— engage 开启才显示浏览/点赞，Twikoo 开启才显示评论
-var engageOn = !!(theme.engage && theme.engage.enable !== false && theme.engage.server);
-var statPath = url_for(post.path);
+/* 评论数：与归档页同一套轻量计数（data-twikoo-count），开关走 comments.card_post_count */
 var cmtRaw = (theme.comments && theme.comments.use) || [];
 var useTwikoo = Array.isArray(cmtRaw)
   ? cmtRaw.some(function (n) { return /^twikoo$/i.test(String(n)); })
   : /twikoo/i.test(String(cmtRaw));
+var showCmtCount = !!(theme.comments && theme.comments.card_post_count) && useTwikoo;
+
+/* 评论者头像堆：照 blog.zhheo.com 卡片的 .comment-avatars 复刻。
+   目标站用自己的云函数 event「GET_COMMENT_AVATARS」一次取回整页头像，
+   原版 Twikoo（本站 2.0.19）没有这个 event，实测回 1001 未实现，
+   所以这里只渲染一个空壳，由 source/js/modules/home-avatars.js 用
+   GET_COMMENTS_COUNT + 单篇 GET_RECENT_COMMENTS 拼出同样的结果。
+   服务端不查库，构建不变慢；拿不到就保持空，不打断阅读。 */
+var cmtPath = url_for(post.path);
+if (cmtPath.charAt(0) !== '/') cmtPath = '/' + cmtPath;
+var showAvatarStack = useTwikoo && meta.avatars !== false;
+
+var desc = mint_index_post_content(post);
 %>
-<article class="hc-card">
-  <div class="hc-thumb">
-    <a data-href="<%= href %>" tabindex="-1" aria-hidden="true">
-      <span class="hc-thumb-art" style="--hc-a:<%= colors[0] %>;--hc-b:<%= colors[1] %>">
-        <span class="hc-mark"><%= mark %></span>
-      </span>
+<div class="recent-post-item">
+  <% if (hasCover) { %>
+  <div class="post_cover <%= side %>">
+    <a href="<%= href %>" title="<%= title %>">
       <% if (realImg) { %>
-      <img class="hc-thumb-img" src="<%= realImg %>" alt="<%= title %> 封面图" loading="lazy" decoding="async"
+      <img class="post-bg" src="<%= realImg %>" alt="<%= title %>" loading="lazy" decoding="async"
            onerror="<% if (errSrc) { %>this.onerror=null;this.src='<%= errSrc %>'<% } else { %>this.onerror=null;this.style.display='none'<% } %>">
       <% } else if (ci.type === 'css' && ci.value) { %>
-      <span class="hc-thumb-css" style="background: <%= ci.value %>"></span>
-      <% } %>
-      <% if (post.sticky || (post.top)) { %><span class="hc-badge">置顶</span><% } %>
-    </a>
-  </div>
-
-  <div class="hc-body">
-    <h2 class="hc-title">
-      <a class="tone-<%= tone %>" href="<%= href %>" title="<%= title %>"><%= title %></a>
-    </h2>
-
-    <p class="hc-excerpt"><%= mint_excerpt(post, 100) %></p>
-
-    <% if (cat || tagList.length) { %>
-    <div class="hc-meta">
-      <% if (cat) { %>
-      <a class="hc-tag hc-tag--cat" href="<%= url_for(cat.path) %>">
-        <i class="ri-folder-3-line" aria-hidden="true"></i><%= cat.name %>
-      </a>
-      <% } %>
-      <% tagList.forEach(function (t) { %>
-      <a class="hc-tag" href="<%= url_for(t.path) %>">
-        <i class="ri-price-tag-3-line" aria-hidden="true"></i><%= t.name %>
-      </a>
-      <% }); %>
-    </div>
-    <% } %>
-
-    <div class="hc-footer">
-      <time class="hc-time" datetime="<%= date_xml(post.date) %>" title="<%= full_date(post.date) %>">
-        <i class="ri-calendar-line" aria-hidden="true"></i><%= date(post.date, 'MM-DD') %>
-      </time>
-      <% if (engageOn) { %>
-      <div class="hc-stats" title="浏览量">
-        <span class="hc-stat">
-          <i class="ri-eye-line" aria-hidden="true"></i><span data-engage-count="pv" data-engage-path="<%= statPath %>">0</span>
-        </span>
+      <div class="post-bg" style="background: <%= ci.value %>"></div>
+      <% } else { %>
+      <div class="post-bg post-bg--generated" style="--gen-a: <%= colors[0] %>; --gen-b: <%= colors[1] %>">
+        <span class="post-bg-mark"><%= mark %></span>
       </div>
       <% } %>
-    </div>
+    </a>
   </div>
-</article>
+  <% } %>
+
+  <div class="recent-post-info<%= hasCover ? '' : ' no-cover' %>">
+    <%# 标题区：分类/最新角标 + 标题。
+        电脑端双列卡把分类提到标题上方（héo 的 .recent-post-info-top），
+        平板及以下整行 display:none，分类仍由下面的 .article-meta-wrap 承担 %>
+    <div class="recent-post-info-top">
+      <div class="recent-post-info-top-tips">
+        <% if (showCats && cats.length) { %><span class="original"><%= cats[0].name %></span><% } %>
+        <% if (isNewest) { %><span class="lastestpost">最新</span><% } %>
+        <% if (unreadOn) { %><a class="unvisited-post" href="<%= href %>" title="<%= title %>">未读</a><% } %>
+      </div>
+      <a class="article-title" href="<%= href %>" title="<%= title %>">
+        <% if (isPinned) { %><i class="ri-pushpin-2-fill sticky" aria-hidden="true"></i><% } %><%= title %>
+      </a>
+    </div>
+
+    <div class="article-meta-wrap">
+      <% if (showAvatarStack) { %>
+      <span class="article-meta comment-avatars" data-url="<%= cmtPath %>" data-href="<%= cmtPath %>#post-comment"></span>
+      <% } %>
+      <% if (dateType !== 'none') { %>
+      <span class="post-meta-date">
+        <% if (dateType === 'both') { %>
+        <i class="ri-calendar-line" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label">发表于</span><% } %><time class="post-meta-date-created" datetime="<%= date_xml(post.date) %>" title="发表于 <%= full_date(post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(post.date, 'YYYY-MM-DD') %></time>
+        <span class="article-meta-separator">|</span>
+        <i class="ri-history-line" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label">更新于</span><% } %><time class="post-meta-date-updated" datetime="<%= date_xml(post.updated) %>" title="更新于 <%= full_date(post.updated) %>"<%= relTime ? ' data-relative' : '' %>><%= date(post.updated, 'YYYY-MM-DD') %></time>
+        <% } else { %>
+        <% var isUpd = dateType === 'updated'; %>
+        <i class="<%= isUpd ? 'ri-history-line' : 'ri-calendar-line' %>" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label"><%= isUpd ? '更新于' : '发表于' %></span><% } %><time datetime="<%= date_xml(isUpd ? post.updated : post.date) %>" title="<%= isUpd ? '更新于 ' : '发表于 ' %><%= full_date(isUpd ? post.updated : post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(isUpd ? post.updated : post.date, 'YYYY-MM-DD') %></time>
+        <% } %>
+      </span>
+      <% } %>
+
+      <% if (showCats && cats.length) { %>
+      <span class="article-meta">
+        <span class="article-meta-separator">|</span>
+        <% cats.forEach(function (c, i) { %>
+        <i class="ri-inbox-line" aria-hidden="true"></i><% if (c.path) { %><a class="article-meta__categories" href="<%= url_for(c.path) %>"><%= c.name %></a><% } else { %><span class="article-meta__categories is-plain"><%= c.name %></span><% } %>
+        <% if (i < cats.length - 1) { %><i class="ri-arrow-right-s-line article-meta-link" aria-hidden="true"></i><% } %>
+        <% }); %>
+      </span>
+      <% } %>
+
+      <% if (showTags && tags.length) { %>
+      <span class="article-meta tags">
+        <span class="article-meta-separator">|</span>
+        <% tags.forEach(function (t, i) { %>
+        <i class="ri-price-tag-3-line" aria-hidden="true"></i><a class="article-meta__tags" href="<%= url_for(t.path) %>"><%= t.name %></a>
+        <% if (i < tags.length - 1) { %><span class="article-meta-link">•</span><% } %>
+        <% }); %>
+      </span>
+      <% } %>
+
+      <% if (showCmtCount) { %>
+      <span class="article-meta">
+        <span class="article-meta-separator">|</span>
+        <i class="ri-chat-3-line" aria-hidden="true"></i><a href="<%= href %>#post-comment"><span data-twikoo-count="<%= url_for(post.path) %>">0</span></a><% if (showLabel) { %><span class="article-meta-label">条评论</span><% } %>
+      </span>
+      <% } %>
+    </div>
+
+    <% if (desc) { %>
+    <div class="content"><%- desc %></div>
+    <% } %>
+  </div>
+</div>

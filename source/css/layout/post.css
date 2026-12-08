@@ -4,11 +4,15 @@
  * 量化基线（1440 视口，来自目标页 getComputedStyle）：
  *   #page-header 480 / #post-info 1400(30 内距) / .post-title 42px·1.38 白字
  *   .post-cover-aside 300×169·16 圆角
- *   #content-inner 1400(24 内距)·flex·mt10 / #post 944 白·12 圆角·pad 20/40
+ *   #content-inner 1440(24 内距)·flex·mt10 / #post 1048 白·12 圆角·pad 20/40
  *   #article-container 950·16px·32px / p 17px·28.9px·上下 24
  *   .post-copyright 950×236 subtle·12·pad 34/12/20·mt80 mb30
  *   .relatedPosts headline 20px·40 / list 单列 2×200（封面 45%）/ .mint-sidebar 393
  * 所有规则限定在文章页作用域内，首页 / 归档 / 原侧栏不受影响。
+ *
+ * 现用值（跟随 --container）：容器 1400（内距 24）·正文卡 1008·侧栏 320·栏距 24
+ *   → 1400 − 48 − 24 − 320 = 1008，正文卡与侧栏右边缘精确贴合。
+ *   上面「量化基线」是原目标站的实测值，仅作复刻对照，不再是本站现值。
  * ============================================================ */
 
 /* ---------- 头图浮在导航之上：导航文字临时改白，固定后恢复 ---------- */
@@ -143,7 +147,7 @@
 .post-hero__inner {
   position: relative;
   z-index: 1;
-  max-width: 1400px;
+  max-width: var(--container);
   /* 100% 换成 min-height：父级已是 height:auto，100% 会塌成 0；
      min-height 既保证「内容少时也撑到设计高度」，又允许内容多时继续长。 */
   min-height: calc(var(--hero-h) - 60px);
@@ -320,23 +324,23 @@
   line-height: 1;
 }
 
-/* ---------- 内容区 1400 / 左 944 + 右 393（与首页一致） ---------- */
+/* ---------- 内容区与首页同宽：正文 + 栏距 24 + 侧栏 320（都跟着 --container 走） ---------- */
 #content-inner.post-layout {
-  max-width: 1400px;
+  max-width: var(--container);
   margin: 10px auto 0;
   padding: 0 24px;
   display: flex;
   align-items: flex-start;
-  gap: 15px;
+  gap: 24px;
   box-sizing: border-box;
 }
 #post {
-  /* 与首页分栏像素级对齐：1400 - 24×2 - 15 - 393 = 944 */
+  /* 与首页分栏像素级对齐：1440 - 24×2 - 24 - 320 = 1048 */
   flex: 1 1 0%;
   min-width: 0;
-  /* 1100 以下侧栏消失，flex:1 会把 #post 撑到 976（正文 918px = 57 字/行，
-     比桌面还宽）。锁死 944 上限，宽屏再多也只到桌面宽度，行长不再失控。 */
-  max-width: 944px;
+  /* 1100 以下侧栏消失，flex:1 会把 #post 撑到整行（比桌面还宽）。
+     锁死 1048 上限，宽屏再多也只到桌面宽度，行长不再失控。 */
+  max-width: 1048px;
   padding: 20px 40px;
   border-radius: 12px;
   background: var(--bg-card);
@@ -346,19 +350,24 @@
 /* 文章页侧栏复用首页 .mint-sidebar（sidebar_widgets 同款 10 张卡）。
  * 栏宽必须跟着 --sidebar-w 走：写死 393 时，responsive.css 在 1201–1400
  * 把变量收到 300 完全无效，1201 宽的正文被压到 663px，比平板还窄。
- * 默认仍是 393（tokens.css），与首页像素级对齐。 */
+ * 默认 320（tokens.css），与首页像素级对齐。 */
 .post-layout > .mint-sidebar {
   flex: 0 0 var(--sidebar-w);
   min-width: 0;
 }
-/* 照搬 Butterfly：文章页目录卡吸顶（.sticky_layout），其余卡片随正文滚动。
-   main.css 的整栏负 top sticky 只服务首页；文章页侧栏撑满正文高度，
-   目录卡自身 sticky top:70px 才能一路吸到文章底部。 */
+/* 文章页与首页的跟随策略不同：这里不启用 .sidebar-inner 的整栏跟随
+   （main.css 的「轨道 / 跟随层」两段式只服务首页），只让目录卡自己吸顶。
+   正文很长时目录跟着读、其余卡片随滚动走，比整栏一起走更贴合阅读动线；
+   也让「目录一屏、其余卡片随便多」这种组合不会被整栏行程绑住。
+   aside 仍然是 stretch 的轨道，目录卡的 sticky 行程由 inner 高度提供。 */
+.post-layout > .mint-sidebar {
+  flex: 0 0 var(--sidebar-w);
+  min-width: 0;
+  align-self: stretch;
+}
 @media (min-width: 1201px) {
-  .post-layout > .mint-sidebar {
-    position: static;
-    align-self: stretch;
-  }
+  /* 特异性高于 main.css 的 [data-follow-state] 两态规则，覆盖成静态 */
+  .post-layout > .mint-sidebar > .sidebar-inner { position: static; }
   .post-layout #card-toc {
     position: sticky;
     top: 70px;
@@ -388,7 +397,7 @@
   color: var(--text-body);
   word-wrap: break-word;
 }
-/* 统一满宽 862px（944 卡片 − 80 inner padding）。
+/* 统一满宽 968px（1048 卡片 − 80 inner padding）。
  * 曾经把「连续读的文字」限宽到 47em≈752px（约 45 字/行），只放过代码块 /
  * 表格 / 列表 / 图片 —— 想的是别让眼睛回扫跨过整屏。实际效果是右边缘参差：
  * 段落、引用比代码块短 110px，而引用有浅底和圆角，一条灰底面板在离右边
@@ -920,23 +929,6 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
 #aside-content .card-author-bg { height: 0; }
 
 #aside-content .sticky_layout { display: flex; flex-direction: column; gap: 16px; }
-#aside-content #card-wechat {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  height: 60px;
-  padding: 0 24px;
-  border-radius: 12px;
-  background: var(--brand-grad);
-  color: #fff;
-  text-decoration: none;
-  box-sizing: border-box;
-}
-#card-wechat .wechat-icon { font-size: 24px; }
-#card-wechat .wechat-text { flex: 1; display: flex; flex-direction: column; }
-#card-wechat .wechat-text strong { font-size: 15px; }
-#card-wechat .wechat-text small { font-size: 11px; opacity: .9; }
-#card-wechat .wechat-arrow { font-size: 20px; }
 
 #aside-content .card-power,
 #aside-content .card-hotpost,
@@ -970,14 +962,10 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
 
 /* 旧版「#aside-content 侧栏排行」样式已移除：
    该容器在 mint 中不存在（侧栏是 aside.mint-sidebar），.post-rank-num 也没有任何模板引用，
-   且它依赖的 --rank-* 色阶已随序号改版删除。真正的热门/随机序号在 cards.css 里。 */
-.recent-post-list { display: flex; flex-direction: column; gap: 8px; }
-.recent-post-item { display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 8px; color: var(--text-body); text-decoration: none; }
-.recent-post-item:hover { background: var(--bg-subtle); }
-.recent-post-cover { flex: 0 0 60px; height: 60px; border-radius: 8px; background-color: var(--cover-a); background-size: cover; background-position: center; }
-.recent-post-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.recent-post-meta strong { font-size: 13px; font-weight: 500; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.recent-post-meta small { font-size: 11px; color: var(--text-faint); }
+   且它依赖的 --rank-* 色阶已随序号改版删除。真正的热门/随机序号在 cards.css 里。
+   同一批的 .recent-post-list / -item / -cover / -meta 五条也已删除：模板里零引用，
+   而 .recent-post-item 这个类现在被首页列表卡使用，留着会把 padding:4px 和
+   gap:10px 泄漏到卡片上（封面四周多一圈白边、图文之间多 10px），删掉才算干净。 */
 
 /* ---------- 目标页对齐收口（置于响应式之前，media 规则仍可覆盖） ---------- */
 /* 头图状态下导航不显示玻璃胶囊：目标页是纯白字直接浮在头图上；滚动 nav-fixed 后自动恢复 */
@@ -1056,9 +1044,9 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
    * 100vw 含滚动条会带来 1–2px 误差，比原来 31px 的硬跳小一个数量级。 */
   #post {
     /* 侧栏在这一档已经隐藏，正文若仍锁 776，1077 宽的窗口两侧各空 176px，
-       整个页面像一张贴在中间的纸条。放宽到与桌面相同的 944，
+       整个页面像一张贴在中间的纸条。放宽到与桌面相同的 1048，
        侧栏空出来的位置直接给正文（行长仍约 50 字，与桌面一致）。 */
-    max-width: 944px;
+    max-width: 1048px;
     margin-left: auto;
     margin-right: auto;
     padding: 28px clamp(20px, calc(20px + (100vw - 768px) * .1), 40px);
@@ -1645,7 +1633,7 @@ body.mint-modal-open { overflow: hidden; }
 
 /* ============================================================
  * 跨 1200 断点的「换挡柔化」
- *   侧栏在 1201 处显隐，主列可用宽度只能从 944 硬切到 838（−106px）。
+ *   侧栏在 1201 处显隐，主列可用宽度只能从 944 硬切到 865（−79px）。
  *   这是结构切换（一列 ↔ 两列），grid/flex 都无法连续插值，
  *   clamp 也救不了 —— 只能让切换那一瞬间「看起来是在让位」而不是「瞬移」：
  *     · 主列轻微左移 8px 并回亮（被挤开的一侧）

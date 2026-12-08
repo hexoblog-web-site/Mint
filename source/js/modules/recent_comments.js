@@ -1,12 +1,27 @@
 (function () {
   'use strict';
 
-  /* 最新评论卡片（借鉴 Butterfly window.newestComments 公共层）
-   *  - localStorage TTL 缓存：ttl 天过期，默认 7 天
-   *  - 失败回退：请求失败时展示上一次成功缓存，全无才有错误文案
-   *  - escapeHtml：昵称/内容/链接全量转义，防 XSS
-   *  - pjax 重挂载：监听 pjax:complete 重新初始化
-   * 数据走 Twikoo 后端 API（GET_RECENT_COMMENTS），不依赖 600KB SDK。 */
+  /* ============================================================
+   * 最新评论卡片 — 1:1 复刻 Butterfly window.newestComments
+   *   （butterfly/layout/includes/third-party/newest-comments/）
+   *
+   * 渲染结构（与 Butterfly generateHtml 逐字对齐）：
+   *   .aside-list
+   *     └ .aside-list-item
+   *         ├ a.thumbnail > img          （avatar 开关打开且有头像时）
+   *         └ .content
+   *             ├ a.comment              评论正文，两行截断
+   *             └ .name > span + time     「昵称 / 相对时间」
+   *
+   * 行为：
+   *   · changeContent —— 图片/代码/链接换成 [图片]/[代码]/[链接]，去标签，150 字截断
+   *   · diffDate      —— 与 btf.diffDate(date, true) 同一口径
+   *   · localStorage  —— TTL 缓存（默认 7 天），先渲染缓存再刷新
+   *   · 失败回退      —— 请求挂了先用上次缓存，全无才显示错误文案
+   *   · pjax          —— pjax:complete 后重新挂载
+   *
+   * 数据走 Twikoo 后端 API（GET_RECENT_COMMENTS），不加载 600KB SDK。
+   * ============================================================ */
 
   var cfgBox = document.getElementById('mint-recentcomment-config');
   if (!cfgBox) return;
@@ -16,9 +31,8 @@
   if (!endpoint) return;
 
   var KEY = 'mint-recent-comments';
-  var list = document.querySelector('[data-recentcomment-list]');
-  if (!list) return;
 
+  /* ---------- 缓存：{ value, expiry } ---------- */
   var saveToLocal = {
     set: function (value, ttlDays) {
       try {
@@ -54,74 +68,77 @@
       .replace(/'/g, '&#39;');
   }
 
+  /* ---------- 正文清洗（对齐 changeContent） ---------- */
   function changeContent(content) {
-    content = String(content || '');
+    if (!content) return '';
+    content = String(content);
     content = content.replace(/<img[^>]*>/gi, '[图片]');
     content = content.replace(/<pre><code>[\s\S]*?<\/pre>/gi, '[代码]');
-    content = content.replace(/<a[^>]*>[\s\S]*?<\/a>/gi, '[链接]');
-    content = content.replace(/<code[^>]*>[\s\S]*?<\/code>/gi, '[代码]');
+    content = content.replace(/<a[^>]+?>[\s\S]*?<\/a>/gi, '[链接]');
+    content = content.replace(/<code[^>]*?>[\s\S]*?<\/code>/gi, '[代码]');
     content = content.replace(/<[^>]+>/g, '');
-    return content.length > 60 ? content.slice(0, 60) + '…' : content;
-  }
-
-  function diffDate(iso) {
-    var t = Date.parse(iso);
-    if (!t || isNaN(t)) return '';
-    var d = Math.floor((Date.now() - t) / 86400000);
-    if (d <= 0) return '今天';
-    if (d === 1) return '昨天';
-    if (d < 30) return d + ' 天前';
-    if (d < 365) return Math.floor(d / 30) + ' 个月前';
-    return Math.floor(d / 365) + ' 年前';
-  }
-
-  // itlaoli 口径的绝对日期：YYYY-MM-DD（本地时区）
-  function formatDate(iso) {
-    var d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    var p = function (n) { return n < 10 ? '0' + n : '' + n; };
-    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
-  }
-
-  function generateHtml(items) {
-    if (!items || !items.length) {
-      list.innerHTML = '<div class="recentcomment-empty">' + escapeHtml(cfg.empty) + '</div>';
-      return;
+    if (content.length > 150) {
+      content = Array.from(content).slice(0, 150).join('') + '...';
     }
-    var html = '<ul class="rc-timeline">';
-    items.forEach(function (item) {
-      var url = escapeHtml(item.url || '#');
-      var nick = escapeHtml(item.nick || '');
-      var content = escapeHtml(item.content || '');
-      var when = escapeHtml(item.date ? formatDate(item.date) : diffDate(item.date));
-      // itlaoli 时间轴结构：<strong>蓝点 + <b>横线 + info(头像/内容/昵称·日期)
-      html += '<li class="rc-item">';
-      html += '<strong></strong><b></b>';
-      html += '<div class="rc-info">';
-      // 头像：绝对定位到竖线左侧；缺失时用昵称首字占位
-      if (cfg.avatar && item.avatar) {
-        html += '<div class="rc-avatar"><a href="' + url + '" target="_blank" rel="noopener" title="' + nick + '">' +
-          '<img src="' + escapeHtml(item.avatar) + '" alt="" loading="lazy"></a></div>';
-      } else {
-        var initial = (item.nick || '?').trim().charAt(0);
-        html += '<div class="rc-avatar"><a href="' + url + '" target="_blank" rel="noopener" title="' + nick + '">' +
-          '<span class="rc-avatar-ph">' + escapeHtml(initial) + '</span></a></div>';
-      }
-      html += '<div class="rc-text"><a href="' + url + '" target="_blank" rel="noopener" title="' + content + '">' + content + '</a></div>';
-      html += '<div class="rc-meta"><em title="' + nick + '">' + nick + '</em><span class="spot"></span>' + when + '</div>';
-      html += '</div></li>';
-    });
-    html += '</ul>';
-    list.innerHTML = html;
+    return content;
   }
 
-  function fetchAndRender() {
+  /* ---------- 相对时间（对齐 btf.diffDate(input, true)） ---------- */
+  function diffDate(inputDate) {
+    var dateNow = new Date();
+    var datePost = new Date(inputDate);
+    if (isNaN(datePost.getTime())) return '';
+    var diffDay = (dateNow - datePost) / 86400000;
+    var diffMonth = diffDay / 30;
+
+    if (diffMonth > 12) return datePost.toISOString().slice(0, 10);
+    if (diffMonth >= 1) return Math.floor(diffMonth) + ' 个月前';
+    if (diffDay >= 1) return Math.floor(diffDay) + ' 天前';
+    if (diffDay * 24 >= 1) return Math.floor(diffDay * 24) + ' 小时前';
+    if (diffDay * 1440 >= 1) return Math.floor(diffDay * 1440) + ' 分钟前';
+    return '刚刚';
+  }
+
+  /* ---------- 渲染（对齐 generateHtml） ---------- */
+  function generateHtml(items, ele) {
+    if (!ele) return;
+    var html = '';
+
+    if (items && items.length) {
+      html = items.map(function (item) {
+        var url = escapeHtml(item.url || '#');
+        var nick = escapeHtml(item.nick || '');
+        var content = escapeHtml(item.content || '');
+        var out = '<div class="aside-list-item">';
+
+        if (cfg.avatar && item.avatar) {
+          out += '<a class="thumbnail" href="' + url + '" tabindex="-1" aria-hidden="true">' +
+            '<img src="' + escapeHtml(item.avatar) + '" alt="' + nick + '" loading="lazy" decoding="async"></a>';
+        }
+
+        out += '<div class="content">' +
+          '<a class="comment" href="' + url + '" title="' + content + '">' + content + '</a>' +
+          '<div class="name"><span>' + nick + ' / </span>' +
+          '<time datetime="' + escapeHtml(item.date || '') + '">' + escapeHtml(diffDate(item.date)) + '</time></div>' +
+          '</div></div>';
+
+        return out;
+      }).join('');
+    } else {
+      html = '<span>' + escapeHtml(cfg.empty) + '</span>';
+    }
+
+    ele.innerHTML = html;
+  }
+
+  /* ---------- 取数 ---------- */
+  function fetchAndRender(ele) {
     var body = {
       event: 'GET_RECENT_COMMENTS',
       envId: cfg.envId,
       region: cfg.region || '',
       pageSize: cfg.count || 5,
-      includeReply: false
+      includeReply: true   /* 与 Butterfly twikoo-comment.pug 一致 */
     };
     return fetch(endpoint, {
       method: 'POST',
@@ -145,23 +162,25 @@
           };
         });
         saveToLocal.set(items, cfg.ttl);
-        generateHtml(items);
+        generateHtml(items, ele);
       })
       .catch(function (err) {
         var cached = saveToLocal.get();
         if (cached) {
-          generateHtml(cached);
-        } else {
-          list.innerHTML = '<div class="recentcomment-error">' + escapeHtml(cfg.error) + '</div>';
+          generateHtml(cached, ele);
+        } else if (ele) {
+          ele.innerHTML = '<span>' + escapeHtml(cfg.error) + '</span>';
         }
         if (window.console) console.warn('[mint] 最新评论获取失败', err && err.message);
       });
   }
 
   function init() {
+    var ele = document.querySelector('#card-newest-comments .aside-list');
+    if (!ele) return;
     var cached = saveToLocal.get();
-    if (cached) generateHtml(cached);
-    fetchAndRender();
+    if (cached) generateHtml(cached, ele);
+    fetchAndRender(ele);
   }
 
   init();

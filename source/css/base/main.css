@@ -55,7 +55,7 @@ ul, ol { padding-left: 1.4em; }
 .mint-container[data-sidebar] {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
-  gap: 15px;                       /* 列表与侧栏间距，与侧栏卡片的卡间距同值 */
+  gap: 24px;                       /* 列表与侧栏间距，与侧栏卡片的卡间距同节奏（8 的倍数） */
   padding-top: var(--gap-section);
   /* 内容区底部不再自带 60px：与 #footer 的 margin-top 叠加会让「分页 → 页脚」
      实测到 120px。留白统一由 #footer margin-top(30px) 一处控制，便于精确调。 */
@@ -67,29 +67,49 @@ ul, ol { padding-left: 1.4em; }
 .mint-content { min-width: 0; }
 
 /* ---------- 文章列表 ---------- */
-/* 列表卡已 1:1 移植 Butterfly 的 recent-post-item，样式集中在 list.css */
+/* 列表卡为整行横卡（照 blog.zhheo.com 首页复刻），样式集中在 home-card.css；
+   list.css 只剩分页。 */
 
 /* ---------- 侧栏：无卡片、无边框、只有文字层级 ---------- */
 .mint-sidebar { min-width: 0; }
 
-/* ---------- 侧栏整体跟随滚动 ----------
-   整栏 sticky + 负 top：10 张卡先随文档滚，滚到侧栏自身底部贴住视口底时吸住不放，
-   接近页脚（父容器底部）时释放。top 由 js/sidebar.js 按
-   「min(顶部留白, 视口高 - 侧栏内容高 - 底部留白)」算出并写进 --sidebar-follow-top，
-   纯 CSS 做不到随高度自适应；这样既不会把底部卡片永久藏起来，也没有内部滚动条。
-   align-self: start 必须加：否则 grid item 被拉伸成主内容等高，负 top 就会算错。
-   ≤1199px 时侧栏排到正文下方并改 2 列平铺（responsive.css），不再是 sticky
-   竖栏，故 sticky 只在 ≥1200px 生效；若下界仍是 1025，1025–1199 这段「侧栏已回
-   右侧、正文只剩 660–760px」会把首页双列卡压到 323–360px，22 字标题被迫折行
-   （实测 1025 一处就有 7/14 篇折行）。门槛提到 1200 后，侧栏回归时正文仍有
-   832px 以上，双列卡 404px 起步，标题回到一行。 */
+/* ---------- 侧栏跟随：轨道 / 跟随层两段式 ----------
+   .mint-sidebar 自己不做 sticky，只当「轨道」：作为 grid / flex item 被交叉轴
+   拉伸成整行高，高度就是主内容高。真正 sticky 的是内层 .sidebar-inner，于是
+   可移动行程 = 轨道高 − 卡片总高，全部来自布局已有的空间，不需要额外
+   padding 撑高、也不会多出一条内部滚动条。
+
+   js/core/sidebar.js 按三个量判两种跟随状态：
+     H      卡片总高
+     room   视口可用高（视口 − 顶部留白 − 底部留白）
+     row    轨道高
+     stick   H ≤ room            顶部吸住
+     tip     row − H ≥ H − room  先贴底再随轨道释放，长侧栏还能一路跟随
+
+   两者都不成立（卡片比一屏还高、正文又不够长）时写 static：不吸顶，整栏随
+   文档走。此时「跟随」在物理上做不到 —— 卡片总高超过视口，吸顶就必须配
+   max-height + 栏内滚动，底部卡片才进得来；栏内滚动条要么多一条条，要么藏
+   起来让人以为后面的卡没了。取舍是内容必须一次看全，所以宁可少一层跟随。
+
+   状态写到 data-follow-state，CSS 只做「状态 → 样式」的映射；top 由 JS 算完
+   写进 --follow-top，自定义属性向下继承，模板里不写死任何数值。
+   没有 data-follow-state（JS 没执行 / 被禁用）时一律不加 sticky，退回普通流：
+   宁可少一层跟随，也不能让卡片永久停在视口外。
+
+   ≤1200px 侧栏排到正文下方并改 2 列平铺，不再是竖栏，故门槛取 1201。
+   若下界仍是 1025，1025–1199 这段正文只剩 660–760px，首页双列卡压到
+   323–360px，22 字标题被迫折行（实测 1025 一处就有 7/14 篇折行）。 */
 @media (min-width: 1201px) {
-  .mint-sidebar {
+  .mint-sidebar[data-follow-state="stick"] > .sidebar-inner,
+  .mint-sidebar[data-follow-state="tip"] > .sidebar-inner {
     position: sticky;
-    top: var(--sidebar-follow-top, 66px);
-    align-self: start;
+    position: -webkit-sticky;
+    top: var(--follow-top, 66px);
   }
 }
+/* 跟随层只负责承载 sticky，宽度与卡片由内部各自决定 */
+.sidebar-inner { min-width: 0; }
+
 /* 侧栏作者卡与页脚共用的头像/名字（原 .widget-* 那套遗留样式已随 author / archives 组件一并删除） */
 .author-avatar { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; margin-bottom: 12px; }
 .author-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }

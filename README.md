@@ -57,8 +57,8 @@ hexo clean && hexo g
 - ✅ 无比详实的[使用文档](#详细文档)
 - ✅ 首页幻灯片 Banner，毛玻璃遮罩随幻灯片主题色联动
 - ✅ 双列封面卡片，四字缩略图 + 中性配色，可切换大图/缩略图双封面
-- ✅ 侧栏卡片组：作者卡、日历、最近发布、随机推荐、标签云、分类、网站统计、最新评论
-- ✅ Twikoo 评论系统，含最新评论时间轴调用与 localStorage 缓存
+- ✅ 侧栏卡片组：作者卡、日历、最近发布、随便看看（随机）、标签云、分类、网站统计、最新评论
+- ✅ Twikoo 评论系统，含侧栏最新评论卡片（1:1 复刻 Butterfly 结构）与 localStorage 缓存
 - ✅ 文章页吸顶目录、阅读模式、字数/阅读时长统计
 - ✅ 本地搜索 / Algolia 搜索
 - ✅ 数学公式（KaTeX）与 Mermaid 流程图
@@ -75,7 +75,7 @@ hexo clean && hexo g
 
 ## 📖 详细文档
 
-> 以下内容按**实际主题文件**编写（v0.2.3 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
+> 以下内容按**实际主题文件**编写（v0.2.6 校订）。原作者工作区的像素级复刻笔记、验收脚本和 `_tools/` 素材不属于使用文档，已移除。
 
 ## 1. 安装与启用
 
@@ -139,11 +139,11 @@ themes/mint/
 │  ├─ post.ejs              # 文章页
 │  ├─ page.ejs              # 独立页（关于/友链/推荐/留言/动态…）
 │  ├─ archive.ejs / category.ejs / tag.ejs / 404.ejs
-│  ├─ about.ejs / recommend.ejs / memos.ejs / message.ejs / moment.ejs
+│  ├─ about.ejs / recommend.ejs / memos.ejs / message.ejs / moment.ejs / rss.ejs
 │  └─ includes/
 │     ├─ head/              # head.ejs（样式入口）、scripts.ejs（脚本入口）
 │     ├─ structure/         # header、home_banner、footer
-│     ├─ widget/            # sidebar、home_card、post_card、cover、breadcrumb、
+│     ├─ widget/            # sidebar、home_card、cover、breadcrumb、
 │     │                     # page_head、category_index、tag_index、flink、toc…
 │     └─ overlay/           # console、search_modal、comments
 ├─ source/
@@ -189,25 +189,29 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `navbar` | 导航条全部内容：中部菜单、左侧宫格面板、右侧功能按钮、吸顶 |
 | `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签 |
 | `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
-| `layout` | 容器宽度、侧栏位置/宽度、内容间距、列表摘要长度 |
+| `layout` | 容器宽度、头部高度、内容间距、列表摘要长度 |
 | `breadcrumb` | 面包屑开关与样式 |
 | `home_banner` | 首页幻灯片：张数、轮播间隔、手动指定文章/图片/渐变 |
 | `cover` | 封面自动补图、破图兜底、配色方案 |
-| `sidebar_widgets` | **侧栏卡片顺序表**，增删排序只改这里 |
-| `sidebar_follow` | 侧栏跟随滚动的偏移与底部留白 |
-| `randompost` / `recentpost` / `category_card` | 随机推荐、最近发布、分类卡参数 |
+| `sidebar` | **侧栏总设置**：位置 `position`、宽度 `width`、卡片顺序 `widgets` |
+| `toc` `author` `timecard` `countdown` `archive_calendar` `recentpost` `randompost` `tags` `categories` `recentcomment` `webinfo` `wechat` | 12 张侧栏卡，**键名与 `sidebar.widgets` 里的名字一一对应**，字段见 4.3 |
 | `category_index` / `tag_index` | 分类/标签总览页的统计胶囊与每类文章数 |
-| `tag_cloud` / `webinfo` / `author_card` | 标签云、网站统计、作者卡 |
 | `features` | 功能总开关：夜间模式、本地搜索、TOC、代码复制、字数、相关推荐、回顶、RSS |
 | `search` | 搜索面板标题、占位符、结果条数与摘要长度 |
 | `post` | 目录深度、版权文案、打赏码、RSS 地址 |
 | `anchor` | 标题锚点/目录定位：`auto_update`（定位后更新地址栏 hash）、`click_to_scroll`（点标题平滑定位的透明热区），默认均开启 |
-| `archives` | 归档页封面、年份筛选、摘要、统计 |
+| `archives` | 归档页只剩页头年份筛选 `filter_enable`（列表与首页共用卡片，跟 `index_layout` 走） |
 | `comments` + 各服务商段 | 评论系统选择（Twikoo / Waline / Artalk / Giscus / Disqus 等） |
 | `links` / `friends_link` | 友链页数据、版式、申请加入配置 |
 | `essay` / `memos` / `message` | 即刻条、动态页、留言页 |
+| `rss` | 侧栏「订阅入口」卡的开关与短文案（标题 / 说明 / 去向） |
+| `wechat` | 公众号条与订阅页共用：`title` / `link` / `subtitle`，以及 `name` / `qrcode` |
 | `footer` | 页脚：社交圆钮、链接分组、徽章、版权/备案、运行时间 |
 | `cdn` / `inject` | 第三方资源与 head/body 注入（默认全关） |
+
+> 侧栏跟随（吸顶 / 贴底跟随）按视口高与卡片总高自动切换，没有开关，也不需要配置。
+> 卡片总高超过一屏、正文又不够长时（首页双列卡很常见）会退回普通流：整栏随文档走，
+> 内容一次看全。此时无法吸顶 —— 吸顶就必须配栏内滚动才装得下，那会把卡片藏起来。
 
 ### 4.2 常用示例
 
@@ -217,7 +221,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 
 1. 站点根 `_config.yml` 的 `avatar`（**推荐写这里**，根配置高于主题配置）
 2. 主题 `_config.yml` 的 `avatar`
-3. `author_card.avatar`
+3. `author.avatar`
 4. 旧写法 `site.avatar`（兼容保留）
 5. 内置默认 `/images/avatar.svg`
 
@@ -226,7 +230,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 avatar: /images/avatar.jpg     # 站内路径或完整外链都可以
 ```
 
-> 只改根 yml 一行，全站头像同步变化；`author_card.avatar` 从此只是兜底，不必再两处维护。
+> 只改根 yml 一行，全站头像同步变化；`author.avatar` 从此只是兜底，不必再两处维护。
 
 **导航条**（`navbar`：导航条拆成三块，配置也按这三块分开）
 
@@ -281,7 +285,7 @@ navbar:
     totop: true            # 回到顶部
   travellings_url: https://www.travellings.cn/train.html
 
-  sticky: false            # true = 滚动后导航吸顶
+  sticky: true             # true = 滚动后导航吸顶
 ```
 
 > - 不配 `menu` 时用内置默认菜单（首页 / 归档 / 分类 / 标签），不会出现空导航条。
@@ -294,23 +298,35 @@ navbar:
 > - 旧版 `show_search` / `show_dark_toggle` 仍兼容（等价于 `buttons.search` / `buttons.dark`）。
 > 顶层 `logo_text` 留空用站点 `title`，`logo_image` 留空用内置 M 徽标（旧的 `site.xxx` 嵌套写法仍兼容）。
 
-**侧栏卡片**（`sidebar_widgets`，按列表顺序渲染；注释掉某一行即隐藏）：
+**侧栏**（`sidebar`：位置、宽度、卡片顺序都在这一段；紧跟在后面的 12 个段是各张卡的参数，顺序与 `widgets` 一致）：
 
 ```yaml
-sidebar_widgets:
-  - toc            # 目录（仅文章页渲染）
-  - author         # 作者卡（旧名 profile 仍兼容）
-  - timecard       # 日历卡
-  - recentpost     # 最近发布（缩略图列表）
-  - randompost     # 随机推荐
-  - tags           # 标签云
-  - categories     # 分类
-  - recentcomment  # 最新评论（读 Twikoo）
-  - webinfo        # 网站统计
+sidebar:
+  position: right      # right | left | none
+  width: 320px
+  follow:              # 整列跟随滚动
+    enable: true
+    top_offset: 66
+    bottom_gap: 20
+  widgets:             # 顺序即渲染顺序，删掉一行即隐藏
+    - toc
+    - author
+    - wechat
+    - timecard
+    - countdown
+    - archive_calendar
+    - recentpost
+    - randompost
+    - tags
+    - categories
+    - recentcomment
+    - webinfo
 ```
 
-> 也只有这 9 个值可用。`author`、`archives` 两个旧组件已彻底删除（模板 + CSS），
-> `wechat`、`countdown`、`archive_calendar` 模板分支还在但没有配置段，需要自行补 yaml 才能用。
+> `widgets` 里可用值就这 12 个，而且**每一行都对应下面同名的一个配置段**：想调日期卡就找 `timecard:`，
+> 想调标签云就找 `tags:`，没有第二套名字，也没有需要记的旧键。
+> `toc` 只在文章页渲染（首页自动跳过），`archives` 组件已彻底删除（模板与 CSS 都没了）。
+> 每张卡的字段说明见 **4.3 侧栏卡片字段**。
 
 **功能开关**（`features`）：
 
@@ -318,7 +334,6 @@ sidebar_widgets:
 features:
   dark_mode: true       # 跟随系统 + 手动切换 + localStorage 记忆
   local_search: true    # 构建期生成 /search.json
-  toc: true
   code_copy: true
   wordcount: true       # 主题自带，无需 hexo-wordcount 插件
   related_posts: true
@@ -340,6 +355,173 @@ twikoo:
 >
 > 主题用构建期生成的 `/search.json` 做本地搜索，**不需要** `hexo-generator-search`；字数统计也由主题 helper 提供。本机额外装了这两个插件，产出的 `search.xml` 不参与主题搜索，留着不影响使用。
 
+### 4.3 侧栏卡片字段
+
+`_config.yml` 里侧栏这部分**不写注释**（配置里只有值，解释全在这一节）。三条通用规则，12 张卡都遵守：
+
+1. **`sidebar.widgets` 管位置** —— 有哪张卡、什么顺序。删掉一行就是隐藏，调整顺序就是换位。
+2. **`enable` 管显隐** —— 12 张卡**每张都有且只有这一个开关**，`false` 收起这张卡，位置仍留在列表里；**不写、写空都算开**，免得一句注释把卡关掉还查不出原因。模板里只在循环入口判一次（`sidebar.ejs` 顶部那道闸门），不是每张卡各写一遍。
+3. **卡内元素不设开关** —— 结构（有哪些元素、在哪儿）写死在模板与 CSS。这几张都是排好的版式（博主卡封面 95 / 头像跨边 / 名字 55 / 统计 98 / 简介 120 / 按钮 150；日期卡四行绝对定位；倒计时右栏三条各 2rem 刚好铺满 100px），抽掉一块只会留下空洞。想改显示什么，就改文字，而不是拆版式。列表类卡片（最近发布 / 标签 / 分类…）取不到内容时自己隐藏，不需要额外开关。
+
+**键名 = 组件名，只有一个键，没有别名。** `sidebar.widgets` 里写的是 `timecard`，配置段就叫 `timecard:`；写 `tags`，就叫 `tags:`。
+旧键名（`author_card` / `calendar` / `tag_cloud` / `category_card` / `recent_comments` / `profile` / `features.toc` /
+`layout.sidebar` / `sidebar_widgets` / `sidebar_follow` / `post.toc_depth`）**已删除** —— 写错了就是没生效，不会再出现「改这里、生效的是那里」。
+
+| `widgets` 里的名字 | 配置段 | 这张卡是什么 |
+|---|---|---|
+| `toc` | `toc` | 文章目录（只出现在文章页） |
+| `author` | `author` | 博主名片 |
+| `wechat` | `wechat` | 公众号订阅（默认紧跟作者卡） |
+| `rss` | `rss` | 订阅入口（单行卡，指向 `/rss/`） |
+| `timecard` | `timecard` | 日期卡（星期 / 大日期 / 农历） |
+| `countdown` | `countdown` | 倒计时 |
+| `archive_calendar` | `archive_calendar` | 岁月日历（年份 + 月份篇数） |
+| `recentpost` | `recentpost` | 最近发布 |
+| `randompost` | `randompost` | 随便看看（随机抽池内文章） |
+| `tags` | `tags` | 标签云 |
+| `categories` | `categories` | 分类 |
+| `recentcomment` | `recentcomment` | 最新评论 |
+| `webinfo` | `webinfo` | 网站统计 |
+
+侧栏的位置与宽度只在 `sidebar` 段：`position` / `width` / `follow` / `widgets`，`layout` 段只留容器、头部高度、间距与摘要这些版式参数。
+
+| `sidebar` 字段 | 默认 | 说明 |
+|---|---|---|
+| `position` | `right` | `left` / `right` / `none`（`none` = 全站不出侧栏；单页想关侧栏仍用页面 front-matter `aside: false`） |
+| `width` | `320px` | 同时写进 CSS 变量 `--sidebar-w`；≤1400 时会再收窄到 `clamp(288px, 22vw, 320px)` |
+| `widgets` | 见 yml | 有哪张卡、什么顺序 |
+| `follow.enable` | `true` | 整列跟随滚动：`false` = 侧栏随页面一起走，不再固定 |
+| `follow.top_offset` | `66` | 吸顶时与视口顶部的距离（px），要和导航高度对得上 |
+| `follow.bottom_gap` | `20` | 贴底时与视口底部的距离（px）；只在卡片装得进视口时参与判定 |
+
+`follow` 是整列跟随滚动（sticky）的开关与两处间距，属于侧栏本身而不是某张卡。
+`enable: false` 时整栏随页面一起走，不做任何吸顶。
+想让首页侧栏也能吸顶，得把卡片总高压到一屏内（约 视口高 − 86px）：
+收起岁月日历、减少最近文章条数是最快的两条。
+
+侧栏能读到、但**故意留在别处**的只有下面几个，它们是「全站共用」，不是某张卡的私货，找设置时不用在侧栏段里翻：
+
+| 键 | 谁在用 | 为什么不在卡片段 |
+|---|---|---|
+| `avatar`（站点 yml） | 博主卡头像兜底、控制台、文章页作者条 | 全站头像只该有一处 |
+| `twikoo.envId` / `region` | 最新评论卡 | 评论服务本身就是全站配置，换环境要一起换 |
+| `cover.*` | 最近发布 / 随机推荐的缩略图 | 封面策略全站统一 |
+| `engage` / `busuanzi` | 首页统计、页脚访问量 | 与侧栏无关 |
+
+
+#### 目录卡 `toc`
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `enable` | `true` | 只影响文章页；首页 / 归档 / 分类本来就没有目录 |
+| `depth` | `3` | 收几层标题：以本篇最高级标题为起点算，`3` = 最多三层（h2 打头即 h2/h3/h4）。深度同时作用于侧栏卡与移动端抽屉，两处永远一致 |
+
+
+#### 博主卡 `author`
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `enable` | `true` | `false` = 暂时收起，顺序仍保留 |
+| `cover.image` | `/images/QEhcc.webp` | 顶部背景；留空 = 主题渐变（白字仍清晰） |
+| `avatar.image` | 空 | 空 = 跟随全站头像（根 `_config.yml` 的 `avatar`）；填了**本卡优先** |
+| `avatar.badge` | 空 | 空 / 不写 = 跟随主题（亮色蓝 `#5B76F5`、暗色金 `#FFD873`）；`none` = 不要徽章；填地址 = 恒定的整枚图，内置 `/images/badge-blue.svg`、`/images/badge-gold.svg`。图会铺进 17×17 内圆（外圈 3px 白边由卡片底色生成），自己画请留 2px 透明边 |
+| `name.text` | 空 | 空 = 取站点 `author` |
+| `description.text` | `记录生活、理财与折腾` | 空 = 这一行不写字，按钮仍钉在 150，版面不动 |
+| `stats.labels.posts/tags/categories` | 文章 / 标签 / 分类 | 固定三项，只改文案，不增删 |
+| `buttons.github.text/link` | `Follow` / `https://github.com/` | `link` 留空 = 这个按钮不出现 |
+| `buttons.email.text/link` | `Email` / 你的邮箱 | 只填地址，`mailto:` 自动补；留空同样不出现 |
+| `social.items[].icon` | — | 图片路径，或 `ri-github-fill` 这类 Remix 图标类名 |
+| `social.items[].title/link` | — | 悬浮提示、跳转地址 |
+| `social.items` 整体 | GitHub + RSS | 留空 = 整块不出现；图标增减不影响版面，⋮ 点开才展开 |
+
+#### 日期卡 `timecard`
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `enable` | `true` | |
+| `week_start` | `sunday` | `sunday` 周日打头 / `monday` 周一打头；只改表头首列，行数不变 |
+| `format.week` | `第{week}周 {weekday}` | 左栏第一行（贴顶） |
+| `format.solar` | `{year}年{month}月 第{dayOfYear}天` | 左栏第三行（钉底之上） |
+| `format.lunar` | `{ganzhi}{animal}年 {lunarMonth}{lunarDay}` | 左栏第四行（钉底） |
+
+`format` 里可用的占位符（写错就原样消失，不会报错）：
+
+| 占位符 | 含义 | 当天示例 |
+|---|---|---|
+| `{week}` | ISO 周数 | `50` |
+| `{weekday}` | 星期 | `周一` |
+| `{year}` `{month}` `{day}` | 公历年 / 月 / 日（不补零） | `2026` / `12` / `7` |
+| `{dayOfYear}` | 年内第几天 | `341` |
+| `{ganzhi}` | 干支 | `丙午` |
+| `{animal}` | 生肖 | `马` |
+| `{lunarYear}` | 干支 + 生肖 + 年 | `丙午马年` |
+| `{lunarMonth}` | 农历月（闰月自带「闰」） | `十月` |
+| `{lunarDay}` | 农历日 | `廿九` |
+| `{lunar}` | 农历月 + 日 | `十月廿九` |
+
+某一项设成空字符串 = 这一行不写字（位置仍占着，版式不会挤乱）。中间的大号日期、右侧当月小月历由脚本自动生成，没有对应字段。
+
+#### 倒计时卡 `countdown`
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `enable` | `true` | |
+| `title` | `距离春节` | 左栏第一行 |
+| `target` | `spring_festival` | `spring_festival` = 用内置农历表算下一个春节（当前为 2027-02-06），**不必每年手改**；也可写固定日 `2026-12-31` 或 `2026-12-31 08:00`。固定日过期后显示负数，那是真实天数，不会自动顺延 |
+| `labels.year` / `month` / `week` | `本年` / `本月` / `本周` | 右栏三条进度的文案；位置与条数固定，只换字 |
+
+进度条自动算「本年 / 本月 / 本周」已过百分比与剩余天数，起止取整点边界。
+
+#### 岁月日历 `archive_calendar`
+
+| 字段 | 默认 | 说明 |
+|---|---|---|
+| `enable` | `true` | |
+| `month_style` | `cn` | `cn` = 一月；`en` = Jan；`num` = 01 |
+| `count_unit` | `篇` | 月份后的计数单位；留空 = 只显示数字 |
+| `max_years` | `0` | 只展示最近 N 年，`0` = 全部；只剩一年时左右箭头自动置灰 |
+
+年份与月份页按同一下标一起平移，所以两边永远对齐；数据在构建时从文章日期聚合，不需要插件。
+
+#### 其余卡片
+
+下面 7 张卡的**第一个字段都是 `enable`**（默认 `true`），作用与上面几张完全一致，表里不再重复列。
+
+| 配置段 | 字段 | 说明 |
+|---|---|---|
+| `recentpost` | `title` / `count` | 标题、条数（`0` = 全部） |
+| | `thumb_width` / `thumb_ratio` / `thumb_radius` / `thumb_gap` / `thumb_zoom` | 缩略图宽度（**用百分比**：侧栏在 1201–1400 会收窄，px 定宽会吃掉文字列；36% 时 320 卡约 101px）、宽高比、圆角、与文字间距、hover 放大峰值（`1` = 不放大） |
+| | `meta` / `more_link` / `more_text` | 标题下小字：`date` / `category` / `both` / `none`；`more_link: false` 不显示「更多」 |
+| `randompost` | `title` / `count` / `pool` / `refresh_text` | 标题、条数、抽样池（取时间倒序前 N 篇）、换一批按钮文案 |
+| | `thumb_*` | 可选：想让随机推荐的缩略图和「最近发布」不一样时，在本卡写 `thumb_width` / `thumb_ratio` / `thumb_radius` / `thumb_gap` / `thumb_zoom` 覆盖；不写就沿用 `recentpost` |
+| `tags` | `title` / `more_text` / `count` | 标签云标题、更多文案、显示多少个 |
+| | `orderby` / `order` | 排序字段与方向：`orderby: length`（按文章数，默认）/ `name` / `random` 等；`order: -1` 倒序、`1` 正序 |
+| `categories` | `title` / `more_text` / `count` | 分类卡；`count: 0` = 全部 |
+| `recentcomment` | `title` / `count` / `ttl` / `avatar` | 标题、条数、缓存天数、是否显示头像 |
+| | `loading_text` / `empty_text` / `error_text` | 加载中 / 暂无 / 失败 三种状态文案 |
+| `webinfo` | `title` / `more_text` / `more_link` | 标题、更多文案与去向（留空则不显示） |
+| | `start_date` / `comments` / `rows` | 建站日期（算运行天数）、评论总数（`0` = 不显示这行）、自定义行（填了覆盖默认四项） |
+| `wechat` | `title` / `link` / `subtitle` | 公众号条标题、点击去向（RSS / 介绍页 / 任意链接）、悬浮提示 |
+
+#### 三个常见改法
+
+```yaml
+# 1) 只想改一行字的写法（日期卡第一行改成「2026 · 第50周」）
+timecard:
+  format:
+    week: "{year} · 第{week}周"
+
+# 2) 倒计时改成元旦，进度条文案不动
+countdown:
+  title: 距离元旦
+  target: 2026-12-31
+
+# 3) 岁月日历只留最近 3 年，月份用数字
+archive_calendar:
+  month_style: num
+  max_years: 3
+```
+
 ---
 
 ## 5. 页面与功能
@@ -347,7 +529,46 @@ twikoo:
 ### 5.1 首页
 
 - **幻灯片**：`home_banner.enable` 控制；`slides` 里手动指定标题/封面/摘要/链接/主题色，留空则按 `posts` 或最新文章自动取。`interval: 0` 关闭自动轮播。每张的 `color` 决定顶部光晕与底部蒙版，毛玻璃遮罩会随切换联动；推荐薄荷绿 `#3EC87C`，另有暖黄 `#FFC93C`、浅紫 `#9B59D0` 可选。
-- **列表卡**：双列封面卡，桌面两列、平板两列、手机单列；封面比例 16:9，无封面时按 `cover.generated_fallback` 自动生成。
+- **列表卡**：模板只有一套 DOM（`layout/includes/widget/home_card.ejs`），样式在 `source/css/layout/home-card.css`，两段式：
+
+  **电脑端（≥1300）**：héo 的双列大图卡（1:1 照 `blog.zhheo.com` 的 `home.css`）。一屏两列，封面通栏在上、信息区在下；分类与「最新」角标压在标题上方一行小字，日期沉到卡片底部靠右，不放摘要。悬停描边转品牌色 + 品牌投影，封面 `scale(1.03)`。只有首页带 `data-heo`，归档/分类/标签仍是下面的交替版式。
+
+  **平板及以下（≤1299）**：版式整套照 Butterfly 5.7，由 `index_layout` 一个数字切换：
+
+  | `index_layout` | 版式 | 表现 |
+  |---|---|---|
+  | `1` | 封面在左 | 封面 41.42% / 信息 58.58%，卡高 = 封面宽 ÷ 比例（1440 下 206px） |
+  | `2` | 封面在右 | 同上，封面 `order: 1` 换到右侧 |
+  | `3` | 左右交替 | 奇偶交替，第 1 张封面在左、第 2 张在右（默认） |
+  | `4` | 封面在上 | 封面 100%×230，信息区在下，padding 30/30/25 |
+  | `5` | 文字压封面 | 封面铺满整卡 + 深色渐变遮罩 + 白字，信息区 `min-height: 17em` |
+  | `6` | 双列瀑布流 | `inline-block` 两列（≥2000 三列），封面在上 230 |
+  | `7` | 双列瀑布流 + 文字压封面 | 同 6 的列数，同 5 的压图文字 |
+
+  - 手机（≤767）1–3 自动收成"上图下文"竖卡；4–7 封面统一 230 高、单列。5/7 不加列，它们本来就是铺满。
+  - 大于 2000px 时 6/7 变三列。1–3 不设额外断点 —— 它的尺寸全部由卡宽派生（见下）。
+
+  **尺度系统**：1/2/3 的卡高不写死，由 `cover.index_width` 与 `cover.index_ratio` 反推：
+
+  ```
+  k = 封面占卡宽（默认 √2 − 1 = 41.42%，银分割）
+  卡高 = k × 卡宽 ÷ 比例    ⟹   卡宽高比 = 比例 ÷ k = 2(1+√2) = 4.83
+  ```
+
+  字号不写死，用 `cqw`（容器宽百分比）跟着卡宽走，保证「每行字数」恒定：
+  标题 `clamp(17px, 2.65cqw, 27px)`（一行约 19 字）、摘要 `1.7cqw`（约 30 字）、
+  元信息 `1.36cqw`；三档取 1.25 的大三度模数（13.5 / 16.9 / 26.4 @ 995 卡宽）。
+  内距 `4cqw`、卡间距 `2cqw` 同理。所以卡片从 992 缩到 720，图文比例与行长都不变，
+  不需要为每个断点单独写一套值。
+  - 1/2/3 的信息区垂直居中，但底部额外多 `2 × --hc-lift`（`1cqw`，995 卡宽约 10px）的内距，把整块文字上抬 lift，光学重心略高于几何中线。用内距而不是 `transform`，是为了不新建合成层、小字号不发虚。
+  - 分类名是 `uncategorized`（Hexo 给未分类文章的默认值）时显示为「未分类」，不再被丢弃；文章完全没写 `categories` 时也兜一个不带链接的「未分类」，元信息行不会缺一项。
+  - 摘要由 `index_post_content` 决定：`method: 1` 只用 `description`，`2` 有 description 用它、否则截断正文，`3` 一律截断正文（默认），`false` 不显示；`length` 是截断字数（默认 500）。逻辑与 Butterfly 的 `scripts/common/postDesc.js` 逐字对齐：先 `stripHTML` 再 `truncate`，不把标签算进字数。
+  - 元信息由 `post_meta.page` 控制：`date_type`（`created` / `updated` / `both`）、`date_format`（`date` 显示 `YYYY-MM-DD`，`relative` 由 `source/js/modules/home-card.js` 换成"3天前"这类写法）、`categories`、`tags`、`label`（是否显示"发表于""分类于"这类前缀）、`unread`（未读标记）、`avatars`（左下角评论者头像堆）。
+  - 电脑端卡片标题上方那行小字：分类 · 最新 · 未读。**最新**只给全站日期最大的那一篇（`is_current('/') && maxDate === article.date`，与 anzhiyu 同判据）；**未读**照 anzhiyu 的做法，就是一个指向本文的 `<a class="unvisited-post">`，不写 JS —— 浏览器自己的 `:visited` 记住读没读过，读过就把字色改成卡片底色（`color: var(--bg-card)`），字还在、看不见。两个都只在 ≥1300 的 héo 卡上出现，平板及以下整行 `display:none`。
+  - 评论数由 `comments.card_post_count` 控制，走归档页同一套 `data-twikoo-count` 轻量计数，不加载 Twikoo SDK。
+  - **评论者头像堆**：卡片左下角，视觉照 blog.zhheo.com 的 `.comment-avatars` 复刻（26px 圆 / 叠 -8 / 1.5px 卡片底色描边 / 悬停放大）。开关是 `post_meta.page.avatars`。目标站用的是他自己云函数里的 `GET_COMMENT_AVATARS`，原版 Twikoo 没有这个 event（实测回 `code 1001`），所以改由 `source/js/modules/home-avatars.js` 组合：先一次 `GET_COMMENTS_COUNT` 拿到本页所有文章的评论数，再只对**确实有评论**的文章逐篇 `GET_RECENT_COMMENTS`（取 12 条、按人去重），因此一页通常只发 `1 + N` 个请求。默认叠 6 个头像，第 7 位起收进 `+N` 胶囊；一篇评论都没有时显示「期待您的评论」，点进去直达 `#post-comment`。服务端不查库，构建不变慢；接口取不到就保持空，不会误报「期待您的评论」。
+  - 置顶文章标题前会有橙色图钉（`sticky` / `top` 任一为真即显示），图标沿用 Remix Icon，不用 FontAwesome。
+  - 无封面时按 `cover.generated_fallback` 生成双色封面；`cover.index_enable: false` 则整排去掉封面、信息区撑满（`.no-cover`）。
 - **即刻条**：`essay` 配置开启后，在首页导航下方显示横条。
 
 ### 5.2 文章页
@@ -372,7 +593,9 @@ anchor:
 
 ### 5.3 归档 / 分类 / 标签
 
-主题自带 `archive.ejs`、`category.ejs`、`tag.ejs`，以及分类/标签**总览页**组件。需要在站点 `source/` 下自己建对应页面（见 §6.2），总览页建议加 `aside: false` 让内容独占整行。归档页支持年份筛选。
+主题自带 `archive.ejs`、`category.ejs`、`tag.ejs`，以及分类/标签**总览页**组件。需要在站点 `source/` 下自己建对应页面（见 §6.2），总览页建议加 `aside: false` 让内容独占整行。
+
+**归档页的列表与首页共用同一套卡片**：模板都是 `includes/widget/home_card.ejs`，容器都是 `#home-card-list`，样式都在 `source/css/layout/home-card.css`。所以归档页没有自己的列表样式，版式跟 `index_layout` 走（默认 `3` = 封面左右交替），卡片内容跟 `post_meta.page` / `index_post_content` 走。`archives` 段因此只剩 `filter_enable`（页头年份筛选，≤1200px 自动隐藏）一个开关。
 
 ### 5.4 友链页
 
@@ -455,7 +678,7 @@ aside: false                  # 可选：该页不显示侧栏
 ---
 ```
 
-- 侧栏优先级：页面 `aside: false` 或 `layout: page-full` → 无侧栏；`aside: true` → 强制显示；都没写则看主题 `layout.sidebar`（`right` / `left` / `none`）。
+- 侧栏优先级：页面 `aside: false` 或 `layout: page-full` → 无侧栏；`aside: true` → 强制显示；都没写则看主题 `sidebar.position`（`right` / `left` / `none`）。
 - 推荐文章可在 `recommend.featured` 里手动列标题或路径，留空则自动取置顶/最早文章。
 
 ### 6.2 常用独立页（必须自建）
@@ -472,8 +695,24 @@ aside: false                  # 可选：该页不显示侧栏
 | 留言板 | `source/message/index.md` | `layout: message` | `layout/message.ejs` |
 | 微语 | `source/memos/index.md` | `layout: memos` | `layout/memos.ejs` |
 | 朋友圈 | `source/friends/index.md` | `type: friends` | `page.ejs` 朋友圈分支 |
+| 订阅页 | `source/rss/index.md` | `layout: rss` | `layout/rss.ejs` + `source/_data/rss.yml` |
 
 `aside: false` 让这些页面通栏显示；`comments: false` 关掉页脚评论框（按需）。
+
+**订阅页内容数据源**：`/rss/` 的每一处文字都在站点 `source/_data/rss.yml`，Hexo 自动加载为 `site.data.rss`；`layout/rss.ejs` 用 `pick(段, 字段, 默认值)` 逐项读取，字段缺失或留空就回退内置默认值，不会渲染成空白。主题 `_config.yml` 只留 `rss.enable` / `title` / `desc` / `link` 四个字段 —— 那是侧栏那张入口卡，不是页面内容。两个示例：
+
+```yaml
+# 改页头大标题
+title: 把更新，
+highlight: 收进你的阅读器      # 这半句走品牌渐变
+
+# 换掉阅读器推荐（整段删掉这一块就不显示）
+readers:
+  list:
+    - { name: Follow, link: https://follow.is/ }
+```
+
+`wechat.name` / `wechat.qrcode` 在本文件里留空时，自动取主题 `_config.yml` 的 `wechat` 段 —— 侧栏公众号卡用的是同一份数据，不必两处维护。
 
 #### 6.2.1 一次建好所有页面
 
@@ -866,7 +1105,7 @@ hexo clean && hexo g && hexo d
    - `cdn.provider` 可切换 `npmmirror`（国内默认）/ `jsdelivr` / `unpkg` / `custom`；主源之外自动追加另两家作降级。
    - `source/js/modules/comments.js`：Map 缓存 Promise（同一 URL 只注入一次脚本）、15s 超时、三源顺序降级、失败提示 UI、`onCommentLoaded` 灯箱 hook、`window.mintComments.refresh()` 与 `pjax:complete` 重挂载。
    - 评论数批量填充补了 `res[index]` 空值守卫。
-3. **最新评论卡片**：侧栏新增 `recentcomment` 组件（`sidebar_widgets` 里启用），`source/js/modules/recent_comments.js` 直接调 Twikoo `GET_RECENT_COMMENTS` API（不加载 600KB SDK），带 localStorage TTL 缓存（默认 7 天）、失败回退旧缓存、`escapeHtml` 全量转义防 XSS、pjax 重挂载。配置见 `_config.yml` 的 `recent_comments:` 段。
+3. **最新评论卡片**：侧栏 `recentcomment` 组件（`sidebar.widgets` 里启用），**结构与样式 1:1 复刻 Butterfly `#card-newest-comments`**——`.aside-list > .aside-list-item > a.thumbnail > img + .content > .comment / .name`（方形头像 + 两行摘要 + 「昵称 / 相对时间」）。`source/js/modules/recent_comments.js` 对应 Butterfly 的 `window.newestComments`：`changeContent` 把图片/代码/链接替换成 `[图片]`/`[代码]`/`[链接]`、去标签、150 字截断；`diffDate` 与 `btf.diffDate(date, true)` 同口径（刚刚 / N 分钟前 / N 小时前 / N 天前 / N 个月前 / YYYY-MM-DD）。数据直接调 Twikoo `GET_RECENT_COMMENTS` API（不加载 600KB SDK），带 localStorage TTL 缓存（默认 7 天）、失败回退旧缓存、`escapeHtml` 全量转义防 XSS、pjax 重挂载。配置见 `_config.yml` 的 `recentcomment:` 段。
 4. **灯箱**：评论图片 / 最新评论头像点击放大，`Esc` 或点击遮罩关闭；样式在 `cards.css`。
 
 - **回退备份**：`C:\Users\Administrator\WorkBuddy\...\ .workbuddy\downloads\` 下的 `mint-full-before-local-merge/`（覆盖前完整版 v0.2.0 含改造）、`mint-twikoo-bak/`（早期改造文件）、`mint-optimize/`（瘦身前原图与本地 Twikoo）、`README-mint-17k.md`。任何时候可从这些目录回退。

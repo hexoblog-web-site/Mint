@@ -119,39 +119,75 @@
 
   /* ============================================================
    * ② 日期卡
+   *   四行文字由卡片上的 data-fmt-* 提供（主题 yml 的 calendar.format），
+   *   这里只负责把 {占位符} 换成当天的值；节点结构不随配置变化，
+   *   所以改文案不会把版式拆散（位置仍由 CSS 的绝对定位决定）。
+   *   月历列序由 data-week-start 决定：'1' 周一打头，'0' 周日打头。
    * ============================================================ */
+  function fill(tpl, map) {
+    return String(tpl == null ? '' : tpl).replace(/\{(\w+)\}/g, function (m, key) {
+      return map[key] == null ? '' : map[key];
+    });
+  }
+
   function renderCalendar(now) {
+    var card = document.getElementById('card-widget-calendar');
     var weekEl = document.getElementById('calendar-week');
     var dateEl = document.getElementById('calendar-date');
     var solarEl = document.getElementById('calendar-solar');
     var lunarEl = document.getElementById('calendar-lunar');
     var mainEl = document.getElementById('calendar-main');
-    if (!weekEl || !mainEl) return;
+    if (!card || !weekEl || !mainEl) return;
 
     var y = now.getFullYear();
     var m = now.getMonth() + 1;
     var d = now.getDate();
     var weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-
-    weekEl.textContent = '第' + isoWeek(now) + '周\u00a0' + weekNames[now.getDay()];
-
-    dateEl.textContent = d;
-    dateEl.style.fontSize = d < 10 ? '64px' : '48px';
-
     var dayOfYear = Math.floor((startOfDay(now) - new Date(y, 0, 1)) / DAY) + 1;
-    solarEl.innerHTML = y + '年' + m + '月\u00a0第' + dayOfYear + '天';
-
     var lunar = toLunar(now);
     var gz = ganZhi(lunar.year);
-    lunarEl.innerHTML = gz.ganZhi + gz.animal + '年\u00a0' + (lunar.isLeap ? '闰' : '') + cnMonth(lunar.month) + cnDay(lunar.day);
+    var lunarMonth = (lunar.isLeap ? '闰' : '') + cnMonth(lunar.month);
+    var lunarDay = cnDay(lunar.day);
+
+    /* 各行的可用占位符（写进 yml 的 format 里）：
+       {week} 周数  {weekday} 星期  {year} {month} {day}  {dayOfYear} 年内第几天
+       {ganzhi} 干支  {animal} 生肖  {lunarYear} 干支+生肖年
+       {lunarMonth} 农历月（自带「闰」）  {lunarDay} 农历日  {lunar} 月+日 */
+    var map = {
+      week: isoWeek(now),
+      weekday: weekNames[now.getDay()],
+      year: y,
+      month: m,
+      day: d,
+      dayOfYear: dayOfYear,
+      ganzhi: gz.ganZhi,
+      animal: gz.animal,
+      lunarYear: gz.ganZhi + gz.animal + '年',
+      lunarMonth: lunarMonth,
+      lunarDay: lunarDay,
+      lunar: lunarMonth + lunarDay
+    };
+
+    weekEl.textContent = fill(card.dataset.fmtWeek, map);
+    /* 日期补零成两位：一位数的宽度只有两位数一半，不补零时居中位置会
+       逐日左右跳动；补零后「07」宽度恒定，视觉中心每天落在同一点。 */
+    dateEl.textContent = String(d).padStart(2, '0');
+    solarEl.textContent = fill(card.dataset.fmtSolar, map);
+    lunarEl.textContent = fill(card.dataset.fmtLunar, map);
 
     // 当月小月历：表头 + 5~6 行
-    var first = new Date(y, m - 1, 1).getDay();
+    var startIdx = card.dataset.weekStart === '1' ? 1 : 0;   // 1 = 周一打头
+    var first = (new Date(y, m - 1, 1).getDay() - startIdx + 7) % 7;
     var total = new Date(y, m, 0).getDate();
     var rows = Math.ceil((first + total) / 7);
+    /* 字号按当月行数给（目标站逻辑）：4 行 36、5 行 48、6 行 64。
+       月历行数少时留白多，放大日期把空档填回来；行数多时反而要小，
+       免得数字压到公历那一行。 */
+    dateEl.style.fontSize = rows <= 4 ? '36px' : (rows === 5 ? '48px' : '64px');
     var html = '<div class="calendar-rh">';
     for (var i = 0; i < 7; i++) {
-      html += '<div class="calendar-d' + i + '"><a>' + DAY_CN1[i] + '</a></div>';
+      /* 列序跟着周起始走，但列宽类名仍按位置 c 编号（d0–d6 只定义宽度） */
+      html += '<div class="calendar-d' + i + '"><a>' + DAY_CN1[(startIdx + i) % 7] + '</a></div>';
     }
     html += '</div>';
     var cell = 1;
@@ -174,22 +210,48 @@
   }
 
   /* ============================================================
-   * ③ 春节倒计时
+   * ③ 倒计时卡
+   *   目标日来自卡片上的 data-target：
+   *     spring_festival（或 spring）→ 用农历表算下一个春节，不必每年手改；
+   *     2026-12-31 / 2026-12-31 08:00 → 固定日期，写什么算到什么时候
+   *     （固定日期已过就是负数，这是真实天数，不自动往后推）。
+   *   右栏三条进度的位置与条数固定，只有文案来自 labels。
    * ============================================================ */
+  function parseTarget(target, now) {
+    var value = String(target || '').trim();
+    if (!value || /^spring([_-]?festival)?$/i.test(value)) {
+      var y = now.getFullYear();
+      var day = springFestival(y);
+      if (startOfDay(now) > day) day = springFestival(y + 1);
+      return day;
+    }
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{1,2}))?/.exec(value);
+    if (!m) return null;
+    var fixed = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+      Number(m[4] || 0), Number(m[5] || 0), 0, 0);
+    return isNaN(fixed.getTime()) ? null : fixed;
+  }
+
   function renderSchedule(now) {
+    var card = document.getElementById('card-widget-schedule');
     var daysEl = document.getElementById('schedule-days');
-    if (!daysEl) return;
+    if (!card || !daysEl) return;
 
-    // 下一个春节：先看今年的春节是否已过
+    var target = parseTarget(card.dataset.target, now);
+    if (!target) {
+      daysEl.textContent = '—';
+      return;
+    }
+
     var y = now.getFullYear();
-    var spring = springFestival(y);
-    if (startOfDay(now) > spring) spring = springFestival(y + 1);
-
-    daysEl.textContent = Math.round((startOfDay(spring) - startOfDay(now)) / DAY);
-    document.getElementById('schedule-date').textContent =
-      spring.getFullYear() + '-' +
-      String(spring.getMonth() + 1).padStart(2, '0') + '-' +
-      String(spring.getDate()).padStart(2, '0');
+    daysEl.textContent = Math.round((startOfDay(target) - startOfDay(now)) / DAY);
+    var dateEl = document.getElementById('schedule-date');
+    if (dateEl) {
+      dateEl.textContent =
+        target.getFullYear() + '-' +
+        String(target.getMonth() + 1).padStart(2, '0') + '-' +
+        String(target.getDate()).padStart(2, '0');
+    }
 
     // 本年 / 本月 / 本周的进度：起止都取整点边界，剩余天数按 floor
     var ranges = {

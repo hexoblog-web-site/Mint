@@ -12,7 +12,12 @@
  * 样式：css/layout/post.css 的「目录」一节。
  * ============================================================ */
 %>
-<section class="card-widget card-toc" id="card-toc" aria-label="文章目录">
+<%
+  /* 目录深度只认 toc.depth，默认 3。
+     真正的裁剪在 js/core/main.js 里按 data-toc-depth 做。 */
+  var tocDepth = Number(mint_card('toc').depth) || 3;
+%>
+<section class="card-widget card-toc" id="card-toc" aria-label="文章目录" data-toc-depth="<%= tocDepth %>">
   <div class="item-headline">
     <i class="ri-list-indent" aria-hidden="true"></i>
     <span>目录</span>

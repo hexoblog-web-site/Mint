@@ -16,6 +16,10 @@
  *   · 正文没有 h2/h3/h4 时，按钮直接不显示
  * ============================================================ */
 %>
+<%
+  /* 与侧栏目录卡同一份深度配置（toc.depth），两处目录层级必须一致 */
+  var tocDepthM = Number(mint_card('toc').depth) || 3;
+%>
 <button class="mint-toc-fab" id="toc-fab" type="button"
         aria-controls="toc-drawer" aria-expanded="false" aria-label="打开文章目录" title="文章目录">
   <i class="ri-list-indent" aria-hidden="true"></i>
@@ -32,6 +36,6 @@
         <i class="ri-close-line" aria-hidden="true"></i>
       </button>
     </div>
-    <nav class="toc-content toc-content--drawer" data-toc-content></nav>
+    <nav class="toc-content toc-content--drawer" data-toc-content data-toc-depth="<%= tocDepthM %>"></nav>
   </aside>
 </div>

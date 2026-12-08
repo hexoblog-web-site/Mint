@@ -1,0 +1,425 @@
+/* ============================================================
+ * rss.css — 订阅落地页（仅 /rss/ 用）
+ *
+ * 结构照 héo 的 blog.zhheo.com/rss/：色块入口 → 两张订阅卡 → 阅读器推荐；
+ * 颜色一律吃 tokens.css（深浅色自动跟随），尺寸沿用本主题 8 的倍数节奏。
+ *
+ *   #article-container.rss-page
+ *     .rss-hero        kicker / 大标题 / 说明（点阵纹理 + 柔和光斑）
+ *     .rss-plan-list   两枚 1/2 宽色块，角标 + 说明 + 右下大图标
+ *     .rss-content     两列卡：公众号（二维码）/ 全部文章（feed + 复制）
+ *     .rss-readers     虚线带，推荐阅读器外链
+ * ============================================================ */
+
+/* 独立页默认套白卡（.mint-page 的 48/56 内边距 + 底色），订阅页自己排版，去掉外壳 */
+#article-container.rss-page {
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ---------- 1. Hero ---------- */
+.rss-hero {
+  position: relative;
+  padding: 44px 48px 40px;
+  border-radius: 24px;
+  background:
+    radial-gradient(110% 150% at 92% -18%, rgba(var(--brand-rgb), .075), transparent 58%),
+    radial-gradient(80% 120% at -8% 112%, rgba(var(--brand-rgb), .045), transparent 55%),
+    var(--bg-card);
+  overflow: hidden;
+  isolation: isolate;
+}
+/* 左上点阵，往右下淡出 —— 与留言页同一个材质手法 */
+.rss-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(rgba(var(--brand-rgb), .17) 1px, transparent 1px);
+  background-size: 15px 15px;
+  -webkit-mask-image: linear-gradient(118deg, #000 0%, transparent 58%);
+  mask-image: linear-gradient(118deg, #000 0%, transparent 58%);
+}
+
+.rss-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.rss-kicker > i { font-size: 15px; letter-spacing: 0; }
+.rss-kicker-sep {
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+  opacity: .35;
+}
+
+.rss-hero-title {
+  margin: 16px 0 14px;
+  color: var(--text-heading);
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -1px;
+}
+.rss-hero-title em {
+  font-style: normal;
+  background: var(--brand-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.rss-hero-desc {
+  margin: 0;
+  max-width: 40em;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.85;
+}
+
+/* ---------- 2. 两种订阅方式 ---------- */
+.rss-plan-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.rss-plan-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(50% - 4px);   /* 两列：gap 8 的一半从宽度里扣掉，正好铺满 */
+  height: 220px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  color: #fff;
+  text-decoration: none;
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+}
+.rss-plan-item:hover { transform: translateY(-3px); }
+.rss-plan-wechat {
+  background: linear-gradient(135deg, #35D033 0%, #1FA51D 100%);
+  box-shadow: 0 14px 30px -18px rgba(31, 165, 29, .85);
+}
+.rss-plan-rss {
+  background: linear-gradient(135deg, #FFA94D 0%, #E38100 100%);
+  box-shadow: 0 14px 30px -18px rgba(227, 129, 0, .85);
+}
+
+/* 角标：半透明玻璃胶囊，压在色块右上角 */
+.rss-plan-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, .38);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .22);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .04em;
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+}
+
+.rss-plan-description {
+  position: relative;
+  z-index: 2;
+  margin: 26px 0 0 30px;
+  font-size: 16px;
+  line-height: 20px;
+}
+.rss-plan-info-group {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 26px 30px;
+}
+.rss-plan-title {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1;
+}
+.rss-plan-info {
+  margin-top: 8px;
+  font-size: 14px;
+  opacity: .66;
+}
+
+/* 右下大图标当色块里的「插画」，hover 轻微位移 + 变淡（héo 用位图，这里用字形） */
+.rss-plan-icon {
+  position: absolute;
+  right: 4px;
+  bottom: -22px;
+  z-index: 1;
+  font-size: 132px;
+  line-height: 1;
+  opacity: .22;
+  pointer-events: none;
+  transition: transform .6s var(--ease), opacity .6s var(--ease);
+}
+.rss-plan-item:hover .rss-plan-icon {
+  transform: translate(-6px, -6px) rotate(-8deg);
+  opacity: .3;
+}
+
+/* ---------- 3. 两张订阅卡 ---------- */
+.rss-content {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.rss-card {
+  display: flex;
+  flex-direction: column;
+  padding: 28px 30px;
+  border: 1px solid var(--card-line);
+  border-radius: 20px;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+.rss-card-tips {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+}
+.rss-card-title {
+  margin: 8px 0 0;
+  color: var(--text-heading);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.rss-card-desc {
+  margin: 10px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+/* 公众号：二维码 + 名称 */
+.rss-wechat-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+.rss-wechat-qr {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  overflow: hidden;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  background: #fff;          /* 二维码必须是白底，暗色模式也不跟着变 */
+}
+.rss-wechat-qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 还没放二维码时的占位：白底灰字，不出现破图 */
+.rss-wechat-qr.is-empty {
+  border-style: dashed;
+  color: #C9CCD6;
+  font-size: 40px;
+}
+.rss-wechat-text { min-width: 0; }
+.rss-wechat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rss-wechat-name {
+  margin-top: 6px;
+  color: var(--text-heading);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.rss-wechat-hint {
+  margin-top: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* RSS：地址条 + 复制 */
+.rss-feed-box {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--card-line);
+  border-radius: 14px;
+  background: var(--bg-subtle);
+}
+.rss-feed-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rss-feed-label > i { font-size: 14px; }
+.rss-feed-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.rss-feed-url {
+  min-width: 0;
+  color: var(--text-body);
+  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+.rss-copy-btn {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.rss-copy-btn:hover { background: var(--accent-hover); }
+.rss-copy-btn:active { transform: scale(.97); }
+/* 复制成功：按钮转成描边态，文字换「已复制」，1.6s 后由 JS 复原 */
+.rss-copy-btn.is-done {
+  background: var(--brand-soft);
+  color: var(--accent);
+}
+
+/* 卡底：左侧小注 + 右侧胶囊按钮 */
+.rss-card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.rss-card-note {
+  color: var(--text-faint);
+  font-size: 12px;
+}
+.rss-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.rss-btn:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------- 4. 阅读器推荐 ---------- */
+.rss-readers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: 1px dashed var(--card-line);
+  border-radius: 14px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.rss-readers-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-heading);
+  font-weight: 600;
+}
+.rss-readers-label > i { color: var(--accent); font-size: 15px; }
+.rss-readers-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.rss-readers-list a {
+  padding: 4px 12px;
+  border: 1px solid var(--card-line);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  font-size: 12.5px;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.rss-readers-list a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rss-readers-hint { color: var(--text-faint); font-size: 12px; }
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 900px) {
+  .rss-content { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .rss-hero { padding: 30px 22px 26px; border-radius: 18px; }
+  .rss-hero-title { margin: 12px 0 10px; font-size: 25px; letter-spacing: -.4px; }
+  .rss-hero-desc { font-size: 14px; line-height: 1.8; }
+
+  /* 手机上色块改成一列，高度收一档，不然要滚很久才到二维码 */
+  .rss-plan-item { width: 100%; height: 168px; }
+  .rss-plan-description { margin: 20px 0 0 22px; font-size: 14px; }
+  .rss-plan-info-group { margin: 0 0 20px 22px; }
+  .rss-plan-title { font-size: 28px; }
+  .rss-plan-icon { right: -6px; bottom: -26px; font-size: 110px; }
+
+  .rss-card { padding: 22px 20px; border-radius: 16px; }
+  .rss-card-title { font-size: 20px; }
+  .rss-wechat-qr { width: 88px; height: 88px; }
+  .rss-wechat-name { font-size: 19px; }
+  .rss-feed-copy { flex-direction: column; align-items: flex-start; }
+  .rss-copy-btn { align-self: flex-start; }
+  .rss-readers { padding: 14px 16px; }
+}
