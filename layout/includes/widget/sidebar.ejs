@@ -1,16 +1,28 @@
 <%
-  /* 跟随滚动的三个数来自 sidebar.follow（helper 已做数值归一化） */
+
+
   var sbFollow = mint_sidebar().follow;
 %>
-<aside class="mint-sidebar" data-follow="<%= sbFollow.enable ? 'on' : 'off' %>" data-follow-top="<%= sbFollow.topOffset %>" data-follow-bottom="<%= sbFollow.bottomGap %>" aria-label="侧边栏">
-<%# .sidebar-inner 是「跟随层」：aside 本身只做轨道（被 grid 拉伸成整行高，
-    提供 sticky 行程），真正 sticky 的是这一层。两者高度差就是可跟随的距离。
-    详见 source/js/core/sidebar.js 顶部的三段状态说明。 %>
-<div class="sidebar-inner">
+<aside class="mint-sidebar<%= sbFollow.enable ? ' is-follow' : '' %>" aria-label="侧边栏"<% if (sbFollow.enable) { %> style="--aside-top: <%= sbFollow.topOffset %>px; --aside-gap: <%= sbFollow.bottomGap %>px"<% } %>>
+
+
+<%
+
+
+  var tocFloat = false;
+  if (typeof is_post === 'function' && is_post() && mint_card('toc').enable !== false) {
+    mint_sidebar_widgets().forEach(function (w) { if (w === 'toc') tocFloat = true; });
+  }
+%>
+<% if (tocFloat) { %>
+<div class="toc-float"><%- include('toc') %></div>
+<% } %>
+<div class="sticky_layout">
+<div class="aside-inner">
 <%
   var archiveRoot = '/' + (config.archive_dir || 'archives') + '/';
 
-  // 岁月日历数据：按年聚合，每年 12 个月的篇数
+
   var calYears = [];
   var calIndex = {};
   site.posts.sort('-date').forEach(function (p) {
@@ -26,26 +38,20 @@
   calYears.sort(function (a, b) { return Number(b.year) - Number(a.year); });
 %>
 <%
-  /* 12 张卡共用同一道闸门：sidebar.widgets 决定「有哪张、什么顺序」，
-     xxx.enable 决定「此刻显不显示」。只在这里判一次，模板里不再各自判。 */
+
+
 %>
 <% mint_sidebar_widgets().forEach(function (widget) { %>
 <% if (mint_card(widget).enable === false) return; %>
 
-  <% if (widget === 'toc') { %>
-  <%# 目录只属于文章页：首页 / 归档 / 分类没有「本文标题」这个概念 %>
-  <% if (typeof is_post === 'function' && is_post()) { %>
-  <%- include('toc') %>
-  <% } %>
-  <% } %>
 
-  <% /* 博主卡：标识为 author（与 author: 配置段同名）
-        结构写死在这里（哪些元素、在哪个坐标），内容全在 author 里；
-        唯一开关是 author.enable —— 它不带位置信息，关掉不会让版面变形。 */ %>
+  <%
+
+ %>
   <% if (widget === 'author') { %>
   <% var ac = mint_author_card(); %>
   <%
-    /* 徽章三态：null 跟随主题（CSS 变量）／'' 不要／路径 = 整枚图 */
+
     var badgeMode = ac.avatar.badge === null ? 'theme' : (ac.avatar.badge ? 'custom' : 'none');
   %>
   <section class="card-widget card-author<%= badgeMode === 'none' ? ' no-badge' : '' %><%= badgeMode === 'custom' ? ' has-badge-img' : '' %>"<% if (badgeMode === 'custom') { %> style="--author-badge-icon: url('<%= url_for(ac.avatar.badge) %>')"<% } %>>
@@ -112,25 +118,10 @@
   </section>
   <% } %>
 
-  <% if (widget === 'rss') { %>
-  <% var rs = mint_card('rss'); %>
-  <%# 纯入口卡，不是内容卡：单行高度，不占侧栏的「一屏预算」 %>
-  <section class="card-widget card-rss" id="card-rss">
-    <a class="rss-entry" href="<%= url_for(rs.link || '/rss/') %>">
-      <span class="rss-entry-icon"><i class="ri-rss-fill" aria-hidden="true"></i></span>
-      <span class="rss-entry-text">
-        <span class="rss-entry-title"><%= rs.title || '订阅更新' %></span>
-        <span class="rss-entry-desc"><%= rs.desc || 'RSS 或公众号，新文章自动送达' %></span>
-      </span>
-      <i class="ri-arrow-right-line rss-entry-arrow" aria-hidden="true"></i>
-    </a>
-  </section>
-  <% } %>
-
   <% if (widget === 'timecard') { %>
   <% var cal = mint_calendar_card(); %>
-  <%# 四行文字由配置里的 format 决定（占位符见 scripts/helpers/calendar_cards.js），
-      data-* 交给 cards.js 在浏览器端替换；节点结构不随配置变化。 %>
+
+
   <section class="card-widget card-calendar" id="card-widget-calendar"
     data-week-start="<%= cal.weekStartIndex %>"
     data-fmt-week="<%= cal.format.week %>"
@@ -150,8 +141,8 @@
 
   <% if (widget === 'countdown') { %>
   <% var cd = mint_countdown_card(); %>
-  <%# target 交给浏览器端解析：spring_festival 由农历表算下一个春节，
-     也可写成 2026-12-31 这样的固定日期。右栏三条进度位置固定，只换文案。 %>
+
+
   <section class="card-widget card-calendar" id="card-widget-schedule"
     data-target="<%= cd.target %>"
     data-label-year="<%= cd.labels.year %>"
@@ -181,9 +172,8 @@
 
   <% if (widget === 'archive_calendar') { %>
   <% var arc = mint_archive_card(); %>
-  <%# 年份只渲染最近 max_years 年（0 = 全部）；月份名与计数单位来自
-      archive_calendar.month_style / count_unit，翻页逻辑在 cards.js 里按
-      DOM 数量自适应，少一年也能左右划过。 %>
+
+
   <% var arcYears = arc.maxYears ? calYears.slice(0, arc.maxYears) : calYears; %>
   <section class="card-widget card-archives">
     <div class="card-archive-calendar">
@@ -225,16 +215,13 @@
 
   <% if (widget === 'recentpost') { %>
   <%
-    /* ============================================================
-     * 最近发布 — .card-recent-post / .aside-list
-     * DOM 与原站一致：.thumbnail（缩略图）+ .content > .title / .article-recent_post_categories
-     * 取数按时间倒序，count: 0 = 全部；封面统一走 mint_cover(post,'aside')
-     * ============================================================ */
+
+
     var rc = mint_card('recentpost');
     var recentPool = site.posts.sort('-date').toArray();
     var recentLimit = Number(rc.count) === 0 ? recentPool.length : Math.max(1, Number(rc.count) || 5);
     var recentPosts = recentPool.slice(0, recentLimit);
-    /* 缩略图批量样式：容器级变量，一处配置驱动所有条目 */
+
     var rcMeta = rc.meta || 'date';
     var rcVars = '--rc-thumb-w:' + (rc.thumb_width || '36%')
       + ';--rc-thumb-ratio:' + (rc.thumb_ratio || '16 / 9')
@@ -263,7 +250,7 @@
         var rcErr = rcCover.errorImg ? url_for(rcCover.errorImg) : '';
         var rcCat = (p.categories && p.categories.length) ? p.categories.first() : null;
         var rcUrl = url_for(p.link || p.path);
-        var rcTone = mint_title_tone(p.title || '无标题', 6);  // 1..6，标题稳定交替色
+        var rcTone = mint_title_tone(p.title || '无标题', 6);
       %>
       <div class="aside-list-item">
         <a class="thumbnail" href="<%= rcUrl %>" title="<%= p.title %>" tabindex="-1" aria-hidden="true">
@@ -294,14 +281,11 @@
 
   <% if (widget === 'categories') { %>
   <%
-    /* ============================================================
-     * 分类 — 借「今日热门」的卡片骨架（.card-widget > .item-headline + 列表）
-     * 每行两个：.category-grid 是 2 列 grid
-     * 篇数默认藏起来，鼠标滑过该分类时才在右侧浮出（纯 CSS）
-     * ============================================================ */
+
+
     var catCfg = mint_card('categories');
     var catList = site.categories.sort('-length').toArray();
-    /* count: 0 = 全部（此前写成 Math.max(1, count||0)，0 被抬成 1，只剩一个分类） */
+
     var catLimit = Number(catCfg.count) || 0;
     if (catLimit > 0) catList = catList.slice(0, catLimit);
   %>
@@ -329,17 +313,14 @@
 
   <% if (widget === 'randompost') { %>
   <%
-    /* ============================================================
-     * 随便看看 — 与「最近发布」共用缩略图列表样式
-     * 静态站没有服务端随机：模板把文章池（默认最近 40 篇，含封面信息）
-     * 序列化进 JSON，由 js/randompost.js 洗牌抽 count 条渲染成同一套 DOM
-     * ============================================================ */
+
+
     var rp = mint_card('randompost');
-    /* 对齐 Butterfly aside.card_recent_post.limit：0 = 显示全部 */
+
     var rpCount = Number(rp.count) === 0 ? site.posts.length : Math.max(1, Number(rp.count) || 5);
     var rpPoolSize = Math.max(rpCount, Number(rp.pool) || 40);
-    /* 缩略图样式：本卡自己的 thumb_* 优先，没写的才沿用「最近发布」，
-       这样两张卡默认视觉统一，但单独调随机推荐时不必去改另一张卡 */
+
+
     var rpStyle = mint_card('recentpost');
     var rpVars = '--rc-thumb-w:' + (rp.thumb_width || rpStyle.thumb_width || '36%')
       + ';--rc-thumb-ratio:' + (rp.thumb_ratio || rpStyle.thumb_ratio || '16 / 9')
@@ -383,12 +364,11 @@
 
   <% if (widget === 'tags') { %>
   <%
-    /* 标签云 — .card-tags */
+
     var tagCfg = mint_card('tags');
     var tagLimit = Math.max(1, Number(tagCfg.count) || 9);
-    /* 取数统一走 mint_tags（Butterfly cloudTags 的 options 语义）；
-       可选 tags.orderby / tags.order，默认仍是按篇数倒序 TopN。
-       下面的渲染结构 / 类名 / 数量保持原样。 */
+
+
     var allTags = mint_tags({
       limit: tagLimit,
       orderby: tagCfg.orderby || 'length',
@@ -417,7 +397,7 @@
 
   <% if (widget === 'webinfo') { %>
   <%
-    /* 网站统计 — .card-webinfo */
+
     var wi = mint_card('webinfo');
     var totalPosts = site.posts.length;
     var totalWords = mint_total_words();
@@ -462,14 +442,8 @@
 
   <% if (widget === 'recentcomment') { %>
   <%
-    /* ============================================================
-     * 最新评论 — 1:1 复刻 Butterfly #card-newest-comments
-     *   DOM 原样：.item-headline + .aside-list > .aside-list-item
-     *            > a.thumbnail > img + .content > .comment / .name
-     *   首屏只放「加载中」的 span，内容由 js/modules/recent_comments.js
-     *   取到 Twikoo 数据后按同一套结构渲染（与 Butterfly 的
-     *   window.newestComments 一一对应）。
-     * ============================================================ */
+
+
     var rc = mint_card('recentcomment');
   %>
   <section class="card-widget card-recent-comments" id="card-newest-comments">
@@ -490,10 +464,7 @@
   </section>
   <% } %>
 
-  <%# 兜底：名字写进了 sidebar.widgets 里，但上面没有任何分支匹配时，
-      以前是什么都不输出 —— 加了卡片却「消失」，只能回到代码里逐个比对。
-      这里直接渲染一张提示卡，让配置错误在页面上就能看见。
-      可用名单从 mint_sidebar_names() 取，不再维护第二份硬编码列表。 %>
+
   <% if (mint_sidebar_names().indexOf(widget) === -1) { %>
   <section class="card-widget card-unknown">
     <div class="item-headline">
@@ -507,5 +478,6 @@
   </section>
   <% } %>
 <% }); %>
+</div>
 </div>
 </aside>

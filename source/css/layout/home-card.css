@@ -135,7 +135,7 @@
 #home-card-list .recent-post-info {
   position: relative;
 }
-/* 标题区包一层，是为了电脑端能把「分类 / 最新」提到标题上方（héo 的结构）；
+/* 标题区包一层，是为了电脑端能把「分类 / 最新」提到标题上方（Mint 的结构）；
    平板及以下那一行整体隐藏，分类仍由下面的 .article-meta-wrap 承担，
    所以这层包裹对 ≤1299 的排布是零影响。 */
 #home-card-list .recent-post-info-top {
@@ -206,7 +206,7 @@
   cursor: default;
 }
 
-/* ---------- 评论者头像堆（照 blog.zhheo.com 的 .comment-avatars 复刻） ----------
+/* ---------- 评论者头像堆：.comment-avatars ----------
    目标站给了两档：home.css 里 22px，主样式表里 26px。他的窄屏卡片用 22，
    一屏两列的宽卡用 26 —— 头像相对正文字号的大小比正好落在 1.85 左右，
    比 22（1.57）更"有脸"。这里照同一套：默认 24，≥1300 的双列卡 26。
@@ -532,14 +532,13 @@
 }
 
 /* ============================================================
- * 电脑端（≥1300）：héo 双列大图卡
+ * 电脑端（≥1300）：Mint 双列大图卡
  *
- * 只在首页生效 —— index.ejs 给容器加了 data-heo，
+ * 只在首页生效 —— index.ejs 给容器加了 data-mint，
  * 归档 / 分类 / 标签页继续用上面那套图文交替（同一份模板、同一份样式，
  * 靠这一个属性分叉，不复制第二套组件）。
  *
- * 数值直接照 https://blog.zhheo.com/ 的 home.css 抄（他的根字号是 20px，
- * 所以 .5rem/.7rem 换算过来是 10/14px，这里一律写成 px 免得上游改根字号就崩）：
+ * 尺寸一律写成 px（.5rem/.7rem 这类写法在根字号变动时会跟着漂）：
  *
  *   容器   flex + wrap，gap 10px，space-between
  *   卡片   flex: 1 1 40% / max-width: calc(50% − 5px) → 一屏两列，
@@ -553,11 +552,11 @@
  * 唯一偏离：封面高度不写死 210px，而是跟着 cover.index_ratio 走
  * （2:1 → 卡宽 493 时 246）。本站封面全是 1000×500 的四字图，
  * 写死 210 等于 2.35:1，object-fit:cover 会上下各切 7%，
- * 又会回到"封面显示不完整"那个老问题。想要 héo 那个 210，改这一行即可。
+ * 又会回到"封面显示不完整"那个老问题。想要 Mint 那个 210，改这一行即可。
  * ============================================================ */
 @media screen and (min-width: 1300px) {
   /* 两列：space-between + 半宽减半个 gap，单数张不会被撑开 */
-  #home-card-list[data-heo] .recent-post-items {
+  #home-card-list[data-mint] .recent-post-items {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
@@ -565,7 +564,7 @@
     align-items: flex-start;
     align-content: flex-start;
   }
-  #home-card-list[data-heo] .recent-post-item {
+  #home-card-list[data-mint] .recent-post-item {
     flex: 1 1 40%;
     width: auto;
     max-width: calc(50% - 5px);
@@ -577,14 +576,14 @@
     box-shadow: var(--shadow-card);
     transition: border-color .3s, box-shadow .3s;
   }
-  #home-card-list[data-heo] .recent-post-item:hover {
+  #home-card-list[data-mint] .recent-post-item:hover {
     border-color: rgba(var(--brand-rgb), .30);
     box-shadow: 0 8px 12px -3px rgba(var(--brand-rgb), .14);
   }
 
   /* 封面：通栏在上，高度由比例算，图永远完整 */
-  #home-card-list[data-heo] .post_cover,
-  #home-card-list[data-heo] .post_cover.right {
+  #home-card-list[data-mint] .post_cover,
+  #home-card-list[data-mint] .post_cover.right {
     flex: none;
     order: 0;
     width: 100%;
@@ -593,27 +592,27 @@
   }
 
   /* 信息区：上下两块顶到边，中间留白由 min-height 撑出来 */
-  #home-card-list[data-heo] .recent-post-info,
-  #home-card-list[data-heo] .recent-post-info.no-cover {
+  #home-card-list[data-mint] .recent-post-info,
+  #home-card-list[data-mint] .recent-post-info.no-cover {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: 16px;
     width: 100%;
     min-height: 165px;
-    /* 内距照 héo 的 18/32；横竖都写死，顺带把平板那套 4cqw 内距和上抬量清掉 */
+    /* 内距照 Mint 的 18/32；横竖都写死，顺带把平板那套 4cqw 内距和上抬量清掉 */
     padding: 18px 32px;
   }
 
   /* 分类 / 最新：标题上方那一行小米粒字 */
-  #home-card-list[data-heo] .recent-post-info-top-tips {
+  #home-card-list[data-mint] .recent-post-info-top-tips {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-bottom: 2px;
   }
-  #home-card-list[data-heo] .recent-post-info-top-tips .original,
-  #home-card-list[data-heo] .recent-post-info-top-tips .lastestpost {
+  #home-card-list[data-mint] .recent-post-info-top-tips .original,
+  #home-card-list[data-mint] .recent-post-info-top-tips .lastestpost {
     font-size: 11px;
     line-height: 1.2;
     color: var(--text-faint);
@@ -626,7 +625,7 @@
      字号从 .75rem(12px) 收到 11px，与同一行的分类 / 最新对齐；
      text-decoration 显式去掉，是因为「已读」状态只允许改颜色类属性，
      万一继承来一条下划线，隐身的字会留一道横线。 */
-  #home-card-list[data-heo] .unvisited-post {
+  #home-card-list[data-mint] .unvisited-post {
     display: flex;
     position: relative;
     font-size: 11px;
@@ -635,22 +634,22 @@
     white-space: nowrap;
     text-decoration: none;
   }
-  #home-card-list[data-heo] .unvisited-post:visited {
+  #home-card-list[data-mint] .unvisited-post:visited {
     color: var(--bg-card);
   }
 
-  /* 标题：20/30，两行截断（héo 的 .article-title 就是这个规格） */
-  #home-card-list[data-heo] .article-title {
+  /* 标题：20/30，两行截断（Mint 的 .article-title 就是这个规格） */
+  #home-card-list[data-mint] .article-title {
     font-size: 20px;
     line-height: 30px;
   }
-  #home-card-list[data-heo] .article-title .sticky {
+  #home-card-list[data-mint] .article-title .sticky {
     margin-right: 8px;
     font-size: 15px;
   }
 
   /* 底栏：只剩日期，靠右（剩下的位置留给评论者头像堆，还没接） */
-  #home-card-list[data-heo] .article-meta-wrap {
+  #home-card-list[data-mint] .article-meta-wrap {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -659,75 +658,75 @@
     font-size: 14px;
     color: var(--text-muted);
   }
-  #home-card-list[data-heo] .article-meta-wrap > .article-meta {
-    /* 分类已经提到标题上方；标签、评论数 héo 的卡上也没有 */
+  #home-card-list[data-mint] .article-meta-wrap > .article-meta {
+    /* 分类已经提到标题上方；标签、评论数 Mint 的卡上也没有 */
     display: none;
   }
   /* 头像堆同样带 .article-meta 类，得用同特异性的规则把它捞回来 */
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars {
     display: inline-flex;
     height: 26px;                 /* 大卡再放大一档，对齐目标站主样式表的 26 */
     margin-right: 0;              /* 这一行有 gap: 8px，不必再补 */
   }
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars:empty {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars:empty {
     display: none;
   }
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar {
     width: 26px;
     height: 26px;
     margin-right: -8px;
   }
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar:last-child {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar:last-child {
     margin-right: 0;
   }
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar-more,
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-no-comment {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar-more,
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-no-comment {
     height: 26px;
     font-size: 11px;
   }
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-avatar-more {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar-more {
     min-width: 26px;
   }
-  #home-card-list[data-heo] .article-meta-wrap > .comment-avatars .comment-no-comment {
+  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-no-comment {
     padding: 0 12px;
   }
-  #home-card-list[data-heo] .article-meta-wrap .post-meta-date {
+  #home-card-list[data-mint] .article-meta-wrap .post-meta-date {
     margin-left: auto;
   }
-  #home-card-list[data-heo] .article-meta-wrap .post-meta-date > i {
+  #home-card-list[data-mint] .article-meta-wrap .post-meta-date > i {
     display: none;
   }
-  #home-card-list[data-heo] .article-meta-wrap time {
+  #home-card-list[data-mint] .article-meta-wrap time {
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
 
-  /* 摘要：héo 的双列卡不放摘要，信息区靠 min-height 留白 */
-  #home-card-list[data-heo] .recent-post-info .content {
+  /* 摘要：Mint 的双列卡不放摘要，信息区靠 min-height 留白 */
+  #home-card-list[data-mint] .recent-post-info .content {
     display: none;
   }
 
   /* ---- 版式 5 / 7 的「文字压封面」在桌面要抹平 ----
-   * 那两套把封面绝对定位铺满整卡、文字反白压在图上；héo 卡是封面在上、
+   * 那两套把封面绝对定位铺满整卡、文字反白压在图上；Mint 卡是封面在上、
    * 文字在下、白底黑字，两者互斥。上面那些规则特异性不够（5/7 那几条
    * 带 :not(.no-cover)，是 1,4,0），所以这里连同 :is(5,7) 一起写，
-   * 用同样的特异性 + 更靠后的顺序盖掉。桌面首页因此恒为 héo 卡，
+   * 用同样的特异性 + 更靠后的顺序盖掉。桌面首页因此恒为 Mint 卡，
    * index_layout 选 5 或 7 只影响 ≤1299。 */
-  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .post_cover {
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .post_cover {
     position: static;
   }
-  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .post_cover::before {
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .post_cover::before {
     display: none;
   }
-  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .recent-post-info {
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .recent-post-info {
     color: var(--text-body);
     z-index: auto;
     text-shadow: none;
   }
-  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .recent-post-info .article-title {
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .recent-post-info .article-title {
     color: var(--text-heading);
   }
-  #home-card-list[data-heo]:is([data-layout="5"], [data-layout="7"]) .article-meta-wrap {
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .article-meta-wrap {
     color: var(--text-muted);
   }
 }

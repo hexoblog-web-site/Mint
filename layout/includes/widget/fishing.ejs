@@ -1,12 +1,11 @@
 <%
-  /* 「🎣 钓鱼」：友情链接页 / 朋友圈页共用（random-post-container）。
-     数据由 fclite.js 从 beacon 的 moments.json 拉全量文章后随机抽一篇，所以两个页面只请求一次。
-     allText / allHref 由调用方传，友链页跳朋友圈、朋友圈页跳全部友链。 */
+
+
   var fishAllText = typeof allText === 'undefined' ? '全部友链' : allText;
   var fishAllHref = typeof allHref === 'undefined' ? '/friends/' : allHref;
   var flCfg = theme.friends_link || {};
   var fishApi = String(flCfg.private_api_url || '').trim();
-  // 后端 posts 参数上限 100；多拉一些，钓鱼才有得随机，列表也能翻页
+
   if (fishApi && fishApi.indexOf('posts=') < 0) {
     fishApi += (fishApi.indexOf('?') < 0 ? '?' : '&') + 'posts=100';
   }

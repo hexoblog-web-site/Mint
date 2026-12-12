@@ -1,11 +1,5 @@
-<%#
-  404.ejs — 错误页（source/404.md → layout: 404）
 
-  结构：左插画 / 右文案（窄屏上下堆叠）+ 底部「最近更新」快捷入口。
-  插画是 /images/404.svg（带动画的独立 SVG，动画样式内嵌在该文件里），
-  版面样式在 css/layout/error.css，该样式只在 404 页加载（head.ejs 按 page.layout === '404' 判定）。
-  出去的路留了两条：回首页 / 随机一篇，避免访客卡在死路上。
-%>
+
 <%
   var errRecent = site.posts.sort('-date').limit(6).toArray();
 %>
@@ -30,9 +24,7 @@
     </div>
   </div>
 
-  <%# 最近更新：直接复用首页那套方块卡（includes/widget/home_card.ejs），
-      容器 id 保持 #home-card-list —— home-card.css 的全部规则都挂在这个 id 下；
-      尺寸由 error.css 的 .error-card-list 收到 132px 紧凑档。 %>
+
   <% if (errRecent.length) { %>
   <section class="error-recent">
     <div class="error-recent-head">

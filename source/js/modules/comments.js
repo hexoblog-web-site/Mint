@@ -58,7 +58,7 @@
   }
 
   var DEFAULTS = {
-    twikoo: 'https://registry.npmmirror.com/twikoo/1.6.44/files/dist/twikoo.all.min.js',
+    twikoo: 'https://registry.npmmirror.com/twikoo/2.0.20/files/dist/twikoo.all.min.js',
     valine: 'https://unpkg.com/valine@1.5.2/dist/Valine.min.js',
     waline_js: 'https://unpkg.com/@waline/client@v2/dist/waline.js',
     waline_css: 'https://unpkg.com/@waline/client@v2/dist/waline.css',
@@ -188,8 +188,8 @@
       var sources = (cfg.cdn && cfg.cdn.twikoo_sources && cfg.cdn.twikoo_sources.length)
         ? cfg.cdn.twikoo_sources.slice()
         : [asset('twikoo'),
-           'https://unpkg.com/twikoo@1.6.44/dist/twikoo.all.min.js',
-           'https://cdn.jsdelivr.net/npm/twikoo@1.6.44/dist/twikoo.all.min.js'];
+           'https://unpkg.com/twikoo@2.0.20/dist/twikoo.all.min.js',
+           'https://cdn.jsdelivr.net/npm/twikoo@2.0.20/dist/twikoo.all.min.js'];
       var idx = 0;
       function next() {
         if (idx >= sources.length) { done('Twikoo SDK 全部源加载失败'); return; }

@@ -1,25 +1,25 @@
 /* ============================================================
  * search.js — 全屏搜索面板
- * 结构 #heosearch，检索走本地 /search.json
+ * 结构 #mintsearch，检索走本地 /search.json
  * 不依赖外部服务，也不依赖其它脚本；对外暴露 window.MintSearch
  * ============================================================ */
 (function () {
   'use strict';
 
-  var panel = document.getElementById('heosearch');
+  var panel = document.getElementById('mintsearch');
   if (!panel) return;
 
   var dialog = panel.querySelector('.search-dialog');
   var input = panel.querySelector('.ais-search-box--input');
-  var hitsBox = document.getElementById('heosearch-hits');
-  var suggests = document.getElementById('heosearch-suggests');
-  var statsBox = document.getElementById('heosearch-stats');
-  var tabsBox = document.getElementById('heosearch-tabs');
+  var hitsBox = document.getElementById('mintsearch-hits');
+  var suggests = document.getElementById('mintsearch-suggests');
+  var statsBox = document.getElementById('mintsearch-stats');
+  var tabsBox = document.getElementById('mintsearch-tabs');
   var mask = document.getElementById('search-mask');
   var indexUrl = panel.getAttribute('data-index-url') || '/search.json';
 
   var meta = { cats: [], tags: [] };
-  var island = document.getElementById('heosearch-data');
+  var island = document.getElementById('mintsearch-data');
   if (island) {
     try { meta = JSON.parse(island.textContent) || meta; } catch (e) { /* 数据岛坏了就不做分类/标签页签 */ }
   }
@@ -88,11 +88,11 @@
   }
 
   function postCard(post, q) {
-    var card = el('span', 'heosearch-post-card');
-    var link = el('a', 'heosearch-post-card-link');
+    var card = el('span', 'mintsearch-post-card');
+    var link = el('a', 'mintsearch-post-card-link');
     link.href = post.url || '#';
     if (post.cover) {
-      var cover = el('span', 'heosearch-post-card-cover');
+      var cover = el('span', 'mintsearch-post-card-cover');
       var img = document.createElement('img');
       img.src = post.cover;
       img.alt = '';
@@ -101,8 +101,8 @@
       cover.appendChild(img);
       link.appendChild(cover);
     }
-    var wrap = el('span', 'heosearch-post-card-title-wrap');
-    var title = el('span', 'heosearch-post-card-title');
+    var wrap = el('span', 'mintsearch-post-card-title-wrap');
+    var title = el('span', 'mintsearch-post-card-title');
     fillHighlight(title, String(post.title || '未命名'), q);
     wrap.appendChild(title);
     link.appendChild(wrap);
@@ -111,9 +111,9 @@
   }
 
   function flinkItem(name, href, badge, desc, cover, q) {
-    var a = el('a', 'heosearch-flink-item');
+    var a = el('a', 'mintsearch-flink-item');
     a.href = href || '#';
-    var avatar = el('span', 'heosearch-flink-avatar');
+    var avatar = el('span', 'mintsearch-flink-avatar');
     if (cover) {
       var img = document.createElement('img');
       img.src = cover;
@@ -124,24 +124,24 @@
     }
     a.appendChild(avatar);
 
-    var body = el('span', 'heosearch-flink-body');
-    var nameRow = el('span', 'heosearch-flink-name');
-    var nameText = el('span', 'heosearch-flink-name-text');
+    var body = el('span', 'mintsearch-flink-body');
+    var nameRow = el('span', 'mintsearch-flink-name');
+    var nameText = el('span', 'mintsearch-flink-name-text');
     fillHighlight(nameText, name, q);
     nameRow.appendChild(nameText);
-    if (badge) nameRow.appendChild(el('span', 'heosearch-flink-tag', badge));
+    if (badge) nameRow.appendChild(el('span', 'mintsearch-flink-tag', badge));
     body.appendChild(nameRow);
-    if (desc) body.appendChild(el('span', 'heosearch-flink-descr', desc));
+    if (desc) body.appendChild(el('span', 'mintsearch-flink-descr', desc));
     a.appendChild(body);
     return a;
   }
 
   function section(title, grid, moreHref, moreLabel) {
-    var wrap = el('div', 'heosearch-section');
-    var head = el('div', 'heosearch-section-head');
-    head.appendChild(el('span', 'heosearch-section-title', title));
+    var wrap = el('div', 'mintsearch-section');
+    var head = el('div', 'mintsearch-section-head');
+    head.appendChild(el('span', 'mintsearch-section-title', title));
     if (moreHref) {
-      var more = el('a', 'heosearch-section-more', moreLabel || '更多');
+      var more = el('a', 'mintsearch-section-more', moreLabel || '更多');
       more.href = moreHref;
       var icon = el('i', 'ri-arrow-right-up-line');
       more.appendChild(icon);
@@ -220,19 +220,19 @@
       /* 结果里的「更多」跳归档页，和原站一致 */
       if (posts.length) {
         var grid = el('div');
-        grid.id = 'heosearch-post-grid';
+        grid.id = 'mintsearch-post-grid';
         posts.forEach(function (p) { grid.appendChild(postCard(p, lower)); });
         hitsBox.appendChild(section('博客内文章', grid, '/archives/', '更多'));
       }
       if (cats.length) {
-        var catGrid = el('div', 'heosearch-flink-grid');
+        var catGrid = el('div', 'mintsearch-flink-grid');
         cats.forEach(function (c) {
           catGrid.appendChild(flinkItem(c.n, c.u, c.c + ' 篇', c.d || '', c.i || '', lower));
         });
         hitsBox.appendChild(section('分类', catGrid, '/categories/', '更多'));
       }
       if (tags.length) {
-        var tagGrid = el('div', 'heosearch-flink-grid');
+        var tagGrid = el('div', 'mintsearch-flink-grid');
         tags.forEach(function (t) {
           tagGrid.appendChild(flinkItem('#' + t.n, t.u, t.c + ' 篇', '', '', lower));
         });
@@ -241,7 +241,7 @@
 
       var total = posts.length + cats.length + tags.length;
       if (!total) {
-        var empty = el('div', 'heosearch-suggest-empty');
+        var empty = el('div', 'mintsearch-suggest-empty');
         empty.appendChild(el('i', 'ri-search-line'));
         empty.appendChild(el('span', null, '没有找到与「' + q + '」相关的内容'));
         hitsBox.appendChild(empty);
@@ -287,7 +287,7 @@
   panel.addEventListener('click', function (e) {
     if (e.target.closest('[data-suggest-action="refresh-random"]')) {
       e.preventDefault();
-      var grid = suggests.querySelector('[data-suggest="random"] .heosearch-suggest-grid');
+      var grid = suggests.querySelector('[data-suggest="random"] .mintsearch-suggest-grid');
       if (!grid) return;
       var cards = [].slice.call(grid.children);
       for (var i = cards.length - 1; i > 0; i--) {
@@ -312,7 +312,7 @@
     }
   });
 
-  panel.querySelector('#heosearch-search-btn').addEventListener('click', function () {
+  panel.querySelector('#mintsearch-search-btn').addEventListener('click', function () {
     window.clearTimeout(timer);
     render(input.value);
     input.focus();

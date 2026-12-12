@@ -26,7 +26,7 @@
 
 .msg-page {
   /* 便利贴：不再是六种色相，改成同一支强调色的六级浅底 + 六级顶条。
-     一墙便签的「区分」靠深浅，不靠红绿蓝 —— 和 héo 一样，色相只有一支。 */
+     一墙便签的「区分」靠深浅，不靠红绿蓝 —— 和 Mint 一样，色相只有一支。 */
   --nb-1: #EDF1FE; --nb-1l: #DDE4FB; --nb-1b: linear-gradient(90deg, #425AEF, #6B81F5);
   --nb-2: #F0F3FE; --nb-2l: #E1E7FB; --nb-2b: linear-gradient(90deg, #5570F1, #7E92F6);
   --nb-3: #F2F5FE; --nb-3l: #E4EAFB; --nb-3b: linear-gradient(90deg, #6B81F5, #93A5F8);

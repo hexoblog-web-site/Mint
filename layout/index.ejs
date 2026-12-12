@@ -1,7 +1,7 @@
-<%# 首页：幻灯片（home-center-banner）+ 文章卡列表 + 分页 %>
-<%# data-heo 让列表在电脑端（≥1300）切成 héo 的双列大图卡；平板及以下仍按 index_layout 走 %>
+
+
 <%- include('includes/structure/home_banner') %>
-<div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>" data-heo>
+<div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>" data-mint>
   <div class="recent-post-items">
     <% page.posts.forEach(function (post, i) { %>
     <%- include('includes/widget/home_card', { post: post, index: i }) %>

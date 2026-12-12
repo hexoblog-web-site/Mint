@@ -1,28 +1,10 @@
 <%
-/* ============================================================
- * rss.ejs — 订阅落地页（/rss/）
- *
- * 由 source/rss/index.md 的 layout: rss 触发，参考 héo 的
- * https://blog.zhheo.com/rss/ 的页面结构，按 Mint 的令牌重排：
- *
- *   1. .rss-hero        小字 kicker / 大标题（后半句走品牌渐变）/ 说明
- *   2. .rss-plan-list   两枚大色块入口（公众号 / RSS），角标 + 说明 + 大图标
- *   3. .rss-content     两张订阅卡：公众号（二维码）/ 全部文章（feed 地址 + 复制）
- *   4. .rss-readers     一行阅读器推荐（外链）
- *
- * 分工：
- *   内容 → 站点 source/_data/rss.yml（site.data.rss），改文案不动主题
- *   模板 → 本文件；样式 → css/layout/rss.css；复制脚本 → js/modules/rss.js
- *
- * yml 里任一字段缺失或留空都走下面的默认值，不会渲染成空白块。
- * 唯一跨页共用的两个值（公众号名称 / 二维码）留空时回退主题 _config.yml
- * 的 wechat 段 —— 侧栏那张公众号卡用的是同一份数据。
- * ============================================================ */
+
+
 var R = site.data.rss || {};
 var themeWx = theme.wechat || {};
 
-/* 取值：undefined / null / 空字符串都算「没写」，用默认值兜底。
-   0 和 false 是有意义的配置，必须保留。 */
+
 function pick(obj, key, dflt) {
   var v = obj ? obj[key] : undefined;
   return (v === undefined || v === null || v === '') ? dflt : v;
@@ -39,27 +21,27 @@ var hero = {
 var planWx = R.plans && R.plans.wechat ? R.plans.wechat : {};
 var planRss = R.plans && R.plans.rss ? R.plans.rss : {};
 
-/* 公众号：本页 yml 优先，留空回退主题配置（侧栏共用） */
+
 var wx = R.wechat || {};
 var wxName = pick(wx, 'name', themeWx.name || '公众号');
 var wxQr = pick(wx, 'qrcode', themeWx.qrcode || '');
 
-/* feed：本页 yml 优先，留空回退站点 feed.path */
+
 var fd = R.feed || {};
 var rssFeedPath = pick(fd, 'path',
   config.feed && config.feed.path ? '/' + String(config.feed.path).replace(/^\//, '') : '/atom.xml');
 var rssFeedHref = /^https?:\/\//.test(rssFeedPath) ? rssFeedPath : url_for(rssFeedPath);
-/* 展示与复制都用绝对地址，粘进阅读器才可用 */
+
 var rssFeedAbs = /^https?:\/\//.test(rssFeedPath)
   ? rssFeedPath
   : String(config.url || '').replace(/\/+$/, '') + url_for(rssFeedPath);
 
-/* 阅读器推荐：整段没写就不渲染这一块 */
+
 var readers = (R.readers && Array.isArray(R.readers.list)) ? R.readers.list : [];
 %>
 <article class="mint-page rss-page" id="article-container">
 
-  <%# ---------- 1. Hero ---------- %>
+
   <section class="rss-hero">
     <span class="rss-kicker">
       <i class="ri-rss-line" aria-hidden="true"></i><%= hero.kicker %>
@@ -69,7 +51,7 @@ var readers = (R.readers && Array.isArray(R.readers.list)) ? R.readers.list : []
     <p class="rss-hero-desc"><%= hero.desc %></p>
   </section>
 
-  <%# ---------- 2. 两种订阅方式 ---------- %>
+
   <div class="rss-plan-list">
     <a class="rss-plan-item rss-plan-wechat" href="#rss-wechat">
       <% if (pick(planWx, 'badge', '')) { %><span class="rss-plan-badge"><%= planWx.badge %></span><% } %>
@@ -90,7 +72,7 @@ var readers = (R.readers && Array.isArray(R.readers.list)) ? R.readers.list : []
     </a>
   </div>
 
-  <%# ---------- 3. 两张订阅卡 ---------- %>
+
   <div class="rss-content">
 
     <section class="rss-card rss-card-wechat" id="rss-wechat">
@@ -155,7 +137,7 @@ var readers = (R.readers && Array.isArray(R.readers.list)) ? R.readers.list : []
 
   </div>
 
-  <%# ---------- 4. 阅读器推荐 — yml 里没写 readers.list 就整块不渲染 ---------- %>
+
   <% if (readers.length) { %>
   <div class="rss-readers">
     <span class="rss-readers-label">

@@ -10,7 +10,6 @@
 </button>
 <% } %>
 <script src="<%= assetJs('/js/core/main.js') %>" defer></script>
-<script src="<%= assetJs('/js/core/sidebar.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/banner.js') %>" defer></script>
 <% if (typeof is_home === 'function' && is_home()) { %>
 <script src="<%= assetJs('/js/modules/home-card.js') %>" defer></script>
@@ -20,9 +19,6 @@
 <script src="<%= assetJs('/js/modules/randompost.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/footer.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/essay.js') %>" defer></script>
-<% if (page.layout === 'memos') { %>
-<script src="<%= assetJs('/js/modules/memos.js') %>" defer></script>
-<% } %>
 <% if (page.layout === 'message') { %>
 <script src="<%= assetJs('/js/modules/message.js') %>" defer></script>
 <% } %>
@@ -31,13 +27,16 @@
 <% } %>
 <script src="<%= assetJs('/js/modules/search.js') %>" defer></script>
 <script src="<%= assetJs('/js/core/nav.js') %>" defer></script>
+
+<script src="<%= assetJs('/js/core/sidebar_reveal.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/code.js') %>" defer></script>
 <% if (page.layout === 'about') { %>
 <script src="<%= assetJs('/js/modules/about_skills.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/about_stats.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/about_ten_years.js') %>" defer></script>
 <% } %>
-<% if ((typeof is_post === 'function' && is_post()) || page.layout === 'post') { %>
+
+<% if ((typeof is_post === 'function' && is_post()) || page.layout === 'post' || page.layout === 'moment') { %>
 <script src="<%= assetJs('/js/modules/dialog.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/poster.js') %>" defer></script>
 <script src="<%= assetJs('/js/modules/randomjump.js') %>" defer></script>
@@ -55,7 +54,7 @@
 <script src="<%= assetJs('/js/modules/comments.js') %>" defer></script>
 <% } %>
 <%
-  // 互动统计：beacon 的 e.js —— 上报 pv、批量取点赞数，页面上没有相关元素就什么都不做
+
   var engageCfg = theme.engage || {};
   var engageServer = engageCfg.server ? String(engageCfg.server).replace(/\/+$/, '') : '';
 %>
@@ -63,9 +62,8 @@
 <script src="<%= engageServer %>/e.js" data-server="<%= engageServer %>" defer></script>
 <% } %>
 <%
-  // 列表卡的评论数：DOM 里带 data-twikoo-count 才需要这个轻量脚本。
-  // 卡片现在被首页 / 归档 / 分类 / 标签 / 推荐页共用，所以判断不能只看首页，
-  // 否则归档页那些计数会一直停在 0。开关对齐 home_card.ejs：comments.card_post_count。
+
+
   var hcCmtUse = (theme.comments && theme.comments.use) || [];
   var hcUseTwikoo = Array.isArray(hcCmtUse)
     ? hcCmtUse.some(function (n) { return /^twikoo$/i.test(String(n)); })
@@ -78,9 +76,8 @@
     || String((page && page.type) || '') === 'recommend';
 %>
 <%
-  // 列表卡的评论数 / 评论者头像：两者共用卡片的 DOM，也共用同一个 envId，
-  // 但各走各的配置块与脚本，谁关掉都不影响另一个。
-  // 头像开关对齐 home_card.ejs 的 post_meta.page.avatars。
+
+
   var hcAvatarOn = hcUseTwikoo && !(theme.post_meta && theme.post_meta.page
     && theme.post_meta.page.avatars === false);
   var hcCardCmt = hcListPage && hcUseTwikoo && (hcCountOn || hcAvatarOn);
@@ -98,15 +95,15 @@
 <script src="<%= assetJs('/js/modules/recent_comments.js') %>" defer></script>
 <% } %>
 <%
-  // 不蒜子：只在开启时加载，async 不阻塞；src 可换镜像（官方域名偶有不稳）
+
   var bz = theme.busuanzi || {};
 %>
 <% if (bz.enable === true) { %>
 <script src="<%= bz.src || '//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js' %>" async></script>
 <% } %>
 <%
-  /* mermaid / chartjs：库都不小，只有正文里真的出现对应块才加载。
-     page.content 在模板层已经渲染完，直接查标记即可，不用额外记账。 */
+
+
   var pageHtml = (page && page.content) ? String(page.content) : '';
   var hasMermaid = pageHtml.indexOf('class="mermaid"') > -1;
   var hasChart = pageHtml.indexOf('class="mint-chart"') > -1;
@@ -130,8 +127,8 @@
 <% } %>
 <% if (theme.inject && theme.inject.bottom) { %><%- theme.inject.bottom %><% } %>
 <%
-  /* Service Worker 注册：放在最后、等 load 之后再注册，
-     不和首屏资源抢带宽。sw.js 的缓存策略见 scripts/events/pwa.js。 */
+
+
   var pwaSw = (theme.pwa || {});
 %>
 <% if (pwaSw.enable === true && pwaSw.sw !== false) { %>
@@ -144,14 +141,7 @@ if ('serviceWorker' in navigator) {
 </script>
 <% } %>
 
-<%#
-  悬停预取（P0）：instant.page 5.2.0，本地内置，11KB / gzip 约 4KB。
-  · 桌面：鼠标悬停链接 65ms 后 prefetch；按下鼠标立刻取。
-  · 手机：手指按下（touchstart）时 prefetch，几乎与页面跳转同时。
-  · 只取同源链接（库内部判断 origin），外链、download、target=_blank 全部跳过。
-  · 尊重 Save-Data；页面完全加载后才开始，不抢首屏带宽。
-  关掉：features.prefetch: false
-%>
+
 <% if (!(theme.features && theme.features.prefetch === false)) { %>
 <script src="<%= assetJs('/js/vendor/instantpage.js') %>" defer></script>
 <% } %>

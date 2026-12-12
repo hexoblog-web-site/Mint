@@ -110,8 +110,37 @@
     });
 
     var tocCard = $('#card-toc');
+    /* 目录入口只有一个宿主：侧栏目录卡（窄屏不再设浮动入口）。
+       #toc-fab 为空时这里整段是空操作，留着是为了入口恢复时不必再改脚本。 */
     var tocFabEmpty = $('#toc-fab');
-    if (!entries.length) {
+
+    /* 目录卡不是「有标题就出」。两个门槛合起来判一次：
+         ① 扫到了标题 —— 没有标题就没有目录；
+         ② 深度裁剪后仍留在目录里的条目数 ≥ toc.min_entries（默认 3）。
+       为什么只留「条目数」这一条：标题少本身就是「内容还没长到需要分节」的
+       表征——一篇够长的文章，作者自然会分节，分不出节的文章通常一屏就读完。
+       再叠一条字数门槛是重复判据，而且判不准（代码块、图集、外链清单都能
+       把篇幅撑长却不产生标题），反而会把「结构清晰但行文短」的文章误伤。
+       条目数是结构性数据，图片加载、字体回退都改不了它，所以只判一次，
+       不存在「先出卡、加载完再收回」的闪烁。 */
+    var minEntries = tocCard ? (Number(tocCard.getAttribute('data-toc-min-entries')) || 0) : 0;
+
+    /* 深度裁剪后的可见条目数：与下面填充时同一套算法（以本篇最高级标题为
+       起点、取 toc.depth 层），否则会出现「算了 5 条、实际只填 2 条」的错判。 */
+    var firstDepth = Number(tocContents[0].getAttribute('data-toc-depth')) || 3;
+    var baseLv = 6;
+    entries.forEach(function (e) {
+      var lv = Number(e.tag.slice(1));
+      if (lv < baseLv) baseLv = lv;
+    });
+    var visibleEntries = entries.filter(function (e) {
+      return Number(e.tag.slice(1)) <= baseLv + firstDepth - 1;
+    }).length;
+
+    if (visibleEntries < Math.max(minEntries, 1)) {
+      /* 三个门槛任一不过就不出卡：桌面侧栏卡与窄屏悬浮按钮一起收起。
+         移动端抽屉读的是同一份内容，这里没填，抽屉自然是空的 —— 所以按钮
+         也一并不给，免得点开一个空抽屉。 */
       if (tocCard) tocCard.hidden = true;
       if (tocFabEmpty) tocFabEmpty.hidden = true;
     } else {
@@ -171,6 +200,19 @@
         content.appendChild(rootOl);
       });
 
+      /* 目录比封顶高时补一个「还有下文」的语汇。
+         这条很关键：`.toc-content` 为了不让 10px 原生条把条目挤窄，关掉了
+         scrollbar-width（Chromium 会连 ::-webkit-scrollbar 一起忽略），
+         所以溢出时读者完全看不出还能往下滚 —— 目录到一半就「没了」。
+         这里只在真的溢出时打类，短目录不会被误伤；底部渐隐见 post.css。 */
+      function markTocOverflow() {
+        tocContents.forEach(function (content) {
+          content.classList.toggle('is-toc-overflow', content.scrollHeight - content.clientHeight > 2);
+        });
+      }
+      markTocOverflow();
+      window.addEventListener('resize', markTocOverflow, { passive: true });
+
       /* Butterfly: autoScrollToc —— 当前项平移到容器垂直正中 */
       function autoScrollToc(item) {
         var box = item.closest ? item.closest('.toc-content') : item.parentNode;
@@ -209,24 +251,27 @@
         });
       }
 
-      /* 关闭目录：整卡从视觉消失（display:none，不占位），「最近发布」上移接替吸顶，
-         侧栏不空。用 html class 驱动，刷新即恢复显示；无图钉恢复态、不滚动页面。 */
-      var tocDismiss = $('[data-toc-sticky-toggle]');
-      if (tocDismiss) {
-        tocDismiss.addEventListener('click', function () {
-          root.classList.add('toc-dismissed');
+      /* 临时隐藏：点一下收起，再滚动 40px 以上自动浮回来。
+         40px 阈值是给触控板的抖动留的余量 —— 点了就藏、手指带一点滚动不能立刻弹回。
+         监听只在隐藏期间挂着：平时滚动一行脚本都不跑，恢复后立刻解绑，
+         回到「滚动零脚本」的常态（出现/消失本身由 CSS 滚动动画负责）。 */
+      var tocCard = doc.getElementById('card-toc');
+      var tocHideBtn = $('[data-toc-hide]');
+      if (tocCard && tocHideBtn) {
+        var hiddenAtY = 0;
+        var onTocAwake = function () {
+          if (Math.abs(window.scrollY - hiddenAtY) < 40) return;
+          tocCard.classList.remove('is-toc-hidden');
+          window.removeEventListener('scroll', onTocAwake);
+          tocHideBtn.focus({ preventScroll: true });
+        };
+        tocHideBtn.addEventListener('click', function () {
+          tocCard.classList.add('is-toc-hidden');
+          hiddenAtY = window.scrollY;
+          window.addEventListener('scroll', onTocAwake, { passive: true });
         });
       }
 
-      /* 目录卡高度同步给 CSS，让「最近发布」精确贴在目录下方吸顶。
-         子目录展开/收起会改高度，用 ResizeObserver 实时跟随；旧浏览器首帧读数兜底。 */
-      function syncTocHeight() {
-        if (tocCard) root.style.setProperty('--toc-h', Math.round(tocCard.getBoundingClientRect().height) + 'px');
-      }
-      syncTocHeight();
-      if (tocCard && 'ResizeObserver' in window) {
-        new ResizeObserver(syncTocHeight).observe(tocCard);
-      }
 
       /* Butterfly: 点击目录项平滑滚动到标题（300ms） */
       tocContents.forEach(function (content) {
@@ -241,6 +286,23 @@
             window.scrollTo({ top: top, behavior: 'smooth' });
             if (anchorAutoUpdate && window.history && history.replaceState) history.replaceState(null, '', '#' + id);
           }
+          closeTocDrawer();
+        });
+      });
+
+      /* 目录卡底部的直达入口：点赞按钮 / 评论框。
+         目标不存在（关了互动统计、或这一页没开评论）就把那一项收起来 ——
+         宁可只剩一项，也不留一个点了没反应的按钮。 */
+      $$('[data-toc-jump]').forEach(function (btn) {
+        var target = doc.querySelector(btn.getAttribute('data-toc-jump'));
+        if (!target) { btn.remove(); return; }
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          /* 与目录项同一套偏移（-70），蹭到吸顶导航下面还能露出来 */
+          window.scrollTo({
+            top: target.getBoundingClientRect().top + window.scrollY - 70,
+            behavior: 'smooth'
+          });
           closeTocDrawer();
         });
       });
@@ -397,5 +459,5 @@
     else if (bpWatch.addListener) bpWatch.addListener(onBreakpointFlip);
   }
 
-  /* 搜索面板已独立成 search.js（全屏 #heosearch），这里不再处理 */
+  /* 搜索面板已独立成 search.js（全屏 #mintsearch），这里不再处理 */
 })();

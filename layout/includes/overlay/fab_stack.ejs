@@ -1,0 +1,60 @@
+<%
+
+
+var fb = theme.feedback || {};
+var fbWx = fb.wechat || {};
+var fbQq = fb.qq || {};
+var qqNumber = String(fbQq.number || '').trim();
+var wxQrImg = String(fbWx.qr || '').trim();
+var isArticle = (typeof is_post === 'function' && is_post()) || (page && page.layout === 'post');
+
+
+var isMoment = (typeof momentPage !== 'undefined') && !!momentPage;
+
+
+var readOn = isArticle && !isMoment && !(theme.features && theme.features.reading_mode === false);
+var siteUrl = String(config.url || '').replace(/\/$/, '');
+var postUrl = isArticle
+  ? siteUrl + url_for(page.path)
+  : siteUrl + url_for('/');
+
+
+var qrTarget = isArticle ? postUrl + '#comments' : postUrl;
+var wxSvg = wxQrImg ? '' : qr_svg(qrTarget);
+%>
+<% if (isArticle) { %>
+<div class="mint-fab-stack" id="mint-fab-stack" aria-label="文章工具">
+  <button class="mint-fab mint-fab--wechat" type="button" data-fab-panel="wechat" aria-label="<%= fbWx.title || '微信扫码' %>" title="<%= fbWx.title || '微信扫码' %>"><i class="ri-wechat-fill" aria-hidden="true"></i></button>
+  <% if (qqNumber) { %>
+  <button class="mint-fab mint-fab--qq" type="button" data-fab-panel="qq" aria-label="<%= fbQq.title || '联系 QQ' %>" title="<%= fbQq.title || '联系 QQ' %>"><i class="ri-qq-fill" aria-hidden="true"></i></button>
+  <% } %>
+  <% if (readOn) { %>
+  <button class="mint-fab mint-readtoggle" id="mint-readtoggle" type="button" aria-pressed="false"
+          title="阅读模式：只留正文（Esc 退出）">
+    <i class="ri-book-open-line" aria-hidden="true"></i><span class="mint-readtoggle__text">阅读模式</span>
+  </button>
+  <% } %>
+</div>
+<div class="mint-fab-panel" id="mint-fab-panel" data-qr="<%= qrTarget %>" hidden>
+  <div class="mint-fab-panel__inner" role="dialog" aria-label="联系作者">
+    <div class="mint-fab-panel__pane" data-panel-pane="wechat">
+      <div class="mint-fab-panel__qr">
+        <% if (wxQrImg) { %>
+        <img src="<%= url_for(wxQrImg) %>" alt="<%= fbWx.title || '微信二维码' %>" loading="lazy" decoding="async">
+        <% } else { %>
+        <%- wxSvg %>
+        <% } %>
+      </div>
+      <p class="mint-fab-panel__title"><%= fbWx.title || '微信扫码' %></p>
+      <p class="mint-fab-panel__desc"><%= fbWx.text || (isArticle ? '手机扫码，打开本文评论区' : '手机扫码，打开本站首页') %></p>
+    </div>
+    <div class="mint-fab-panel__pane" data-panel-pane="qq" hidden>
+      <p class="mint-fab-panel__label"><%= fbQq.title || '联系 QQ' %></p>
+      <p class="mint-fab-panel__num"><%= qqNumber %></p>
+      <button class="mint-fab-panel__copy" type="button" data-copy="<%= qqNumber %>">复制号码</button>
+      <p class="mint-fab-panel__desc"><%= fbQq.text || '复制 QQ 号，备注「博客」' %></p>
+    </div>
+  </div>
+  <button class="mint-fab-panel__close" type="button" data-fab-panel-close aria-label="关闭"><i class="ri-close-line" aria-hidden="true"></i></button>
+</div>
+<% } %>

@@ -1,5 +1,5 @@
 /* ============================================================
- * nav.js — 交互层（原站由 heo.js 驱动，这里只补必要行为）
+ * nav.js — 交互层（只补必要行为，交互逻辑不在模板里内联）
  * 结构/样式不动：滚动吸顶、返回顶部百分比、宫格 apps 展开、
  * 随机文章、站内搜索、深浅色切换、移动端菜单
  * ============================================================ */
@@ -171,6 +171,16 @@
   var switchBtn = nav.querySelector('.console_switchbutton');
   var container = document.querySelector('.mint-container');
 
+  /* 「收起侧栏」原先在中控台底部，跟着中控台一起只在面板里出现；现在按钮
+     常驻在右侧竖条里（overlay/fab_stack.ejs）。模板按 sidebarMode 决定渲不渲，
+     但那个值只知道站点有没有侧栏、不知道当前页面骨架 —— 文章页的侧栏在
+     post 自己的骨架里，根本没有 .mint-container，toggleAside 会直接 return。
+     所以按实际容器把这一颗摘掉，不留一个按了没反应的按钮。 */
+  if (!container) {
+    var asideKill = document.querySelectorAll('[data-console-action="aside"]');
+    for (var ak = 0; ak < asideKill.length; ak++) asideKill[ak].remove();
+  }
+
   function asideHidden() {
     return !!(container && container.classList.contains('sidebar-hidden'));
   }
@@ -180,11 +190,14 @@
     /* 导航条上的深浅色按钮（navbar.buttons.dark 开启时才渲染） */
     var navDark = document.getElementById('nav-darkmode');
     if (navDark) navDark.classList.toggle('on', dark);
-    if (!consoleEl) return;
-    var darkBtn = consoleEl.querySelector('[data-console-action="dark"]');
-    var asideBtn = consoleEl.querySelector('[data-console-action="aside"]');
-    if (darkBtn) darkBtn.classList.toggle('on', dark);
-    if (asideBtn) asideBtn.classList.toggle('on', asideHidden());
+    /* 深浅色 / 收起侧栏这两颗已经搬到中控台外面，不能再按 consoleEl 限定范围，
+       否则右侧竖条上的按钮永远刷不到激活态。 */
+    var i, list;
+    list = document.querySelectorAll('[data-console-action="dark"]');
+    for (i = 0; i < list.length; i++) list[i].classList.toggle('on', dark);
+    var hidden = asideHidden();
+    list = document.querySelectorAll('[data-console-action="aside"]');
+    for (i = 0; i < list.length; i++) list[i].classList.toggle('on', hidden);
   }
 
   function toggleAside() {
@@ -208,21 +221,90 @@
     }
   }
 
+  /* ---------- 联系面板（微信码 / QQ 号） ----------
+     面板只有一颗，微信与 QQ 两颗按钮各开其中一格：两颗开同一个容器，
+     但只显示对应那格，避免「点了微信却看到 QQ」的错位感。 */
+  var fabPanel = document.getElementById('mint-fab-panel');
+
+  function setPanelPane(name) {
+    if (!fabPanel) return;
+    var panes = fabPanel.querySelectorAll('[data-panel-pane]');
+    for (var i = 0; i < panes.length; i++) {
+      panes[i].hidden = panes[i].getAttribute('data-panel-pane') !== name;
+    }
+  }
+  function openFabPanel(name) {
+    if (!fabPanel) return;
+    setPanelPane(name);
+    fabPanel.hidden = false;
+    var first = fabPanel.querySelector('.mint-fab-panel__copy, .mint-fab-panel__close');
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closeFabPanel() {
+    if (!fabPanel || fabPanel.hidden) return;
+    fabPanel.hidden = true;
+  }
+
+  /* 这四个动作现在有两个来源：中控台（搜索/菜单那些入口）和页面右侧的常驻
+     竖条，所以委托挂在 document 上，不再挂在 #console 内。 */
+  document.addEventListener('click', function (e) {
+    if (consoleEl && e.target.closest('.console-mask')) { setConsole(false); return; }
+
+    /* 联系面板：开 / 关 / 复制，先于动作判断，避免被下面 return 吃掉 */
+    var panelTrigger = e.target.closest('[data-fab-panel]');
+    if (panelTrigger) { openFabPanel(panelTrigger.getAttribute('data-fab-panel')); return; }
+    if (e.target.closest('[data-fab-panel-close]')) { closeFabPanel(); return; }
+    if (fabPanel && !fabPanel.hidden && !e.target.closest('#mint-fab-panel')) {
+      closeFabPanel();
+      /* 不 return：点面板外面同时也可能是别的按钮，让后续委托照常处理 */
+    }
+    var copyBtn = e.target.closest('[data-copy]');
+    if (copyBtn) {
+      var val = copyBtn.getAttribute('data-copy');
+      var done = function () {
+        copyBtn.textContent = '已复制';
+        setTimeout(function () { copyBtn.textContent = '复制号码'; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = val; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (err) { /* 老浏览器静默失败 */ }
+        document.body.removeChild(ta);
+        done();
+      }
+      return;
+    }
+    /* 去评论区：跨页也不同 —— 窄屏那颗按钮不该依赖目录是否出现 */
+    if (e.target.closest('[data-fab-comment]')) {
+      var cmt = document.getElementById('comments');
+      if (cmt) {
+        window.scrollTo({
+          top: cmt.getBoundingClientRect().top + window.scrollY - 70,
+          behavior: 'smooth'
+        });
+      }
+      return;
+    }
+
+    var item = e.target.closest('[data-console-action]');
+    if (!item) return;
+    var act = item.getAttribute('data-console-action');
+    if (act === 'dark') toggleTheme();
+    else if (act === 'aside') toggleAside();
+    else if (act === 'totop') { setConsole(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    else if (act === 'random') { setConsole(false); goRandom(); }
+  });
+
   if (consoleEl) {
-    consoleEl.addEventListener('click', function (e) {
-      if (e.target.closest('.console-mask')) { setConsole(false); return; }
-      var item = e.target.closest('[data-console-action]');
-      if (!item) return;
-      var act = item.getAttribute('data-console-action');
-      if (act === 'dark') toggleTheme();
-      else if (act === 'aside') toggleAside();
-      else if (act === 'totop') { setConsole(false); window.scrollTo({ top: 0, behavior: 'smooth' }); }
-      else if (act === 'random') { setConsole(false); goRandom(); }
-    });
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && consoleEl.classList.contains('show')) setConsole(false);
     });
   }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeFabPanel();
+  });
 
   /* 恢复上次的侧栏开关状态 */
   try {

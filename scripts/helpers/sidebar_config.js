@@ -9,7 +9,7 @@
  *   **配置键名 = sidebar.widgets 里的组件名。**
  *     sidebar:
  *       position / width / follow / widgets
- *     toc / author / wechat / rss / timecard / countdown / archive_calendar /
+ *     toc / author / wechat / timecard / countdown / archive_calendar /
  *     recentpost / randompost / tags / categories / recentcomment /
  *     webinfo
  *
@@ -29,7 +29,6 @@ const WIDGETS = [
   'toc',
   'author',
   'wechat',
-  'rss',
   'timecard',
   'countdown',
   'archive_calendar',

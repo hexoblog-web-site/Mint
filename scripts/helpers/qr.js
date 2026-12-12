@@ -25,8 +25,10 @@ function registerQrHelper(hexo) {
 
   const cache = Object.create(null);
 
-  hexo.extend.helper.register('qr_pack', function (url) {
-    const key = String(url || '');
+  /* 生成（带缓存）：模板里同一个 URL 可能被海报和评论码各要一次，
+     只算一遍。返回原始位图，供下面两个 helper 各自取用。 */
+  function pack(key) {
+    key = String(key || '');
     if (cache[key]) return cache[key];
     if (!QRCode || !key) {
       cache[key] = { size: 0, data: '' };
@@ -55,9 +57,50 @@ function registerQrHelper(hexo) {
 
     cache[key] = {
       size: size,
-      data: bytes.toString('base64')
+      data: bytes.toString('base64'),
+      /* 位图只在这里留一份，qr_svg 要用 —— base64 那版是给 canvas 海报的 */
+      bits: Array.prototype.slice.call(bits),
+      modulesSize: size
     };
     return cache[key];
+  }
+
+  /* qr_pack：给 canvas 用的位图（分享海报，前端逐点绘制） */
+  hexo.extend.helper.register('qr_pack', function (url) {
+    const p = pack(url);
+    return { size: p.size, data: p.data };
+  });
+
+  /* qr_svg：直接输出一段内联 SVG。
+   * 联系面板里的二维码不打算走 canvas（那要先有 <canvas> 再跑 JS 画一遍），
+   * 构建期把黑格合并成 path 直接塞进 DOM，零脚本、零额外请求；
+   * 每行合并连续黑块后一般 200~300 段，比逐格 1089 个 rect 小一个数量级。
+   * fill="currentColor" 让它跟随文字色，深浅色主题都不用另配一份。 */
+  hexo.extend.helper.register('qr_svg', function (url, opts) {
+    const p = pack(url);
+    if (!p.size) return '';
+    const size = p.size;
+    const bits = p.bits;
+    const o = opts || {};
+    const isDark = (x, y) => !!bits[y * size + x];
+
+    let d = '';
+    for (let y = 0; y < size; y++) {
+      let x = 0;
+      while (x < size) {
+        if (!isDark(x, y)) { x++; continue; }
+        const start = x;
+        while (x < size && isDark(x, y)) x++;
+        d += 'M' + start + ' ' + y + 'h' + (x - start) + 'v1h-' + (x - start) + 'z';
+      }
+    }
+
+    const cls = o.class ? ' class="' + o.class + '"' : '';
+    const label = o.label ? '<title>' + o.label + '</title>' : '';
+    return '<svg' + cls + ' viewBox="0 0 ' + size + ' ' + size + '" '
+      + 'shape-rendering="crispEdges" fill="currentColor" role="img" '
+      + 'xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+      + label + '<path d="' + d + '"/></svg>';
   });
 }
 

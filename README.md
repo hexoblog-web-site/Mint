@@ -187,14 +187,14 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 |--------|------|
 | `favicon` / `avatar` | 站点图标、站点头像（`avatar` 也可写在站点根 `_config.yml`，优先级更高） |
 | `navbar` | 导航条全部内容：中部菜单、左侧宫格面板、右侧功能按钮、吸顶 |
-| `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签 |
+| `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签。**功能按钮不在这里**——深浅色 / 收起侧栏 / 回顶 / 随机已搬到页面右侧的常驻竖条（`overlay/fab_stack.ejs`，无配置项，跟着页面走） |
 | `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
 | `layout` | 容器宽度、头部高度、内容间距、列表摘要长度 |
 | `breadcrumb` | 面包屑开关与样式 |
 | `home_banner` | 首页幻灯片：张数、轮播间隔、手动指定文章/图片/渐变 |
 | `cover` | 封面自动补图、破图兜底、配色方案 |
 | `sidebar` | **侧栏总设置**：位置 `position`、宽度 `width`、卡片顺序 `widgets` |
-| `toc` `author` `timecard` `countdown` `archive_calendar` `recentpost` `randompost` `tags` `categories` `recentcomment` `webinfo` `wechat` | 12 张侧栏卡，**键名与 `sidebar.widgets` 里的名字一一对应**，字段见 4.3 |
+| `toc` `author` `timecard` `countdown` `archive_calendar` `recentpost` `randompost` `tags` `categories` `recentcomment` `webinfo` `wechat` | 11 张侧栏卡，**键名与 `sidebar.widgets` 里的名字一一对应**，字段见 4.3 |
 | `category_index` / `tag_index` | 分类/标签总览页的统计胶囊与每类文章数 |
 | `features` | 功能总开关：夜间模式、本地搜索、TOC、代码复制、字数、相关推荐、回顶、RSS |
 | `search` | 搜索面板标题、占位符、结果条数与摘要长度 |
@@ -203,15 +203,30 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `archives` | 归档页只剩页头年份筛选 `filter_enable`（列表与首页共用卡片，跟 `index_layout` 走） |
 | `comments` + 各服务商段 | 评论系统选择（Twikoo / Waline / Artalk / Giscus / Disqus 等） |
 | `links` / `friends_link` | 友链页数据、版式、申请加入配置 |
-| `essay` / `memos` / `message` | 即刻条、动态页、留言页 |
-| `rss` | 侧栏「订阅入口」卡的开关与短文案（标题 / 说明 / 去向） |
+| `essay` / `memos` / `message` | 即刻条、微语页（标题与每页条数）、留言页 |
 | `wechat` | 公众号条与订阅页共用：`title` / `link` / `subtitle`，以及 `name` / `qrcode` |
 | `footer` | 页脚：社交圆钮、链接分组、徽章、版权/备案、运行时间 |
 | `cdn` / `inject` | 第三方资源与 head/body 注入（默认全关） |
 
-> 侧栏跟随（吸顶 / 贴底跟随）按视口高与卡片总高自动切换，没有开关，也不需要配置。
-> 卡片总高超过一屏、正文又不够长时（首页双列卡很常见）会退回普通流：整栏随文档走，
-> 内容一次看全。此时无法吸顶 —— 吸顶就必须配栏内滚动才装得下，那会把卡片藏起来。
+> 侧栏是四层结构：`aside` 不动，只当轨道；`.toc-float` 是目录专用的**零高悬浮层**；
+> `.sticky_layout` 才 `position: sticky`，高度封一屏；里面还有一层 `.aside-inner` 装其余卡片。
+>
+> 卡片总高超过一屏时（本站首页 ≈1880px，一屏面板 ≈814px），不再把多出来的部分塞进
+> 栏内滚动条，而是让 `.aside-inner` 按页面滚动进度整层上移：页面滚到底，位移刚好等于
+> 「内容高 − 一屏可用高」，最后一张卡落到面板底缘，一张都不会被留在框外。
+> 位移量由 `js/core/sidebar_reveal.js` 量一次（ResizeObserver 盯高度变化），
+> 动画本身是 `animation-timeline: scroll(root)`，跑在合成线程上，滚动时不执行脚本。
+> 不支持滚动驱动动画的浏览器退回「栏内可滚」兜底；一屏装得下时脚本不加 `.is-reveal`，
+> 版面与原来完全一致。详见 `source/css/base/main.css`。
+>
+> **目录不走卡片流**。它是「阅读工具」，其余卡是「发现内容」，两者对滚动的需求相反：
+> 目录要全程在位，卡片看一次就够。所以目录被摘出来挂在 `.toc-float` 上 ——
+> 这一层 `height: 0`，在文档流里不占位置，侧栏卡片照旧从第一张卡起排。
+> 它靠 sticky 贴着整栏高度独立吸顶：滚过作者卡（120–260px）淡入，一路陪着读到轨道尽头，
+> 再由脚本量出的退出区间淡出（零高的 sticky 没法在轨道尽头自己停下，只能算成 `animation-range`）。
+> 目录卡自己带**临时隐藏**按钮（点了收起，再滚动 40px 自动回来），底部两格直达
+> 「点赞 / 去评论」——目标不存在时自动移除，不留死链。
+> 悬浮态的卡片色是 98% + 背景模糊：卡片外壳默认透明，盖在别的卡上会两层字叠一起。
 
 ### 4.2 常用示例
 
@@ -269,7 +284,7 @@ navbar:
         全部文章: /archives/ || ri-file-list-3-fill
       我的应用:
         某工具: https://example.com/ || /images/app-tool.png
-    # 宫格底部的胶囊按钮（仿 heo 站「更多我的项目」），text 与 link 都填才渲染
+    # 宫格底部的胶囊按钮（宫格底部的胶囊按钮），text 与 link 都填才渲染
     bottom:
       text: 更多推荐
       link: /recommend/
@@ -304,7 +319,7 @@ navbar:
 sidebar:
   position: right      # right | left | none
   width: 320px
-  follow:              # 整列跟随滚动
+  follow:              # 整列吸顶（sticky_layout）
     enable: true
     top_offset: 66
     bottom_gap: 20
@@ -351,7 +366,7 @@ twikoo:
   envId: https://twikoo.hexoblog.cn
 ```
 
-> 评论 SDK 已改为 **CDN 加载**（Twikoo v1.6.44）：主源 `registry.npmmirror.com`，依次回退 unpkg / jsdelivr。`source/lib/twikoo.all.min.js` 不再随主题打包，主题体积因此减少约 596 KB。
+> 评论 SDK 已改为 **CDN 加载**（Twikoo v2.0.20）：主源 `registry.npmmirror.com`，依次回退 unpkg / jsdelivr。`source/lib/twikoo.all.min.js` 不再随主题打包，主题体积因此减少约 596 KB。
 >
 > 主题用构建期生成的 `/search.json` 做本地搜索，**不需要** `hexo-generator-search`；字数统计也由主题 helper 提供。本机额外装了这两个插件，产出的 `search.xml` 不参与主题搜索，留着不影响使用。
 
@@ -371,8 +386,7 @@ twikoo:
 |---|---|---|
 | `toc` | `toc` | 文章目录（只出现在文章页） |
 | `author` | `author` | 博主名片 |
-| `wechat` | `wechat` | 公众号订阅（默认紧跟作者卡） |
-| `rss` | `rss` | 订阅入口（单行卡，指向 `/rss/`） |
+| `wechat` | `wechat` | 公众号订阅（默认紧跟作者卡，点整条跳 `/rss/`） |
 | `timecard` | `timecard` | 日期卡（星期 / 大日期 / 农历） |
 | `countdown` | `countdown` | 倒计时 |
 | `archive_calendar` | `archive_calendar` | 岁月日历（年份 + 月份篇数） |
@@ -392,12 +406,20 @@ twikoo:
 | `widgets` | 见 yml | 有哪张卡、什么顺序 |
 | `follow.enable` | `true` | 整列跟随滚动：`false` = 侧栏随页面一起走，不再固定 |
 | `follow.top_offset` | `66` | 吸顶时与视口顶部的距离（px），要和导航高度对得上 |
-| `follow.bottom_gap` | `20` | 贴底时与视口底部的距离（px）；只在卡片装得进视口时参与判定 |
+| `follow.bottom_gap` | `20` | 与视口底部的距离（px），决定吸顶层可用高度 = 视口 − top_offset − bottom_gap |
 
-`follow` 是整列跟随滚动（sticky）的开关与两处间距，属于侧栏本身而不是某张卡。
+`follow` 是整列吸顶的开关与两处间距，属于侧栏本身而不是某张卡。
 `enable: false` 时整栏随页面一起走，不做任何吸顶。
-想让首页侧栏也能吸顶，得把卡片总高压到一屏内（约 视口高 − 86px）：
-收起岁月日历、减少最近文章条数是最快的两条。
+
+吸顶定位本身是纯 CSS：`aside` 被 grid 拉伸成整行高当轨道，
+`.sticky_layout` 用 `position: sticky; top: var(--aside-top)` 吸附，
+高度上限 `100vh − top − gap`。一屏装得下时与 Butterfly 原版完全一致；
+装不下时优先走滚动驱动的整层上移（`sidebar_reveal.js` 只量尺寸、动画在 CSS）；
+不支持的浏览器退回这一层内部可滚（滚动条 4px，常驻淡显、悬停加深），
+再长的侧栏也能把最后一张卡滚到 —— Butterfly 原版是直接裁掉的。
+
+目录不在这条链里：它在 `.toc-float` 上独立吸顶，所以「保目录」和「卡片全部可达」不用再二选一
+（Butterfly 的取舍是保住头部、裁掉尾部）。
 
 侧栏能读到、但**故意留在别处**的只有下面几个，它们是「全站共用」，不是某张卡的私货，找设置时不用在侧栏段里翻：
 
@@ -415,6 +437,18 @@ twikoo:
 |---|---|---|
 | `enable` | `true` | 只影响文章页；首页 / 归档 / 分类本来就没有目录 |
 | `depth` | `3` | 收几层标题：以本篇最高级标题为起点算，`3` = 最多三层（h2 打头即 h2/h3/h4）。深度同时作用于侧栏卡与移动端抽屉，两处永远一致 |
+| `min_entries` | `3` | 出卡门槛：深度裁剪后的目录条目少于此数就不显示目录卡（桌面卡与窄屏悬浮按钮一起收起）。`0` = 只要有一个标题就出。判据只取条目数——标题少本身就是内容还没长到需要分节的表征，再叠字数门槛既重复也判不准 |
+
+桌面端的目录卡是**悬浮层**，不属于卡片流（`height: 0` 的 `.toc-float` 里，绝对定位撑满栏宽）：
+
+| 行为 | 规则 |
+|---|---|
+| 何时出现 | 两道门：条目数 ≥ `min_entries`；且页面滚过作者卡（120px 起淡入、260px 到位）。滚回顶部自动消失 |
+| 何时离开 | 轨道底边把卡片推出去的那一屏淡出（区间由 `sidebar_reveal.js` 量一次） |
+| 临时隐藏 | 卡头右侧的眼睛按钮，点了收起，再滚动 40px 以上自动浮回 |
+| 目录过长 | 封顶 `min(64vh, 580px)`，溢出时底部 26px 渐隐提示「还有下文」（`is-toc-overflow`） |
+| 直达入口 | 卡底「点赞 / 去评论」两格，滚到文末对应元素；目标不存在时自动移除 |
+| 遮挡语汇 | 98% 卡片色 + 背景模糊 + 向下投影，卡片从它底下穿过而不是「被挡没了」 |
 
 
 #### 博主卡 `author`
@@ -531,7 +565,7 @@ archive_calendar:
 - **幻灯片**：`home_banner.enable` 控制；`slides` 里手动指定标题/封面/摘要/链接/主题色，留空则按 `posts` 或最新文章自动取。`interval: 0` 关闭自动轮播。每张的 `color` 决定顶部光晕与底部蒙版，毛玻璃遮罩会随切换联动；推荐薄荷绿 `#3EC87C`，另有暖黄 `#FFC93C`、浅紫 `#9B59D0` 可选。
 - **列表卡**：模板只有一套 DOM（`layout/includes/widget/home_card.ejs`），样式在 `source/css/layout/home-card.css`，两段式：
 
-  **电脑端（≥1300）**：héo 的双列大图卡（1:1 照 `blog.zhheo.com` 的 `home.css`）。一屏两列，封面通栏在上、信息区在下；分类与「最新」角标压在标题上方一行小字，日期沉到卡片底部靠右，不放摘要。悬停描边转品牌色 + 品牌投影，封面 `scale(1.03)`。只有首页带 `data-heo`，归档/分类/标签仍是下面的交替版式。
+  **电脑端（≥1300）**：双列大图卡。一屏两列，封面通栏在上、信息区在下；分类与「最新」角标压在标题上方一行小字，日期沉到卡片底部靠右，不放摘要。悬停描边转品牌色 + 品牌投影，封面 `scale(1.03)`。只有首页带 `data-mint`，归档/分类/标签仍是下面的交替版式。
 
   **平板及以下（≤1299）**：版式整套照 Butterfly 5.7，由 `index_layout` 一个数字切换：
 
@@ -566,7 +600,7 @@ archive_calendar:
   - 元信息由 `post_meta.page` 控制：`date_type`（`created` / `updated` / `both`）、`date_format`（`date` 显示 `YYYY-MM-DD`，`relative` 由 `source/js/modules/home-card.js` 换成"3天前"这类写法）、`categories`、`tags`、`label`（是否显示"发表于""分类于"这类前缀）、`unread`（未读标记）、`avatars`（左下角评论者头像堆）。
   - 电脑端卡片标题上方那行小字：分类 · 最新 · 未读。**最新**只给全站日期最大的那一篇（`is_current('/') && maxDate === article.date`，与 anzhiyu 同判据）；**未读**照 anzhiyu 的做法，就是一个指向本文的 `<a class="unvisited-post">`，不写 JS —— 浏览器自己的 `:visited` 记住读没读过，读过就把字色改成卡片底色（`color: var(--bg-card)`），字还在、看不见。两个都只在 ≥1300 的 héo 卡上出现，平板及以下整行 `display:none`。
   - 评论数由 `comments.card_post_count` 控制，走归档页同一套 `data-twikoo-count` 轻量计数，不加载 Twikoo SDK。
-  - **评论者头像堆**：卡片左下角，视觉照 blog.zhheo.com 的 `.comment-avatars` 复刻（26px 圆 / 叠 -8 / 1.5px 卡片底色描边 / 悬停放大）。开关是 `post_meta.page.avatars`。目标站用的是他自己云函数里的 `GET_COMMENT_AVATARS`，原版 Twikoo 没有这个 event（实测回 `code 1001`），所以改由 `source/js/modules/home-avatars.js` 组合：先一次 `GET_COMMENTS_COUNT` 拿到本页所有文章的评论数，再只对**确实有评论**的文章逐篇 `GET_RECENT_COMMENTS`（取 12 条、按人去重），因此一页通常只发 `1 + N` 个请求。默认叠 6 个头像，第 7 位起收进 `+N` 胶囊；一篇评论都没有时显示「期待您的评论」，点进去直达 `#post-comment`。服务端不查库，构建不变慢；接口取不到就保持空，不会误报「期待您的评论」。
+  - **评论者头像堆**：卡片左下角，卡片左下角的 `.comment-avatars`（26px 圆 / 叠 -8 / 1.5px 卡片底色描边 / 悬停放大）。开关是 `post_meta.page.avatars`。目标站用的是他自己云函数里的 `GET_COMMENT_AVATARS`，原版 Twikoo 没有这个 event（实测回 `code 1001`），所以改由 `source/js/modules/home-avatars.js` 组合：先一次 `GET_COMMENTS_COUNT` 拿到本页所有文章的评论数，再只对**确实有评论**的文章逐篇 `GET_RECENT_COMMENTS`（取 12 条、按人去重），因此一页通常只发 `1 + N` 个请求。默认叠 6 个头像，第 7 位起收进 `+N` 胶囊；一篇评论都没有时显示「期待您的评论」，点进去直达 `#post-comment`。服务端不查库，构建不变慢；接口取不到就保持空，不会误报「期待您的评论」。
   - 置顶文章标题前会有橙色图钉（`sticky` / `top` 任一为真即显示），图标沿用 Remix Icon，不用 FontAwesome。
   - 无封面时按 `cover.generated_fallback` 生成双色封面；`cover.index_enable: false` 则整排去掉封面、信息区撑满（`.no-cover`）。
 - **即刻条**：`essay` 配置开启后，在首页导航下方显示横条。
@@ -693,13 +727,13 @@ aside: false                  # 可选：该页不显示侧栏
 | 友链 | `source/links/index.md` | `type: links` | `page.ejs` → `includes/widget/flink.ejs` |
 | 文章推荐 | `source/recommend/index.md` | `layout: recommend` | `layout/recommend.ejs` |
 | 留言板 | `source/message/index.md` | `layout: message` | `layout/message.ejs` |
-| 微语 | `source/memos/index.md` | `layout: memos` | `layout/memos.ejs` |
+| 微语 | `source/memos/index.md` | `layout: memos` | `layout/memos.ejs`（列表）+ `layout/moment.ejs`（详情） |
 | 朋友圈 | `source/friends/index.md` | `type: friends` | `page.ejs` 朋友圈分支 |
 | 订阅页 | `source/rss/index.md` | `layout: rss` | `layout/rss.ejs` + `source/_data/rss.yml` |
 
 `aside: false` 让这些页面通栏显示；`comments: false` 关掉页脚评论框（按需）。
 
-**订阅页内容数据源**：`/rss/` 的每一处文字都在站点 `source/_data/rss.yml`，Hexo 自动加载为 `site.data.rss`；`layout/rss.ejs` 用 `pick(段, 字段, 默认值)` 逐项读取，字段缺失或留空就回退内置默认值，不会渲染成空白。主题 `_config.yml` 只留 `rss.enable` / `title` / `desc` / `link` 四个字段 —— 那是侧栏那张入口卡，不是页面内容。两个示例：
+**订阅页内容数据源**：`/rss/` 的每一处文字都在站点 `source/_data/rss.yml`，Hexo 自动加载为 `site.data.rss`；`layout/rss.ejs` 用 `pick(段, 字段, 默认值)` 逐项读取，字段缺失或留空就回退内置默认值，不会渲染成空白。主题 `_config.yml` 里**没有**订阅页的配置段——页面内容全在站点数据文件，侧栏的订阅入口是 `wechat` 那张卡。两个示例：
 
 ```yaml
 # 改页头大标题
@@ -808,6 +842,32 @@ comments: false
 ---
 ```
 
+微语的正文不在这里，而在 `source/moments/` 下——一条微语一个 `.md`：
+
+```yaml
+---
+title: 工资有限，耐力无限
+date: 2026-12-08 22:15:00
+layout: moment
+kind: 悟
+place: 打卡机前
+mood: 又酸又暖
+cover: /uploads/litimg/2026/1208/20261208221500001.jpg
+---
+```
+
+- `layout: moment` 是必须的，缺了它这条不会出现在微语页。
+- `kind` 吃 / 喝 / 玩 / 乐 / 悟 之类的小标签（卡片信息行与详情页头图都显示）；`place` / `mood` 只在详情页 meta 行出现，留空就不占位。
+- `cover` 是列表卡封面，也是详情页头图；不写就走主题的标题取色兜底。
+- 这些是 Hexo 的 **page**，不进 `site.posts`：首页、归档、RSS、分类计数都不受影响，但每条有自己的地址，可以分享、被收录、能评论。
+
+两种页面的关系：
+
+| 页面 | 模板 | 版面 |
+|---|---|---|
+| `/memos/` 列表 | `layout/memos.ejs` | 与首页同一套卡片（`includes/widget/home_card.ejs` + `pagination.ejs`），版式跟 `index_layout` 走，每页 `memos.page_size` 条 |
+| `/moments/xxx.html` 详情 | `layout/moment.ejs` | 只有一行 `include('post', { momentPage: true })`，直接复用文章页：头图 / 白卡 / 侧栏 / 版权块 / 上一条下一条 / 相关推荐 / 评论 / 分享弹窗 |
+
 **`source/friends/index.md`**
 
 ```yaml
@@ -831,7 +891,7 @@ hexo clean && hexo g
 这些页面的样式**不会**以 `category-index.css`、`taxonomy-page.css`、`about.css` 等名字单独出现在浏览器请求里。主题在构建期由 `scripts/events/css_bundle.js` 按 `source/css/_bundle.css` 的顺序合并分包：
 
 - `category-index.css` / `tag-index.css` / `taxonomy-page.css` 已合入 **`/css/core.css`**；
-- `about.css` 合入 `about.css` 分包，`fclite.css` / `memos.css` / `message.css` 各有自己的分包；
+- `about.css` 合入 `about.css` 分包，`fclite.css` / `message.css` 各有自己的分包；微语不单独分包（列表页用 core，详情页用 post）；
 - 页面 `<head>` 里只会看到 `/css/core.css?v=...` 和对应分包，看不到单文件名是正常的。
 
 改完这些 CSS 后执行 `hexo clean && hexo g` 更新内容 hash，浏览器才会重新拉取。
@@ -1095,13 +1155,13 @@ hexo clean && hexo g && hexo d
 - **来源**：`D:\360Downloads\hexo\themes\mint`（作者本地测试版 **v0.2.1**，12-04 更新的未推送改动，含 preloader、enter.css、新版布局/样式等 82 个文件改进）。此前先装过 GitHub `master` 的 v0.2.0，后全量替换为本地测试版。工作副本位于 `C:\hexo\themes\mint`，**无 `.git` 历史**（源目录的 `.git` 未带过来）。
 - **站点**：`C:\hexo`，Hexo 8.1.2 + Node v22.23.4；`_config.yml` 设 `theme: mint`、`public_dir: public`。
 - **依赖**：已安装 `katex ejs hexo-util jpeg-js js-yaml pngjs qrcode`，`hexo-renderer-ejs` 原已存在。
-- **验证**：`hexo clean && hexo generate` 干净生成 **206 个文件**（`public/` 共 4.1 MB），无 error/warn；`index.html`、`atom.xml`、`sitemap.xml`、`search.json` 均正常输出。生成日志可见 `[mint] Twikoo SDK 锁定 v1.6.44，3 源降级（主源 npmmirror）`。
+- **验证**：`hexo clean && hexo generate` 干净生成 **206 个文件**（`public/` 共 4.1 MB），无 error/warn；`index.html`、`atom.xml`、`sitemap.xml`、`search.json` 均正常输出。生成日志可见 `[mint] Twikoo SDK 锁定 v2.0.20，3 源降级（主源 npmmirror）`。
 
 ### 本机增强（相对 v0.2.1 上游）
 
 1. **瘦身**：`recommend-banner.png`（1.28 MB）转 `recommend-banner.jpg`（186 KB），`layout/recommend.ejs` 引用同步改；删除 `source/lib/twikoo.all.min.js`（596 KB）。主题目录 **6.1 MB → 4.4 MB**。
 2. **Twikoo 整合（借鉴 Butterfly 架构）**：
-   - `plugins.yml` 锁定 SDK 版本（当前 `1.6.44`）；`scripts/events/init.js` 在配置合并阶段读取它，生成 `theme.asset.twikoo_sources` 三源列表。升级只改 `plugins.yml` 一处。
+   - `plugins.yml` 锁定 SDK 版本（当前 `2.0.20`）；`scripts/events/init.js` 在配置合并阶段读取它，生成 `theme.asset.twikoo_sources` 三源列表。升级只改 `plugins.yml` 一处。
    - `cdn.provider` 可切换 `npmmirror`（国内默认）/ `jsdelivr` / `unpkg` / `custom`；主源之外自动追加另两家作降级。
    - `source/js/modules/comments.js`：Map 缓存 Promise（同一 URL 只注入一次脚本）、15s 超时、三源顺序降级、失败提示 UI、`onCommentLoaded` 灯箱 hook、`window.mintComments.refresh()` 与 `pjax:complete` 重挂载。
    - 评论数批量填充补了 `res[index]` 空值守卫。

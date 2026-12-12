@@ -7,7 +7,7 @@
  *   圆角不用原站的 12px，改跟列表卡同值（--radius-card）
  * 材质：实白卡（--bg-card + 1px --card-line + --shadow-card），与首页列表卡同料。
  *       早期用的是「半透明品牌渐变 + backdrop-filter」的玻璃条，那是 Aurora 时期
- *       的做法：底色本来是紫→青，收到 héo 单一主色后两端变成 #E9EDFD / #EAF0FE，
+ *       的做法：底色本来是紫→青，收到 Mint 单一主色后两端变成 #E9EDFD / #EAF0FE，
  *       淡到几乎看不出渐变，只剩一层把白卡染灰的薄雾；暗色下更糟 ——
  *       --brand-soft(#3A2F12 暖) 与 --brand-soft-2(#1D2634 冷) 直接混成褐→蓝的脏带。
  *       页面底是 #F7F9FE，纯白比淡蓝更「浮」起来，抬升感交给明度与阴影，不靠色相。
@@ -28,7 +28,7 @@
   display: flex;
   align-items: center;
   font-weight: 700;
-  color: var(--heo-fontcolor);
+  color: var(--mint-fontcolor);
   /* 实白卡：与 #home-card-list .recent-post-item 同一套材质，标题栏以下整摞都是「白卡落在
      淡蓝底上」；不再用 backdrop-filter —— 下面是纯色页面底，没有内容可糊，
      只会白白多一层滚动时的合成开销。 */
@@ -51,7 +51,7 @@
   text-decoration: none;
   transition: .3s;
 }
-.essayLogo:hover { color: var(--heo-lighttext); }
+.essayLogo:hover { color: var(--mint-lighttext); }
 /* 图形本体在 source/images/essay-logo.svg，由 .mico（file-icons.css）当遮罩上色，
    颜色跟 .essayLogo 的文字色走，hover / 暗色模式自动跟随 */
 .essayLogoIcon {
@@ -76,14 +76,14 @@
   font-size: 1rem;
   font-weight: 700;
   line-height: 30px;
-  color: var(--heo-fontcolor);
+  color: var(--mint-fontcolor);
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition: color .3s;
 }
-.essayItem:hover { color: var(--heo-lighttext); }
+.essayItem:hover { color: var(--mint-lighttext); }
 
 /* 右侧：查看全文 */
 .essayMoreBtn {
@@ -96,7 +96,7 @@
   transition: .3s;
 }
 .essayMoreBtn .mico { width: 20px; height: 20px; }
-.essayMoreBtn:hover { color: var(--heo-lighttext); transform: translate(4px); }
+.essayMoreBtn:hover { color: var(--mint-lighttext); transform: translate(4px); }
 
 /* 整条是一条链接（中间文案 + 左 logo + 右箭头），悬停时只让描边亮一下：
    与列表卡 hover 同一语义，但不位移 —— 它紧贴导航，位移露出 2px 缝很难看。 */

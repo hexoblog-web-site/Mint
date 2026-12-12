@@ -1,18 +1,6 @@
 <%
-/* ============================================================
- * cover.ejs — 列表卡封面层（取值链 1:1 对齐 Butterfly 5.7.2 indexPostUI.pug）
- *
- * 唯一入口 mint_cover(post, where) → { type, value, errorImg }：
- *   img       → <img class="post_bg post_bg--external" src=url_for(value)
- *                onerror="this.onerror=null;this.src='<error_img>'">
- *   css       → <div class="post_bg post_bg--external" style="background: <value>">
- *   generated → 主题生成封面（Mint 特有兜底，同时是破图的最后一层）
- *   none      → 调用方（home_card.ejs 的 mint_has_cover）不会渲染本文件
- *
- * 底层 .cover-generated 始终输出并负责撑开高度：真实图加载失败、
- * 且 error_img 也失效时隐藏上层即可露出底层，不会出现破图 / 空白。
- * noTitle 时不画标题（桌面卡片标题就在封面正下方），改放右下角字首水印。
- * ============================================================ */
+
+
 var ci = mint_cover(post, typeof where === 'undefined' ? 'index' : where);
 var href = url_for(post.link || post.path);
 var coverTitle = mint_cover_title(post);

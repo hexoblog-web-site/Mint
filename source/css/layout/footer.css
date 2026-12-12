@@ -6,7 +6,7 @@
  *                  background: linear-gradient(transparent 0%, #fff 25%)
  *   #footer_deal   778×72   · a.deal_link 32×32 / margin 20px 27px / 圆角 60px
  *                             bg #363636 反白；中间 logo 50×50 / margin 0 20px
- *   #heo-footer    1200×200 · 9 × .footer-group / space-between / gap 16 / padding 0 20
+ *   #mint-footer    1200×200 · 9 × .footer-group / space-between / gap 16 / padding 0 20
  *                  .footer-title 16px·700·lh32·margin-left 8
  *                  .footer-item  16px·lh16·padding 8·圆角 99px
  *   #footer-bar    1430×99  · #f7f7f9 底；.footer-bar-links 1400 / padding 20px 30px
@@ -91,7 +91,7 @@
    runtime-js.pug 生成的是 `<span id="runtime">`，选择器不匹配 → 黑底胶囊样式
    其实从未生效，时分秒就是普通文字。这里按「原版实际渲染」复刻；
    footer.runtime.capsule: true 可切回黑底胶囊（部分站点见到的旧观感）。
-   位置在 #footer_deal 与 #heo-footer 之间，不动下方已验收的 40/40 留白。 */
+   位置在 #footer_deal 与 #mint-footer 之间，不动下方已验收的 40/40 留白。 */
 #footer #workboard {
   display: block;
   max-width: 100%;
@@ -121,7 +121,7 @@
 #footer #runtimeTextTip > i {
   display: inline-block;
   margin-left: 2px;
-  color: #FF7C7C;   /* 心跳：héo 的粉色，全站唯一留给「喜欢」的暖色 */
+  color: #FF7C7C;   /* 心跳：Mint 的粉色，全站唯一留给「喜欢」的暖色 */
   font-size: 14px;
   line-height: 20px;
   vertical-align: middle;
@@ -152,8 +152,8 @@
   to   { box-shadow: 0 0 2px var(--brand); }
 }
 
-/* ---------- 链接分组（#heo-footer） ---------- */
-#footer #heo-footer {
+/* ---------- 链接分组（#mint-footer） ---------- */
+#footer #mint-footer {
   display: flex;
   width: 100%;
   max-width: 1200px;
@@ -397,15 +397,15 @@
    · 徽章(C)   → 底栏(C)：组内 = gap(in) + 0，无需补偿
    早期两段都补 20（各 40px）把组间与组内画成同值，层级被压平 → 发散感来源。
    margin-top 只管外边界，不参与底部计算。
-   未启用徽章时 #heo-footer / #footer-bar 保持原 1:1 基线（32 / 20）。 */
-#footer.has-badges #heo-footer {
+   未启用徽章时 #mint-footer / #footer-bar 保持原 1:1 基线（32 / 20）。 */
+#footer.has-badges #mint-footer {
   margin-bottom: calc(var(--footer-gap-group) - var(--footer-gap-in));
 }
 #footer.has-badges #footer-bar { margin-top: 0; }
 
 /* ---------- 响应式 ---------- */
 @media screen and (max-width: 1200px) {
-  #footer #heo-footer {
+  #footer #mint-footer {
     flex-wrap: wrap;
     justify-content: flex-start;
     gap: 16px 24px;
@@ -415,7 +415,7 @@
 }
 /* 手机端基线（390 视口）：
    · 头像 display:none；8 个圆钮保持 20px 27px → 一行 4 个、两行共 144 高
-   · #heo-footer 改 3 列 grid：六组 3×2 排，比原 2 列 3 行少约 180px 高度；
+   · #mint-footer 改 3 列 grid：六组 3×2 排，比原 2 列 3 行少约 180px 高度；
      实测 320–390 每组 90–114px，20 条链接 0 截断、0 横向溢出
    · 底栏整组居中（版权 / 备案 / 状态灯 / 快捷链接都居中） */
 @media screen and (max-width: 767px) {
@@ -424,7 +424,7 @@
   #footer #footer_deal { flex-wrap: wrap; max-width: 100%; justify-content: center; padding: 0; }
   #footer .deal_link { margin: 20px 27px; }
   #footer .footer_mini_logo { display: none; }
-  #footer #heo-footer {
+  #footer #mint-footer {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     justify-content: stretch;
@@ -439,7 +439,7 @@
   #footer #workboard.capsule #runtime { min-width: 168px; }
   #footer #ghbdages { gap: 6px; padding: 0 16px; }
   /* 手机端同档：B→C 组间 32（calc 12）、C 组内 20（补 0） */
-  #footer.has-badges #heo-footer {
+  #footer.has-badges #mint-footer {
     margin-bottom: calc(var(--footer-gap-group) - var(--footer-gap-in));
   }
   #footer.has-badges #footer-bar { margin-top: 0; }

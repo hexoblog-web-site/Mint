@@ -1,20 +1,6 @@
 <%
-/* ============================================================
- * home_card.ejs — 首页文章卡（1:1 照 Butterfly 5.7 的 indexPostUI.pug 搬过来）
- *
- * DOM 与 Butterfly 完全一致：
- *   .recent-post-item
- *     .post_cover(.left|.right)          封面（layout 2 全右、layout 3 左右交替）
- *     .recent-post-info(.no-cover)
- *       a.article-title                  标题 + 置顶图钉
- *       .article-meta-wrap               日期 / 分类 / 标签 / 评论数
- *       .content                         摘要（index_post_content 决定）
- *
- * 七种版式全部由 CSS 按 #home-card-list[data-layout] 切换，模板不写分支 ——
- * 与 Butterfly 一致：同一套 DOM，靠 index_layout 一个数字换排法。
- *
- * 与 Butterfly 唯一的差异：图标用 Remix Icon（本站图标库），不用 FontAwesome。
- * ============================================================ */
+
+
 var href = url_for(post.link || post.path);
 var title = post.title || '无标题';
 var idx = (typeof index === 'number') ? index : 0;
@@ -29,7 +15,7 @@ var realImg = (ci.type === 'img' && ci.value) ? url_for(ci.value) : '';
 var colors = mint_cover_colors(mint_cover_title(post) || title);
 var mark = String(mint_cover_title(post) || title || '').trim().charAt(0);
 
-/* post_meta.page：Butterfly 的四个开关，一项不少 */
+
 var meta = (theme.post_meta && theme.post_meta.page) || {};
 var dateType = String(meta.date_type || 'created').toLowerCase();
 var dateFmt = String(meta.date_format || 'date').toLowerCase();
@@ -38,18 +24,12 @@ var showTags = meta.tags === true;
 var showLabel = meta.label !== false;
 var relTime = dateFmt === 'relative';
 
-/* 未读标记：照 anzhiyu 的 post-ui.pug 搬过来 —— 一个指向本文的 <a>，
-   不带任何 JS，靠浏览器自己的 :visited 判定「读过没有」：
-   读过之后 :visited 把字色改成卡片底色，字还在、看不见了。
-   开关取 post_meta.page.unread（对应 anzhiyu 的 post_meta.post.unread）。 */
+
 var unreadOn = meta.unread !== false;
 
 var isPinned = !!(post.sticky || post.top);
 
-/* 「最新」角标：只有真正最新的一篇（按 date 比较，不受置顶排序影响）。
-   注意 site.posts 默认是「日期升序」，.first() 拿到的是最老的一篇 ——
-   必须显式倒序再取第一个。它和分类一起放在标题上方那行
-   （.recent-post-info-top-tips），电脑端双列卡才显示，平板及以下整行隐藏。 */
+
 var isNewest = (idx === 0);
 try {
   var newest = site.posts.sort('date', -1).first();
@@ -58,10 +38,7 @@ try {
   }
 } catch (e) { isNewest = (idx === 0); }
 
-/* 分类 / 标签
-   Hexo 给没分类的文章自动打一个 uncategorized，以前直接把它丢掉，
-   结果元信息行少一项、看着像"分类没出来"。这里改成改名为「未分类」照常出现，
-   与归档页、关于页的口径一致；文章真没写 categories 时也兜一个「未分类」。 */
+
 var cats = [];
 if (post.categories && typeof post.categories.forEach === 'function') {
   post.categories.forEach(function (c) {
@@ -75,19 +52,14 @@ if (post.tags && typeof post.tags.forEach === 'function') {
   post.tags.forEach(function (t) { if (t && t.name) tags.push(t); });
 }
 
-/* 评论数：与归档页同一套轻量计数（data-twikoo-count），开关走 comments.card_post_count */
+
 var cmtRaw = (theme.comments && theme.comments.use) || [];
 var useTwikoo = Array.isArray(cmtRaw)
   ? cmtRaw.some(function (n) { return /^twikoo$/i.test(String(n)); })
   : /twikoo/i.test(String(cmtRaw));
 var showCmtCount = !!(theme.comments && theme.comments.card_post_count) && useTwikoo;
 
-/* 评论者头像堆：照 blog.zhheo.com 卡片的 .comment-avatars 复刻。
-   目标站用自己的云函数 event「GET_COMMENT_AVATARS」一次取回整页头像，
-   原版 Twikoo（本站 2.0.19）没有这个 event，实测回 1001 未实现，
-   所以这里只渲染一个空壳，由 source/js/modules/home-avatars.js 用
-   GET_COMMENTS_COUNT + 单篇 GET_RECENT_COMMENTS 拼出同样的结果。
-   服务端不查库，构建不变慢；拿不到就保持空，不打断阅读。 */
+
 var cmtPath = url_for(post.path);
 if (cmtPath.charAt(0) !== '/') cmtPath = '/' + cmtPath;
 var showAvatarStack = useTwikoo && meta.avatars !== false;
@@ -113,9 +85,8 @@ var desc = mint_index_post_content(post);
   <% } %>
 
   <div class="recent-post-info<%= hasCover ? '' : ' no-cover' %>">
-    <%# 标题区：分类/最新角标 + 标题。
-        电脑端双列卡把分类提到标题上方（héo 的 .recent-post-info-top），
-        平板及以下整行 display:none，分类仍由下面的 .article-meta-wrap 承担 %>
+
+
     <div class="recent-post-info-top">
       <div class="recent-post-info-top-tips">
         <% if (showCats && cats.length) { %><span class="original"><%= cats[0].name %></span><% } %>

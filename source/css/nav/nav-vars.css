@@ -19,59 +19,59 @@
     width .6s, max-width .6s, height .6s, max-height .6s, padding .6s, margin .6s;
 
   /* 主题色：跟随 Aurora --brand，全站只有一套 */
-  --heo-theme: var(--brand);
-  --heo-theme-op: #5b57f223;
-  --heo-theme-op-deep: #5b57f2dd;
-  --heo-theme-op-light: #5b57f20d;
-  --heo-theme-none: #5b57f201;
-  --heo-main: var(--heo-theme);
-  --heo-main-op: var(--heo-theme-op);
-  --heo-main-none: var(--heo-theme-none);
-  --heo-lighttext: var(--heo-main);
+  --mint-theme: var(--brand);
+  --mint-theme-op: #5b57f223;
+  --mint-theme-op-deep: #5b57f2dd;
+  --mint-theme-op-light: #5b57f20d;
+  --mint-theme-none: #5b57f201;
+  --mint-main: var(--mint-theme);
+  --mint-main-op: var(--mint-theme-op);
+  --mint-main-none: var(--mint-theme-none);
+  --mint-lighttext: var(--mint-main);
 
   /* 基础色 —— 全部收口到 tokens.css */
-  --heo-white: #fff;
-  --heo-white-op: rgba(255, 255, 255, .15);
-  --heo-none: #00000000;
-  --heo-card-bg: var(--bg-card);
-  --heo-card-border: var(--line);
-  --heo-fontcolor: var(--text-heading);
-  --heo-secondtext: var(--text-muted);
-  --heo-maskbg: var(--nav-maskbg);
-  --heo-maskbgdeep: var(--nav-maskbgdeep);
+  --mint-white: #fff;
+  --mint-white-op: rgba(255, 255, 255, .15);
+  --mint-none: #00000000;
+  --mint-card-bg: var(--bg-card);
+  --mint-card-border: var(--line);
+  --mint-fontcolor: var(--text-heading);
+  --mint-secondtext: var(--text-muted);
+  --mint-maskbg: var(--nav-maskbg);
+  --mint-maskbgdeep: var(--nav-maskbgdeep);
 
   /* 阴影 */
-  --heo-shadow-black: 0 0 12px 4px rgba(0, 0, 0, .05);
-  --heo-shadow-border: 0 8px 16px -4px #2c2d300c;
-  --heo-shadow-main: 0 8px 12px -3px var(--heo-main-op);
-  --heo-shadow-glass: 0 5px 100px -5px rgb(140 140 140 / 55%);
-  --heo-glass-inset-shadow: var(--nav-glass-inset);
+  --mint-shadow-black: 0 0 12px 4px rgba(0, 0, 0, .05);
+  --mint-shadow-border: 0 8px 16px -4px #2c2d300c;
+  --mint-shadow-main: 0 8px 12px -3px var(--mint-main-op);
+  --mint-shadow-glass: 0 5px 100px -5px rgb(140 140 140 / 55%);
+  --mint-glass-inset-shadow: var(--nav-glass-inset);
 
   /* 中控台额外用到的两个 */
-  --heo-blue: var(--brand);
-  --heo-shadow-blue: 0 8px 12px -3px #5b57f223;
+  --mint-blue: var(--brand);
+  --mint-shadow-blue: 0 8px 12px -3px #5b57f223;
 
   /* 搜索面板额外用到的四个 */
-  --heo-secondbg: var(--bg-subtle);
-  --heo-shadow-lightblack: 0 5px 12px -5px rgba(66, 90, 239, .18);
-  --search-input-color: var(--heo-fontcolor);
-  --heosearch-vh: 100vh;
+  --mint-secondbg: var(--bg-subtle);
+  --mint-shadow-lightblack: 0 5px 12px -5px rgba(66, 90, 239, .18);
+  --search-input-color: var(--mint-fontcolor);
+  --mintsearch-vh: 100vh;
 
   /* 边框统一取自 tokens */
   --style-border: 1px solid var(--line);
-  --style-border-hover: 1px solid var(--heo-lighttext);
+  --style-border-hover: 1px solid var(--mint-lighttext);
   --style-border-always: 1px solid var(--line);
 }
 
 /* 暗色：基础色 / 边框 / 玻璃内阴影已由 tokens.css 统一翻转，
    这里只换带 alpha 的 hex8 主题色与阴影。 */
 [data-theme="dark"] {
-  --heo-shadow-border: 0 8px 16px -4px #00000050;
-  --heo-shadow-glass: 0 5px 100px -5px rgba(0, 0, 0, .55);
-  --heo-theme-op: #8b87ff23;
-  --heo-theme-op-deep: #8b87ffdd;
-  --heo-theme-op-light: #8b87ff0d;
-  --heo-theme-none: #8b87ff01;
-  --heo-shadow-blue: 0 8px 12px -3px #8b87ff23;
-  --heo-shadow-lightblack: 0 5px 12px -5px rgba(0, 0, 0, .65);
+  --mint-shadow-border: 0 8px 16px -4px #00000050;
+  --mint-shadow-glass: 0 5px 100px -5px rgba(0, 0, 0, .55);
+  --mint-theme-op: #8b87ff23;
+  --mint-theme-op-deep: #8b87ffdd;
+  --mint-theme-op-light: #8b87ff0d;
+  --mint-theme-none: #8b87ff01;
+  --mint-shadow-blue: 0 8px 12px -3px #8b87ff23;
+  --mint-shadow-lightblack: 0 5px 12px -5px rgba(0, 0, 0, .65);
 }

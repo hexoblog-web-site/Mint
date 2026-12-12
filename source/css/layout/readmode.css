@@ -89,8 +89,9 @@ html.mint-readmode #post {
 html.mint-readmode #article-container {
   width: auto;
   max-width: none;
-  font-size: 17.5px;
-  line-height: 2.05;
+  /* 阅读模式不再单独设字号 —— 全站只有一套 17px / 1.8（post.css）。
+     它做的事是「把页面收干净」，不是「把字放大」：字号、行高都继承正文，
+     只靠留白与宽度变化体现实体感，避免同一篇文章在两套尺度间跳。 */
 }
 html.mint-readmode #article-container p { margin: 1.3em 0; }
 html.mint-readmode #article-container img {
@@ -105,53 +106,31 @@ html.mint-readmode #article-container pre { max-width: 100%; }
 /* 过期提醒在阅读模式里仍然有用，但不必抢眼 */
 html.mint-readmode .post-outdated { margin-top: 4px; }
 
-/* ---------- 浮动开关 ---------- */
-.mint-readtoggle {
-  position: fixed;
-  right: 24px;
-  bottom: 24px;
-  z-index: 41;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 40px;
-  padding: 0 15px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--bg-card);
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 13px;
-  line-height: 1;
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition: color .2s var(--ease), background-color .2s var(--ease), box-shadow .2s var(--ease);
-}
-.mint-readtoggle:hover {
-  color: var(--brand);
-  box-shadow: var(--shadow-card-hover);
-}
-.mint-readtoggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.mint-readtoggle i { font-size: 16px; }
+/* ---------- 开关按钮（右下工具条里的那颗） ---------- */
+/* 外观由 css/base/main.css 的 .mint-fab 提供，这里只管「打开时点亮」，
+   以及那句只给读屏用的文字。
+   原来这里是 position:fixed / right:24 / bottom:24 —— 正是它和微信那颗
+   在 ≤1200 叠成一团的原因，已删；定位交给 fab_stack 的 flex 容器。 */
+.mint-readtoggle i { font-size: 18px; line-height: 1; }
 html.mint-readmode .mint-readtoggle {
-  color: var(--brand);
+  color: #fff;
   border-color: var(--brand);
-  background: var(--brand-soft);
+  background: var(--brand);
   box-shadow: var(--shadow-pop);
+}
+/* 文字不进视觉：三颗圆钮排一排时它是 icon-only，节点留给读屏与 title */
+.mint-readtoggle__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 767px) {
-  .mint-readtoggle {
-    right: 14px;
-    bottom: 14px;
-    width: 40px;
-    padding: 0;
-    justify-content: center;
-  }
-  .mint-readtoggle__text { display: none; }
   html.mint-readmode .post-hero { padding-top: 28px; }
   html.mint-readmode #content-inner { padding: 0 16px 64px; }
-  html.mint-readmode #article-container { font-size: 16.5px; line-height: 1.95; }
 }
 
 /* 打印时正文本来就是唯一内容，浮动按钮不该出现 */

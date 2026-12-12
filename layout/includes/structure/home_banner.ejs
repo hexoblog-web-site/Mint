@@ -1,22 +1,6 @@
 <%
-/* ============================================================
- * home_banner.ejs — 首页幻灯片（.home-center-banner）
- *
- * 结构（与原站逐层对应）：
- *   .home-center-content            12px 圆角 + 1px 描边 + 320 高的横幅
- *     .home-center-left
- *       .home-center-banner         幻灯片舞台（绝对定位叠放，opacity 切换）
- *         .home-center-banner-item  每张：封面层 + 蒙版层 + 主题色
- *       .home-center-title          左下角标题 + ★标签 + 指示点 + 左右箭头
- *
- * 内容来源（theme.home_banner.source）：
- *   默认 category —— 按分类文章数降序取前 count 个分类，每类取最新一篇，
- *      左下角标签显示分类名；主题色由前端从封面图提取，这里的 color 只是占位色。
- *   仍保留 manual（slides / posts 手动指定）与自动兜底分支，方便主题复用。
- *
- * 封面：图片路径走 <img>（onerror 换 cover.error_img）；CSS 渐变值走背景；
- *       都没有时用 hb-art 生成封面。底部蒙版取封面提色，托住白字。
- * ============================================================ */
+
+
 var hb = theme.home_banner || {};
 var slides = [];
 var hex6 = function (v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; };
@@ -37,7 +21,7 @@ if (hb.enable !== false && isFirstPage) {
     return null;
   };
 
-  // 把一张「源」规整成模板需要的字段；tag 用于左下角分类标签
+
   var normalize = function (title, cover, excerpt, link, color, tag) {
     return {
       title: String(title || '无标题'),
@@ -51,20 +35,20 @@ if (hb.enable !== false && isFirstPage) {
 
   var source = String(hb.source || 'category').toLowerCase();
 
-  // 模式 1：按分类文章数排序，每类取一篇
+
   if (source === 'category') {
-    // 只是图片加载完成前显示几帧的占位色，前端会立即用封面提色覆盖
+
     var placeholderColors = ['#7E9BC4', '#A88BB0', '#7FA98C', '#C79B79', '#B58484'];
     var categories = site.categories.toArray().map(function (c) {
       var first = c.posts && c.posts.first ? c.posts.first() : null;
       return { cat: c, count: c.length || 0, latest: first ? first.date.valueOf() : 0 };
     }).filter(function (item) {
       var name = String(item.cat.name || '').toLowerCase();
-      // 未分类不进首页推荐，避免并列时被顶上来
+
       return item.count > 0 && name !== 'uncategorized' && name !== '未分类' &&
         item.cat.posts && item.cat.posts.length;
     }).sort(function (a, b) {
-      // 数量相同时按最近更新排，避免每次生成顺序漂移
+
       return b.count - a.count || b.latest - a.latest;
     }).slice(0, limit);
     categories.forEach(function (entry, ci) {
@@ -81,7 +65,7 @@ if (hb.enable !== false && isFirstPage) {
         cat.name
       ));
     });
-  // 模式 2：yml 显式幻灯片
+
   } else if (Array.isArray(hb.slides) && hb.slides.length) {
     hb.slides.forEach(function (s) {
       if (!s || typeof s !== 'object') return;
@@ -95,7 +79,7 @@ if (hb.enable !== false && isFirstPage) {
       slides.push(normalize(title, cover, excerpt, link, color));
     });
   } else if (Array.isArray(hb.posts) && hb.posts.length) {
-    // 模式 3：按 yml 指定的文章顺序
+
     hb.posts.forEach(function (key) {
       var hit = matchPost(key);
       if (hit && !slides.some(function (s) { return s.link === url_for(hit.link || hit.path); })) {
@@ -109,7 +93,7 @@ if (hb.enable !== false && isFirstPage) {
       }
     });
   } else {
-    // 模式 4：置顶优先 + 最新补齐
+
     var picked = [];
     pool.forEach(function (p) { if (p.top && picked.length < limit) picked.push(p); });
     pool.forEach(function (p) { if (picked.length < limit && picked.indexOf(p) < 0) picked.push(p); });
@@ -125,7 +109,7 @@ if (hb.enable !== false && isFirstPage) {
   }
 }
 
-// 图片路径 / 远程图 → <img>；其它（linear-gradient、颜色值）→ 走 CSS 背景
+
 var isImageCover = function (v) {
   var s = String(v || '').trim();
   return /^https?:\/\//i.test(s) || /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i.test(s);
@@ -133,9 +117,8 @@ var isImageCover = function (v) {
 var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-error.jpg');
 %>
 <% if (slides.length) { %>
-<%# 页面级顶部色带：铺在导航条与正文背后，切换幻灯片时 JS 把当前主题色写进来。
-    把 --current-banner-theme 写到 html 根上 —— 颜色改变的是
-    导航下方那一整片页面背景，而不是藏在幻灯片卡片背后的光晕。 %>
+
+
 <div class="home-top-tint" id="home_top_tint" aria-hidden="true"
      style="background-color:<%= slides[0].color %>30"></div>
 <%
@@ -186,8 +169,8 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
           </div>
         </div>
         <% }); %>
-        <%# 毛玻璃遮罩独立成层：不随 item 的 opacity 淡入淡出，避免切换时
-            毛玻璃慢半拍；主题色由 JS 写 --home-center-theme 同步切换。 %>
+
+
         <div class="home-center-mask" aria-hidden="true"></div>
       </div>
       <div class="home-center-title">

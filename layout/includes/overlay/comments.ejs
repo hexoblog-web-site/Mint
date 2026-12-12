@@ -1,7 +1,6 @@
 <%
-  /* 通用评论区容器：comments.use 决定启用哪几套系统（最多两套，第一套默认显示）。
-     具体 SDK 加载与 init 交给 source/js/modules/comments.js，这里只输出容器和配置 JSON。
-     page.comments: false 可单独关掉某页；分类/标签/归档聚合页默认不显示。 */
+
+
   var c = theme.comments || {};
   var rawUse = c.use || [];
   var use = (Array.isArray(rawUse) ? rawUse : String(rawUse).split(/[,，\s]+/))
@@ -27,8 +26,7 @@
     'Facebook Comments': 'fb-comments'
   };
 
-  /* JSON 放进 <script type="application/json"> 时，值里若含 </script> 会截断脚本；
-     用 String.fromCharCode(92) 拼出反斜杠，绕开 shell/模板的转义歧义。 */
+
   var bs = String.fromCharCode(92);
   function safeJson(o) {
     return JSON.stringify(o)

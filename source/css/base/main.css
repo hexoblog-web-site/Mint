@@ -67,48 +67,187 @@ ul, ol { padding-left: 1.4em; }
 .mint-content { min-width: 0; }
 
 /* ---------- 文章列表 ---------- */
-/* 列表卡为整行横卡（照 blog.zhheo.com 首页复刻），样式集中在 home-card.css；
+/* 列表卡为整行横卡，样式集中在 home-card.css；
    list.css 只剩分页。 */
 
 /* ---------- 侧栏：无卡片、无边框、只有文字层级 ---------- */
 .mint-sidebar { min-width: 0; }
 
-/* ---------- 侧栏跟随：轨道 / 跟随层两段式 ----------
-   .mint-sidebar 自己不做 sticky，只当「轨道」：作为 grid / flex item 被交叉轴
-   拉伸成整行高，高度就是主内容高。真正 sticky 的是内层 .sidebar-inner，于是
-   可移动行程 = 轨道高 − 卡片总高，全部来自布局已有的空间，不需要额外
-   padding 撑高、也不会多出一条内部滚动条。
+/* ---------- 侧栏吸顶：1:1 照 Butterfly 的「轨道 / sticky_layout」 ----------
+   Butterfly（aside.styl:78-83）只给 .sticky_layout 一条规则：
+       .sticky_layout { position: sticky; top: 20px; transition: top .3s }
+   外层 #aside-content 不定位，只被 layout 的 flex 拉伸成整行高当「轨道」，
+   于是可移动行程 = 轨道高 − 本层高，全部来自布局既有空间。
 
-   js/core/sidebar.js 按三个量判两种跟随状态：
-     H      卡片总高
-     room   视口可用高（视口 − 顶部留白 − 底部留白）
-     row    轨道高
-     stick   H ≤ room            顶部吸住
-     tip     row − H ≥ H − room  先贴底再随轨道释放，长侧栏还能一路跟随
+   mint 结构与之一致：aside.mint-sidebar 是轨道，内层 .sticky_layout 才吸顶，
+   再里面 .aside-inner 装卡片 —— 三层缺一层都做不出下面这套行为。
 
-   两者都不成立（卡片比一屏还高、正文又不够长）时写 static：不吸顶，整栏随
-   文档走。此时「跟随」在物理上做不到 —— 卡片总高超过视口，吸顶就必须配
-   max-height + 栏内滚动，底部卡片才进得来；栏内滚动条要么多一条条，要么藏
-   起来让人以为后面的卡没了。取舍是内容必须一次看全，所以宁可少一层跟随。
+   卡片总高超过一屏时必须能看全，这是 Butterfly 原版没有解决的部分：
+   BF 吸顶后直接把超出部分裁在视口外，底部卡片永远进不来。
+   这里分两条路，谁也不打扰谁：
 
-   状态写到 data-follow-state，CSS 只做「状态 → 样式」的映射；top 由 JS 算完
-   写进 --follow-top，自定义属性向下继承，模板里不写死任何数值。
-   没有 data-follow-state（JS 没执行 / 被禁用）时一律不加 sticky，退回普通流：
-   宁可少一层跟随，也不能让卡片永久停在视口外。
+   ① 兜底（所有浏览器）：max-height 封一屏 + overflow-y，超出部分栏内可滚。
+      一屏装得下时 max-height 不起作用，表现与 BF 完全相同。
+   ② 增强（支持 scroll-driven animation）：不要栏内那根竖条，改成
+      「整层随页面进度平移」—— 页面滚多少，卡片就往上走多少，
+      滚到页面底时位移刚好等于「内容高 − 一屏可用高」，最后一张卡正落在
+      视口底缘，一张都不会被留在框外。
 
-   ≤1200px 侧栏排到正文下方并改 2 列平铺，不再是竖栏，故门槛取 1201。
-   若下界仍是 1025，1025–1199 这段正文只剩 660–760px，首页双列卡压到
-   323–360px，22 字标题被迫折行（实测 1025 一处就有 7/14 篇折行）。 */
+      位移量由 js/core/sidebar_reveal.js 量一次写进 --aside-shift（像素），
+      动画本身跑在合成线程上 —— 滚动时不再执行任何脚本，不会和原生滚动错拍。
+      量数值这一步没法交给纯 CSS：位移要拿自身百分比和 100dvh 相减，
+      而百分比在 transform 的 min()/max()/clamp() 里非法，整个关键帧会被丢弃。
+
+      .is-reveal 由同一支脚本按「真的溢出」才加上：一屏装得下时这一层仍是
+      普通白卡，overflow 也不动，阴影不会被裁。
+
+      滚动条规则只服务于 ①：② 生效时这一层 overflow: hidden，压根没有条。 */
+
+   门槛 1201：≤1200 侧栏整体隐藏（responsive.css），不是竖栏，不做吸顶。 */
+
 @media (min-width: 1201px) {
-  .mint-sidebar[data-follow-state="stick"] > .sidebar-inner,
-  .mint-sidebar[data-follow-state="tip"] > .sidebar-inner {
+  .mint-sidebar.is-follow > .sticky_layout {
     position: sticky;
     position: -webkit-sticky;
-    top: var(--follow-top, 66px);
+    top: var(--aside-top, 66px);
+    transition: top .3s;
+    /* 两行是刻意的：dvh 认不出来的浏览器会把整条声明丢掉（max-height 变 none、
+       卡片就滚不到底），所以第一行用 vh 兜底，第二行 dvh 覆盖。
+       dvh = 动态视口高，桌面与 vh 等价；平板横屏 / 移动端地址栏收起时才不跳。 */
+    max-height: calc(100vh - var(--aside-top, 66px) - var(--aside-gap, 20px));
+    max-height: calc(100dvh - var(--aside-top, 66px) - var(--aside-gap, 20px));
+    overflow-y: auto;
+    /* 不写 overscroll-behavior: contain —— 栏内滚到头之后，滚轮已经指着这一栏了，
+       再往下就该让页面跟着走；锁住会变成一个「滚不动」的死区。 */
+    /* 顶部留 8px 给第一张卡的阴影，负外边距把这 8px 还回去，
+       卡片顶端仍与左侧内容顶对齐；左右不留内距，否则每张卡窄 16px、
+       最近发布和最新评论会多折一行 */
+    padding-top: 8px;
+    margin-top: -8px;
+  }
+  /* 4px 灰条：比文档那条蓝条更淡，一眼能分出「这是栏内的」，又不会抢视线。
+     常驻可见（而不是 hover 才显形）—— 这一层可滚是它的正常状态，
+     藏起来就会让下面那几张卡看起来像是丢了。 */
+  .mint-sidebar.is-follow > .sticky_layout::-webkit-scrollbar { width: 4px; }
+  .mint-sidebar.is-follow > .sticky_layout::-webkit-scrollbar-track { background: transparent; }
+  .mint-sidebar.is-follow > .sticky_layout::-webkit-scrollbar-thumb {
+    border-radius: 2px;
+    background: rgba(120, 128, 140, .34);
+  }
+  .mint-sidebar.is-follow > .sticky_layout:hover::-webkit-scrollbar-thumb {
+    background: rgba(120, 128, 140, .55);
+  }
+  /* Firefox 没有 ::-webkit-scrollbar，只能用它自己的两个属性；
+     写在 -moz 特性里，免得 Chromium 的 scrollbar-width 覆盖上面的 4px 细条
+     （Chromium 一旦见到 scrollbar-width 就按原生滚动条宽约 10px 算，卡会窄 6px） */
+  @supports (-moz-appearance: none) {
+    .mint-sidebar.is-follow > .sticky_layout {
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+  }
+
+  /* 悬浮目录层 —— aside 里开出的第二条轨道，只装目录卡。
+     height: 0 是关键：它在文档流里不占任何高度，所以
+       ① 侧栏卡片照旧从第一张卡起排，目录对卡片层的高度预算零影响；
+       ② 「一开始不归属侧栏」是结构成立的，不是靠 display:none 假装。
+     sticky 行程 = 轨道高 − 自身高度(0) = 整栏高，于是它从顶部一路钉到文章结束，
+     到最后随轨道离场 —— 「随内容滚动」与「读完退出」是同一机制的两个结果，
+     不需要单独写退出逻辑。z-index 高于卡片层：卡片从它底下穿过去，是有意的遮挡。 */
+  .mint-sidebar > .toc-float {
+    position: sticky;
+    position: -webkit-sticky;
+    top: var(--aside-top, 66px);
+    height: 0;
+    z-index: 6;
+  }
+  /* 目录卡自身绝对定位在这个零高容器里：left/right:0 直接继承侧栏列宽。
+     换成 position: fixed 就要用 JS 同步 left/width，窗口一变就失效 —— 这里不需要。 */
+  .mint-sidebar > .toc-float > #card-toc {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  /* 出现时机：滚动驱动，滚过作者卡（约 200px）才淡入，滚回顶部自动消失。
+     visibility 一起动 —— 隐藏态下它绝不能截走作者卡的点击。
+     不支持 animation-timeline 的浏览器：0s 动画直接落到终态，等于常显，不会报错。 */
+  @supports (animation-timeline: scroll()) {
+    .mint-sidebar > .toc-float {
+      animation: toc-float-in linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 120px 260px;
+    }
+    /* 退出：滚到「轨道底边把卡片推出去」的那一屏时淡出（区间由脚本量一次写进
+       --toc-out-start/--toc-out-end）。入场写在父层、退场写在卡片自身，
+       两条动画互不争夺同一层的 opacity。 */
+    .mint-sidebar > .toc-float > #card-toc {
+      animation: toc-float-out linear both;
+      animation-timeline: scroll(root block);
+      animation-range: var(--toc-out-start, 999999px) var(--toc-out-end, 1000000px);
+    }
+  }
+
+  /* ② 增强路径：整层按页面进度上移，取代栏内滚动。.is-reveal 由脚本按需加 */
+  @supports (animation-timeline: scroll()) {
+    .mint-sidebar.is-follow > .sticky_layout.is-reveal {
+      /* 不滚了：这一层只当窗口，卡片在上面滑过去 */
+      overflow: hidden;
+      /* 吸顶 top 的 .3s 过渡在这里只会让上移一顿一顿，关掉 */
+      transition: none;
+    }
+    .mint-sidebar.is-follow > .sticky_layout.is-reveal > .aside-inner {
+      /* animation-timeline 必须写在 animation 简写之后，简写会把它重置回 auto */
+      animation: aside-reveal linear both;
+      animation-timeline: scroll(root block);
+      /* 位移在页面 80% 处就走完，不在最后一屏才赶：侧栏的轨道到正文结束就停了，
+         最后那一段整列会跟着页脚一起往上走，如果这时才刚走满位移，
+         最后一张卡等于在「整列上移」的过程中被推出视口 —— 提前收尾就看不到这一下。 */
+      animation-range: normal 80%;
+      will-change: transform;
+    }
+  }
+
+  /* 系统开了「减弱动态效果」就退回 ①：宁可多一根竖条，也不要跟着页面滑 */
+  @media (prefers-reduced-motion: reduce) {
+    .mint-sidebar.is-follow > .sticky_layout.is-reveal {
+      overflow-y: auto;
+      transition: none;
+    }
+    .mint-sidebar.is-follow > .sticky_layout.is-reveal > .aside-inner {
+      animation: none;
+      will-change: auto;
+    }
   }
 }
-/* 跟随层只负责承载 sticky，宽度与卡片由内部各自决定 */
-.sidebar-inner { min-width: 0; }
+
+/* 位移终点 = 脚本量出的溢出像素（--aside-shift），起点是原位。
+   全程 linear、timeline 是 root 的滚动进度：页面滚到底 → 进度 1 → 位移走满，
+   最后一张卡正好压在视口底缘。变量缺省 0px，所以没脚本时这里退化成不动的恒等变换。 */
+@keyframes aside-reveal {
+  from { transform: translateY(0); }
+  to   { transform: translateY(calc(-1 * var(--aside-shift, 0px))); }
+}
+
+/* 目录浮层的入场：往上 8px → 原位，同时淡入。
+   visibility 是离散动画，进度非 0 即为 visible，所以它只在「完全没滚」那一瞬被隐藏；
+   这一段距离里它也不会误触作者的点击。 */
+@keyframes toc-float-in {
+  from { opacity: 0; visibility: hidden; transform: translateY(-8px); }
+  to   { opacity: 1; visibility: visible; transform: translateY(0); }
+}
+
+/* 退场：轨道到底就淡出，不留在页脚上面。
+   只动 opacity + clip-path，不碰 visibility —— 关键教训：visibility 是可继承属性，
+   子元素在关键帧里写 visible 会盖过祖先的 hidden，于是「页面顶部本该隐藏的目录卡」
+   又变得可见（而且还能点）。clip-path 不一样：裁剪区域不参与命中测试，
+   收干净了这一段就彻底点不到，也不需要写 visibility。
+   from 用负值把裁剪区撑到卡片外，免得常态下把投影一起裁掉。 */
+@keyframes toc-float-out {
+  from { opacity: 1; clip-path: inset(-20px -40px -60px -40px); }
+  to   { opacity: 0; clip-path: inset(50% 0 50% 0); }
+}
 
 /* 侧栏作者卡与页脚共用的头像/名字（原 .widget-* 那套遗留样式已随 author / archives 组件一并删除） */
 .author-avatar { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; margin-bottom: 12px; }
@@ -239,7 +378,7 @@ ul, ol { padding-left: 1.4em; }
 .footer-icp { margin-top: 4px; font-size: 12px; color: var(--text-faint); }
 
 /* ---------- 搜索弹层 ---------- */
-/* 全屏搜索 #heosearch，样式在 css/nav/search-base.css */
+/* 全屏搜索 #mintsearch，样式在 css/nav/search-base.css */
 
 /* ---------- 回到顶部 / 404 ---------- */
 .back-to-top {
@@ -263,6 +402,175 @@ ul, ol { padding-left: 1.4em; }
   transition: opacity var(--dur) var(--ease);
 }
 .back-to-top.is-visible { opacity: 1; pointer-events: auto; }
+
+/* ---------- 文章工具条（只有电脑端） ---------- */
+/* 成员：微信 /（QQ）/ 阅读模式（见 overlay/fab_stack.ejs），竖排一列，
+   钉在屏幕右缘、离底边 100px —— 锚点照目标站 itlaoli.com 的 #backtop
+   （实测 right 15 / bottom 100，40px 圆钮一列），滚动时始终在视线右下方。
+   为什么不再「对齐正文卡右缘」：那样两颗圆钮正好啃在正文卡与侧栏之间那条
+   24px 缝里，左半算卡内、右半算卡外，既不属正文也不属侧栏（用户实测
+   「这个位置不太对」）。钉屏幕右缘才是成熟站的做法，但前提是右缘真有一
+   条空巷 —— 见 layout/post.css 的「右巷」，文章页 ≥1201 把外壳右内距加到
+   60px 并让侧栏同步收 32px，正文宽一字未变。
+   ≤1200 整条不渲染：正文卡几乎占满屏宽，贴右缘或贴底都压字。
+   超宽屏（外壳 --container 1440 已居中）不让它继续往屏幕角里跑：那会把
+   圆钮甩到离侧栏几百像素的空地上，看着像丢了。max() 让它贴屏右缘，
+   但最多只比内容右缘再向外 48px（空巷 60 − 屏右 12），始终跟着内容走。 */
+.mint-fab-stack {
+  position: fixed;
+  right: max(12px, calc((100% - var(--container)) / 2 + 12px));
+  bottom: 100px;
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+@media (min-width: 1201px) {
+  .mint-fab-stack { display: flex; }
+}
+
+.mint-fab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              background-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease),
+              transform var(--dur) var(--ease);
+}
+.mint-fab:hover {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-card-hover);
+  color: var(--accent);
+}
+.mint-fab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 开关类按钮的激活态（深浅色 = 已夜间；收起侧栏 = 已收起）。
+   控制台里原先是蓝底白字，这里换成主题强调色，与站内其它选中态一致。 */
+.mint-fab.on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+}
+.mint-fab.on:hover {
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ---------- 联系面板（微信码 / QQ 号） ---------- */
+/* 桌面：从竖列左侧展开（right = 竖列右缘 + 40 圆钮 + 10 间距），
+   底部与竖列末颗对齐，视线不用上下找。平板/手机不出现（微信那颗不在那档）。 */
+.mint-fab-panel {
+  position: fixed;
+  /* 让开工具条：屏右锚点 + 圆钮 40 + 10 缝（跟随 .mint-fab-stack 的 max()） */
+  right: max(62px, calc((100% - var(--container)) / 2 + 62px));
+  bottom: 100px;
+  z-index: 61;
+  width: 236px;
+  padding: 18px 16px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card-hover);
+}
+.mint-fab-panel[hidden] { display: none; }
+.mint-fab-panel__pane[hidden] { display: none; }
+/* 二维码必须「白底黑码」：深色主题下也不能跟着反色，否则相机识不出来 */
+.mint-fab-panel__qr {
+  width: 156px;
+  height: 156px;
+  margin: 0 auto 10px;
+  padding: 8px;
+  background: #fff;
+  border-radius: 10px;
+}
+.mint-fab-panel__qr svg,
+.mint-fab-panel__qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: #111;
+}
+.mint-fab-panel__title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-heading);
+}
+.mint-fab-panel__desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--text-muted);
+}
+.mint-fab-panel__label {
+  margin: 6px 0 8px;
+  font-size: 13px;
+  text-align: center;
+  color: var(--text-muted);
+}
+.mint-fab-panel__num {
+  margin: 0 0 12px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-align: center;
+  color: var(--text-heading);
+}
+.mint-fab-panel__copy {
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  cursor: pointer;
+}
+.mint-fab-panel__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.mint-fab-panel__close:hover { background: var(--bg-soft, transparent); color: var(--accent); }
+/* 手机上的贴底整条形态写在文件末尾的 ≤767 段（和工具条一起维护，
+   避免同一组属性分散两处，后者又把前者覆盖一半） */
+
+/* 中控台/搜索这类全屏层打开时收起，避免浮在面板上 */
+html.console-lock .mint-fab-stack,
+html.search-lock .mint-fab-stack {
+  opacity: 0;
+  pointer-events: none;
+}
 
 .page-404 { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
 .not-found { text-align: center; padding: 24px; }

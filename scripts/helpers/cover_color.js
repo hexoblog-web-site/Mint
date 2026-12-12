@@ -3,7 +3,7 @@
 /* 封面主色 · 模板接口（同步查表）
  *
  * 相关推荐卡 hover 时整卡染成「封面图提取出的颜色」：
- *   <div style="--heo-related-color:#dc6cac"> … :hover{background:var(--heo-related-color)}
+ *   <div style="--mint-related-color:#dc6cac"> … :hover{background:var(--mint-related-color)}
  * 这里复刻同一思路，但取色放在构建期：
  *   events/cover_colors.js 在 before_generate 阶段用 sharp 批量算出所有封面的主色，
  *   写进 .mint-cache/cover-colors.json；本文件只做同步查表。

@@ -1,19 +1,13 @@
 <%
-  /* 站点导航条：左侧宫格快捷菜单 + 中部下拉菜单 + 右侧功能钮。
-     样式 → css/nav/nav-base.css（骨架）+ nav-vars.css（变量）+ nav-mint.css（本站微调）
-     想换内容：改下面的菜单项与 back-menu 分组即可 */
+
+
   var root = url_for('/');
   var mailAddr = (theme.message && theme.message.mail) || '';
 
-  /* ---------- 导航菜单：全部来自 _config.yml 的 navbar.menu ----------
-   * 值为字符串 → 一级链接：      关于: /about/
-   * 值为对象   → 二级下拉：      技术·作品:
-   *                                Manim: /categories/manim/
-   * 子项想配图标就写成对象：      { url: /x/, icon: ri-movie-2-fill }
-   * 键顺序即显示顺序（YAML 对象保持插入顺序）。 */
+
   var navbar = theme.navbar || {};
 
-  /* 未配置时的内置默认：开箱即有导航，不至于出现一条空导航 */
+
   var NAV_DEFAULT_MENU = {
     '首页': '/ || ri-home-5-fill',
     '文章': {
@@ -42,20 +36,20 @@
     menuCfg = NAV_DEFAULT_MENU;
   }
 
-  /* 左侧宫格（点 M 徽标弹出的快捷菜单）：back_menu.groups，写法和 menu 一致 */
+
   var backCfg = navbar.back_menu || {};
   var backMenuOn = backCfg.enable !== false;
   var backGroups = (backCfg.groups && typeof backCfg.groups === 'object' && !Array.isArray(backCfg.groups) &&
     Object.keys(backCfg.groups).length) ? backCfg.groups : NAV_DEFAULT_BACK;
-  /* 徽标：back_menu.logo 常显（关掉宫格也留着）；back_menu.logo_hover_icon 悬停时替换它。
-     悬停图标不设内置值——留空就只是 logo 自己，不做任何替换。 */
+
+
   var backLogoImg = backCfg.logo || '';
   var backHoverRaw = String(backCfg.logo_hover_icon || '').trim();
   var backHoverImg = (backHoverRaw && navIconIsImg(backHoverRaw)) ? backHoverRaw : '';
   var backHoverGlyph = backHoverImg ? '' : (backHoverRaw ? navIcon(backHoverRaw) : '');
-  /* 没有悬停图标时 logo 不能淡出，否则鼠标一过就空一块（宫格仍可点开） */
+
   var backLogoStatic = !backMenuOn || (!backHoverImg && !backHoverGlyph);
-  /* 宫格底部胶囊：back_menu.bottom（text / link / icon），text 与 link 都填才渲染 */
+
   var backBottomCfg = (backCfg.bottom && typeof backCfg.bottom === 'object' && !Array.isArray(backCfg.bottom)) ? backCfg.bottom : {};
   var backBottomText = String(backBottomCfg.text || '').trim();
   var backBottomLink = String(backBottomCfg.link || backBottomCfg.url || '').trim();
@@ -65,8 +59,7 @@
   var backBottomShow = !!(backBottomText && backBottomLink);
   var backBottomExternal = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(backBottomLink);
 
-  /* 右侧功能按钮：buttons.<name>，true/false 或 { enable: bool }；
-     不写则取默认（show_search / show_dark_toggle 是旧键，仍兼容） */
+
   var navButtons = navbar.buttons || {};
   function navBtn(key, fallback) {
     var v = navButtons[key];
@@ -79,18 +72,19 @@
   var navShowSearch = navBtn('search', navbar.show_search !== false);
   var navShowDark = navBtn('dark', navbar.show_dark_toggle === true);
   var navShowConsole = navBtn('console', true);
+  var navShowAside = navBtn('aside', true);
   var navShowTotop = navBtn('totop', true);
   var navTravellingsUrl = navbar.travellings_url || 'https://www.travellings.cn/train.html';
   var navSticky = navbar.sticky !== false;
 
-  /* 左侧站点名与徽标：logo_text / logo_image，留空回落站点标题 + 内置 M 徽标 */
+
   var siteCfg = theme.site || {};
   var navTitle = theme.logo_text || siteCfg.logo_text || config.title;
   var navLogoImage = backLogoImg || theme.logo_image || siteCfg.logo_image || '';
 
   function navItem(v) {
     if (typeof v === 'string' || typeof v === 'number') {
-      /* 支持 anzhiyu 写法："/archives/ || ri-box-archive" */
+
       var s = String(v);
       var bar = s.indexOf('||');
       return {
@@ -106,25 +100,25 @@
   function navHref(u) {
     u = String(u || '').trim();
     if (!u) return 'javascript:void(0);';
-    // 外链、锚点、协议链接原样输出；站内路径交给 url_for 处理根目录前缀
+
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(u)) return u;
     return url_for(u);
   }
   function navIcon(name) {
     name = String(name || '').trim();
     if (!name) return '';
-    // 已是完整类名就不动：ri-* / fa* / anzhiyu-icon-* 等字体前缀
+
     if (/^(?:ri-|fa[bsrl]?[- ]|fas |far |fab |anzhiyu-icon-|icon-)/.test(name)) return name;
     return 'ri-' + name;
   }
-  /* 叶子项：字符串，或带 url/path/link 的对象（即 { url, icon } 写法）。
-     必须先判叶子，否则一级的 { url: /about/, icon: xx } 会被当成下拉菜单渲染。 */
+
+
   function navIsLeaf(v) {
     if (typeof v === 'string' || typeof v === 'number') return true;
     if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
     return typeof v.url === 'string' || typeof v.path === 'string' || typeof v.link === 'string';
   }
-  /* 图标是图片地址还是字体类名：宫格条目允许用 <img> 做图标（对齐 heo 站跨站导航的写法） */
+
   function navIconIsImg(name) {
     name = String(name || '').trim();
     if (!name) return false;
@@ -235,31 +229,38 @@
       <div id="nav-right">
         <% if (navShowTravellings) { %>
         <div class="nav-button" id="travellings_button">
-          <a class="site-page" target="_blank" rel="noopener external nofollow" href="<%= navTravellingsUrl %>" title="前往开往项目" heotip="前往开往项目" aria-label="前往开往项目"><i class="ri-train-line"></i></a>
+          <a class="site-page" target="_blank" rel="noopener external nofollow" href="<%= navTravellingsUrl %>" title="前往开往项目" minttip="前往开往项目" aria-label="前往开往项目"><i class="ri-train-line"></i></a>
         </div>
         <% } %>
         <% if (navShowRandom) { %>
         <div class="nav-button" id="randomPost_button">
-          <a class="site-page" href="javascript:void(0);" data-action="random" title="随机前往一个文章" heotip="随机前往一个文章" rel="nofollow" aria-label="随机前往一个文章"><i class="ri-dice-line"></i></a>
+          <a class="site-page" href="javascript:void(0);" data-action="random" title="随机前往一个文章" minttip="随机前往一个文章" rel="nofollow" aria-label="随机前往一个文章"><i class="ri-dice-line"></i></a>
         </div>
         <% } %>
         <% if (navShowSearch) { %>
         <div class="nav-button" id="search-button">
-          <a class="site-page social-icon search" href="javascript:void(0);" data-action="search" title="站内搜索" heotip="搜索" rel="nofollow" aria-label="站内搜索"><i class="ri-search-2-line"></i><span class="search-btn-spinner" aria-hidden="true"></span></a>
+          <a class="site-page social-icon search" href="javascript:void(0);" data-action="search" title="站内搜索" minttip="搜索" rel="nofollow" aria-label="站内搜索"><i class="ri-search-2-line"></i><span class="search-btn-spinner" aria-hidden="true"></span></a>
         </div>
         <% } %>
         <% if (navShowDark) { %>
         <div class="nav-button" id="nav-darkmode">
-          <a class="site-page" href="javascript:void(0);" data-action="dark" title="深浅色切换" heotip="深浅色切换" rel="nofollow" aria-label="切换深浅色"><i class="ri-moon-clear-fill"></i></a>
+          <a class="site-page" href="javascript:void(0);" data-action="dark" title="深浅色切换" minttip="深浅色切换" rel="nofollow" aria-label="切换深浅色"><i class="ri-moon-clear-fill"></i></a>
+        </div>
+        <% } %>
+
+
+        <% if (navShowAside && (typeof sidebarMode === 'undefined' || sidebarMode !== 'none')) { %>
+        <div class="nav-button" id="nav-aside">
+          <a class="site-page" href="javascript:void(0);" data-console-action="aside" title="收起侧栏" minttip="收起侧栏" rel="nofollow" aria-label="收起或展开侧栏"><i class="ri-side-bar-fill"></i></a>
         </div>
         <% } %>
         <% if (navShowConsole) { %>
         <div class="nav-button" id="nav-console">
-          <a class="console_switchbutton" href="javascript:void(0);" data-action="console" title="中控台" heotip="中控台" rel="external nofollow" aria-label="打开中控台"><img class="console-icon-avatar" id="navConsoleAvatar" alt="用户头像" style="display:none"/><i class="ri-dashboard-fill console-icon-dashboard"></i><i class="ri-close-line console-icon-close"></i></a>
+          <a class="console_switchbutton" href="javascript:void(0);" data-action="console" title="中控台" minttip="中控台" rel="external nofollow" aria-label="打开中控台"><img class="console-icon-avatar" id="navConsoleAvatar" alt="用户头像" style="display:none"/><i class="ri-dashboard-fill console-icon-dashboard"></i><i class="ri-close-line console-icon-close"></i></a>
         </div>
         <% } %>
         <% if (navShowTotop) { %>
-        <div class="nav-button" id="nav-totop" heotip="返回顶部">
+        <div class="nav-button" id="nav-totop" minttip="返回顶部">
           <a class="totopbtn" rel="nofollow" href="javascript:void(0);" title="返回顶部" data-action="totop" aria-label="返回顶部"><i class="ri-arrow-up-line"></i><span id="percent">0</span></a>
         </div>
         <% } %>

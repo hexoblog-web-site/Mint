@@ -14,7 +14,7 @@
     return Array.isArray(v) ? v : [];
   }
 
-  // 十年之约：只从 start / target 与当前日期计算，不再手写进度值
+
   function azTenDateParts(from, to) {
     var d1 = new Date(String(from) + 'T00:00:00+08:00');
     var d2 = new Date(String(to) + 'T00:00:00+08:00');
@@ -41,7 +41,7 @@
   var azTenElapsedText = azTenDuration(azTenDateParts(azTenStart, azTenClampDate));
   var azTenRemainText = azTenDuration(azTenDateParts(azTenClampDate, azTenTarget));
 
-  // 里程碑：已过去的年份逐年显示；未到的年份按 1/3、2/3、终点跳跃显示
+
   var azTenStartYear = new Date(azTenStartMs + 8 * 3600 * 1000).getUTCFullYear();
   var azTenTargetYear = new Date(azTenTargetMs + 8 * 3600 * 1000).getUTCFullYear();
   var azTenCurrentYear = Number(azTenNowDate.slice(0, 4));
@@ -67,7 +67,7 @@
   if (azFeaturedPosts.length < 4) {
     azPostAll.forEach(function (p) { if (azFeaturedPosts.length < 4 && azFeaturedPosts.indexOf(p) === -1) azFeaturedPosts.push(p); });
   }
-  // 内容导航：按文章数取前 4 个分类；随机取 3 篇文章（构建时随机，每次 hexo g 会变化）
+
   var azNavCats = (site.categories ? site.categories.toArray() : [])
     .map(function (c) { return { name: c.name, path: c.path, count: (c.posts && c.posts.length) || 0 }; })
     .filter(function (c) { return c.count > 0; })

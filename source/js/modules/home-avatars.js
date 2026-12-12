@@ -4,7 +4,7 @@
   /* ============================================================
    * home-avatars.js — 列表卡左下角的评论者头像堆
    *
-   * 视觉照 blog.zhheo.com 卡片的 .comment-avatars 复刻，数据换成
+   * 卡片左下角的 .comment-avatars，数据换成
    * 原版 Twikoo 能提供的组合（目标站用的是他自己云函数里的
    * GET_COMMENT_AVATARS，原版没有这个 event，实测回 code 1001）：
    *   1) GET_COMMENTS_COUNT  一次拿到本页所有文章的评论数（含楼中楼）

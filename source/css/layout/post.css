@@ -23,9 +23,9 @@
 .post-page #nav #site-name .nav-site-text,
 .post-page #nav .back-menu-item { color: #fff; }
 .post-page #nav .menus_item_child a,
-.post-page #nav .back-menu-item { color: var(--heo-fontcolor); }
+.post-page #nav .back-menu-item { color: var(--mint-fontcolor); }
 /* 九宫格（返回主站宫格）必须一起改白：它不在 a / .site-page 里，
-   否则会落回 nav-base.css 的 `.page .back-home-button{color:var(--heo-fontcolor)}`
+   否则会落回 nav-base.css 的 `.page .back-home-button{color:var(--mint-fontcolor)}`
    —— 而本站 #body-wrap 在文章页同时带 page 与 post-page 两个类，
    于是头图上那枚宫格就是深色，跟旁边白字完全脱节。
    注意要连 i 一起写：图标颜色由 .back-home-button 继承，但 nav-base 里
@@ -39,11 +39,11 @@
 .post-page #page-header.nav-fixed #nav #site-name,
 .post-page #page-header.nav-fixed #nav #site-name .nav-site-text,
 .post-page #page-header.nav-fixed #nav .back-home-button,
-.post-page #page-header.nav-fixed #nav .back-home-button i { color: var(--heo-fontcolor); }
-/* 固定态悬停：底色是 --heo-main（紫），上面这条深色字会把对比度压没了，
+.post-page #page-header.nav-fixed #nav .back-home-button i { color: var(--mint-fontcolor); }
+/* 固定态悬停：底色是 --mint-main（紫），上面这条深色字会把对比度压没了，
    单独还给白字，跟首页 / 归档页的悬停表现一致 */
 .post-page #page-header.nav-fixed #nav .back-home-button:hover,
-.post-page #page-header.nav-fixed #nav .back-home-button:hover i { color: var(--heo-white); }
+.post-page #page-header.nav-fixed #nav .back-home-button:hover i { color: var(--mint-white); }
 
 /* ---------- 头图区（高度随视口缩放） ----------
  *
@@ -355,24 +355,13 @@
   flex: 0 0 var(--sidebar-w);
   min-width: 0;
 }
-/* 文章页与首页的跟随策略不同：这里不启用 .sidebar-inner 的整栏跟随
-   （main.css 的「轨道 / 跟随层」两段式只服务首页），只让目录卡自己吸顶。
-   正文很长时目录跟着读、其余卡片随滚动走，比整栏一起走更贴合阅读动线；
-   也让「目录一屏、其余卡片随便多」这种组合不会被整栏行程绑住。
-   aside 仍然是 stretch 的轨道，目录卡的 sticky 行程由 inner 高度提供。 */
+/* 文章页侧栏不再单独给目录卡吸顶：main.css 的 .sticky_layout 已经把整栏
+   （含目录卡）吸在顶部，目录卡再 sticky 一次只会和栏内滚动打架。
+   这里只保证 aside 被拉伸成整行高、当得了轨道。 */
 .post-layout > .mint-sidebar {
   flex: 0 0 var(--sidebar-w);
   min-width: 0;
   align-self: stretch;
-}
-@media (min-width: 1201px) {
-  /* 特异性高于 main.css 的 [data-follow-state] 两态规则，覆盖成静态 */
-  .post-layout > .mint-sidebar > .sidebar-inner { position: static; }
-  .post-layout #card-toc {
-    position: sticky;
-    top: 70px;
-    z-index: 5;
-  }
 }
 
 /* ---------- 文章页面包屑全端移除 ----------
@@ -386,14 +375,25 @@
 #post > .mint-breadcrumb--divider { display: none; }
 
 /* ---------- 正文 950 ----------
- * 16px / 1.85：中文长文的标准阅读节奏（文档站取值）。
- * 原 1.9 偏松——行间留白过大时，视线回行反而容易飘；1.85 在
- * 「松」与「散」之间，配 16px 行高 29.6px，接近 1.5 倍字号的舒适区。
+ * 一条标准：字号随终端取最优，但全套尺度只有一套 ——
+ *   基准 17px（--post-fs），标题 1.75 / 1.5 / 1.25 / 1.1 em、
+ *   表格 0.94em、行内代码 0.9em 全部相对它缩放。
+ *   换终端只改 --post-fs 一个值，层级与表格代码的比例自动跟随，
+ *   永远不会出现「正文变大、标题变挤」；也不会出现第二套字号表。
+ *
+ * 为什么桌面取 17：中文长文大众区间 16–18，17 居中；行宽 957 时
+ *   56.3 字/行。安知鱼（blog.anheyu.com）实测也是正文 17 / 行宽 970 /
+ *   57 字/行，同构版式，属经过验证的组合。
+ * 为什么手机取 16（见文件末尾 ≤767 段）：行宽 315，16px 是 19.7 字/行；
+ *   若沿用 17 会变成 18.5 字/行、且每屏字更少、换来更多滚动。
+ *
+ * 行高 1.8 两档共用：30.6px 行距（手机 28.8px），比 1.85 稳、比 1.7 松，
+ *   行距过大视线回行会飘，过小长文会闷。
  * 对比度实测 9.4:1（正文 rgb(58,63,92) on #F7F9FE），远超 WCAG AA 4.5:1，
  * 不再压深，避免长文发闷。 */
 #article-container.post-content {
-  font-size: 16px;
-  line-height: 1.85;
+  font-size: var(--post-fs, 17px);
+  line-height: 1.8;
   color: var(--text-body);
   word-wrap: break-word;
 }
@@ -417,19 +417,22 @@
 #article-container h2,
 #article-container h3,
 #article-container h4 { color: var(--text-heading); font-weight: 700; line-height: 1.3; }
-#article-container h1 { font-size: 1.75rem; margin: 44px 0 18px; }
+/* 标题用 em 而不是 rem：em 相对正文容器（18px）缩放，改正文基准时
+ * 1.75 / 1.5 / 1.25 / 1.1 这套层级会等比跟随；rem 相对根字号，
+ * 正文一调大，标题就会「缩水」成 1.33 倍。 */
+#article-container h1 { font-size: 1.75em; margin: 44px 0 18px; }
 /* padding-top 曾经是 22px，和 52px 的 margin 叠在一起 → 标题文字距上一块
  * 内容 74px，而距下一段只有 20px，比例 3.7:1，看起来「标题悬在半空」。
  * 标题没有背景色，上内边距和上外边距在视觉上完全等价，所以直接去掉 22px，
  * 让 52 / 40 / 32 的上间距阶梯真正生效；下内边距 12px 是分隔线到文字的距离，保留。 */
 #article-container h2 {
-  font-size: 1.5rem;
+  font-size: 1.5em;
   margin: 52px 0 20px;
   padding: 0 0 12px;
   border-bottom: 1px solid var(--line);
 }
-#article-container h3 { font-size: 1.25rem; margin: 40px 0 14px; }
-#article-container h4 { font-size: 1.1rem; margin: 32px 0 12px; }
+#article-container h3 { font-size: 1.25em; margin: 40px 0 14px; }
+#article-container h4 { font-size: 1.1em; margin: 32px 0 12px; }
 /* 锚点跳转补偿：桌面滚动后导航是 fixed、高 60px，浏览器默认把目标顶到 y=0，
  * 标题正好被导航压住（去掉 h2 的 padding-top 后更明显）。留导航高 + 12px 呼吸。
  * 窄屏导航是 absolute、随页面滚走，不需要留，加了反而凭空多 72px。 */
@@ -538,7 +541,7 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
 #article-container ul,
 #article-container ol { padding-left: 1.6em; }
 #article-container li { margin: 8px 0; }
-#article-container table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 15px; }
+#article-container table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.94em; }
 #article-container th,
 #article-container td { padding: 8px 12px; border: 1px solid var(--line); }
 #article-container th { background: var(--bg-subtle); }
@@ -647,7 +650,7 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
 /* ---------- 标签工具条 / 下一篇 / 相关推荐 / 评论 ---------- */
 /* 标签胶囊样式：
    近白底 + 1px 淡描边 + 全圆角，标签名走墨色 600，计数是一颗「深色圆胶囊」——
-   héo 靠这颗深色计数球把标签压住，不需要任何彩色底。 */
+   Mint 靠这颗深色计数球把标签压住，不需要任何彩色底。 */
 .post-bottom-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .post-tools-left { display: flex; flex-wrap: wrap; gap: 10px; }
 .post-tag {
@@ -855,7 +858,7 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   transition: background .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease);
 }
 /* hover = 整卡染成「封面主色」，1:1 对齐参考站：
- *   参考站 <div style="--heo-related-color:#dc6cac"> + :hover{background:var(--heo-related-color)}，
+ *   参考站 <div style="--mint-related-color:#dc6cac"> + :hover{background:var(--mint-related-color)}，
  *   同时把标题切成白色，观感是「这张卡从图里长出来」。
  * 本站在构建期（scripts/helpers/cover_color.js）算好 --rel-bg / --rel-fg 内联到卡上：
  *   --rel-bg = 封面主色按白字 4.6:1 压暗一档（保留色相，浅封面不会白字读不出）；
@@ -1146,16 +1149,15 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   .post-hero { --hero-pad-b: 46px; }
   #content-inner.post-layout { padding: 0 12px; }
   #post { padding: 20px; }
-  /* 正文是唯一「该加大」的地方：中文移动端舒适区 16–17px / 1.7–1.8。
-     原来 15.5/1.85 是「字小 + 行稀」，读长文反而更费眼；16/1.78 更稳。 */
-  #article-container.post-content { font-size: 16px; line-height: 1.78; }
-  /* 手机端标题层级要单独收一档：桌面 h2 24px 在 390px 的窄屏上会占掉半屏，
-     且中文长标题折行后几乎与正文同宽。按 20 / 18 / 16.5 递减，
-     仍高于 16px 正文，层级清楚但不压迫。 */
-  #article-container h1 { font-size: 1.375rem; margin: 32px 0 14px; }
-  #article-container h2 { font-size: 1.25rem; margin: 34px 0 14px; padding: 0 0 9px; }
-  #article-container h3 { font-size: 1.125rem; margin: 26px 0 10px; }
-  #article-container h4 { font-size: 1.025rem; margin: 22px 0 8px; }
+  /* 手机取 16px：行宽 315 时 19.7 字/行，是这一档屏幕的最优值。
+     只改 --post-fs 这一个数，标题/表格/代码的 em 比例全部自动跟随。 */
+  #article-container.post-content { --post-fs: 16px; }
+  /* 标题层级收一档：桌面 h1 1.75em≈29.75px 在 390 宽会占掉半屏，
+     窄屏按 1.375 / 1.25 / 1.125 / 1.025 em 递减排布，仍高于正文。 */
+  #article-container h1 { font-size: 1.375em; margin: 32px 0 14px; }
+  #article-container h2 { font-size: 1.25em; margin: 34px 0 14px; padding: 0 0 9px; }
+  #article-container h3 { font-size: 1.125em; margin: 26px 0 10px; }
+  #article-container h4 { font-size: 1.025em; margin: 22px 0 8px; }
   /* 标题行：图标 + 11 字中文 + 「随便逛逛」在 360 宽会顶到 0 间隙，
      标题降到 18、链接 12，并允许换行（高度随之放开），320 也不会挤成一条线 */
   .relatedPosts .headline { height: auto; min-height: 40px; flex-wrap: wrap; row-gap: 6px; }
@@ -1692,48 +1694,70 @@ html.bp-flip .post-layout > .mint-sidebar {
  * 照搬 Butterfly 的目录结构（ol > li.toc-item > a.toc-link + toc-child）
  * 与逻辑框架（rafThrottle 边界 / IntersectionObserver 高亮 / autoScrollToc 居中 /
  * 百分比 / 父级高亮）。两套形态共享一份标题数据，分别填进两个 [data-toc-content]：
- *   桌面 >1200  侧栏卡 #card-toc（跟着 sidebar_widgets 排第一，sticky 吸顶）
+ *   桌面 >1200  悬浮层 #card-toc（aside 顶部的零高轨道，不占侧栏卡片流的位置）
  *   平板/手机    右下悬浮按钮 + 右侧抽屉 .mint-toc-drawer（子目录常展开）
  * ========================================================================== */
 
-/* ---------- 桌面：侧栏卡 ---------- */
-/* 目录卡 sticky 吸顶时会压在下方滚动经过的卡片之上，
-   而 .mint-sidebar .card-widget 用的是半透明渐变（为透出页面光晕），
-   下方卡片的文字会透过背景浮上来、和目录项叠在一起「糊成一片」。
-   这里用实色背景 + 独立层叠上下文盖住下方内容。 */
-.post-layout #card-toc {
-  background: var(--bg-card);
-  z-index: 6;
-  isolation: isolate;
+/* ---------- 桌面：悬浮目录卡 ---------- */
+/* 目录不参与卡片流：它挂在 aside 的 .toc-float（height:0 的独立轨道）里，
+   定位规则在 css/base/main.css。卡片流那套（.sticky_layout / .aside-inner）
+   完全不知道它的存在 —— 所以不需要 z-index 压制，也不需要算邻居的高度。 */
+/* 遮挡语汇：目录盖在卡片层之上，卡片会从它底下穿过去。
+   光有投影不够 —— 卡片外壳默认是「透明 + 一层渐变」，单独看没问题，
+   一旦盖在别的卡上，两层的文字就叠在一起了（实测作者卡的「Follow / 公众号」
+   会直接印在目录条目上）。所以悬浮态必须自带一层近乎实底的表面：
+   98% 卡片色 —— 字读得清，又还留一点「下面是纸」的层次；
+   再叠 backdrop 模糊，把底下透出来的那 2% 揉成一片底色而不是可辨认的字。
+   98% 是折中：92% 时作者卡的「Follow / Email」还认得出字形（截图放大可见），
+   再低就回到「两层字叠一起」；100% 又等于硬铺垫，失去悬浮感。 */
+.mint-sidebar > .toc-float > #card-toc {
+  background-color: var(--bg-card);                                   /* 兜底：不认 color-mix 的浏览器直接实底 */
+  background-color: color-mix(in srgb, var(--bg-card) 98%, transparent);
+  background-image: none;
+  box-shadow: 0 10px 24px -12px rgba(44, 45, 48, .22);
 }
-/* 关闭按钮：整卡 display:none（不占位），下方卡片自然上移；
-   用 html class 驱动，刷新即恢复显示，不做持久化、无图钉恢复态。 */
-html.toc-dismissed .post-layout #card-toc {
-  display: none;
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .mint-sidebar > .toc-float > #card-toc {
+    -webkit-backdrop-filter: saturate(1.5) blur(12px);
+    backdrop-filter: saturate(1.5) blur(12px);
+  }
 }
+
+/* 临时隐藏：点一下收起，再滚动 40px 以上自动浮回来（脚本只管加/去这个类）。
+   这里只压 opacity，不动 display —— 悬浮容器本来零高，卡片藏起来也不会留空；
+   恢复时能走 transition 淡入。
+   !important 是必需的：卡片上还挂着一条 scroll-driven 的退场动画，
+   按 CSS 级联，动画会盖过普通声明里的 opacity —— 不加这条，点了没反应。 */
+#card-toc {
+  transition: opacity .16s var(--ease);
+}
+#card-toc.is-toc-hidden {
+  opacity: 0 !important;
+  /* 同上：退场动画也在写 visibility，不加 !important 会被它按 from 态盖回 visible，
+     隐藏后卡片仍能被 Tab 键走进来 —— 看不见却拿得到焦点是最糟的一种。 */
+  visibility: hidden !important;
+  pointer-events: none;
+  transition: opacity .16s var(--ease), visibility 0s .16s;
+}
+
 /* 正文没有 h2/h3/h4 时 main.js 会给目录卡打 hidden；
    显式写回 display:none，避免被卡片/媒体查询里的 display 规则盖掉。 */
 #card-toc[hidden] {
   display: none !important;
 }
+/* 同一条规则的结构兜底：万一脚本那一步没跑成（报错、选择器没匹配到正文，
+   或者被别的脚本在前半段打断），目录容器就是空的，那时也不该冒出一张
+   只有「目录 / 点赞 / 去评论」的壳卡。用结构自己兜比再补一层 JS 更硬。
+   脚本填完 .toc-content 后 :empty 自然不再成立，不需要撤销任何东西；
+   不支持 :has 的浏览器只是退回上面那条 hidden 判定，不劣化。 */
+#card-toc:has(> .toc-content:empty) {
+  display: none !important;
+}
 .card-toc { padding-bottom: 10px; }
 
-/* 最近发布卡与目录组成「吸顶组」：默认贴在目录下方一起吸顶；
-   关闭目录后上移到顶部接替，避免侧栏空白。
-   目录卡 z-index:6 高于它，子目录展开时它自然藏到目录下方。 */
-@media (min-width: 1201px) {
-  .post-layout .card-recent-post:not(.card-random-post) {
-    position: sticky;
-    top: calc(85px + var(--toc-h, 368px));
-    z-index: 5;
-    background: var(--bg-card);
-  }
-  html.toc-dismissed .post-layout .card-recent-post:not(.card-random-post) {
-    top: 70px;
-  }
-}
-
-.toc-sticky-toggle {
+/* 「最近发布」不再单独吸顶：卡片层已经由 .sticky_layout 统一吸顶 + 位移，
+   两张卡各自 sticky 会互相盖住。 */
+.toc-hide-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1748,14 +1772,12 @@ html.toc-dismissed .post-layout #card-toc {
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity .2s, color .2s, background-color .2s;
-}
-#card-toc:hover .toc-sticky-toggle,
-.toc-sticky-toggle:focus-visible {
+  /* 常显：目录是悬浮层，读者需要一个随时能按到的出口，
+     不能再靠 hover 才把它露出来（触屏和键盘用户根本等不到那一刻）。 */
   opacity: 1;
+  transition: color .2s, background-color .2s;
 }
-.toc-sticky-toggle:hover {
+.toc-hide-btn:hover {
   color: var(--brand);
   background: var(--brand-tint);
 }
@@ -1814,22 +1836,86 @@ html.toc-dismissed .post-layout #card-toc {
   background-image: linear-gradient(to right, var(--brand) var(--toc-progress, 0%), transparent 0);
 }
 
-/* ---------- 目录列表（照搬 Butterfly .toc-content）----------
-   侧栏吸顶由 main.css 的 .mint-sidebar sticky 负责；列表自身可滚动，
-   滚动条按 overlay 思路透明化（Firefox + Chromium 双写法）。
-   main.js 照搬 Butterfly scrollFnToDo：IntersectionObserver 高亮 + autoScrollToc 居中。 */
+/* ---------- 目录列表 ----------
+   Butterfly 给 .toc-content 的是 max-height: calc(100vh - 120px)，那套只在
+   「整栏不滚、目录卡吸顶」时成立：目录自己滚，别的卡被挤到视口外也得认。
+   mint 的整栏是可滚的（见 main.css 的 .sticky_layout），若目录仍按整屏取高，
+   一张长目录就能长到 834px，把 814px 的吸顶面板整个占满 —— 表现就是「滚动的
+   时候整条侧栏都被压在目录后面，滚到页面底部这一栏还有的滚」。
+
+   所以这里改为按面板的固定比例封顶：目录最高 min(50vh, 420px)，剩下至少
+   300px 留给下面的卡，目录再长也只在卡内滚，不再把邻居顶出栏外。
+   滚动条显形（4px 浅灰，与侧栏同款）—— 封了顶就说明它会滚，藏着就成了死角。
+   同时去掉 overscroll-behavior: contain：目录滚到头之后滚轮该接着滚整栏，
+   锁住会让鼠标停在这一块时页面完全不动。 */
 .toc-content {
   position: relative;
-  max-height: calc(100vh - 120px);
+  max-height: min(50vh, 420px);
   margin: 2px 0 0;
   padding: 2px 6px 4px;
   overflow-y: auto;
-  overscroll-behavior: contain;
   scrollbar-width: none;
   scrollbar-color: transparent transparent;
 }
-.toc-content::-webkit-scrollbar { width: 0; height: 0; background: transparent; }
-.toc-content::-webkit-scrollbar-thumb { background: transparent; }
+.toc-content::-webkit-scrollbar { width: 4px; height: 4px; background: transparent; }
+.toc-content::-webkit-scrollbar-track { background: transparent; }
+.toc-content::-webkit-scrollbar-thumb { border-radius: 2px; background: rgba(120, 128, 140, .3); }
+.toc-content:hover::-webkit-scrollbar-thumb { background: rgba(120, 128, 140, .5); }
+@supports (-moz-appearance: none) {
+  .toc-content { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+
+/* 悬浮态的目录：封顶按视口比例放宽（卡片已经浮在外面，不必再给邻居让高度）。
+   64vh/580px 在 900 高的一屏里约 576px，12 条左右的中长目录能整段显示，
+   不必一开就滚。再长的目录靠下面的渐隐提示还有下文。 */
+.mint-sidebar > .toc-float .toc-content {
+  max-height: min(64vh, 580px);
+}
+/* 「下面还有」：只在真的溢出时出现（main.js 打 is-toc-overflow 类）。
+   渐隐 26px + 底部留 26px 内距 —— 留这截内距是为了滚到底时渐隐落在空气上，
+   最后一条不会被自己的提示糊掉。 */
+.toc-content.is-toc-overflow {
+  padding-bottom: 26px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent 100%);
+          mask-image: linear-gradient(180deg, #000 calc(100% - 26px), transparent 100%);
+}
+
+/* 目录卡底部的直达入口：点赞 / 去评论。
+   目标是文末那几个按钮和评论框 —— 长文里靠滚轮翻下去太费劲，这里给一条近路。
+   横排在卡片底部、目录滚动区之外，所以目录再长这两格也一直在。 */
+.toc-actions {
+  display: flex;
+  gap: 8px;
+  margin: 6px -4px 0;
+  padding: 8px 4px 2px;
+  border-top: 1px solid var(--line);
+}
+.toc-action {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              background-color var(--dur) var(--ease);
+}
+.toc-action i { font-size: 15px; }
+.toc-action:hover,
+.toc-action:focus-visible {
+  border-color: var(--brand-soft);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
 
 /* Butterfly 的 ol/li 层级：不展开时子目录隐藏，当前项的父级 active 时展开。
    视觉上做成「竖向引导线 + 圆点节点」，呼应正文流程时间轴的美学，
@@ -1950,59 +2036,23 @@ html.toc-dismissed .post-layout #card-toc {
 .toc-content--drawer > .toc { padding: 4px 0 4px 4px !important; }
 .toc-content--drawer .toc-link { padding-top: 9px; padding-bottom: 9px; font-size: 14px; }
 
-/* 桌面不出现悬浮入口 —— 这条必须放在下面所有 .mint-toc-fab 基础规则之后，
-   否则同特异性的 display:inline-flex 会把它盖掉（媒体查询不提高优先级）。 */
-
 /* 侧栏收起后，桌面那张卡也随之隐藏（≤1200 由抽屉接管） */
 @media (max-width: 1200px) {
   .card-toc { display: none; }
 }
 
-/* ---------- 移动端：悬浮按钮 ---------- */
-.mint-toc-fab {
-  position: fixed;
-  right: 24px;
-  bottom: 74px;              /* 让开底部 40px 的「阅读模式」按钮 + 10px 间距 */
-  z-index: 41;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--bg-card);
-  color: var(--brand);
-  font-size: 19px;
-  box-shadow: var(--shadow-card);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform .18s ease, box-shadow .18s ease, color .18s ease;
-}
-.mint-toc-fab:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-card-hover);
-}
-.mint-toc-fab:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.mint-toc-fab[hidden] { display: none; }
-html.mint-toc-open .mint-toc-fab { opacity: 0; pointer-events: none; }
-
-@media (max-width: 767px) {
-  .mint-toc-fab {
-    right: 14px;
-    bottom: 64px;            /* 与窄屏阅读模式按钮（bottom 14 + 40）对齐 */
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
-  }
-}
+/* ---------- 目录入口 ----------
+   只有侧栏那张卡（含悬浮版 #card-toc）：屏幕端不再有右下悬浮入口，
+   窄屏这一档目录随之不出现（用户定稿：「余下的手机端和平板端都不显示」）。
+   抽屉本体仍由 toc_mobile.ejs 渲染，入口恢复时直接接上即可。 */
 
 /* ---------- 移动端：抽屉 ---------- */
 .mint-toc-drawer {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  /* 62 > 工具条的 60：抽屉是整屏层，必须盖住那一排圆钮，
+     否则圆钮会浮在遮罩上面被误点（原来靠 JS 给按钮加 opacity:0）。 */
+  z-index: 62;
 }
 .mint-toc-drawer[hidden] { display: none; }
 
@@ -2086,9 +2136,30 @@ html.mint-toc-open .mint-toc-fab { opacity: 0; pointer-events: none; }
 
 html.mint-toc-open { overflow: hidden; }
 
-/* 桌面（>1200）不出现移动端入口：抽屉交给侧栏卡。
-   放在本节最后，保证能压过前面的 .mint-toc-fab{display:inline-flex} */
+/* 桌面（>1201）不出现移动端入口：目录走侧栏那张卡。
+   放在本节最后，保证能压过前面 .mint-fab 的 display:flex（媒体查询不提特异性）。 */
 @media (min-width: 1201px) {
-  .mint-toc-fab,
   .mint-toc-drawer { display: none; }
+}
+
+/* ---------- 右巷：给屏幕右缘那列工具条腾位置（仅桌面） ----------
+ * 微信 / QQ / 阅读模式那列 fixed 圆钮钉在屏幕右缘（right 12 / bottom 100，
+ * 见 base/main.css 的 .mint-fab-stack）。可本站的侧栏卡片一直顶到视口右缘
+ * 前 24px，按视口算位置必然压在卡片文字上（实测切掉「最近发布」标题尾巴）。
+ * 于是把外壳右内距从 24 加到 60，让出一条 60px 空巷，圆钮（40 + 屏右 12）
+ * 落进去还留 8px 呼吸。
+ *
+ * 这 60px 从正文那列里让出来（1440 下正文卡 1019 / 正文 939，改前 1039 / 959），
+ * 侧栏宽度只封一个 304 的上限：320 收到 288 能把「公众号订阅」那颗蓝色
+ * 按钮的文案挤成「扫码关注，第一时间收到…」（实测 300 仍截断，304 正好），
+ * 288 也会低于作者卡绝对定位排版所需的 292。所以 >1400 这一档封 304，
+ * 1201–1400 沿用 responsive.css 的 288–320 连续值，一个像素都不动。
+ * 首页没有这列按钮，仍是 320。
+ * 放在文件末尾：要压过上面 @media (max-width:1400) 里的 padding 24。 */
+@media (min-width: 1201px) {
+  #content-inner.post-layout { padding-right: 60px; }
+  .post-layout > .mint-sidebar { flex: 0 0 min(var(--sidebar-w), 304px); }
+  /* hero 是通栏的一条独立色带，不在 #content-inner 里，内距得单独跟上，
+     否则封面卡右缘还停在旧位置，比侧栏右缘多出 36px。 */
+  .post-hero__inner { padding-right: 60px; }
 }

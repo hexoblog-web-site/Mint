@@ -1,31 +1,36 @@
 <%
-/* ============================================================
- * toc.ejs — 文章目录卡（桌面侧栏）
- *
- * 为什么是客户端生成：
- *   Hexo 渲染完 page.content 之后，标题的真实结构（含标签插件改写的
- *   h2/h3、anchor 链接）才算定下来；构建期再解析一遍 HTML 容易和锚点
- *   重复。这里只给空容器，由 js/core/main.js 扫正文标题填充，顺带做
- *   滚动高亮。同一份数据会同时填给移动端抽屉（toc_mobile.ejs）。
- *
- * 平板 / 手机（≤1200）这张卡不出现，改用右下角悬浮按钮 + 抽屉。
- * 样式：css/layout/post.css 的「目录」一节。
- * ============================================================ */
+
+
 %>
 <%
-  /* 目录深度只认 toc.depth，默认 3。
-     真正的裁剪在 js/core/main.js 里按 data-toc-depth 做。 */
-  var tocDepth = Number(mint_card('toc').depth) || 3;
+
+
+  var tocCfg = mint_card('toc');
+  var tocDepth = Number(tocCfg.depth) || 3;
+  var tocMinEntries = Number(tocCfg.min_entries);
+  if (isNaN(tocMinEntries)) tocMinEntries = 3;
 %>
-<section class="card-widget card-toc" id="card-toc" aria-label="文章目录" data-toc-depth="<%= tocDepth %>">
+<section class="card-widget card-toc" id="card-toc" aria-label="文章目录"
+         data-toc-depth="<%= tocDepth %>"
+         data-toc-min-entries="<%= tocMinEntries %>">
   <div class="item-headline">
-    <i class="ri-list-indent" aria-hidden="true"></i>
+    <i class="ri-list-unordered" aria-hidden="true"></i>
     <span>目录</span>
     <span class="toc-percentage" data-toc-percentage></span>
-    <button class="toc-sticky-toggle" type="button" data-toc-sticky-toggle
-            aria-label="关闭目录" title="关闭目录">
-      <i class="ri-close-line" aria-hidden="true"></i>
+    <button class="toc-hide-btn" type="button" data-toc-hide
+            aria-label="临时隐藏目录" title="临时隐藏（再滚动时自动出现）">
+      <i class="ri-eye-off-line" aria-hidden="true"></i>
     </button>
   </div>
   <nav class="toc-content" data-toc-content></nav>
+
+
+  <div class="toc-actions">
+    <button class="toc-action toc-action--like" type="button" data-toc-jump=".post-tools-btn--like">
+      <i class="ri-heart-3-line" aria-hidden="true"></i><span>点赞</span>
+    </button>
+    <button class="toc-action toc-action--comment" type="button" data-toc-jump="#comments">
+      <i class="ri-chat-3-line" aria-hidden="true"></i><span>去评论</span>
+    </button>
+  </div>
 </section>

@@ -1,17 +1,6 @@
 <%
-/* ============================================================
- * flink.ejs — 友链列表（/links/）
- *
- * 数据：mint_flinks() → [{ name, desc, anchor, style, count, items[] }]
- *       style = 'card'（截图卡，对应 flink_style: flexcard）
- *             | 'list'（横条卡，空值同此）
- * 本条文件的 DOM 只有一套，两种版式靠 .flink-list--card 切换，避免两份结构走岔。
- *
- * 约定：
- *   - 头像破图 → 主题兜底图（theme.links.error_img），再失败就退回首字渐变块；
- *   - 截图缺失 → 不请求任何外部截图服务，直接用组内首字渐变当封面；
- *   - 所有外链一律 target=_blank + rel="noopener external nofollow"（友链是外部站点，不给 noopener 会被 window.opener 反向控制）。
- * ============================================================ */
+
+
 var flinkGroups = mint_flinks({ url: page.flink_url, random: page.random });
 var flinkCfg = theme.links || {};
 var flinkErrImg = flinkCfg.error_img ? url_for(flinkCfg.error_img) : url_for('/images/avatar.svg');

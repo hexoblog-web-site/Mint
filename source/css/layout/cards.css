@@ -862,7 +862,7 @@ progress {
   line-height: 1;
   transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
 }
-/* 只有第 1 名上色，其余全部走上面的中性浅槽 —— 照抄 héo 的榜单：
+/* 只有第 1 名上色，其余全部走上面的中性浅槽 —— 照抄 Mint 的榜单：
    一排十格各有一色只会把侧栏变成调色板，强调留一格就够。 */
 .post-rank[data-rank="1"] {
   border-color: var(--accent);
@@ -898,70 +898,6 @@ progress {
   font-size: 15px;              /* main.css 里 .post-title 是文章大标题（30px），这里必须显式覆盖 */
   line-height: 30px;
 }
-
-
-/* ============================================================
- * 订阅入口 — .card-rss
- *   一个纯入口，不是内容卡：图标 + 标题 + 一行说明 + 箭头，单行高度，
- *   不占侧栏的「一屏预算」。
- *   配色沿用订阅页 /rss/ 里 RSS 色块的橙渐变（135deg #FFA94D → #E38100），
- *   点进去前后是同一个颜色，读者能立刻建立「这张卡 = 那个页面」的对应。
- * ============================================================ */
-.mint-sidebar .card-widget.card-rss { padding: 0; }
-
-.rss-entry {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 14px;
-  text-decoration: none;
-}
-.rss-entry-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #FFA94D 0%, #E38100 100%);
-  box-shadow: 0 4px 10px rgba(227, 129, 0, .2);
-  color: #fff;
-  font-size: 18px;
-  line-height: 1;
-}
-.rss-entry-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-.rss-entry-title {
-  color: var(--text-heading);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.3;
-  transition: color var(--dur) var(--ease);
-}
-.rss-entry-desc {
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.rss-entry-arrow {
-  flex: none;
-  color: var(--text-muted);
-  font-size: 18px;
-  line-height: 1;
-  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.rss-entry:hover .rss-entry-title,
-.rss-entry:hover .rss-entry-arrow { color: var(--accent); }
-.rss-entry:hover .rss-entry-arrow { transform: translateX(3px); }
 
 /* ============================================================
  * 公众号订阅 — .card-wechat

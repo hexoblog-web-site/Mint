@@ -1,20 +1,6 @@
 <%
-/* ============================================================
- * archive.ejs — 归档页（/archives/ 与 /archives/YYYY/）
- *
- * 列表不再是归档页独有的东西：它与首页、分类页、标签页共用同一套组件
- *   模板 layout/includes/widget/home_card.ejs
- *   样式 source/css/layout/home-card.css
- *   容器 #home-card-list（同页只有一个列表，所以 id 刻意同名）
- * 版式由 _config.yml 的 index_layout 决定 —— 现在是 3，即封面左右交替；
- * 改那一个数字，首页和归档页一起变，不需要两处维护。
- *
- * 原来那套 mirage 缩略图卡（.archive-item / .archive-thumb / .archive-body …）
- * 连同它的 archive.css 规则、三档断点一并删除。
- *
- * 页头（面包屑 + 年份胶囊 + 计数）在 page_head.ejs，由 layout.ejs 渲染，
- * 与本文件无关；这里只负责列表、空态、分页。
- * ============================================================ */
+
+
 var posts = page.posts || [];
 %>
 <div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>">

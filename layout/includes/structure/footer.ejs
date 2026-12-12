@@ -1,25 +1,6 @@
 <%
-/* ============================================================
- * footer.ejs — 全站页脚（#footer）
- *
- * 尺寸基线（1440 视口）：
- *   #footer        1430×487 · flex column · gap 32 · align center · margin-top 60
- *                  background: linear-gradient(transparent 0, #fff 25%)
- *   #footer_deal   778×72   · 8 个 32×32 深底圆钮（margin 20px 27px）
- *                             + 中间 50×50 圆头像（margin 0 20px，点击回顶）
- *   #heo-footer    1200×200 · 9 列 footer-group · space-between · padding 0 20
- *   #footer-bar    1430×99  · #f7f7f9 底 · 内嵌 1400 宽 .footer-bar-links
- *
- * 与旧版（#footer-wrap）的区别：
- *   · 链接分组从 4 列扩到 9 列，标题 700 字重、链接胶囊化
- *   · 底栏左侧补作者小头像 + 备案组 + 状态灯，右侧 5 链接 + CC 图标组
- *   · #workboard（上班摸鱼 / 运行时间）上移到社交圆钮与链接分组之间
- *   · #ghbdages（5 枚 shields 徽章）保持在链接分组与底栏之间
- *
- * 配置：theme.footer.{runtime, bdageitem, socialBar, groups, bar_links, since,
- *        copyright_holder, icp, police, status_text, show_powered_by, cc}
- * 颜色全部走 tokens.css，明暗自动跟随；不再维护第二套页脚色值。
- * ============================================================ */
+
+
 var ft = theme.footer || {};
 var since = Number(ft.since) || new Date().getFullYear();
 var nowYear = new Date().getFullYear();
@@ -27,25 +8,25 @@ var holder = ft.copyright_holder || config.author || config.title;
 var fb = ft.footerBar || {};
 var authorLink = fb.authorLink || '/';
 
-/* --- 社交圆钮：socialBar.left / right 各 4 个，头像落在正中 --- */
+
 var sb = ft.socialBar || {};
 var sbEnable = sb.enable !== false;
 var leftSocial = (Array.isArray(sb.left) && sb.left.length) ? sb.left : (Array.isArray(ft.social) ? ft.social : []);
 var rightSocial = Array.isArray(sb.right) ? sb.right : [];
 var centerImg = sb.centerImg || mint_avatar();
 
-/* --- 链接分组 --- */
+
 var ls = ft.list || {};
 var lsEnable = ls.enable !== false;
 var groups = (Array.isArray(ls.project) && ls.project.length) ? ls.project : (Array.isArray(ft.groups) ? ft.groups : []);
 
-/* --- 底栏右侧快捷链接 --- */
+
 var linkList = (Array.isArray(fb.linkList) && fb.linkList.length) ? fb.linkList : (Array.isArray(ft.bar_links) ? ft.bar_links : []);
 var cc = fb.cc || ft.cc || {};
 
-/* --- 上班摸鱼 #workboard：两张挂牌已放进本主题 source/images --- */
+
 var rt = ft.runtime || {};
-var rtEnable = rt.enable === true;          // 显式开启才输出，未配置时页脚保持原样
+var rtEnable = rt.enable === true;
 var rtLaunch = rt.launch_time || '';
 var rtStart = Number(rt.work_start); if (!isFinite(rtStart)) rtStart = 9;
 var rtEnd = Number(rt.work_end);     if (!isFinite(rtEnd))   rtEnd = 18;
@@ -54,7 +35,7 @@ var offdutyImg = rt.offduty_img || '/images/mint-offduty.svg';
 var launchMs = Date.parse(rtLaunch);
 var rtDays = isNaN(launchMs) ? 0 : Math.max(0, Math.floor((Date.now() - launchMs) / 86400000));
 
-/* --- 徽章区 #ghbdages：5 枚本地 shields SVG，已放进本主题 source/images --- */
+
 var bd = ft.bdageitem || {};
 var bdList = Array.isArray(bd.list) ? bd.list : [];
 
@@ -81,7 +62,7 @@ function external(link) { return /^https?:/.test(link || ''); }
   </div>
   <% } %>
 
-  <%# 上班摸鱼：放在链接分组之前，压成一行以免撑高页脚 %>
+
   <% if (rtEnable) { %>
   <div id="workboard"<% if (rt.capsule === true) { %> class="capsule"<% } %>
        data-launch="<%= rtLaunch %>"
@@ -96,7 +77,7 @@ function external(link) { return /^https?:/.test(link || ''); }
   <% } %>
 
   <% if (lsEnable && groups.length) { %>
-  <div id="heo-footer">
+  <div id="mint-footer">
     <% groups.forEach(function (g) { %>
     <div class="footer-group">
       <div class="footer-title-group">
@@ -121,7 +102,7 @@ function external(link) { return /^https?:/.test(link || ''); }
   </div>
   <% } %>
 
-  <%# 徽章区：放在链接分组之后、浅灰底栏之前，5 枚全部走本地 SVG %>
+
   <% if (bd.enable !== false && bdList.length) { %>
   <p id="ghbdages">
     <% bdList.forEach(function (b) { %>
@@ -161,8 +142,8 @@ function external(link) { return /^https?:/.test(link || ''); }
                title="站点状态"><span class="status-light" aria-hidden="true"></span><span><%= ft.status_text %></span></a>
             <% } %>
             <%
-              /* 不蒜子：脚本拉不到数据时容器一直是 hidden，不会留下「- 次访问」的空壳。
-                 数字由 busuanzi 脚本回填，这里只放骨架和图标。 */
+
+
               var bzCfg = theme.busuanzi || {};
             %>
             <% if (bzCfg.enable === true) { %>
