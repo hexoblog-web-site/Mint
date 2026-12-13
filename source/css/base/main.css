@@ -61,6 +61,15 @@ ul, ol { padding-left: 1.4em; }
      实测到 120px。留白统一由 #footer margin-top(30px) 一处控制，便于精确调。 */
   padding-bottom: 0;
 }
+/* 首块就是白卡的独立页（文章推荐 / 我的装备 / 留言板）：
+   它们的 .mint-page 自带 padding:48px，内层留白已经有了，页面顶部再压
+   --gap-section(60px) 就会在导航与白卡之间空出 68px（导航胶囊下沿 52 → 卡顶 120），
+   而首页即刻条、归档面包屑条都是 16px，一切页节奏就断。
+   这里用与横条同一条公式 calc(--gap-block − 8px)：容器从 #page-header 底(60) 起，
+   胶囊 44px 居中在这 60px 里、下沿停在 52，减掉这 8px 才是「胶囊 → 白卡」的 16px。
+   只认「容器 → .mint-content → .mint-page」这条链，不碰关于页（首块是透明 hero）。 */
+.mint-container[data-sidebar]:has(> .mint-content > .mint-page) { padding-top: calc(var(--gap-block) - 8px); }
+
 .mint-container[data-sidebar="left"] { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
 .mint-container[data-sidebar="left"] .mint-sidebar { order: -1; }
 .mint-container[data-sidebar="none"] { grid-template-columns: minmax(0, 1fr); }
