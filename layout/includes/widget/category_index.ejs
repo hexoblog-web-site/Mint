@@ -8,7 +8,6 @@
   var sortBy = String(ciCfg.sort || 'count').toLowerCase();
   var catIcon = ciCfg.icon || 'ri-folder-3-fill';
 
-
   var allCats = (site.categories && typeof site.categories.toArray === 'function')
     ? site.categories.toArray()
     : (site.categories || []);
@@ -26,7 +25,6 @@
   cats.sort(sortBy === 'name'
     ? function (a, b) { return String(a.name).localeCompare(String(b.name), 'zh-CN'); }
     : function (a, b) { return catPostCount(b) - catPostCount(a); });
-
 
   function latestPosts(c, n) {
     var raw = c.posts;

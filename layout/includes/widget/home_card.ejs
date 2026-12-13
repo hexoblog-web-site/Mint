@@ -1,6 +1,5 @@
 <%
 
-
 var href = url_for(post.link || post.path);
 var title = post.title || '无标题';
 var idx = (typeof index === 'number') ? index : 0;
@@ -15,7 +14,6 @@ var realImg = (ci.type === 'img' && ci.value) ? url_for(ci.value) : '';
 var colors = mint_cover_colors(mint_cover_title(post) || title);
 var mark = String(mint_cover_title(post) || title || '').trim().charAt(0);
 
-
 var meta = (theme.post_meta && theme.post_meta.page) || {};
 var dateType = String(meta.date_type || 'created').toLowerCase();
 var dateFmt = String(meta.date_format || 'date').toLowerCase();
@@ -24,11 +22,9 @@ var showTags = meta.tags === true;
 var showLabel = meta.label !== false;
 var relTime = dateFmt === 'relative';
 
-
 var unreadOn = meta.unread !== false;
 
 var isPinned = !!(post.sticky || post.top);
-
 
 var isNewest = (idx === 0);
 try {
@@ -37,7 +33,6 @@ try {
     isNewest = newest.date.valueOf() === post.date.valueOf();
   }
 } catch (e) { isNewest = (idx === 0); }
-
 
 var cats = [];
 if (post.categories && typeof post.categories.forEach === 'function') {
@@ -52,13 +47,11 @@ if (post.tags && typeof post.tags.forEach === 'function') {
   post.tags.forEach(function (t) { if (t && t.name) tags.push(t); });
 }
 
-
 var cmtRaw = (theme.comments && theme.comments.use) || [];
 var useTwikoo = Array.isArray(cmtRaw)
   ? cmtRaw.some(function (n) { return /^twikoo$/i.test(String(n)); })
   : /twikoo/i.test(String(cmtRaw));
 var showCmtCount = !!(theme.comments && theme.comments.card_post_count) && useTwikoo;
-
 
 var cmtPath = url_for(post.path);
 if (cmtPath.charAt(0) !== '/') cmtPath = '/' + cmtPath;
@@ -85,7 +78,6 @@ var desc = mint_index_post_content(post);
   <% } %>
 
   <div class="recent-post-info<%= hasCover ? '' : ' no-cover' %>">
-
 
     <div class="recent-post-info-top">
       <div class="recent-post-info-top-tips">

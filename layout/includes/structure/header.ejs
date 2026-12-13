@@ -1,12 +1,9 @@
 <%
 
-
   var root = url_for('/');
   var mailAddr = (theme.message && theme.message.mail) || '';
 
-
   var navbar = theme.navbar || {};
-
 
   var NAV_DEFAULT_MENU = {
     '首页': '/ || ri-home-5-fill',
@@ -36,12 +33,10 @@
     menuCfg = NAV_DEFAULT_MENU;
   }
 
-
   var backCfg = navbar.back_menu || {};
   var backMenuOn = backCfg.enable !== false;
   var backGroups = (backCfg.groups && typeof backCfg.groups === 'object' && !Array.isArray(backCfg.groups) &&
     Object.keys(backCfg.groups).length) ? backCfg.groups : NAV_DEFAULT_BACK;
-
 
   var backLogoImg = backCfg.logo || '';
   var backHoverRaw = String(backCfg.logo_hover_icon || '').trim();
@@ -59,7 +54,6 @@
   var backBottomShow = !!(backBottomText && backBottomLink);
   var backBottomExternal = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(backBottomLink);
 
-
   var navButtons = navbar.buttons || {};
   function navBtn(key, fallback) {
     var v = navButtons[key];
@@ -76,7 +70,6 @@
   var navShowTotop = navBtn('totop', true);
   var navTravellingsUrl = navbar.travellings_url || 'https://www.travellings.cn/train.html';
   var navSticky = navbar.sticky !== false;
-
 
   var siteCfg = theme.site || {};
   var navTitle = theme.logo_text || siteCfg.logo_text || config.title;
@@ -111,7 +104,6 @@
     if (/^(?:ri-|fa[bsrl]?[- ]|fas |far |fab |anzhiyu-icon-|icon-)/.test(name)) return name;
     return 'ri-' + name;
   }
-
 
   function navIsLeaf(v) {
     if (typeof v === 'string' || typeof v === 'number') return true;
@@ -247,7 +239,6 @@
           <a class="site-page" href="javascript:void(0);" data-action="dark" title="深浅色切换" minttip="深浅色切换" rel="nofollow" aria-label="切换深浅色"><i class="ri-moon-clear-fill"></i></a>
         </div>
         <% } %>
-
 
         <% if (navShowAside && (typeof sidebarMode === 'undefined' || sidebarMode !== 'none')) { %>
         <div class="nav-button" id="nav-aside">

@@ -1,6 +1,5 @@
 <%
 
-
 var phType = String((page && page.type) || '').trim();
 var phArchive = typeof is_archive === 'function' && is_archive();
 var phCurYear = (page && page.year) ? String(page.year) : '';
@@ -43,7 +42,6 @@ if (phType === 'memos' || String((page && page.layout) || '') === 'memos') {
   });
   phYears = Object.keys(phYearCount).sort().reverse();
 
-
   phTitle = phCurYear || (page && page.title) || '归档';
 } else if (phType === 'categories') {
   var ciCfg = theme.category_index || {};
@@ -69,7 +67,6 @@ if (phType === 'memos' || String((page && page.layout) || '') === 'memos') {
   phDetailCount = (phTermObj && phTermObj.length) ||
     (page.posts && page.posts.length) || 0;
 
-
   var phData = (site && site.data) || {};
   if (page.category) {
     phDesc = (((phData.categories || {})[String(page.category)]) || {}).desc || '';
@@ -83,7 +80,6 @@ var phFmt = function (n) { return n.toLocaleString('en-US'); };
 <header class="mint-page-head">
   <div class="mint-page-head__inner">
 
-
     <%- include('breadcrumb', { big: true, titleOverride: phTitle }) %>
 
     <% if (phArchive) { %>
@@ -95,7 +91,6 @@ var phFmt = function (n) { return n.toLocaleString('en-US'); };
         <% }); %>
       </nav>
       <% } %>
-
 
       <span class="archive-count<%= (phCurYear && phYearCount[phCurYear]) ? ' archive-count--year' : '' %>">
         <% if (phCurYear && phYearCount[phCurYear]) { %><span class="archive-count__total">共 <%= phFmt(phTotalPosts) %> 篇，</span><%= phCurYear %> 年 <%= phFmt(phYearCount[phCurYear]) %> 篇<% } else { %>共 <%= phFmt(phTotalPosts) %> 篇<% } %>
@@ -133,7 +128,6 @@ var phFmt = function (n) { return n.toLocaleString('en-US'); };
       </div>
       <% } %>
     <% } %>
-
 
   </div>
 </header>

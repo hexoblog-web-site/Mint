@@ -1,6 +1,5 @@
 <%
 
-
 var hb = theme.home_banner || {};
 var slides = [];
 var hex6 = function (v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')) ? String(v) : ''; };
@@ -21,7 +20,6 @@ if (hb.enable !== false && isFirstPage) {
     return null;
   };
 
-
   var normalize = function (title, cover, excerpt, link, color, tag) {
     return {
       title: String(title || '无标题'),
@@ -34,7 +32,6 @@ if (hb.enable !== false && isFirstPage) {
   };
 
   var source = String(hb.source || 'category').toLowerCase();
-
 
   if (source === 'category') {
 
@@ -109,7 +106,6 @@ if (hb.enable !== false && isFirstPage) {
   }
 }
 
-
 var isImageCover = function (v) {
   var s = String(v || '').trim();
   return /^https?:\/\//i.test(s) || /\.(jpe?g|png|webp|gif|svg|avif)(\?.*)?$/i.test(s);
@@ -117,7 +113,6 @@ var isImageCover = function (v) {
 var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-error.jpg');
 %>
 <% if (slides.length) { %>
-
 
 <div class="home-top-tint" id="home_top_tint" aria-hidden="true"
      style="background-color:<%= slides[0].color %>30"></div>
@@ -169,7 +164,6 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
           </div>
         </div>
         <% }); %>
-
 
         <div class="home-center-mask" aria-hidden="true"></div>
       </div>

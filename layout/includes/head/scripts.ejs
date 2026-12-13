@@ -63,7 +63,6 @@
 <% } %>
 <%
 
-
   var hcCmtUse = (theme.comments && theme.comments.use) || [];
   var hcUseTwikoo = Array.isArray(hcCmtUse)
     ? hcCmtUse.some(function (n) { return /^twikoo$/i.test(String(n)); })
@@ -76,7 +75,6 @@
     || String((page && page.type) || '') === 'recommend';
 %>
 <%
-
 
   var hcAvatarOn = hcUseTwikoo && !(theme.post_meta && theme.post_meta.page
     && theme.post_meta.page.avatars === false);
@@ -103,7 +101,6 @@
 <% } %>
 <%
 
-
   var pageHtml = (page && page.content) ? String(page.content) : '';
   var hasMermaid = pageHtml.indexOf('class="mermaid"') > -1;
   var hasChart = pageHtml.indexOf('class="mint-chart"') > -1;
@@ -128,7 +125,6 @@
 <% if (theme.inject && theme.inject.bottom) { %><%- theme.inject.bottom %><% } %>
 <%
 
-
   var pwaSw = (theme.pwa || {});
 %>
 <% if (pwaSw.enable === true && pwaSw.sw !== false) { %>
@@ -140,7 +136,6 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 <% } %>
-
 
 <% if (!(theme.features && theme.features.prefetch === false)) { %>
 <script src="<%= assetJs('/js/vendor/instantpage.js') %>" defer></script>

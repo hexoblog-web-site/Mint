@@ -8,14 +8,12 @@ var gears = ((site && site.pages) ? site.pages.toArray() : []).filter(function (
   return /^equipment\//i.test(src) && /\.md$/i.test(src) && !/index\.md$/i.test(src);
 });
 
-
 var groups = {};
 gears.forEach(function (g) {
   var kind = String(g.kind || '').trim() || '其他装备';
   if (!groups[kind]) groups[kind] = [];
   groups[kind].push(g);
 });
-
 
 Object.keys(groups).forEach(function (k) {
   groups[k].sort(function (a, b) {
@@ -25,7 +23,6 @@ Object.keys(groups).forEach(function (k) {
     return (b.date ? b.date.valueOf() : 0) - (a.date ? a.date.valueOf() : 0);
   });
 });
-
 
 var groupKeys = Object.keys(groups).sort(function (a, b) {
   var ao = Number(groups[a][0].group_order || 0) || 0;

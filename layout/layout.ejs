@@ -1,16 +1,13 @@
 <%
 
-
   var isMomentPage = String((page && page.layout) || '') === 'moment';
   var isPostPage = (typeof is_post === 'function' && is_post()) ||
     page.layout === 'post' || isMomentPage;
-
 
   var showEssayBar = !isPostPage && (
     (typeof is_home === 'function' && is_home()) ||
     String((page && page.layout) || '') === '404'
   );
-
 
   var cfgSidebar = mint_sidebar().position;
   var pageAside = page.aside;
@@ -19,7 +16,6 @@
   var asideOn = pageAside === true || pageAside === 'true';
   if (asideOff) sidebarMode = 'none';
   else if (asideOn) sidebarMode = (cfgSidebar === 'none') ? 'right' : cfgSidebar;
-
 
   var headPageType = String((page && page.type) || '').trim();
   var isTaxIndexPage = (headPageType === 'categories' || headPageType === 'tags') &&
@@ -41,7 +37,6 @@
 </head>
 <%
 
-
   var enterCfg = theme.enter || {};
   var enterOn = enterCfg.enable !== false;
   var enterPre = String(enterCfg.preloader || 'arrival').toLowerCase();
@@ -51,17 +46,14 @@
 <% if (enterOn) { %>
 <script>
 
-
 (function () {
   var root = document.documentElement;
   var box = document.getElementById('mint-enter');
   function go() {
     root.classList.add('mint-enter-go');
 
-
     setTimeout(function () { root.classList.remove('mint-enter-go'); }, 1600);
   }
-
 
   if (!box || root.classList.contains('mint-enter-skip')) {
     go();
@@ -97,7 +89,6 @@
   box.addEventListener('click', hide);
 
   window.addEventListener('pageshow', function (e) {
-
 
     if (e.persisted) { done = true; root.classList.remove('mint-enter-go'); remove(); }
   });

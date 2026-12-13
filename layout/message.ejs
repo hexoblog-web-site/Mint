@@ -1,6 +1,5 @@
 <%
 
-
 var msgCfg = theme.message || {};
 var msgHero = msgCfg.hero || {};
 var msgTwikoo = theme.twikoo || {};
@@ -23,7 +22,6 @@ var msgDesc = msgHero.desc || '教程卡住了、想要某个效果、发现一�
 var msgBtn = msgHero.button || '写一条留言';
 var msgMail = msgCfg.mail || config.email || 'hello@laoblog.dpdns.org';
 
-
 var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length ? msgCfg.form_notes : [
   '支持 Markdown 与代码块',
   '邮箱只用来显示头像，不会公开',
@@ -33,7 +31,6 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
 <article class="mint-page msg-page" id="article-container"
          data-twikoo-env="<%= msgTwikoo.envId || '' %>"
          data-wall-count="<%= msgWallCount %>">
-
 
   <section class="msg-hero">
     <div class="msg-hero-copy">
@@ -95,7 +92,6 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
             <path d="M198 30l30-12-18 19z" fill="#fff" fill-opacity=".45"/>
           </g>
 
-
           <circle cx="228" cy="152" r="2.4" fill="var(--brand-3)" opacity=".5"/>
           <circle cx="40" cy="66" r="3.2" fill="var(--brand-2)" opacity=".28"/>
         </svg>
@@ -108,11 +104,9 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
     </div>
   </section>
 
-
   <% if (page.content && String(page.content).trim()) { %>
   <div class="msg-extra post-body"><%- page.content %></div>
   <% } %>
-
 
   <div class="msg-tips">
     <% msgTips.forEach(function (t, i) { %>
@@ -126,7 +120,6 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
     <% }); %>
   </div>
 
-
   <% if (msgWallOn) { %>
   <section class="msg-wall" id="msg-wall" hidden>
     <div class="msg-sec-head">
@@ -138,7 +131,6 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
     <div class="msg-wall-list" id="msg-wall-list"></div>
   </section>
   <% } %>
-
 
   <section class="msg-compose" id="msg-compose">
     <div class="msg-compose-side">

@@ -1,6 +1,5 @@
 <%
 
-
   var pageType = String(page.type || '').trim();
   var pageLayout = String(page.layout || '').trim();
   var isFlink = ['link', 'links', 'flink'].indexOf(pageType) > -1 ||
@@ -27,13 +26,11 @@
 %>
 <%
 
-
   var flinkBanner = (theme.links && theme.links.banner) || {};
   var flinkBannerOn = isFlink && flinkBanner.enable !== false;
   var flinkBannerApply = flinkCfg.apply && flinkCfg.apply.enable !== false;
 %>
 <article class="mint-page" id="article-container">
-
 
   <% var pageTypeStr = String(page.type || '').trim(); %>
   <% var isTaxonomyIndex = pageTypeStr === 'categories' || pageTypeStr === 'tags'; %>
@@ -129,13 +126,11 @@
   <% if (flinkContentFirst) { %><div class="post-body"><%- page.content %></div><% } %>
   <%
 
-
     var flinkApi = (theme.links && theme.links.api_url) ? String(theme.links.api_url).trim() : '';
     var flinkRandom = (theme.links && theme.links.random) ? 'true' : 'false';
   %>
   <% if (flinkApi) { %>
   <%
-
 
     var flinkApply = flinkCfg.apply || {};
     var flinkApplyOn = flinkApply.enable !== false;
@@ -165,11 +160,9 @@
 
   <% } else if (page.type === 'categories') { %>
 
-
   <%- include('includes/widget/category_index') %>
 
   <% } else if (page.type === 'tags') { %>
-
 
   <%- include('includes/widget/tag_index') %>
 

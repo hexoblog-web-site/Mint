@@ -1,14 +1,11 @@
 <%
 
-
   var cfg = theme.console || {};
   var allPosts = site.posts.sort('-date').toArray();
   var total = allPosts.length;
 
-
   var recentCount = cfg.recent_count || 12;
   var recent = allPosts.slice(0, recentCount);
-
 
   var featured = [];
   var picked = cfg.featured || [];
@@ -35,22 +32,18 @@
     featured = allPosts.slice(-(cfg.featured_count || 10)).reverse();
   }
 
-
   var tagList = site.tags.toArray().sort(function (a, b) { return b.length - a.length; })
     .slice(0, cfg.tag_count || 12);
-
 
   var firstDate = total ? allPosts[total - 1].date : null;
   var lastDate = total ? allPosts[0].date : null;
   var days = firstDate ? Math.max(1, Math.ceil((Date.now() - firstDate.valueOf()) / 86400000)) : 0;
-
 
   var avatar = String(config.avatar || '').trim() || cfg.avatar || mint_avatar();
   var aboutUrl = cfg.about_url || '/about/';
 %>
 <div id="console" aria-hidden="true">
   <div class="console_content">
-
 
     <div class="console-row console-row--top">
       <div class="console-user" id="consoleUser">
@@ -76,7 +69,6 @@
       </div>
       <% } %>
     </div>
-
 
     <div class="console-row console-row--main">
 
@@ -120,7 +112,6 @@
       </div>
 
     </div>
-
 
   </div>
   <div class="console-mask"></div>

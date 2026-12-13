@@ -1,6 +1,5 @@
 <%
 
-
 var seoData = (site && site.data) || {};
 var seoCatMap = seoData.categories || {};
 var seoTagMap = seoData.tags || {};
@@ -10,7 +9,6 @@ var seoCatName = (!seoIsPost && page.category) ? String(page.category) : '';
 var seoTagName = (!seoIsPost && page.tag) ? String(page.tag) : '';
 var seoCatEntry = seoCatName ? (seoCatMap[seoCatName] || {}) : {};
 var seoTagEntry = seoTagName ? (seoTagMap[seoTagName] || {}) : {};
-
 
 var seoTermCount = function (collection, name) {
   if (!collection || !name) return 0;
@@ -26,7 +24,6 @@ try {
   }
 } catch (e) { seoTagNames = []; }
 
-
 var seoTitle = page.title || '';
 if (!seoTitle && seoCatName) seoTitle = seoCatName;
 if (!seoTitle && seoTagName) seoTitle = seoTagName;
@@ -37,7 +34,6 @@ if (!seoTitle && typeof is_archive === 'function' && is_archive()) {
 }
 if (!seoTitle && page.type === 'categories') seoTitle = '分类';
 if (!seoTitle && page.type === 'tags') seoTitle = '标签';
-
 
 var seoDesc = page.description || '';
 if (!seoDesc && seoCatName) {
@@ -50,12 +46,10 @@ if (!seoDesc && seoTagName) {
 }
 if (!seoDesc && (seoIsPost || page.content)) {
 
-
   seoDesc = (typeof mint_plain_excerpt === 'function') ? mint_plain_excerpt(page, 120) : '';
 }
 if (!seoDesc && typeof is_archive === 'function' && is_archive()) {
   if (page.year) {
-
 
     var arcYear = String(page.year);
     var arcMonth = page.month ? String(page.month).padStart(2, '0') : '';
@@ -78,13 +72,11 @@ if (!seoDesc && page.type === 'tags') {
 }
 if (!seoDesc) seoDesc = config.description || '';
 
-
 var seoKeywords = page.keywords || '';
 if (!seoKeywords && seoCatEntry.keywords) seoKeywords = seoCatEntry.keywords;
 if (!seoKeywords && seoTagEntry.keywords) seoKeywords = seoTagEntry.keywords;
 if (!seoKeywords && seoTagNames.length) seoKeywords = seoTagNames.join(',');
 if (!seoKeywords) seoKeywords = config.keywords || '';
-
 
 var seoImage = '';
 if (typeof page.cover === 'string' && page.cover) seoImage = page.cover;
@@ -112,21 +104,17 @@ if (!seoImage && typeof is_home === 'function' && is_home()) {
 if (!seoImage) seoImage = mint_avatar();
 if (seoImage && !/^https?:\/\//.test(seoImage)) seoImage = full_url_for(seoImage);
 
-
 var seoPageNo = Number(page.current) || 1;
 if (seoPageNo > 1) {
   seoTitle = seoTitle ? (seoTitle + ' 第 ' + seoPageNo + ' 页') : ('第 ' + seoPageNo + ' 页');
   seoDesc = seoDesc + '（第 ' + seoPageNo + ' 页）';
 }
 
-
 var seoNoindex = (String(page.layout || '') === '404') ||
                  /^search(\/|$)/.test(String(page.path || ''));
 
-
 var seoPath = String(page.path || '').replace(/index\.html$/, '');
 var seoUrl = full_url_for(seoPath || '/');
-
 
 var homeLd = null;
 if (typeof is_home === 'function' && is_home()) {
@@ -177,7 +165,6 @@ if (typeof is_home === 'function' && is_home()) {
     ]
   };
 }
-
 
 var postLd = null;
 if (seoIsPost) {
@@ -243,7 +230,6 @@ if (seoIsPost) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <%
 
-
   var mintPreconnectOrigins = [];
   var mintAddOrigin = function (value) {
     if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return;
@@ -265,7 +251,6 @@ if (seoIsPost) {
 <link rel="preload" href="<%= url_for('/fonts/remixicon.woff2') %>" as="font" type="font/woff2" crossorigin>
 <%
 
-
   var mintHeroPreload = '';
   var mintPostCfgHead = theme.post || {};
   if (page.layout === 'post' && page.top_img !== false &&
@@ -282,7 +267,6 @@ if (seoIsPost) {
 <% if (seoKeywords) { %><meta name="keywords" content="<%= seoKeywords %>"><% } %>
 <% if (seoNoindex) { %><meta name="robots" content="noindex, follow"><% } %>
 <%
-
 
   var pwaCfg = theme.pwa || {};
   var pwaOn = pwaCfg.enable === true;
@@ -324,14 +308,12 @@ if (seoIsPost) {
 <% } %>
 <%
 
-
   var assetUrl = function (p) {
     var v = (typeof mint_asset_v === 'function') ? mint_asset_v(p) : '1';
     return url_for(p) + '?v=' + v;
   };
 %>
 <%
-
 
   var cssLayoutName = String((page && page.layout) || '').toLowerCase();
   var cssPageType = String((page && page.type) || '').toLowerCase();
@@ -353,14 +335,11 @@ if (seoIsPost) {
 <%- cssLinks %>
 <%
 
-
   var layoutCfg = theme.layout || {};
   var sidebarCfg = mint_sidebar();
 
-
   var coverRatio = String((theme.cover || {}).index_ratio || '').trim();
   if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(coverRatio)) coverRatio = '2 / 1';
-
 
   var coverWidth = String((theme.cover || {}).index_width || '').trim();
   if (!/^\d+(\.\d+)?(%|px|em|rem)$/.test(coverWidth)) coverWidth = '41.42%';
@@ -376,9 +355,7 @@ if (seoIsPost) {
 <script>
 (function () {
 
-
   document.documentElement.classList.add('mint-js');
-
 
   document.documentElement.classList.toggle('mint-no-anchor-click', <%= !!(theme.anchor && theme.anchor.click_to_scroll === false) %>);
   document.documentElement.classList.toggle('mint-no-anchor-autoupdate', <%= !!(theme.anchor && theme.anchor.auto_update === false) %>);
@@ -403,7 +380,6 @@ if (seoIsPost) {
 <% if (enterOnHead && String(enterCfgHead.preloader || 'arrival').toLowerCase() === 'arrival') { %>
 <script>
 (function () {
-
 
   try {
     var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];

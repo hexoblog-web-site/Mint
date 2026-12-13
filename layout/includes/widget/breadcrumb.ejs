@@ -1,6 +1,5 @@
 <%
 
-
 var bcCfg = theme.breadcrumb || {};
 var bcItems = [];
 var bcKind = 'page';
@@ -12,7 +11,6 @@ if (bcOn) {
   var arcDir = url_for('/' + (config.archive_dir || 'archives') + '/');
   var catLabel = bcCfg.category_text || '分类';
   var tagLabel = bcCfg.tag_text || '标签';
-
 
   var mk = function (text, url) {
     return { text: String(text == null ? '' : text), url: url || '', icon: '' };
@@ -55,7 +53,6 @@ if (bcOn) {
     bcItems.push(mk(tagLabel, ''));
   } else {
 
-
     var bcParent = (typeof parent !== 'undefined' && parent) ? parent : null;
     if (bcParent && bcParent.text) {
       bcKind = 'page';
@@ -68,12 +65,10 @@ if (bcOn) {
 var bcDivider = (typeof divider !== 'undefined') && divider;
 var bcBig = (typeof big !== 'undefined') && big;
 
-
 var bcTitleOverride = (typeof titleOverride !== 'undefined' && titleOverride) ? String(titleOverride) : '';
 if (bcTitleOverride && bcItems.length) bcItems[bcItems.length - 1].text = bcTitleOverride;
 %>
 <% if (bcItems.length) { %>
-
 
 <nav class="mint-breadcrumb<%= bcDivider ? ' mint-breadcrumb--divider' : '' %>" aria-label="面包屑导航" data-kind="<%= bcKind %>">
   <div class="mint-breadcrumb__list" role="list">

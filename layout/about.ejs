@@ -14,7 +14,6 @@
     return Array.isArray(v) ? v : [];
   }
 
-
   function azTenDateParts(from, to) {
     var d1 = new Date(String(from) + 'T00:00:00+08:00');
     var d2 = new Date(String(to) + 'T00:00:00+08:00');
@@ -40,7 +39,6 @@
   var azTenProgressInt = Math.round(azTenTotalMs ? (azTenElapsedMs / azTenTotalMs * 100) : 0) + '%';
   var azTenElapsedText = azTenDuration(azTenDateParts(azTenStart, azTenClampDate));
   var azTenRemainText = azTenDuration(azTenDateParts(azTenClampDate, azTenTarget));
-
 
   var azTenStartYear = new Date(azTenStartMs + 8 * 3600 * 1000).getUTCFullYear();
   var azTenTargetYear = new Date(azTenTargetMs + 8 * 3600 * 1000).getUTCFullYear();

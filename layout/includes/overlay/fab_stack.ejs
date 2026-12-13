@@ -1,6 +1,5 @@
 <%
 
-
 var fb = theme.feedback || {};
 var fbWx = fb.wechat || {};
 var fbQq = fb.qq || {};
@@ -8,16 +7,13 @@ var qqNumber = String(fbQq.number || '').trim();
 var wxQrImg = String(fbWx.qr || '').trim();
 var isArticle = (typeof is_post === 'function' && is_post()) || (page && page.layout === 'post');
 
-
 var isMoment = (typeof momentPage !== 'undefined') && !!momentPage;
-
 
 var readOn = isArticle && !isMoment && !(theme.features && theme.features.reading_mode === false);
 var siteUrl = String(config.url || '').replace(/\/$/, '');
 var postUrl = isArticle
   ? siteUrl + url_for(page.path)
   : siteUrl + url_for('/');
-
 
 var qrTarget = isArticle ? postUrl + '#comments' : postUrl;
 var wxSvg = wxQrImg ? '' : qr_svg(qrTarget);

@@ -1,6 +1,5 @@
 <%
 
-
   var c = theme.comments || {};
   var rawUse = c.use || [];
   var use = (Array.isArray(rawUse) ? rawUse : String(rawUse).split(/[,，\s]+/))
@@ -25,7 +24,6 @@
     Remark42: 'remark42',
     'Facebook Comments': 'fb-comments'
   };
-
 
   var bs = String.fromCharCode(92);
   function safeJson(o) {

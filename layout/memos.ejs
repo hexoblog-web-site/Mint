@@ -1,6 +1,5 @@
 <%
 
-
 var mmCfg = theme.memos || {};
 
 var mmPer = parseInt(mmCfg.page_size, 10);
@@ -16,7 +15,6 @@ var mmList = ((site && site.pages) ? site.pages.toArray() : []).filter(function 
 var mmPages = Math.max(1, Math.ceil(mmList.length / mmPer));
 var mmCur = Math.min(Math.max(1, Number(page.current || page.memos_page || 1) || 1), mmPages);
 var mmSlice = mmList.slice((mmCur - 1) * mmPer, (mmCur - 1) * mmPer + mmPer);
-
 
 function mmAsPost(m) {
   var kind = String(m.kind || '').trim();
@@ -45,7 +43,6 @@ function mmAsPost(m) {
     <% }); %>
   </div>
 </div>
-
 
 <%- include('includes/widget/pagination', { page: { current: mmCur, total: mmPages, base: '/memos/' } }) %>
 

@@ -14,7 +14,6 @@
     return 0;
   }
 
-
   var allTags;
   if (typeof mint_tags === 'function') {
     allTags = mint_tags({ limit: 0, orderby: (sortBy === 'name' ? 'name' : 'length') });
@@ -26,7 +25,6 @@
   }
 
   var tags = allTags.filter(function (t) { return showEmpty || tagCount(t) > 0; });
-
 
   function latestPosts(t, n) {
     var raw = t.posts;

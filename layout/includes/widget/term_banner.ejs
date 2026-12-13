@@ -1,19 +1,15 @@
 <%
 
-
 var tbIsTag = !(page && page.category) && !!(page && page.tag);
 var tbName = String((page && (page.category || page.tag)) || '');
 
-
 var tbCfg = (tbIsTag ? (theme.tag_banner || {}) : (theme.category_banner || {})) || {};
-
 
 var tbData = (site && site.data) || {};
 var tbMap = (tbIsTag ? (tbData.tags || {}) : (tbData.categories || {})) || {};
 var tbEntry = tbMap[tbName] || {};
 
 var tbImg = tbEntry.image || tbCfg.image || '/images/category-banner.jpg';
-
 
 var tbCount = (page && page.posts && page.posts.length) || 0;
 try {

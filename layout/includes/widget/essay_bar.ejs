@@ -1,12 +1,10 @@
 <%
 
-
   var cfg = theme.essay || {};
   var data = (site && site.data) || {};
   var count = parseInt(cfg.count, 10);
   if (!(count > 0)) count = 10;
   var items = [];
-
 
   function clip(t) {
     var s = String(t || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();

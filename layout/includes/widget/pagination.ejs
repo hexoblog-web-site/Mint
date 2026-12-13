@@ -1,9 +1,7 @@
 <%
 
-
 var cur = Number(page.current) || 1;
 var total = Number(page.total) || 1;
-
 
 var paginationDir = config.pagination_dir || 'page';
 var base = page.base ? page.base + paginationDir + '/' : '/' + paginationDir + '/';
@@ -43,7 +41,6 @@ nums = nums.filter(function (n, idx) { return n >= 1 && n <= total && nums.index
       <span class="mico" data-ico="arrow-left" aria-hidden="true"></span>
     </a>
     <% } else { %>
-
 
     <div class="extend prev disabled" aria-hidden="true">
       <div class="pagination_tips_prev">上页</div>
