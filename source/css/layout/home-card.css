@@ -56,10 +56,15 @@
   /* 卡间距不再随卡宽缩放：与侧栏卡片、分类条目、页头横条统一到 --gap-block，
      全站「白卡之间」只有一个数（原来这里 1440 下算出 20.8px，比别处松一档） */
   --hc-gap: var(--gap-block);
-  /* 三档字号（模数 1.25） */
-  --hc-meta: clamp(11.5px, 1.36cqw, 14px);
-  --hc-excerpt: clamp(13px, 1.7cqw, 17px);
-  --hc-title: clamp(17px, 2.65cqw, 27px);
+  /* 三档字号。系数的取法：让「995 卡宽」这一档正好落在 Butterfly 列表卡的
+     实测值上（它正文 15px 时标题 1.55em = 23.25、meta .9em = 13.5、摘要 15），
+     即 23.4 / 13.5 / 14.9 —— 两边在标准宽度下逐像素一致，宽卡再靠 cqw 放大、
+     窄屏靠下限收敛，行长不变量仍然成立。
+     上限只做兜底：原来 27/17/14 太靠上，推荐页（卡宽 1271）三档全撞上限，
+     于是出现「比 Butterfly 大一号」的观感。 */
+  --hc-meta: clamp(11.5px, 1.36cqw, 13.5px);
+  --hc-excerpt: clamp(13px, 1.5cqw, 15.5px);
+  --hc-title: clamp(17px, 2.35cqw, 24px);
   /* 文字块的上抬量（光学重心），同样按卡宽走：995 卡宽 ≈ 10px */
   --hc-lift: clamp(5px, 1cqw, 10px);
 }
@@ -155,8 +160,11 @@
      一行约 19 字、两行 38 字，恰好覆盖本站最长标题（21 字）；
      卡窄时随 cqw 同比缩小，行长（每行字数）始终不变 */
   font-size: var(--hc-title, 1.65em);
-  font-weight: 700;
-  line-height: 1.35;
+  /* Butterfly 的列表标题是 regular（模板里是 <a>，没有字重继承），
+     层级靠字号与颜色，不靠加粗 —— 原来这里 700，比源主题重一档，
+     一排卡片看下来很吵。行高也回到 1.4（1.55em × 1.4 = 32.55 @15px 基准）。 */
+  font-weight: 400;
+  line-height: 1.4;
   /* 两行时让两行长度接近，避免「一行满、一行剩两字」的断崖 */
   text-wrap: balance;
   text-decoration: none;
@@ -174,8 +182,10 @@
 
 #home-card-list .article-meta-wrap {
   /* 竖向间距也按卡宽走（0.9cqw ≈ 9px @995），大卡不显空、小卡不粘连 */
-  margin: clamp(6px, .9cqw, 9px) 0 0;
-  color: var(--text-muted);
+  /* Butterfly：标题与 meta、meta 与摘要都是 6px，整块比原来紧一档 */
+  margin: clamp(4px, .6cqw, 6px) 0 0;
+  color: var(--text-faint);
+  line-height: 1.8;
   /* 模数第 0 级，全卡的度量基准 */
   font-size: var(--hc-meta, .84em);
 }
@@ -299,7 +309,7 @@
 #home-card-list .recent-post-info .content {
   display: -webkit-box;
   overflow: hidden;
-  margin-top: clamp(8px, 1.2cqw, 13px);
+  margin-top: clamp(6px, .8cqw, 8px);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   word-break: break-word;
@@ -307,7 +317,8 @@
   /* 模数第 1 级（16.9px @995）：行长 30 字，落在中文舒适的 25–36 区间；
      行高 1.7 让两行摘要不粘连，也不与标题的 1.35 抢节奏 */
   font-size: var(--hc-excerpt, 1.05em);
-  line-height: 1.7;
+  /* Butterfly 的摘要是 15px / 行高 2（30px）；这里 14.9×1.9 落在同一档 */
+  line-height: 1.9;
 }
 
 /* ============================================================
@@ -429,9 +440,9 @@
 /* 两列时卡宽只有容器的一半，cqw 会按整行算，字号会大出一倍 ——
    把三个系数按 0.5 折算（1cqw 容器 = 2cqw 卡宽），行长才和单列一致 */
 #home-card-list:is([data-layout="6"], [data-layout="7"]) {
-  --hc-title: clamp(18px, 2.7cqw, 26px);
-  --hc-excerpt: clamp(13px, 2cqw, 15px);
-  --hc-meta: clamp(11.5px, 1.7cqw, 13px);
+  --hc-title: clamp(18px, 4.7cqw, 24px);
+  --hc-excerpt: clamp(13px, 3cqw, 15.5px);
+  --hc-meta: clamp(11.5px, 2.72cqw, 13.5px);
   --hc-pad: clamp(16px, 2cqw, 24px);
 }
 
@@ -470,8 +481,8 @@
   #home-card-list {
     --hc-pad: 40px;
     --hc-meta: 13.5px;
-    --hc-excerpt: 17px;
-    --hc-title: 26px;
+    --hc-excerpt: 15px;
+    --hc-title: 24px;
     --hc-lift: 10px;
   }
 }
