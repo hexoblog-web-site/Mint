@@ -6,7 +6,13 @@
 
 #body-wrap { display: flex; flex-direction: column; min-height: 100vh; }
 #page-header { position: relative; z-index: 1001; }
-#page-header.not-top-img { height: 60px; }
+/* nav-base.css 把 #nav 的高度写死在 60px。这里接回 --nav-box-h（同为 60），
+   让「导航盒高 / 胶囊高 / 页头高」三个数只有一个出处。 */
+#page-header #nav { height: var(--nav-box-h); }
+/* 非封面页的页头只承担一件事：把导航从文档流里让出位置。
+   高度取 --nav-h（胶囊上留白 8 + 胶囊 44），页头的下边界因此正好落在导航胶囊
+   的下沿；页头下面任何一块都从这条沿起算，只差它自己的 margin，不用再减 8px。 */
+#page-header.not-top-img { height: var(--nav-h); }
 
 /* Mint 没有顶部大图，导航常驻深色字（原站 CSS 的 .page 分支已给出变量，这里补 button 与兜底） */
 #nav button.site-page,

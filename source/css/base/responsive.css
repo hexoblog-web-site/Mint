@@ -22,7 +22,6 @@
 /* ---------- 中屏收紧（原 ≤1240 与 ≤999 两块合并） ---------- */
 @media (max-width: 1200px) {
   :root {
-    --header-h: 70px;
     --gap-section: 40px;
   }
 

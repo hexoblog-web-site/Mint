@@ -23,10 +23,9 @@
   max-width: min(calc(var(--container) - 3rem), calc(100% - 3rem));
   /* 44px = 导航胶囊高，与面包屑条、导航三段胶囊严格同高 */
   height: 44px;
-  /* 上边距是「补齐」而不是设计值：导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在
-     52px，横条贴着 60px 起时只剩 8px。所以补 (--gap-block − 8px)，让
-     「导航→横条」与「横条→幻灯片」都是同一个 --gap-block。 */
-  margin: calc(var(--gap-block) - 8px) auto 0;
+  /* 上边距就是 --gap-block，不是「补齐」值：#page-header 的下边界已经落在
+     导航胶囊下沿，横条从那里起，所以「导航 → 横条」与「横条 → 幻灯片」同值。 */
+  margin: var(--gap-block) auto 0;
   padding: 6px 16px;
   display: flex;
   align-items: center;

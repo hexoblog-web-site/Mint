@@ -19,11 +19,11 @@
 
 /* 铺满首屏：卡片至少撑到导航以下的整屏高度，内容在中间垂直居中，
    页脚自然落到下一屏（404 页内容本来就少，不撑满会显得整页空半截）。
-   60px 导航 + 44px 即刻横条 = 104px，扣掉才是真正的可视高度。 */
+   页头 + 44px 即刻横条，扣掉才是真正的可视高度。 */
 #body-wrap.is-error-page .mint-container {
   display: flex;
   flex-direction: column;
-  min-height: calc(100dvh - 60px - 44px);
+  min-height: calc(100dvh - var(--nav-h) - 44px);
 }
 #body-wrap.is-error-page .mint-content {
   flex: 1 1 auto;

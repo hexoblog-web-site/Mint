@@ -96,8 +96,8 @@
      真实高度由 .post-hero__inner 的内容撑开。 */
   height: auto;
   min-height: var(--hero-h);
-  margin-top: -60px;          /* 顶到导航下方，让导航浮在头图上 */
-  padding-top: 60px;          /* 不参与缩放：导航高度是固定的 */
+  margin-top: calc(-1 * var(--nav-h));   /* 抵消页头占位，让头图顶到视口顶，导航浮在上面 */
+  padding-top: var(--nav-box-h);         /* 内容避开导航本体：导航盒 60 > 胶囊下沿 52 */
   background-size: cover;
   background-position: center;
   /* 有图：--hero-main = 构建期算出的封面主色（mint_cover_color，已压到白字可读）；
@@ -150,7 +150,7 @@
   max-width: var(--container);
   /* 100% 换成 min-height：父级已是 height:auto，100% 会塌成 0；
      min-height 既保证「内容少时也撑到设计高度」，又允许内容多时继续长。 */
-  min-height: calc(var(--hero-h) - 60px);
+  min-height: calc(var(--hero-h) - var(--nav-box-h));
   margin: 0 auto;
   padding: 0 var(--hero-gutter) var(--hero-pad-b);
   /* 标题左缘必须落在正文首行那条竖线上：窄屏外壳 12 + 卡片内距 40 = 52，

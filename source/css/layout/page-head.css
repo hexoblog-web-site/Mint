@@ -23,11 +23,10 @@
 .mint-page-head {
   width: calc(100% - 48px);
   max-width: calc(var(--container) - 48px);
-  /* 与即刻条同一套几何：margin-top 是「补齐」——
-     导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在 52px，条子若紧贴 60px 起，
-     导航→条子只有 8px，而条子→下方正文是 --gap-block，看着就是上紧下松。
-     补 (--gap-block − 8px) 让两处相等，与首页即刻条（essay.css 同一条公式）。 */
-  margin: calc(var(--gap-block) - 8px) auto 0;
+  /* 与即刻条同一套几何：上边距就是 --gap-block。
+     #page-header 的下边界已经落在导航胶囊下沿（nav-mint.css），条子从那里起，
+     所以「胶囊 → 条子」与「条子 → 正文」是同一个值，不再需要减 8px 去补差。 */
+  margin: var(--gap-block) auto 0;
   display: flex;
   align-items: stretch;
   /* 定高 44px（含 1px 描边）而不是 min-height：即刻条是 height:44px，
