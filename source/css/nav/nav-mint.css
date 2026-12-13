@@ -733,43 +733,8 @@ a.console_switchbutton i[class^="ri-"] {
    负责 —— nav-base 在 ≤767 把它藏了，这里保持原样不动：窄屏顶栏是
    absolute、滚动即走，放开也只在页面顶部有效，等于没放开。 */
 
-/* ============================================================
- * 非内容页：栏底常驻（内容页仍只在滚动后出）
- * 上面 #nav::before 那条栏底原本是 nav-fixed 才淡入；结果首页 / 归档 / 标签 /
- * 友链 / 关于这些页面在页顶时只剩三段玻璃胶囊，暗色下胶囊描边 #3D3D3F 压
- * #17191D 几乎看不见，整条导航读起来「没有背景」，内容一滚就贴着字。
- * 参考安知鱼暗色顶栏（整条 #18171d 实底 + 1px 分界）与 itlaoli 夜间
- * （.top-bar 铺 rgba(43,43,43)，fixed 后 rgba(58,58,58,.95)）：非内容页给一条
- * 常驻栏底；内容页的导航压在封面色带上，栏底会把封面切断，保持原样。
- * 颜色沿用 --bg-card（亮色纯白 / 暗色 #1B1C20）+ 1px --line，不新增色值。
- * ============================================================ */
-#body-wrap:not(.post-page) #nav::before { opacity: 1; }
-/* 页顶那 60px 不要彩晕（彩晕是给吸顶那条白带做过渡的），只要净栏底 */
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) > #nav::before { background-image: none; }
-
-/* 栏底常驻后，三段胶囊的玻璃壳（内描边 + 20px 模糊 + 半透明渐变）就是
- * 「框里再画框」，页顶这一段一并脱掉，只留文字与图标坐在栏底上；
- * hover 胶囊、下拉菜单、右侧圆钮都不受影响。
- * 选择器必须写到 #nav #nav-middle .menus_items 这一层：base 那边就是这个深度，
- * 少一个 #nav-middle 会压不住。 */
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-left,
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-middle .menus_items,
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-right,
-/* 暗色那支要多带一个 [data-theme="dark"]：nav-base 里同一组规则在暗色下
-   是 [data-theme=dark] #body-wrap.page … #nav-left，比上面多一个属性选择器，
-   不多露这一手就压不住那条 inset 描边，暗色里仍会留三个圆角外框。 */
-[data-theme="dark"] #body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-left,
-[data-theme="dark"] #body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-middle .menus_items,
-[data-theme="dark"] #body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-right {
-  box-shadow: none;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-left::before,
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-middle .menus_items::before,
-#body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-right::before,
-[data-theme="dark"] #body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-left::before,
-[data-theme="dark"] #body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-middle .menus_items::before,
-[data-theme="dark"] #body-wrap:not(.post-page) #page-header:not(.nav-fixed) #nav #nav-right::before {
-  opacity: 0;
-}
+/* 页顶一律不铺栏底：所有页面都保持「透明 #nav + 三段玻璃胶囊」，
+   只有滚到 nav-fixed（上面 #page-header.nav-fixed > #nav::before）才淡入白条。
+   此前这里给非内容页常驻过一条 --bg-card 栏底来解决暗色描边发灰的问题，
+   但代价是首页 / 归档在页顶就顶着一条白带，与主题的设计不符，已回退。
+   顶态胶囊的玻璃壳（内描边 + 模糊 + 半透明渐变）由此恢复，不在页顶脱壳。 */
