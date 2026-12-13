@@ -1,0 +1,187 @@
+/* ============================================================
+ * equipment.css — 装备页全部样式（列表页 + 内容页）
+ *
+ * 命名规范：文件按「页面」分，不按「组件」散放。
+ *   layout/equipment.ejs   装备页唯一的专用模板：列表页 /equipment/ → 本文第 1 节
+ *   post.ejs               内容页（装备文章复用文章模板），文末推广图内联
+ *                          在该文件里，样式 → 本文第 2 节
+ *
+ * class 前缀约定：
+ *   equipment-*  仅列表页使用（沿用 zhheo /equipment/ 的 DOM 命名，便于对照）
+ *   eq-*         仅内容页使用（eq = equipment，短前缀，正文里出现频率高）
+ *
+ * 引入位置：_bundle.css 第 9 节（清单最末尾）。
+ * 原因：装备样式必须压在 post.css / markdown.css 的正文规则之上，
+ * 而 _bundle.css 的顺序就是层叠顺序；两边选择器又统一加了
+ * #article-container / #post 前缀，双保险。
+ *
+ * 分包：本文件不属于 PAGE_FILES 里的任何页面包，会被打进 core.css，
+ * 即所有页面都会下载（压缩后约 5KB）。所以这里只放装备页要用的规则，
+ * 不要把通用样式塞进来。
+ * ============================================================ */
+
+/* ============================================================
+ * 1. 列表页 /equipment/
+ * 结构与样式对照 zhheo /equipment/ 的 DOM 复刻，颜色全部走 Mint 语义变量。
+ * 卡片：电脑端 4 列 / 平板 2 列 / 手机 1 列；封面 contain，商品图不裁不切。
+ * ============================================================ */
+
+/* 选择器统一带 #article-container 前缀，用于压过主题 post.css 里
+   `#article-container h1/h2` 这类 ID 级规则（否则分组标题会被改成正文标题样式）。 */
+#article-container #equipment { margin-top: 26px; }
+
+#article-container .equipment-page-title {
+  font-size: 1.75rem; font-weight: 700; line-height: 1.3; margin: 0;
+}
+
+#article-container h2.equipment-item-title {
+  line-height: 1; font-size: 1.5rem; font-weight: 700; margin: 0; padding: 0;
+}
+#article-container .equipment-item + .equipment-item .equipment-item-title { margin-top: 40px; }
+/* 分组标题与组说明之间的呼吸：标题 line-height 压到 1，
+ * 间距全部交给 description 的 margin-top，避免两个 margin 打架。 */
+#article-container .equipment-item-description {
+  line-height: 1.6; margin: 14px 0 22px; color: var(--text-faint);
+}
+
+#article-container .equipment-item-content { display: flex; flex-direction: row; flex-wrap: wrap; margin: 0 -8px; }
+#article-container .equipment-item-content-item {
+  width: calc(25% - 12px);
+  border-radius: 16px;
+  border: 1px solid var(--c-border);
+  overflow: hidden;
+  margin: 8px 6px;
+  background: var(--c-card);
+  box-shadow: var(--shadow-card);
+  min-height: 400px;
+  position: relative;
+}
+
+#article-container .equipment-item-content-item-cover {
+  width: 100%; height: 200px; background: #F4F5F7;
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+  padding: 10px; box-sizing: border-box;
+  border-bottom: 1px solid var(--c-border);
+}
+#article-container img.equipment-item-content-item-image {
+  object-fit: contain; height: 100%; width: 100%; display: block;
+}
+
+#article-container .equipment-item-content-item-info { padding: 8px 16px 16px; margin-top: 12px; }
+/* 标题与规格都压成单行，超长省略，避免撑破卡片 */
+#article-container .equipment-item-content-item-name {
+  font-size: 18px; font-weight: 700; line-height: 1; margin-bottom: 8px; width: fit-content;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* 标题本身是链接（进内容页），吃掉默认下划线与蓝色 */
+#article-container a.equipment-item-content-item-name {
+  display: block; max-width: 100%; color: inherit; text-decoration: none;
+}
+#article-container .equipment-item-content-item-specification {
+  font-size: 12px; line-height: 1; color: var(--text-faint); margin-bottom: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#article-container .equipment-item-content-item-description {
+  line-height: 20px; color: var(--text-faint); height: 60px;
+  display: -webkit-box; overflow: hidden;
+  -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; font-size: 14px;
+}
+
+#article-container .equipment-item-content-item-toolbar {
+  display: flex; justify-content: space-between;
+  position: absolute; bottom: 12px; left: 0; width: 100%; padding: 0 16px;
+}
+#article-container a.equipment-item-content-item-link {
+  font-size: 12px; background: var(--c-surface-2); padding: 4px 8px;
+  border-radius: 999px; cursor: pointer; text-decoration: none;
+  line-height: 1.6; color: var(--c-text);
+}
+/* 卡片上的第二个入口：直接去商品页。
+ * 和「查看详情」并排，一个进内容页、一个出站，避免只有一个按钮时
+ * 读者被直接带出站、内容页变成孤儿页。 */
+#article-container a.equipment-item-content-item-shop {
+  font-size: 12px; padding: 4px 8px; border-radius: 999px;
+  background: var(--brand); color: #fff; text-decoration: none; line-height: 1.6;
+}
+#article-container a.equipment-item-content-item-cover { text-decoration: none; }
+
+@media (hover: hover) {
+  #article-container .equipment-item-content-item-name:hover { color: var(--brand); }
+  #article-container a.equipment-item-content-item-link:hover { background: var(--c-text); color: var(--c-card); }
+  #article-container a.equipment-item-content-item-shop:hover { background: var(--brand-deep); color: #fff; }
+}
+/* 电脑端每行 4 篇；平板端 2 篇；手机端 1 篇 */
+@media screen and (max-width: 1024px) {
+  #article-container .equipment-item-content-item { width: calc(50% - 12px); }
+}
+@media screen and (max-width: 767px) {
+  #article-container .equipment-item-content-item { width: 100%; }
+}
+
+/* ============================================================
+ * 2. 内容页（任何 front-matter 带 kind 的 post，即装备文章）
+ *   2.1 正文配图 figure.eq-fig + 图注
+ *   2.2 底部推广图 .eq-buy-box / .eq-buy-poster（居中单图，含二维码）
+ * ============================================================ */
+
+/* 装备页正文配图：满宽 + 图注。
+ * 商品图是商家官方素材，一律不裁不切，只靠留白、圆角和图注收边。
+ * 图注存在的意义是让长文有节拍——读到图就知道自己走到哪一段了。 */
+#article-container figure.eq-fig {
+  margin: 30px 0 36px;
+  padding: 0;
+}
+#article-container figure.eq-fig img {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-radius: 14px;
+  background: #F4F5F7;
+  border: 1px solid var(--c-border);
+}
+#article-container figure.eq-fig figcaption {
+  margin-top: 11px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--text-faint);
+}
+/* 装备页内容页 · 底部推广图（只放一张图，居中）
+ * 这张图是多多进宝的「推广图片」：上半商品图、下半二维码，
+ * 本身就是一张完整的「商品 + 二维码」推荐卡，不需要再配文字说明。
+ * 图不裁不切，等比例缩放；有 link 时整张图可点。 */
+#post .eq-buy-box {
+  display: flex;
+  justify-content: center;
+  margin: 44px 0 16px;
+}
+#post .eq-buy-poster {
+  display: block;
+  width: 320px;
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid var(--c-border);
+  border-radius: 14px;
+  background: var(--c-card);
+  line-height: 0;
+  text-decoration: none;
+  transition: border-color .2s ease, transform .2s ease;
+}
+/* 竖版 750×1076，按宽度铺满、高度自适应，不裁不切 */
+#post .eq-buy-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 8px;
+}
+@media (hover: hover) {
+  #post a.eq-buy-poster:hover {
+    border-color: var(--brand);
+    transform: translateY(-2px);
+  }
+}
+@media screen and (max-width: 767px) {
+  #post .eq-buy-box { margin: 32px 0 12px; }
+  #post .eq-buy-poster { width: 280px; padding: 6px; }
+}

@@ -62,7 +62,7 @@ const registerMemosPager = require('./generators/memos_pager');
 const registerConfigLayers = require('./events/init');   // 配置分层：default → 主题 yml → _config.mint.yml
 const registerCoverColorWarm = require('./events/cover_colors'); // before_generate：封面主色预热
 const registerWelcome = require('./events/welcome');    // ready：构建横幅（主题名 + 版本）
-const registerCssMinify = require('./events/css_minify'); // after_generate：压缩 public/css
+const registerCssPrune = require('./events/css_prune');  // before_generate：CSS 源文件不进产物
 const registerCssBundle = require('./events/css_bundle'); // generator：合并成 /css/style.css
 const registerPwa = require('./events/pwa');           // generator：/manifest.json + /sw.js + 图标
 
@@ -116,7 +116,7 @@ const REGISTRARS = [
   registerConfigLayers,    // before_generate：三层配置合并 + comments.use 规范化
   registerCoverColorWarm,  // before_generate：封面主色预热（sharp 批量取色 → .mint-cache）
   registerWelcome,         // ready：构建横幅（主题名 + 版本，一行）
-  registerCssMinify,       // after_generate：压缩 public/css（源码保持可读）
+  registerCssPrune,        // before_generate：source/css 的 .css 不进产物（只留打包件 + 字体）
   registerCssBundle,       // generator：合并所有 CSS → /css/style.css（1 个请求）
   registerPwa,             // generator：PWA manifest / service worker / 图标
 ];

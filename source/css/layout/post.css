@@ -496,6 +496,8 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   z-index: 2;
 }
 #article-container img { max-width: 100%; height: auto; border-radius: 16px; }
+/* 装备页样式在 css/layout/equipment.css，由 _bundle.css 在本文件之后引入。 */
+
 /* 视频：43 篇文章里两种写法，之前都没有 CSS 约束，窄屏表现是错的。
  *   ① 32 篇裸 <video>：Chrome 默认 300×150，写窗口宽窄都是这个尺寸；
  *   ② 11 篇内联 width:100%;height:auto：宽跟着容器走，但 preload="none"
@@ -948,20 +950,6 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   color: var(--text-heading);
 }
 #aside-content .item-headline a { display: inline-flex; align-items: center; font-size: 12px; font-weight: 400; color: var(--text-muted); text-decoration: none; }
-.card-power-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.card-power-grid a {
-  padding: 10px 8px;
-  border-radius: 8px;
-  background: var(--bg-subtle);
-  color: var(--text-body);
-  font-size: 12px;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.card-power-grid a:hover { color: var(--accent); }
 
 /* 旧版「#aside-content 侧栏排行」样式已移除：
    该容器在 mint 中不存在（侧栏是 aside.mint-sidebar），.post-rank-num 也没有任何模板引用，

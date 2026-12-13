@@ -1,0 +1,90 @@
+<%
+var egCfg = theme.equipment || {};
+
+var gears = ((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
+  if (!p || p.published === false) return false;
+  var src = String(p.source || '').replace(/\\/g, '/');
+
+  return /^equipment\//i.test(src) && /\.md$/i.test(src) && !/index\.md$/i.test(src);
+});
+
+
+var groups = {};
+gears.forEach(function (g) {
+  var kind = String(g.kind || '').trim() || '其他装备';
+  if (!groups[kind]) groups[kind] = [];
+  groups[kind].push(g);
+});
+
+
+Object.keys(groups).forEach(function (k) {
+  groups[k].sort(function (a, b) {
+    var at = Number(a.top || 0) || 0;
+    var bt = Number(b.top || 0) || 0;
+    if (at !== bt) return bt - at;
+    return (b.date ? b.date.valueOf() : 0) - (a.date ? a.date.valueOf() : 0);
+  });
+});
+
+
+var groupKeys = Object.keys(groups).sort(function (a, b) {
+  var ao = Number(groups[a][0].group_order || 0) || 0;
+  var bo = Number(groups[b][0].group_order || 0) || 0;
+  if (ao !== bo) return ao - bo;
+  var ad = groups[a][0].date ? groups[a][0].date.valueOf() : 0;
+  var bd = groups[b][0].date ? groups[b][0].date.valueOf() : 0;
+  return bd - ad;
+});
+
+var egTitle = page.title || egCfg.title || '我的装备';
+function postUrl(g) { return url_for(g.path); }
+function shopUrl(g) {
+  var direct = String(g.goods_url || '').trim();
+  if (direct) return direct;
+  return String(g.link || '').trim();
+}
+function gearDesc(g) { return String(g.description || '').trim(); }
+function groupDesc(list) {
+  for (var i = 0; i < list.length; i++) {
+    var d = String(list[i].kind_desc || '').trim();
+    if (d) return d;
+  }
+  return '';
+}
+%>
+<article class="mint-page equipment-page" id="article-container">
+
+  <% if (!gears.length) { %>
+  <p>还没有装备文章。在 <code>source/equipment/</code> 新建一个 .md，front-matter 写 <code>layout: post</code>，重新生成即可。</p>
+  <% } else { %>
+
+  <h1 class="equipment-page-title"><%= egTitle %></h1>
+
+  <div id="equipment">
+    <% groupKeys.forEach(function (kind) { var list = groups[kind]; var gd = groupDesc(list); %>
+    <div class="equipment-item">
+      <h2 class="equipment-item-title"><%= kind %></h2>
+      <% if (gd) { %><div class="equipment-item-description"><%= gd %></div><% } %>
+      <div class="equipment-item-content">
+        <% list.forEach(function (g) { %>
+        <div class="equipment-item-content-item">
+          <a class="equipment-item-content-item-cover" href="<%= postUrl(g) %>" aria-label="查看 <%= g.title || '' %>" tabindex="-1">
+            <img class="equipment-item-content-item-image" src="<%= url_for(g.cover) %>" alt="<%= g.title || '' %>" loading="lazy" decoding="async">
+          </a>
+          <div class="equipment-item-content-item-info">
+            <a class="equipment-item-content-item-name" href="<%= postUrl(g) %>" title="<%= g.title || '' %>"><%= g.title || '' %></a>
+            <% if (g.spec) { %><div class="equipment-item-content-item-specification"><%= g.spec %></div><% } %>
+            <% if (gearDesc(g)) { %><div class="equipment-item-content-item-description"><%= gearDesc(g) %></div><% } %>
+            <div class="equipment-item-content-item-toolbar">
+              <a class="equipment-item-content-item-link" href="<%= postUrl(g) %>">查看详情</a>
+              <% if (shopUrl(g)) { %><a class="equipment-item-content-item-shop" href="<%= shopUrl(g) %>" target="_blank" rel="noopener nofollow" title="在拼多多打开商品页">查看商品</a><% } %>
+            </div>
+          </div>
+        </div>
+        <% }); %>
+      </div>
+    </div>
+    <% }); %>
+  </div>
+  <% } %>
+</article>

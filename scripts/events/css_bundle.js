@@ -7,7 +7,7 @@
  *
  * 分包方案（不改任何选择器，只改「谁下载谁」）：
  *   core    全站共用：变量、导航、卡片、页脚、搜索、响应式……
- *   post    文章页 + page 布局：post / tag-plugins / readmode / tag-link /
+ *   post    文章页 + page 布局：post / tag-plugins / readmode /
  *           markdown / markdown-extras
  *   about   关于页（az-about 系列 414 条规则）
  *   fclite  友链 / 朋友圈页头
@@ -35,7 +35,6 @@ const PAGE_FILES = {
     'layout/post.css',
     'layout/tag-plugins.css',
     'layout/readmode.css',
-    'layout/tag-link.css',
     'base/markdown.css',
     'layout/markdown-extras.css'
   ],

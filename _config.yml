@@ -51,6 +51,7 @@ navbar:
       文章推荐: /recommend/ || ri-rss-fill
       友链列表: /links/ || ri-group-fill
     我的:
+      我的装备: /equipment/ || ri-tools-line
       留言板: /message/ || ri-chat-3-fill
       博主微语: /memos/ || ri-chat-quote-fill
       关于本站: /about/ || ri-contacts-fill
@@ -87,14 +88,15 @@ recommend:
   featured: []
   featured_count: 15
 
+# 我的装备页（source/equipment/ 下 layout: post 的文章由 equipment.ejs 聚合渲染）
+# 只保留模板真正读取的项：标题。分组、排序、封面等全在文章 front-matter 里。
+equipment:
+  title: 我的装备
+
 # 布局
 layout:
   container_width: 1440px           # 与导航同宽；1440 视口下正文 1048 = 1440 − 48 内距 − 24 栏距 − 320 侧栏
-  header_height: 120px
-  content_gap: 60px
-
   excerpt_length: 84               # 仅平板/手机
-  show_excerpt: true
 
 # 面包屑导航（首页不显示；文章/独立页/归档/分类/标签页自动生成层级）
 breadcrumb:
@@ -151,8 +153,6 @@ cover:
   index_width: 41.42%              # 封面占卡宽 = √2 − 1（银分割）；卡宽高比因此为 2(1+√2)=4.83，改这一个数即整卡等比缩放
   generated_fallback: true         # 无图时生成封面
   use_post_title_when_empty: true
-  title_font: serif
-  show_decoration: true
   palette:
     - ["#E6F1FB", "#FBEAF0"]
     - ["#E1F5EE", "#E6F1FB"]
@@ -365,11 +365,7 @@ tag_index:
 features:
   dark_mode: true                  # 跟随系统 + 手动切换 + localStorage 记忆
   local_search: true               # 自带 generator 生成 /search.json
-  code_copy: true
-  wordcount: true                  # 自带 helper，无需 hexo-wordcount
-  related_posts: true
   back_to_top: true
-  post_nav: true
   rss: true
   reading_mode: true               # 文章页右下角「阅读模式」开关（Esc 退出，仅本次会话记住）
   prefetch: true                   # 悬停/按下链接时预取下一页（instant.page，仅同源，尊重省流）
@@ -390,7 +386,6 @@ search:
 # 文章页
 post:
   license: 本文采用 CC BY-NC-SA 4.0 许可
-  updated_badge: true
 
   reward:
     enable: true
@@ -619,7 +614,6 @@ links:
 # Lite朋友圈配置
 friends_link:
   enable: true
-  fclite_css_url: /css/fclite.css            # CSS
   fclite_js_url: /js/fclite.js               # JS
   private_api_url: https://beacon.laoblog.dpdns.org/api/e/moments.json   # 取 JSON 的接口
   page_turning_number: 48                    # 每页条数

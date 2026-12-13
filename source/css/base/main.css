@@ -253,30 +253,8 @@ ul, ol { padding-left: 1.4em; }
 .author-avatar { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; margin-bottom: 12px; }
 .author-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .author-name { margin: 0 0 4px; font-size: 15px; font-weight: 500; color: var(--text-heading); }
-.sidebar-search-trigger {
-  width: 100%;
-  padding: 9px 12px;
-  text-align: left;
-  font-size: 13px;
-  color: var(--text-muted);
-  background: var(--bg-card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-}
-.sidebar-search-trigger:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ---------- 分页 ---------- */
-.mint-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  margin-top: 36px;
-  font-size: 14px;
-}
-.mint-pagination a { color: var(--accent); }
-.page-current { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- 文章页 / 自定义页 ---------- */
 .mint-post, .mint-page {
@@ -286,8 +264,6 @@ ul, ol { padding-left: 1.4em; }
   padding: 48px 56px;
 }
 .post-header { margin-bottom: 40px; }
-.post-categories { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; }
-.post-categories a { color: var(--accent); }
 .post-title { margin: 12px 0 16px; font-size: var(--fs-h1); line-height: 1.4; }
 .post-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: var(--fs-meta); color: var(--text-muted); }
 
@@ -324,38 +300,13 @@ ul, ol { padding-left: 1.4em; }
 
 .mint-toc { margin-bottom: 36px; padding: 18px 22px; background: var(--bg-subtle); border-radius: var(--radius-sm); }
 .mint-toc[hidden] { display: none; }
-.toc-heading { margin-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--text-heading); }
-.toc-body a { display: block; padding: 3px 0; font-size: 13px; color: var(--text-muted); }
 .toc-body a:hover, .toc-body a.is-active { color: var(--accent); }
-.toc-body a.toc-h3 { padding-left: 16px; }
-.toc-body a.toc-h4 { padding-left: 32px; }
-
-.post-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 36px 0 0; }
-.post-tags a { padding: 3px 10px; font-size: 12px; color: var(--text-muted); border: 1px solid var(--line); border-radius: var(--radius-sm); }
-.post-tags a:hover { color: var(--accent); border-color: var(--accent); }
-.post-license { margin-top: 28px; font-size: 12px; color: var(--text-faint); }
-
-.post-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
-.post-nav a { display: flex; flex-direction: column; gap: 4px; padding: 16px 18px; background: var(--bg-subtle); border-radius: var(--radius-sm); }
-.post-nav span { font-size: 11px; color: var(--text-faint); }
-.post-nav strong { font-size: 14px; font-weight: 500; color: var(--text-heading); }
-.post-nav-next { text-align: right; }
 
 .section-title { margin: 40px 0 18px; font-size: 18px; font-weight: 500; }
-.related-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.related-grid a { padding: 14px 16px; font-size: 14px; background: var(--bg-subtle); border-radius: var(--radius-sm); color: var(--text-body); }
-.related-grid a:hover { color: var(--accent); }
 .mint-comments { margin-top: 48px; padding-top: 8px; }
 
 /* ---------- 归档 / 分类 / 标签页 ---------- */
 /* 归档页样式见 css/layout/archive.css（仅归档页加载） */
-
-.taxonomy-list { display: grid; gap: 10px; }
-.taxonomy-list a { display: flex; justify-content: space-between; padding: 12px 16px; background: var(--bg-subtle); border-radius: var(--radius-sm); font-size: 15px; }
-.taxonomy-list span { font-size: 12px; color: var(--text-faint); }
-.taxonomy-cloud { display: flex; flex-wrap: wrap; gap: 10px; }
-.taxonomy-cloud a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); font-size: 14px; }
-.taxonomy-cloud span { font-size: 11px; color: var(--text-faint); }
 
 /* ---------- 友链页 ----------
  * 全部样式在 css/layout/flink.css（仅该页加载）；旧版 .links-grid / .link-card /
@@ -363,19 +314,9 @@ ul, ol { padding-left: 1.4em; }
 
 /* ---------- 页脚 ---------- */
 .mint-footer { margin-top: var(--gap-section); background: var(--bg-subtle); }
-.mint-footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 100px;
-  font-size: 13px;
-  color: var(--text-muted);
-}
 .mint-footer p { margin: 0; }
 .mint-footer a { color: var(--text-muted); }
 .mint-footer a:hover { color: var(--accent); }
-.footer-icp { margin-top: 4px; font-size: 12px; color: var(--text-faint); }
 
 /* ---------- 搜索弹层 ---------- */
 /* 全屏搜索 #mintsearch，样式在 css/nav/search-base.css */

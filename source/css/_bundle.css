@@ -61,7 +61,9 @@
 @import "layout/post.css";
 @import "layout/tag-plugins.css";
 @import "layout/readmode.css";
-@import "layout/tag-link.css";
 @import "base/markdown.css";
 @import "layout/markdown-extras.css";
 @import "base/scrollbar.css";
+
+/* ---- 9. 装备页（列表 + 内容）：必须在最后，用于覆盖 post/markdown 的正文规则 ---- */
+@import "layout/equipment.css";

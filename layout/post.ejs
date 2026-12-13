@@ -33,7 +33,6 @@ var authorName = ac.name || config.author || config.title;
 var authorDesc = ac.description || config.subtitle || '';
 var avatar = mint_avatar();
 
-
 var isMomentPage = (typeof momentPage !== 'undefined') && !!momentPage;
 var memoDir = '/' + String(config.memos_dir || 'memos').replace(/^\/+|\/+$/g, '') + '/';
 var mKind = String(page.kind || '').trim();
@@ -255,6 +254,16 @@ if (isMomentPage) {
     <% } %>
 
     <article id="article-container" class="post-body post-content"><%- page.content %></article>
+    <% var mPoster = String(page.qr || '').trim() || (page.kind ? String(page.cover || '').trim() : '');
+       var mPosterLink = String(page.link || '').trim();
+       var mPosterName = String(page.title || '').split('：')[0].split(':')[0].trim() || String(page.title || ''); %>
+    <% if (mPoster) { %>
+    <div class="eq-buy-box">
+      <% if (mPosterLink) { %><a class="eq-buy-poster" href="<%= mPosterLink %>" target="_blank" rel="noopener nofollow" title="<%= mPosterName %>"><% } else { %><span class="eq-buy-poster"><% } %>
+        <img src="<%= url_for(mPoster) %>" alt="<%= mPosterName %> 推广图，含二维码" loading="lazy" decoding="async">
+      <% if (mPosterLink) { %></a><% } else { %></span><% } %>
+    </div>
+    <% } %>
     <% if (odShow && odPos === 'bottom') { %>
     <div class="post-outdated" role="note">
       <i class="ri-time-line" aria-hidden="true"></i>

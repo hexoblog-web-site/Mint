@@ -470,14 +470,6 @@
 #schedule-area-left { width: 30%; }
 #schedule-area-right { width: 70%; padding: 0 5px; }
 
-.schedule-r0,
-.schedule-r1,
-.schedule-r2 {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  height: 2rem;
-}
 .schedule-d0 {
   width: 30px;
   margin-right: 5px;
@@ -821,67 +813,11 @@ progress {
   color: var(--text-heading);
 }
 
-#card-hotpost {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.hot-post-link {
-  display: flex;
-  gap: 4px;
-  overflow: hidden;
-  padding: 6px;
-  border-radius: 12px;
-  color: var(--text-body);
-  font-size: 15px;
-  line-height: 30px;            /* 原站同值；标题自带 1.38，不受影响 */
-  transition: background .3s var(--ease), color .3s var(--ease);
-}
-.hot-post-link:hover {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
 /* 序号：25×25 正圆 + 1px 描边，只有第 1 名是实心主题色（原站 rank-1 独占） */
-.post-rank {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 25px;
-  height: 25px;
-  margin: 2px 4px 0 0;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  background: var(--bg-subtle);
-  /* 原站是 #f7f7f9（比 --bg-subtle 再淡一点），往卡片底色里兑一半，明暗都自适应 */
-  background: color-mix(in srgb, var(--bg-subtle) 55%, var(--bg-card));
-  color: var(--text-body);
-  font-size: 15px;
-  line-height: 1;
-  transition: background .3s var(--ease), color .3s var(--ease), border-color .3s var(--ease);
-}
 /* 只有第 1 名上色，其余全部走上面的中性浅槽 —— 照抄 Mint 的榜单：
    一排十格各有一色只会把侧栏变成调色板，强调留一格就够。 */
-.post-rank[data-rank="1"] {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
 /* hover 时序号与整条反相：主题色底上的圆圈变成卡片底色 + 深色数字（原站同款） */
-.hot-post-link:hover .post-rank {
-  border-color: var(--bg-card);
-  background: var(--bg-card);
-  color: var(--text-heading);
-}
 
-.hot-post-link .post-title-container {
-  display: flex;
-  flex: 1 1 0%;
-  align-items: center;
-  min-width: 0;
-}
 /* 单行截断 —— 对齐 Butterfly source/css/_global/function.styl 的 .limit-one-line
    （overflow:hidden + text-overflow:ellipsis + white-space:nowrap）。
    完整标题由标题元素自带的 title 属性在 hover 时提示，与
@@ -1058,7 +994,6 @@ progress {
   font-weight: 400;
   white-space: nowrap;
 }
-
 
 /* ============================================================
  * 分类卡 — 与「标签卡」同构的胶囊流，只换色系与前缀来区分语义

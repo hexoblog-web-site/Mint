@@ -36,7 +36,6 @@
 @keyframes about-module__omGEuW__aboutFloating{0%,100%{transform:translateY(-4px)}50%{transform:translateY(4px)}}
 @keyframes about-module__omGEuW__rowup{0%{transform:translate(0)}to{transform:translate(-50%)}}
 
-.object-contain{object-fit:contain}
 .az-about .about-module__omGEuW__aboutContainer{flex-direction:column;align-items:center;max-width:1400px;margin:0 auto;padding:0;animation:.6s .2s backwards about-module__omGEuW__slideIn;display:flex}
 @media (max-width:767px){.az-about .about-module__omGEuW__aboutContainer{max-width:100%;padding:1rem}}
 .az-about .about-module__omGEuW__authorTitle{margin:.625rem 0 1.25rem;font-size:2.5rem;font-weight:700;line-height:1}
