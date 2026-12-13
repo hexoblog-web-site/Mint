@@ -29,20 +29,21 @@
  *   封面宽 = kW        封面高 = kW / r（r = cover.index_ratio）
  *   卡高   = kW / r  →  卡宽高比 = r / k
  *
- * 取 k = 42%（= Butterfly homepage.styl 的 .post_cover width: 42%），r = 1.7：
- *   卡宽高比 = 1.7 / 0.42 = 4.05:1
- *   1440 下 W=995 → 封面 418×246、卡高 246、文本宽 495
+ * 取 k = 42%（= Butterfly homepage.styl 的 .post_cover width: 42%），r = 1.5：
+ *   卡宽高比 = 1.5 / 0.42 = 3.57:1（Butterfly 是 3.44）
+ *   1440 下 W=995 → 封面 418×279、卡高 279、文本宽 495
  *
  * 两个数分工不同，别混：
  *   k 决定「图文分割线在哪」——42/58 有明确主次，图和字不会互相抢。
  *     试过 50%：卡高是够了，但封面块与文字区正好等宽，一眼看去像对半分，
  *     比 Butterfly 呆板。
- *   r 决定「卡有多高」——r 从 2 收到 1.7，卡高从 0.21W 抬到 0.247W：
- *     1039 宽的归档卡 215 → 257，文字块占比 62% → 52%，上下留白 31 → 56。
- *     Butterfly 同一档是 866×252、文字块 132、上下各 60 —— 卡宽高比 4.05
- *     对它的 3.44 略扁，因为我们的卡本身宽 20%。
- *     代价只是封面左右各裁 7.5%（四字图左右各留白 12%，仍在空白里）。
+ *   r 决定「封面有多高」——Butterfly 卡高写死 16.8em，封面 364×252 = 1.44，
+ *     图是"又高又窄"的竖块；我们卡宽 20%，若比例留在 2，封面就只有 215 高。
+ *     r = 1.5 让封面 436×291（1.50），卡高 0.28W，1039 宽的归档卡 215 → 291。
+ *     裁切 15.6%（左右各 7.8%），实测封面图文字留白 13%~46%，切不到字。
  *     若 r 回到 2，卡就退回那条「扁横杠」，这正是归档页看着拘谨的原因。
+ *   卡高另有 300px 上限：k·W/r 会随卡宽一路涨，推荐页 1271 要长到 357，
+ *     而文字块固定 133，上下各空 112。封顶后 1271 停在 300（封面 533×300 ≈ 16:9）。
  *
  * 字号不是几个固定像素，而是「行长为不变量」的派生量：
  *   中文一行容纳 N 字 ⟺ 字号 = 文本宽 / N
@@ -93,9 +94,11 @@
 }
 
 /* ---------- 封面 ---------- */
-/* 封面框比例由 cover.index_ratio 下发（默认 1.8 / 1，见 _config.yml 里的说明）。
+/* 封面框比例由 cover.index_ratio 下发（默认 1.5 / 1，见 _config.yml 里的说明）。
    以前这里是「42% 宽 × 固定 16.8em 高」= 1.55:1，object-fit:cover 一裁就左右各掉
-   11%~14%，四字大字图被切掉半个字。现在比例锁死，图片按原比例整张进框。 */
+   11%~14%，四字大字图被切掉半个字。现在比例锁死。
+   —— 注意本站封面原图其实是 1920×1080（16:9），不是 2:1，所以比例写 2/1 时
+   早就已经裁了 12.5%，写 1.5 只裁 15.6%（左右各 7.8%），反而更接近原图。 */
 #home-card-list .post_cover {
   overflow: hidden;
   flex: 0 0 auto;
@@ -352,7 +355,13 @@
   flex: 0 0 var(--hc-cover-width, calc(var(--hc-k) * 100%));
   width: var(--hc-cover-width, calc(var(--hc-k) * 100%));
   height: auto;
-  aspect-ratio: var(--hc-cover-ratio, 1.7 / 1);
+  aspect-ratio: var(--hc-cover-ratio, 1.5 / 1);
+  /* 卡高上限：卡高 = k·W/r 会随卡宽一路涨，推荐页（无侧栏，1039 → 1271）
+     按同一比例要长到 357 高，而文字块固定 133，上下各空 112 —— 图越大字越孤。
+     封顶 300（≈ 2.3 倍文字块）后，1039 仍是 291（不触顶），1271 停在 300，
+     封面框变成 533×300 ≈ 16:9，几乎回到原图比例、不裁。
+     手机竖卡在 ≤767 里重置，不受这条约束。 */
+  max-height: var(--hc-cover-max, 300px);
 }
 #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover.right {
   order: 1;
@@ -519,12 +528,15 @@
     align-items: stretch;
   }
   #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover {
-    /* 竖排时 flex-basis 会按「高度」解释，50% 的百分比在这里没有意义，
-       交回给 width 100% + aspect-ratio 定高 */
+    /* 竖排时 flex-basis 会按「高度」解释，42% 的百分比在这里没有意义，
+       交回给 width 100% + aspect-ratio 定高；
+       同时解除横排那条 300px 卡高上限，否则宽屏手机会把 730 宽的封面
+       截成 730×300（2.43:1），图被裁掉一大截 */
     flex: none;
     width: 100%;
     height: auto;
-    aspect-ratio: var(--hc-cover-ratio, 1.7 / 1);
+    max-height: none;
+    aspect-ratio: var(--hc-cover-ratio, 1.5 / 1);
   }
   #home-card-list:is([data-layout="1"], [data-layout="2"], [data-layout="3"]) .post_cover.right {
     order: 0;
@@ -539,7 +551,7 @@
     height: auto;
   }
   #home-card-list:is([data-layout="4"], [data-layout="6"]) .post_cover {
-    aspect-ratio: var(--hc-cover-ratio, 1.7 / 1);
+    aspect-ratio: var(--hc-cover-ratio, 1.5 / 1);
   }
   #home-card-list:is([data-layout="6"], [data-layout="7"]) .recent-post-item {
     width: 100%;
@@ -602,14 +614,19 @@
     box-shadow: 0 8px 12px -3px rgba(var(--brand-rgb), .14);
   }
 
-  /* 封面：通栏在上，高度由比例算，图永远完整 */
+  /* 封面：通栏在上，高度由比例算。
+     这里刻意用 2 / 1 而不是 --hc-cover-ratio：双列卡是"通栏大图"，
+     1440 下 510 宽，按 1.5 会算到 340 高、卡总高 505，一屏看不满两行；
+     2 / 1 得到 255，与改动前一致（原来就是 510/2）。横向的 1.5 只服务
+     "左图右字"那种卡，两者场景不同，不强行统一。 */
   #home-card-list[data-mint] .post_cover,
   #home-card-list[data-mint] .post_cover.right {
     flex: none;
     order: 0;
     width: 100%;
     height: auto;
-    aspect-ratio: var(--hc-cover-ratio, 1.7 / 1);
+    max-height: none;
+    aspect-ratio: 2 / 1;
   }
 
   /* 信息区：上下两块顶到边，中间留白由 min-height 撑出来 */

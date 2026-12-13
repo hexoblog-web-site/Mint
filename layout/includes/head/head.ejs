@@ -339,7 +339,7 @@ if (seoIsPost) {
   var sidebarCfg = mint_sidebar();
 
   var coverRatio = String((theme.cover || {}).index_ratio || '').trim();
-  if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(coverRatio)) coverRatio = '1.7 / 1';
+  if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(coverRatio)) coverRatio = '1.5 / 1';
 
   var coverWidth = String((theme.cover || {}).index_width || '').trim();
   /* 兜底与 cover 的默认值保持一致（k=42% / r=1.7 → 卡宽高比 4.05，见 _config.yml） */
