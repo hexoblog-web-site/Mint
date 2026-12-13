@@ -23,7 +23,11 @@
   max-width: min(calc(var(--container) - 3rem), calc(100% - 3rem));
   /* 44px = 导航胶囊高，与面包屑条、导航三段胶囊严格同高 */
   height: 44px;
-  margin: 0 auto;
+  /* 上 2px 是「补齐」而不是设计值：导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在
+     52px，横条若紧贴 60px 起，导航→横条只有 8px，而横条→幻灯片是 10px
+     （.mint-container 的 padding-top 给的是 10px）。补 2px 让两处都成 10px，
+     跟 .home-center 的 margin-bottom:10px 同节奏。 */
+  margin: 2px auto 0;
   padding: 6px 16px;
   display: flex;
   align-items: center;
