@@ -268,6 +268,16 @@ ul, ol { padding-left: 1.4em; }
   box-shadow: var(--shadow-card);
   padding: 48px 56px;
 }
+/* 装备页 / 文章推荐页的承载白卡改回主题默认圆角（--radius-card = 12px）。
+ * 全站白卡（列表卡、侧栏卡、页首横条、装备商品卡、banner）都是 12px，
+ * 只有 .mint-post / .mint-page 还写着 --radius-sm（2px）—— 正方形的卡。
+ * 这两页的第一块正好是 12px 圆角的 banner，方角卡 + 圆角 banner 并排，
+ * 一眼就是「卡里又塞了一张卡」，两个圆角互相打架。
+ * 只给这两页改（类名来自 equipment.ejs / recommend.ejs），
+ * 文章页与其它自定义页维持 2px 不动。 */
+.mint-page:is(.equipment-page, .recommend-page) {
+  border-radius: var(--radius-card);
+}
 .post-header { margin-bottom: 40px; }
 .post-title { margin: 12px 0 16px; font-size: var(--fs-h1); line-height: 1.4; }
 .post-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: var(--fs-meta); color: var(--text-muted); }
