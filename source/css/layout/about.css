@@ -700,3 +700,10 @@ html.dark .az-about .about-module__omGEuW__mapTitle{background:#18171d99}
 [data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box .meta-views{color:var(--az-muted-fg)}
 [data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box li span{color:var(--az-muted-fg)}
 [data-theme="dark"] .az-about .az-rec-item .entry-footer .post-meta-box{border-top-color:var(--az-border)}
+
+/* ===== 页顶呼吸：关于页首块是透明 hero =====
+   .mint-container 对「没有横条的页面」只给 8px（胶囊下沿 52 → 首块 68），
+   白卡页有卡内 48px 兜底，而这里的首块 .az-about-page 直接是头像区、没有卡片，
+   8px 会让头像顶到导航。补回区块级呼吸，总留白仍是原来的 60px：
+   容器 8px + 这里 calc(--gap-section − 8px) = 60px。 */
+.az-about-page { padding-top: calc(var(--gap-section) - 8px); }

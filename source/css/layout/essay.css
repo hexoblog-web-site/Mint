@@ -117,12 +117,7 @@
   .essay-bar-wrapper { max-width: calc(100% - 2rem); }
 }
 
-/* 带即刻条的页面（首页 / 分类页）：即刻条 → 内容不要空出 60px
-   .mint-container 通用的 padding-top 取 --gap-section(60px)，是给「没有即刻条」的
-   页面拉开与固定导航的距离用的；导航下已经有了 44px 高的即刻横条，
-   两者叠加会把内容推远一整格（实测 60px 空白）。
-   只作用于带即刻条的页面，收到 10px —— 与 .home-center 的 margin-bottom 同节奏；
-   归档 / 标签 / 文章页的 60px 留白完全不动。 */
-#body-wrap.home-first-page .mint-container { padding-top: var(--gap-block); }
+/* 即刻条 → 内容的间距由 .mint-container 的 padding-top 一处决定
+   （base/main.css：有横条的页面默认 --gap-block），这里不再单独覆盖。 */
 
 /* 暗色：--bg-card(#1B1C20) / --card-line(#33343B) / --shadow-card 随 tokens.css 自动翻转 */

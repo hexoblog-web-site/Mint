@@ -56,19 +56,22 @@ ul, ol { padding-left: 1.4em; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--sidebar-w);
   gap: 24px;                       /* 列表与侧栏间距，与侧栏卡片的卡间距同节奏（8 的倍数） */
-  padding-top: var(--gap-section);
+  /* 正文顶部留白只有这一处定义：页面上方有即刻条 / 面包屑条时，容器从它们的
+     下沿(112) 起，--gap-block 就是「横条 → 首块」的间距；没有横条的页面由下面
+     那条规则减 8px。不再按页面类型逐页写 padding-top。 */
+  padding-top: var(--gap-block);
   /* 内容区底部不再自带 60px：与 #footer 的 margin-top 叠加会让「分页 → 页脚」
      实测到 120px。留白统一由 #footer margin-top(30px) 一处控制，便于精确调。 */
   padding-bottom: 0;
 }
-/* 首块就是白卡的独立页（文章推荐 / 我的装备 / 留言板）：
-   它们的 .mint-page 自带 padding:48px，内层留白已经有了，页面顶部再压
-   --gap-section(60px) 就会在导航与白卡之间空出 68px（导航胶囊下沿 52 → 卡顶 120），
-   而首页即刻条、归档面包屑条都是 16px，一切页节奏就断。
-   这里用与横条同一条公式 calc(--gap-block − 8px)：容器从 #page-header 底(60) 起，
-   胶囊 44px 居中在这 60px 里、下沿停在 52，减掉这 8px 才是「胶囊 → 白卡」的 16px。
-   只认「容器 → .mint-content → .mint-page」这条链，不碰关于页（首块是透明 hero）。 */
-.mint-container[data-sidebar]:has(> .mint-content > .mint-page) { padding-top: calc(var(--gap-block) - 8px); }
+/* 无横条的页面（独立页 / 关于页 / 新建的 page）：
+   容器直接从 #page-header 底(60) 起，而导航胶囊 44px 居中在这 60px 里、
+   下沿停在 52，所以这里要减掉这 8px，「胶囊 → 首块」才是 --gap-block。
+   判断只看 body 上有没有横条的类：以后新建页面什么都不用加，自动落进这一支，
+   不必再靠「补一条面包屑 / 即刻条」把空白填掉。 */
+#body-wrap.page:not(.home-first-page):not(.has-page-head) .site-main > .mint-container[data-sidebar] {
+  padding-top: calc(var(--gap-block) - 8px);
+}
 
 .mint-container[data-sidebar="left"] { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
 .mint-container[data-sidebar="left"] .mint-sidebar { order: -1; }

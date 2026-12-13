@@ -165,12 +165,8 @@
   transform: translateY(-1.5px);
 }
 
-/* 页头已经是导航下方独立的一行，正文顶部留白从 --gap-section(60/32) 收到 10px。
-   10px 与首页即刻条同一节奏：即刻条底(106) → 幻灯片/列表(116) 就是 10px，
-   面包屑条（同样 62–106）到这里也取 10px，两个页面的垂直网格完全同构。 */
-#body-wrap.has-page-head .mint-container[data-sidebar] {
-  padding-top: var(--gap-block);
-}
+/* 面包屑条 → 正文的间距同样由 .mint-container 的 padding-top 一处决定
+   （base/main.css：有横条的页面默认 --gap-block），这里不再单独覆盖。 */
 /* 分类 / 标签总览页的正文原来包在 .mint-page 白卡里（48/56 内距）；
    页头拉通后这层白卡只剩列表，双层内距会把列表往里挤两圈，去掉。
    独立页的白卡要留着（里面是正文），只收顶部内距，所以用 has-tax-index 区分 */
@@ -300,8 +296,6 @@
      .mint-container 在这里把内边距收到 16px，条子要跟着收，
      否则比下面的栏目图窄出 8px，三条边对不齐 */
   .mint-page-head { width: calc(100% - 32px); }
-  /* 手机端同样 10px，与即刻条一致（essay.css 里首页那条没有断点，全宽 10px） */
-  #body-wrap.has-page-head .mint-container[data-sidebar] { padding-top: var(--gap-block); }
 }
 
 /* 分类 / 标签详情页的栏目介绍已挪进栏目头图（category-banner.css）。
