@@ -34,6 +34,16 @@ var groupKeys = Object.keys(groups).sort(function (a, b) {
 });
 
 var egTitle = page.title || egCfg.title || '我的装备';
+
+/* 页首 banner：版式照 anzhiyu 的 /equipment/
+ *   左上 class_name → label / 大标题 description → heading / 左下 tip → tip
+ *   背景 top_background → image
+ * heading 留空时回落页面标题，所以只配 image 也能得到一个完整的 banner。 */
+var egBanner = (egCfg.banner && egCfg.banner.enable !== false) ? egCfg.banner : null;
+var egLabel   = egBanner ? String(egBanner.label || '').trim() : '';
+var egHeading = egBanner ? (String(egBanner.heading || '').trim() || egTitle) : egTitle;
+var egTip     = egBanner ? String(egBanner.tip || '').trim() : '';
+var egImage   = egBanner ? String(egBanner.image || '').trim() : '';
 function postUrl(g) { return url_for(g.path); }
 function shopUrl(g) {
   var direct = String(g.goods_url || '').trim();
@@ -49,13 +59,29 @@ function groupDesc(list) {
   return '';
 }
 %>
+<% if (egBanner) { %>
+<div class="eq-hero">
+  <% if (egImage) { %>
+  <img class="eq-hero__img" src="<%= url_for(egImage) %>" alt="" loading="eager" decoding="async">
+  <% } %>
+  <span class="eq-hero__mask" aria-hidden="true"></span>
+  <div class="eq-hero__inner">
+    <% if (egLabel) { %><span class="eq-hero__label"><%= egLabel %></span><% } %>
+    <h1 class="eq-hero__title"><%= egHeading %></h1>
+    <% if (egTip) { %><p class="eq-hero__tip"><%= egTip %></p><% } %>
+  </div>
+</div>
+<% } %>
+
 <article class="mint-page equipment-page" id="article-container">
+
+  <% if (!egBanner) { %>
+  <h1 class="equipment-page-title"><%= egTitle %></h1>
+  <% } %>
 
   <% if (!gears.length) { %>
   <p>还没有装备文章。在 <code>source/equipment/</code> 新建一个 .md，front-matter 写 <code>layout: post</code>，重新生成即可。</p>
   <% } else { %>
-
-  <h1 class="equipment-page-title"><%= egTitle %></h1>
 
   <div id="equipment">
     <% groupKeys.forEach(function (kind) { var list = groups[kind]; var gd = groupDesc(list); %>

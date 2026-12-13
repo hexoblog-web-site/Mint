@@ -89,9 +89,19 @@ recommend:
   featured_count: 15
 
 # 我的装备页（source/equipment/ 下 layout: post 的文章由 equipment.ejs 聚合渲染）
-# 只保留模板真正读取的项：标题。分组、排序、封面等全在文章 front-matter 里。
+# 分组、排序、封面等全在文章 front-matter 里。
 equipment:
   title: 我的装备
+  # 页首 banner，版式取自 anzhiyu 的 /equipment/：
+  #   左上小标签 · 大标题 · 左下提示语，右侧压一张大图。
+  # 字段与 anzhiyu 的 source/_data/equipment.yml 一一对应，搬迁时按括号里的原名填：
+  #   label ← class_name · heading ← description · tip ← tip · image ← top_background
+  banner:
+    enable: true
+    label: 好物                                   # 左上角小标签（class_name）
+    heading: 实物装备推荐                          # 大标题（description），留空则用 title
+    tip: 跟 Manim边学边做 一起享受科技带来的乐趣      # 左下提示语（tip）
+    image: /images/equipment-banner.jpg           # 背景大图（top_background），留空则只用深色渐变
 
 # 布局
 layout:
