@@ -25,8 +25,12 @@
   var isErrorPage = String((page && page.layout) || '') === '404';
 
   var isMemosPage = String((page && page.layout) || '') === 'memos';
+  /* 归档页（含 /archives/ 与 /archives/2026/ 这类年份页）单独挂一个类：
+     它带侧栏、卡宽 1039，比推荐页窄一档，封面尺度要另算一套，
+     见 home-card.css 末尾的 .archive-page 一节。 */
+  var isArchivePage = (typeof is_archive === 'function' && is_archive());
   var showPageHead = isTaxIndexPage ||
-    (typeof is_archive === 'function' && is_archive()) ||
+    isArchivePage ||
     !!page.category || !!page.tag ||
     headPageType === 'recommend' || isFlinkType || isFriendsType || isMemosPage;
 %>
@@ -95,7 +99,7 @@
 })();
 </script>
 <% } %>
-<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %><%= isTaxIndexPage ? ' has-tax-index' : '' %><%= isErrorPage ? ' is-error-page' : '' %>">
+<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= isArchivePage ? ' archive-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %><%= isTaxIndexPage ? ' has-tax-index' : '' %><%= isErrorPage ? ' is-error-page' : '' %>">
 <a class="skip-link" href="#main">跳至内容</a>
 <%- include('includes/structure/header') %>
 <% if (showPageHead) { %><%- include('includes/widget/page_head') %><% } %>
