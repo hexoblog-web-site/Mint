@@ -14,7 +14,7 @@
 .mint-sidebar .card-widget {
   position: relative;
   overflow: hidden;
-  margin: 0 0 16px;            /* 原站 --card-gap: 15px；并入 8 的倍数节奏，与栏距 24 成 2:3 */
+  margin: 0 0 var(--gap-block);   /* 板块统一间距：原来 16px，比主列卡片的 10px 松一档 */
   padding: var(--side-card-pad, 8px 12px);
   border: 1px solid var(--card-line);
   border-radius: var(--radius-card);   /* 与列表卡同圆角（原站 13px） */

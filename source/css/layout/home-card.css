@@ -53,8 +53,9 @@
   --hc-k: 0.4142;
   /* 信息区内距 = 卡宽 4%，与封面宽度同一个度量系统 */
   --hc-pad: clamp(18px, 4cqw, 42px);
-  /* 卡间距 = 卡宽 2%，1440 下 20px */
-  --hc-gap: clamp(12px, 2cqw, 22px);
+  /* 卡间距不再随卡宽缩放：与侧栏卡片、分类条目、页头横条统一到 --gap-block，
+     全站「白卡之间」只有一个数（原来这里 1440 下算出 20.8px，比别处松一档） */
+  --hc-gap: var(--gap-block);
   /* 三档字号（模数 1.25） */
   --hc-meta: clamp(11.5px, 1.36cqw, 14px);
   --hc-excerpt: clamp(13px, 1.7cqw, 17px);
@@ -468,7 +469,6 @@
 @supports not (container-type: inline-size) {
   #home-card-list {
     --hc-pad: 40px;
-    --hc-gap: 20px;
     --hc-meta: 13.5px;
     --hc-excerpt: 17px;
     --hc-title: 26px;
@@ -559,7 +559,7 @@
   #home-card-list[data-mint] .recent-post-items {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--gap-block);
     justify-content: space-between;
     align-items: flex-start;
     align-content: flex-start;
@@ -567,7 +567,7 @@
   #home-card-list[data-mint] .recent-post-item {
     flex: 1 1 40%;
     width: auto;
-    max-width: calc(50% - 5px);
+    max-width: calc(50% - var(--gap-block) / 2);
     margin-bottom: 0;
     display: flex;
     flex-direction: column;

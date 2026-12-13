@@ -11,7 +11,7 @@
 .home-center {
   position: relative;
   width: 100%;
-  margin-bottom: 10px;      /* 与列表 gap 同值，横条和下面的卡片是同一节奏 */
+  margin-bottom: var(--gap-block);   /* 与列表 gap 同值，横条和下面的卡片是同一节奏 */
 }
 
 .home-center-content {

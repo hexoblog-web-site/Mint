@@ -12,8 +12,8 @@
 .mint-page .tag-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: .4rem;
+  gap: var(--gap-block);
+  /* margin-top: .4rem 已去掉：会与容器上内距叠加，让首行比其它板块多 6.4px */
 }
 .mint-page .tag-list-item {
   display: flex;

@@ -23,11 +23,10 @@
   max-width: min(calc(var(--container) - 3rem), calc(100% - 3rem));
   /* 44px = 导航胶囊高，与面包屑条、导航三段胶囊严格同高 */
   height: 44px;
-  /* 上 2px 是「补齐」而不是设计值：导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在
-     52px，横条若紧贴 60px 起，导航→横条只有 8px，而横条→幻灯片是 10px
-     （.mint-container 的 padding-top 给的是 10px）。补 2px 让两处都成 10px，
-     跟 .home-center 的 margin-bottom:10px 同节奏。 */
-  margin: 2px auto 0;
+  /* 上边距是「补齐」而不是设计值：导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在
+     52px，横条贴着 60px 起时只剩 8px。所以补 (--gap-block − 8px)，让
+     「导航→横条」与「横条→幻灯片」都是同一个 --gap-block。 */
+  margin: calc(var(--gap-block) - 8px) auto 0;
   padding: 6px 16px;
   display: flex;
   align-items: center;
@@ -124,6 +123,6 @@
    两者叠加会把内容推远一整格（实测 60px 空白）。
    只作用于带即刻条的页面，收到 10px —— 与 .home-center 的 margin-bottom 同节奏；
    归档 / 标签 / 文章页的 60px 留白完全不动。 */
-#body-wrap.home-first-page .mint-container { padding-top: 10px; }
+#body-wrap.home-first-page .mint-container { padding-top: var(--gap-block); }
 
 /* 暗色：--bg-card(#1B1C20) / --card-line(#33343B) / --shadow-card 随 tokens.css 自动翻转 */

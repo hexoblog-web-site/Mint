@@ -10,8 +10,9 @@
 .mint-page .category-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-top: .4rem;
+  gap: var(--gap-block);
+  /* 这里原来还有 margin-top: .4rem，会在「面包屑条 → 第一条」上叠出 6.4px，
+     与其它板块的 --gap-block 对不齐，去掉后整页只有一种间距 */
 }
 .mint-page .category-list-item {
   display: flex;

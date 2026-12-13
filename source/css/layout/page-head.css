@@ -23,11 +23,11 @@
 .mint-page-head {
   width: calc(100% - 48px);
   max-width: calc(var(--container) - 48px);
-  /* 与即刻条同一套几何：margin-top 2px 是「补齐」——
+  /* 与即刻条同一套几何：margin-top 是「补齐」——
      导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在 52px，条子若紧贴 60px 起，
-     导航→条子只有 8px，而条子→下方正文是 10px，看着就是上紧下松。
-     补 2px 让两处都成 10px，与首页即刻条（essay.css 同一写法）逐像素对齐。 */
-  margin: 2px auto 0;
+     导航→条子只有 8px，而条子→下方正文是 --gap-block，看着就是上紧下松。
+     补 (--gap-block − 8px) 让两处相等，与首页即刻条（essay.css 同一条公式）。 */
+  margin: calc(var(--gap-block) - 8px) auto 0;
   display: flex;
   align-items: stretch;
   /* 定高 44px（含 1px 描边）而不是 min-height：即刻条是 height:44px，
@@ -169,7 +169,7 @@
    10px 与首页即刻条同一节奏：即刻条底(106) → 幻灯片/列表(116) 就是 10px，
    面包屑条（同样 62–106）到这里也取 10px，两个页面的垂直网格完全同构。 */
 #body-wrap.has-page-head .mint-container[data-sidebar] {
-  padding-top: 10px;
+  padding-top: var(--gap-block);
 }
 /* 分类 / 标签总览页的正文原来包在 .mint-page 白卡里（48/56 内距）；
    页头拉通后这层白卡只剩列表，双层内距会把列表往里挤两圈，去掉。
@@ -301,7 +301,7 @@
      否则比下面的栏目图窄出 8px，三条边对不齐 */
   .mint-page-head { width: calc(100% - 32px); }
   /* 手机端同样 10px，与即刻条一致（essay.css 里首页那条没有断点，全宽 10px） */
-  #body-wrap.has-page-head .mint-container[data-sidebar] { padding-top: 10px; }
+  #body-wrap.has-page-head .mint-container[data-sidebar] { padding-top: var(--gap-block); }
 }
 
 /* 分类 / 标签详情页的栏目介绍已挪进栏目头图（category-banner.css）。

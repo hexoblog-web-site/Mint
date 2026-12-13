@@ -214,7 +214,6 @@
   --hc-title: clamp(15px, 1.6cqw, 17px);
   --hc-meta: 12px;
   --hc-excerpt: 13px;
-  --hc-gap: 10px;
 }
 #home-card-list.error-card-list[data-layout] .content { display: none; }
 #home-card-list.error-card-list[data-layout] .article-meta-wrap { margin: 4px 0 0; }
