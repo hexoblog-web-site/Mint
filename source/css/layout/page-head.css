@@ -23,12 +23,16 @@
 .mint-page-head {
   width: calc(100% - 48px);
   max-width: calc(var(--container) - 48px);
-  /* 与即刻条同一个值：0 —— 即刻条是紧贴导航底边的，
-     面包屑原来悬着 16px，切页时两条不在同一水平线，一眼就能看出差异 */
-  margin: 0 auto;
+  /* 与即刻条同一套几何：margin-top 2px 是「补齐」——
+     导航胶囊 44px 居中在 60px 的 #nav 里，下沿停在 52px，条子若紧贴 60px 起，
+     导航→条子只有 8px，而条子→下方正文是 10px，看着就是上紧下松。
+     补 2px 让两处都成 10px，与首页即刻条（essay.css 同一写法）逐像素对齐。 */
+  margin: 2px auto 0;
   display: flex;
   align-items: stretch;
-  min-height: 44px;
+  /* 定高 44px（含 1px 描边）而不是 min-height：即刻条是 height:44px，
+     归档页的年份胶囊曾把这条撑到 46px，切页时两条差 2px、下方正文也跟着错位。 */
+  height: 44px;
   box-sizing: border-box;
   border: 1px solid var(--mint-card-border);
   border-radius: var(--radius-card);
@@ -39,8 +43,9 @@
 }
 /* 暗色变量随 tokens.css 自动翻转（#1B1C20 底、深阴影），无需再写一套 */
 
-/* 内容层：内距照抄即刻条（6px 16px），flex 撑满整条高度。
-   上下 6px：6+29.5(首页胶囊)+6=41.5 < 44，条子稳定落在 44px */
+/* 内容层：上下 5px 而非即刻条的 6px —— 定高 44px 去掉上下各 1px 描边后内层是 42px，
+   归档页右侧的年份胶囊实测 32px 高，5+32+5 正好塞满；写 6px 会被撑出条外 2px。
+   面包屑（29.5px）用 align-items:center 居中，与 6px 时的视觉位置一致。 */
 .mint-page-head__inner {
   flex: 1 1 auto;
   min-width: 0;
@@ -48,7 +53,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 20px;
-  padding: 6px 16px;
+  padding: 5px 16px;
 }
 
 /* 面包屑本体是 breadcrumb.ejs，这里只把它的「贴在内容顶部」版式改成「通栏内横排」：
@@ -160,11 +165,11 @@
   transform: translateY(-1.5px);
 }
 
-/* 页头已经是导航下方独立的一行，正文顶部留白从 --gap-section(60/32) 收到 8px。
-   取 8px 是为了和上方间距相等：导航可见胶囊底(52) → 面包屑条顶(60) = 8px，
-   面包屑条底(110) → 正文白卡现应在 118px，上下各 8px，视觉对称。 */
+/* 页头已经是导航下方独立的一行，正文顶部留白从 --gap-section(60/32) 收到 10px。
+   10px 与首页即刻条同一节奏：即刻条底(106) → 幻灯片/列表(116) 就是 10px，
+   面包屑条（同样 62–106）到这里也取 10px，两个页面的垂直网格完全同构。 */
 #body-wrap.has-page-head .mint-container[data-sidebar] {
-  padding-top: 8px;
+  padding-top: 10px;
 }
 /* 分类 / 标签总览页的正文原来包在 .mint-page 白卡里（48/56 内距）；
    页头拉通后这层白卡只剩列表，双层内距会把列表往里挤两圈，去掉。
@@ -295,7 +300,8 @@
      .mint-container 在这里把内边距收到 16px，条子要跟着收，
      否则比下面的栏目图窄出 8px，三条边对不齐 */
   .mint-page-head { width: calc(100% - 32px); }
-  #body-wrap.has-page-head .mint-container[data-sidebar] { padding-top: 8px; }
+  /* 手机端同样 10px，与即刻条一致（essay.css 里首页那条没有断点，全宽 10px） */
+  #body-wrap.has-page-head .mint-container[data-sidebar] { padding-top: 10px; }
 }
 
 /* 分类 / 标签详情页的栏目介绍已挪进栏目头图（category-banner.css）。
