@@ -59,23 +59,21 @@ function groupDesc(list) {
   return '';
 }
 %>
-<% if (egBanner) { %>
-<div class="eq-hero">
-  <% if (egImage) { %>
-  <img class="eq-hero__img" src="<%= url_for(egImage) %>" alt="" loading="eager" decoding="async">
-  <% } %>
-  <span class="eq-hero__mask" aria-hidden="true"></span>
-  <div class="eq-hero__inner">
-    <% if (egLabel) { %><span class="eq-hero__label"><%= egLabel %></span><% } %>
-    <h1 class="eq-hero__title"><%= egHeading %></h1>
-    <% if (egTip) { %><p class="eq-hero__tip"><%= egTip %></p><% } %>
-  </div>
-</div>
-<% } %>
-
 <article class="mint-page equipment-page" id="article-container">
 
-  <% if (!egBanner) { %>
+  <% if (egBanner) { %>
+  <div class="eq-hero">
+    <% if (egImage) { %>
+    <img class="eq-hero__img" src="<%= url_for(egImage) %>" alt="" loading="eager" decoding="async">
+    <% } %>
+    <span class="eq-hero__mask" aria-hidden="true"></span>
+    <div class="eq-hero__inner">
+      <% if (egLabel) { %><span class="eq-hero__label"><%= egLabel %></span><% } %>
+      <h1 class="eq-hero__title"><%= egHeading %></h1>
+      <% if (egTip) { %><p class="eq-hero__tip"><%= egTip %></p><% } %>
+    </div>
+  </div>
+  <% } else { %>
   <h1 class="equipment-page-title"><%= egTitle %></h1>
   <% } %>
 

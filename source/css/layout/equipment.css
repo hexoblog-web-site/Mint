@@ -35,12 +35,13 @@
  *   tips 12px/500 · title 36px/700/lh1.2 · desc 14px/400/lh1.5，三者左缘同为 32，
  *   tips 与 title 间距 10，desc 贴底（距底 32）。
  *
- * 它是 .mint-content 的直接子块，不在 .mint-page 白卡里 —— 原版就是通栏，
- * 塞进白卡会左右各缩 56、上下各缩 48，banner 立刻变成「卡中卡」。
+ * 位置：它是 .mint-page 白卡里的第一块，宽度与卡片正文列完全一致 ——
+ * 左右上下都不外扩，左缘与「数码配件」这类分组标题、以及下面的商品卡
+ * 落在同一条竖线上。块内文字的内距仍是原版的 32，与正文列之间留出呼吸。
  * 图用 <img> 而不是 background-image：object-position 能把主体留在画面中段，
  * 换任何尺寸的图都不会把文字挤走。左侧本来就是暗房间，遮罩只做很轻的压暗。
  */
-.eq-hero {
+#article-container .eq-hero {
   position: relative;
   height: 300px;
   border-radius: var(--radius-card);
@@ -48,9 +49,9 @@
   background: var(--brand-grad-deep);
   color: #fff;
   box-shadow: var(--shadow-card);
-  margin-bottom: var(--gap-block);
+  margin: 0 0 var(--gap-block);
 }
-.eq-hero__img {
+#article-container .eq-hero__img {
   position: absolute;
   inset: 0;
   display: block;
@@ -64,7 +65,7 @@
 }
 /* 左轻右无的横向遮罩：图片左侧本身偏暗，这里只补到白字在任何一张图上都够稳，
    到 72% 处完全放开，右侧主体保持原始亮度。 */
-.eq-hero__mask {
+#article-container .eq-hero__mask {
   position: absolute;
   inset: 0;
   background: linear-gradient(90deg,
@@ -72,7 +73,7 @@
     rgba(0, 0, 0, .22) 38%,
     rgba(0, 0, 0, 0) 72%);
 }
-.eq-hero__inner {
+#article-container .eq-hero__inner {
   position: relative;
   z-index: 2;
   height: 100%;
@@ -82,13 +83,13 @@
   align-items: flex-start;
   padding: 32px;
 }
-.eq-hero__label {
+#article-container .eq-hero__label {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
   color: #fff;
 }
-.eq-hero__title {
+#article-container .eq-hero__title {
   margin: 10px 0 0;
   padding: 0;
   font-size: 36px;
@@ -96,7 +97,7 @@
   line-height: 1.2;
   color: #fff;
 }
-.eq-hero__tip {
+#article-container .eq-hero__tip {
   margin: auto 0 0;
   padding: 0;
   font-size: 14px;
@@ -105,7 +106,7 @@
   color: #fff;
 }
 
-/* 有 banner 时列表紧随其后，间距由 banner 的 margin-bottom 一个来源决定；
+/* banner 是卡内首块，它与列表的间距由自身 margin-bottom 一个来源决定；
    没有 banner（关闭或老配置）时仍回到「标题 → 列表」的 26px。 */
 #article-container #equipment { margin-top: 0; }
 #article-container .equipment-page-title + #equipment { margin-top: 26px; }
@@ -198,16 +199,17 @@
   #article-container .equipment-item-content-item { width: 100%; }
 
   /* 手机：banner 降高、字号压小，遮罩改成上下渐变 ——
-     窄屏上图只剩一条，横向渐变会让文字落在半亮区，白字发灰 */
-  .eq-hero { height: 200px; margin-bottom: 12px; }
-  .eq-hero__mask {
+     窄屏上图只剩一条，横向渐变会让文字落在半亮区，白字发灰。
+     另外不再外扩：卡内左右只有 18px，再吃 16 就贴边了，这里与正文对齐。 */
+  #article-container .eq-hero { height: 200px; margin: 0 0 12px; }
+  #article-container .eq-hero__mask {
     background: linear-gradient(180deg,
       rgba(0, 0, 0, .35) 0%,
       rgba(0, 0, 0, .62) 100%);
   }
-  .eq-hero__inner { padding: 20px; }
-  .eq-hero__title { font-size: 24px; margin-top: 8px; }
-  .eq-hero__tip { font-size: 12px; }
+  #article-container .eq-hero__inner { padding: 20px; }
+  #article-container .eq-hero__title { font-size: 24px; margin-top: 8px; }
+  #article-container .eq-hero__tip { font-size: 12px; }
 }
 
 /* ============================================================
