@@ -262,21 +262,17 @@ ul, ol { padding-left: 1.4em; }
 /* ---------- 分页 ---------- */
 
 /* ---------- 文章页 / 自定义页 ---------- */
+/* 承载白卡的圆角 = 主题默认（--radius-card = 12px），与列表卡、侧栏卡、
+   页首横条、banner、商品卡同一套。原来写的是 --radius-sm（2px），
+   等于全站只有这两类页面是方角；装备页 / 推荐页的第一块还正好是 12px
+   圆角的 banner，方角卡套圆角块，看着像「卡里又塞了一张卡」。
+   2px 仍留给卡内小件（正文配图、行内 code、toc 操作按钮），
+   它们本来就该跟着内容走，不参与白卡这一层。 */
 .mint-post, .mint-page {
   background: var(--bg-card);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   padding: 48px 56px;
-}
-/* 装备页 / 文章推荐页的承载白卡改回主题默认圆角（--radius-card = 12px）。
- * 全站白卡（列表卡、侧栏卡、页首横条、装备商品卡、banner）都是 12px，
- * 只有 .mint-post / .mint-page 还写着 --radius-sm（2px）—— 正方形的卡。
- * 这两页的第一块正好是 12px 圆角的 banner，方角卡 + 圆角 banner 并排，
- * 一眼就是「卡里又塞了一张卡」，两个圆角互相打架。
- * 只给这两页改（类名来自 equipment.ejs / recommend.ejs），
- * 文章页与其它自定义页维持 2px 不动。 */
-.mint-page:is(.equipment-page, .recommend-page) {
-  border-radius: var(--radius-card);
 }
 .post-header { margin-bottom: 40px; }
 .post-title { margin: 12px 0 16px; font-size: var(--fs-h1); line-height: 1.4; }
