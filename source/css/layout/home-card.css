@@ -730,3 +730,17 @@
     color: var(--text-muted);
   }
 }
+
+/* ---------- 推荐页：卡片与承载它的白卡同色，边界几乎看不见 ----------
+ * 做法照装备页的商品卡：底色不动（仍是 --bg-card 白），补一道 1px 的
+ * --c-border 描边把边界勾出来，再配已有的 --shadow-card。装备页那排
+ * 白卡之所以在同一张白卡里分得开，靠的就是这道描边，所以这里复用同一套，
+ * 而不是把卡底压灰 —— 灰底会长出「卡中卡」的第二层明度。
+ * 只加给 .recommend-page：首页列表直接坐在 --c-bg 上，本来就有对比。 */
+.recommend-page #home-card-list .recent-post-item {
+  border: 1px solid var(--c-border);
+}
+.recommend-page #home-card-list .recent-post-item:hover {
+  border-color: rgba(var(--brand-rgb), .38);
+  box-shadow: var(--shadow-card-hover);
+}

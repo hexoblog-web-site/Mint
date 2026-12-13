@@ -32,60 +32,22 @@
 
   var rcTitle = page.title || rcCfg.title || '文章推荐';
   var rcDesc = rcCfg.description || '精心挑选的文章，按推荐顺序排列。';
+
+  /* 页首 banner：配置在 _config.yml 的 page_banner.recommend，
+   * 版式与装备页完全共用一份（includes/widget/page_banner.ejs）。 */
+  var pbCfg = ((theme.page_banner || {}).recommend) || null;
+  if (!pbCfg || pbCfg.enable === false) {
+    pbCfg = { enable: false };
+  } else if (!String(pbCfg.tip || '').trim()) {
+    pbCfg = Object.assign({}, pbCfg, { tip: rcDesc });
+  }
 %>
 <article class="mint-page recommend-page" id="article-container">
-  <style>
-
-    .rc-banner {
-      position: relative;
-      height: 19rem;
-      border-radius: 12px;
-      overflow: hidden;
-      margin-bottom: 20px;
-      background: url('<%= url_for('/images/recommend-banner.jpg') %>') center center / cover no-repeat, #eaf7f6;
-    }
-    .rc-banner__content {
-      position: absolute;
-      inset: 0;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 1.5rem 2rem;
-    }
-    .rc-banner__tips {
-      align-self: flex-start;
-      margin-bottom: 0.5rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
-      color: #3446C9;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-    .rc-banner__count {
-      align-self: flex-start;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
-      color: #425AEF;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    @media screen and (max-width: 767px) {
-      .rc-banner { height: 12rem; background-position: 62% center; }
-      .rc-banner__content { padding: 1rem 1.2rem; }
-      .rc-banner__desc { display: none; }
-    }
-
-  </style>
-  <header class="rc-banner">
-    <div class="rc-banner__content">
-      <span class="rc-banner__tips"><%= rcTitle %></span>
-      <span class="rc-banner__count">共 <%= featured.length %> 篇<span class="rc-banner__desc"> · <%= rcDesc %></span></span>
-    </div>
-  </header>
+  <%- include('includes/widget/page_banner', {
+        cfg: pbCfg,
+        fallbackTitle: rcTitle,
+        meta: '共 ' + featured.length + ' 篇'
+      }) %>
   <div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>">
     <div class="recent-post-items">
       <% featured.forEach(function (post, i) { %>

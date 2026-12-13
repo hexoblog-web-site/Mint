@@ -35,15 +35,11 @@ var groupKeys = Object.keys(groups).sort(function (a, b) {
 
 var egTitle = page.title || egCfg.title || '我的装备';
 
-/* 页首 banner：版式照 anzhiyu 的 /equipment/
- *   左上 class_name → label / 大标题 description → heading / 左下 tip → tip
- *   背景 top_background → image
+/* 页首 banner：配置在 _config.yml 的 page_banner.equipment，
+ * 渲染在 includes/widget/page_banner.ejs（与文章推荐页共用同一份版式）。
  * heading 留空时回落页面标题，所以只配 image 也能得到一个完整的 banner。 */
-var egBanner = (egCfg.banner && egCfg.banner.enable !== false) ? egCfg.banner : null;
-var egLabel   = egBanner ? String(egBanner.label || '').trim() : '';
-var egHeading = egBanner ? (String(egBanner.heading || '').trim() || egTitle) : egTitle;
-var egTip     = egBanner ? String(egBanner.tip || '').trim() : '';
-var egImage   = egBanner ? String(egBanner.image || '').trim() : '';
+var pbCfg = ((theme.page_banner || {}).equipment) || egCfg.banner || null;
+var egBanner = (pbCfg && pbCfg.enable !== false) ? pbCfg : null;
 function postUrl(g) { return url_for(g.path); }
 function shopUrl(g) {
   var direct = String(g.goods_url || '').trim();
@@ -62,17 +58,7 @@ function groupDesc(list) {
 <article class="mint-page equipment-page" id="article-container">
 
   <% if (egBanner) { %>
-  <div class="eq-hero">
-    <% if (egImage) { %>
-    <img class="eq-hero__img" src="<%= url_for(egImage) %>" alt="" loading="eager" decoding="async">
-    <% } %>
-    <span class="eq-hero__mask" aria-hidden="true"></span>
-    <div class="eq-hero__inner">
-      <% if (egLabel) { %><span class="eq-hero__label"><%= egLabel %></span><% } %>
-      <h1 class="eq-hero__title"><%= egHeading %></h1>
-      <% if (egTip) { %><p class="eq-hero__tip"><%= egTip %></p><% } %>
-    </div>
-  </div>
+  <%- include('includes/widget/page_banner', { cfg: egBanner, fallbackTitle: egTitle }) %>
   <% } else { %>
   <h1 class="equipment-page-title"><%= egTitle %></h1>
   <% } %>

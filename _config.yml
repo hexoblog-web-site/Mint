@@ -88,20 +88,34 @@ recommend:
   featured: []
   featured_count: 15
 
+# 页首 banner：装备页 / 文章推荐页共用一套版式与实现
+#   左上小标签 · 大标题 · 左下提示语，右侧压一张大图。
+#   两个页面由同一个模板 layout/includes/widget/page_banner.ejs 渲染，
+#   样式在 source/css/layout/page-banner.css，改一次两页同时生效。
+# 字段与 anzhiyu 的 source/_data/equipment.yml 一一对应：
+#   label ← class_name · heading ← description · tip ← tip · image ← top_background
+# heading 留空则回落到页面标题；image 留空则只用深色渐变。
+page_banner:
+  equipment:                                     # 对应 /equipment/
+    enable: true
+    label: 好物
+    heading: 实物装备推荐
+    tip: 跟 Manim边学边做 一起享受科技带来的乐趣
+    image: /images/equipment-banner.jpg
+    position: 22% center                         # 取景位置（CSS object-position），窄屏裁切以它为准
+    mask: soft                                   # 图本身够暗：只用一道轻的左侧渐变（浅色图请留空 = strong）
+  recommend:                                     # 对应 /recommend/
+    enable: true
+    label: 精选
+    heading: 文章推荐
+    tip: 精心挑选的文章，按推荐顺序排列。
+    image: /images/recommend-banner.jpg
+    position: 50% center                         # 主体（笔记本）在画面中段
+
 # 我的装备页（source/equipment/ 下 layout: post 的文章由 equipment.ejs 聚合渲染）
-# 分组、排序、封面等全在文章 front-matter 里。
+# 分组、排序、封面等全在文章 front-matter 里；页首 banner 见上面的 page_banner。
 equipment:
   title: 我的装备
-  # 页首 banner，版式取自 anzhiyu 的 /equipment/：
-  #   左上小标签 · 大标题 · 左下提示语，右侧压一张大图。
-  # 字段与 anzhiyu 的 source/_data/equipment.yml 一一对应，搬迁时按括号里的原名填：
-  #   label ← class_name · heading ← description · tip ← tip · image ← top_background
-  banner:
-    enable: true
-    label: 好物                                   # 左上角小标签（class_name）
-    heading: 实物装备推荐                          # 大标题（description），留空则用 title
-    tip: 跟 Manim边学边做 一起享受科技带来的乐趣      # 左下提示语（tip）
-    image: /images/equipment-banner.jpg           # 背景大图（top_background），留空则只用深色渐变
 
 # 布局
 layout:
