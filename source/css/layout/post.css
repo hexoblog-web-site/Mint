@@ -1245,8 +1245,13 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   to   { opacity: 1; transform: none }
 }
 
-/* 开合时锁住页面滚动，避免背景跟着滑 */
-body.mint-modal-open { overflow: hidden; }
+/* 开合时锁住页面滚动，避免背景跟着滑。
+   overflow:hidden 会把滚动条那一列收回去，正文宽度一变整页就横跳；
+   右侧补一段 --scroll-lock-sbw（打开前由 JS 量好的滚动条宽）把那一列占回来。 */
+body.mint-modal-open {
+  overflow: hidden;
+  padding-right: var(--scroll-lock-sbw, 0px);
+}
 
 /* ---------- 关闭按钮 ---------- */
 .mint-modal__close {

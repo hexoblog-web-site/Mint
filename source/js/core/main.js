@@ -17,6 +17,15 @@
     doc.body.removeChild(ta);
   }
 
+  /* 滚动锁的量尺：中控台 / 搜索弹层 / 文章页弹窗开的时候都要 overflow:hidden，
+     而那一收会把滚动条整列收回去，视口可用宽度一变，居中的正文就往右跳半个条宽。
+     锁之前在这里量好滚动条宽度写进 --scroll-lock-sbw，CSS 用它补一节等宽 padding
+     把列占回来，开关前后逐像素一致；覆盖式滚动条（量到 0）时等于不做任何事。 */
+  window.mintLockScroll = function () {
+    var sbw = window.innerWidth - root.clientWidth;
+    root.style.setProperty('--scroll-lock-sbw', (sbw > 0 ? sbw : 0) + 'px');
+  };
+
   /* 深浅色：跟随系统 + 手动切换 + localStorage 记忆 */
   var themeToggle = $('#theme-toggle');
   if (themeToggle) {

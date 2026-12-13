@@ -138,8 +138,8 @@
    这里导航是 1001（要压住中控台），所以遮罩提到 1002、面板 1003，保持原站观感 */
 #search-mask { z-index: 1002; }
 #mintsearch .search-dialog { z-index: 1003; }
-html.search-lock { overflow: hidden; }
-html.search-lock body { overflow: hidden; }
+/* 搜索弹层的滚动锁（html.search-lock）与中控台合并在本文件后半段一条规则里，
+   避免两处 overflow / padding 声明各写一遍、日后改一处漏一处 */
 
 /* ---------- 移动端：原站的面板在 aside 抽屉里，这里沿用同一份 .menus_items ---------- */
 @media screen and (max-width: 767px) {
@@ -221,7 +221,17 @@ html.search-lock body { overflow: hidden; }
  * 中控台接入层（console-base.css 之后加载）
  * 只补三件事：滚动锁、侧栏开关、暗色下的图标可见性
  * ============================================================ */
-html.console-lock { overflow: hidden; }
+/* 滚动锁：overflow:hidden 会把滚动条那一列收回去（Windows 上 15px、无头 9px），
+   视口可用宽度一变，居中的正文整块就往右挪半个滚动条宽，看着像「点一下页面抖一下」。
+   JS 在加锁前把滚动条宽度写进 --scroll-lock-sbw，这里用它补一节等宽 padding，
+   把那一列重新占住 —— 正文宽度与解锁时逐像素一致，开关零位移。
+   搜索弹层（search-lock）与文章页弹窗（post.css 的 body.mint-modal-open）同一套。 */
+html.search-lock,
+html.console-lock {
+  overflow: hidden;
+  padding-right: var(--scroll-lock-sbw, 0px);
+}
+html.search-lock body,
 html.console-lock body { overflow: hidden; }
 
 /* 中控台「收起侧栏」按钮 */

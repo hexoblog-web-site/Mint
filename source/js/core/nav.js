@@ -213,6 +213,8 @@
     consoleEl.classList.toggle('show', open);
     consoleEl.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (switchBtn) switchBtn.classList.toggle('console-open', open);
+    /* 锁滚动前先量滚动条宽度（CSS 靠它补 padding，见 main.js 的 mintLockScroll） */
+    if (open && window.mintLockScroll) window.mintLockScroll();
     document.documentElement.classList.toggle('console-lock', open);
     if (open) {
       nav.classList.remove('nav-open');

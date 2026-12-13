@@ -259,6 +259,7 @@
     panel.setAttribute('aria-hidden', 'false');
     dialog.style.display = 'flex';
     if (mask) mask.style.display = 'block';
+    if (window.mintLockScroll) window.mintLockScroll();
     document.documentElement.classList.add('search-lock');
     loadIndex();
     window.setTimeout(function () {

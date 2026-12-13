@@ -26,6 +26,7 @@
     // 同一时间只留一个弹窗
     modals.forEach(function (m) { if (m !== modal) m.hidden = true; });
     modal.hidden = false;
+    if (window.mintLockScroll) window.mintLockScroll();
     document.body.classList.add(OPEN_CLASS);
 
     // 分享链接每次打开都按当前地址刷新（站内跳转后仍准确）
