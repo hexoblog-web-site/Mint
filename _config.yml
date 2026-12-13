@@ -174,7 +174,12 @@ cover:
   error_img: /images/cover-error.jpg    # 破图兜底
   use_thumb: false                 # 封面已统一为四字大字图，不再做 cover->thumb 推导
   index_ratio: "2 / 1"             # 列表卡封面框的宽高比；本站封面统一 1000×500，填 2 / 1 才不会被裁
-  index_width: 41.42%              # 封面占卡宽 = √2 − 1（银分割）；卡宽高比因此为 2(1+√2)=4.83，改这一个数即整卡等比缩放
+  # 封面占卡宽。原来取银分割 41.42%，卡高 = 封面高 = 0.207 卡宽，卡宽高比 4.83:1：
+  # 图完整了，但卡偏扁 —— 1039 宽的归档卡只有 215 高，文字块占掉 62%，
+  # 上下只剩 31px，看着就「拘谨」。取了 50%：卡高 0.25 卡宽（4:1），
+  # 文字块占比回到 52%（与 Butterfly 同档），行长也从 22 字收到 18 字。
+  # 改这一个数即整卡等比缩放。
+  index_width: 50%
   generated_fallback: true         # 无图时生成封面
   use_post_title_when_empty: true
   palette:

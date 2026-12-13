@@ -342,7 +342,8 @@ if (seoIsPost) {
   if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(coverRatio)) coverRatio = '2 / 1';
 
   var coverWidth = String((theme.cover || {}).index_width || '').trim();
-  if (!/^\d+(\.\d+)?(%|px|em|rem)$/.test(coverWidth)) coverWidth = '41.42%';
+  /* 兜底与 cover.index_width 的默认值保持一致（封面占卡宽一半 → 卡宽高比 4:1） */
+  if (!/^\d+(\.\d+)?(%|px|em|rem)$/.test(coverWidth)) coverWidth = '50%';
 %>
 <% if (layoutCfg.container_width || sidebarCfg.width || coverRatio) { %>
 <style>:root{<% if (layoutCfg.container_width) { %>--container: <%= layoutCfg.container_width %>;<% } %><% if (sidebarCfg.width) { %>--sidebar-w: <%= sidebarCfg.width %>;<% } %>--hc-cover-ratio: <%= coverRatio %>;--hc-cover-width: <%= coverWidth %>;}</style>
