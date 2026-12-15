@@ -27,6 +27,8 @@
 
   var raf = 0;
 
+  var aside = panel.parentNode;
+
   function sync() {
     raf = 0;
     /* 窄屏下整栏是 display:none，量出来全是 0 —— 这时算出的位移只会在窗口变宽时
@@ -34,15 +36,26 @@
     if (!panel.clientHeight) return;
     /* offsetHeight / clientHeight 读的是布局值，不受 transform 影响；
        getBoundingClientRect 会把位移算进去，越量越偏。
-       这一层顶部有 8px 内距（留给第一张卡的阴影），内距占的是窗口自己的高度，
-       能用来看卡片的只剩 clientHeight − paddingTop —— 少减这 8px，
+       这一层上下内距占的是窗口自己的高度，能用来看卡片的只剩
+       clientHeight − paddingTop − paddingBottom —— 少减内距，
        位移走满时最后一张卡的底边就会被窗口切掉一条。 */
-    var pad = parseFloat(window.getComputedStyle(panel).paddingTop) || 0;
+    var cs = window.getComputedStyle(panel);
+    var pad = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
     var shift = inner.offsetHeight - (panel.clientHeight - pad);
     if (shift < 1) shift = 0;
     panel.style.setProperty('--aside-shift', shift + 'px');
-    /* 一屏装得下就别挂动画：没有位移可做，留着 overflow:hidden 反而会裁掉阴影 */
+    /* 一屏装得下就别挂动画：没有位移可做，留着 overflow:clip 反而会裁掉阴影 */
     panel.classList.toggle('is-reveal', shift > 0);
+
+    /* 位移终点：侧栏 .sticky_layout 的吸顶行程到「侧栏列轨道底边」为止。
+       把这个滚动位置换算成 px 写成动画区间终点 —— 长页面里不再等到整页 80%，
+       在侧栏轨道即将结束前就把最后一张卡上移到位。 */
+    if (aside && aside.getBoundingClientRect) {
+      var top = parseFloat(cs.top) || 0;
+      var docBottom = aside.getBoundingClientRect().bottom + window.scrollY;
+      var end = Math.max(1, Math.round(docBottom - top - panel.clientHeight));
+      panel.style.setProperty('--aside-reveal-end', end + 'px');
+    }
   }
 
   function schedule() { if (!raf) raf = requestAnimationFrame(run); }
@@ -56,14 +69,28 @@
   var tocFloat = document.querySelector('.mint-sidebar > .toc-float');
   var tocCard = tocFloat ? tocFloat.querySelector('#card-toc') : null;
 
+  function clearTocExit() {
+    tocFloat.style.removeProperty('--toc-out-start');
+    tocFloat.style.removeProperty('--toc-out-end');
+  }
+
   function syncTocExit() {
-    if (!tocCard || !tocCard.offsetHeight) return;
-    var aside = tocFloat.parentNode;
-    var top = parseFloat(window.getComputedStyle(tocFloat).top) || 66;
-    var end = aside.getBoundingClientRect().bottom + window.scrollY - (top + tocCard.offsetHeight);
-    if (!isFinite(end)) return;
-    tocFloat.style.setProperty('--toc-out-start', Math.max(0, Math.round(end - 160)) + 'px');
-    tocFloat.style.setProperty('--toc-out-end', Math.round(end) + 'px');
+    if (!tocFloat) return;
+    /* 目录卡被隐藏/为空（条目不足）时清掉上一次的区间，避免残留旧值 */
+    if (!tocCard || !tocCard.offsetHeight) { clearTocExit(); return; }
+    var host = tocFloat.parentNode;
+    var cs = window.getComputedStyle(tocFloat);
+    var top = parseFloat(cs.top) || 66;
+    var cardH = tocCard.offsetHeight;
+    var end = host.getBoundingClientRect().bottom + window.scrollY - (top + cardH);
+    /* 轨道太短（侧栏卡片精简、目录卡本身就超过整条轨道）时区间会变成负数或
+       start > end，直接不挂退场动画，交给 sticky 随轨道自然离场 */
+    if (!isFinite(end) || end < cardH) { clearTocExit(); return; }
+    end = Math.round(end);
+    var start = Math.max(0, end - 160);
+    if (start >= end) start = Math.max(0, end - 1);
+    tocFloat.style.setProperty('--toc-out-start', start + 'px');
+    tocFloat.style.setProperty('--toc-out-end', end + 'px');
   }
 
   function run() { sync(); syncTocExit(); }
@@ -78,6 +105,9 @@
   if ('ResizeObserver' in window) {
     var ro = new ResizeObserver(schedule);
     ro.observe(inner);
+    /* 面板自身高度也会变（--aside-top/--aside-gap 动态调整、窗口内距变化），
+       漏观察它时位移与退场区间会停在旧值 */
+    ro.observe(panel);
     /* 目录卡的高度也会变（标题填充、折叠展开），退出区间得跟着重算 */
     if (tocCard) ro.observe(tocCard);
   } else {

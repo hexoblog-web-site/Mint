@@ -197,8 +197,11 @@ ul, ol { padding-left: 1.4em; }
   /* ② 增强路径：整层按页面进度上移，取代栏内滚动。.is-reveal 由脚本按需加 */
   @supports (animation-timeline: scroll()) {
     .mint-sidebar.is-follow > .sticky_layout.is-reveal {
-      /* 不滚了：这一层只当窗口，卡片在上面滑过去 */
-      overflow: hidden;
+      /* 不滚了：这一层只当窗口，卡片在上面滑过去。
+         用 clip 而不是 hidden：hidden 会建立可编程滚动容器，键盘 Tab 聚焦到下方链接、
+         scrollIntoView / 页内查找时浏览器会去改它的 scrollTop，和 translateY 叠加错位；
+         clip 只裁剪、不产生滚动容器。支持 animation-timeline 的浏览器都支持 clip。 */
+      overflow: clip;
       /* 吸顶 top 的 .3s 过渡在这里只会让上移一顿一顿，关掉 */
       transition: none;
     }
@@ -206,10 +209,10 @@ ul, ol { padding-left: 1.4em; }
       /* animation-timeline 必须写在 animation 简写之后，简写会把它重置回 auto */
       animation: aside-reveal linear both;
       animation-timeline: scroll(root block);
-      /* 位移在页面 80% 处就走完，不在最后一屏才赶：侧栏的轨道到正文结束就停了，
-         最后那一段整列会跟着页脚一起往上走，如果这时才刚走满位移，
-         最后一张卡等于在「整列上移」的过程中被推出视口 —— 提前收尾就看不到这一下。 */
-      animation-range: normal 80%;
+      /* 位移终点由脚本按侧栏轨道实际可滚行程量出（--aside-reveal-end，px），
+         不再写死整页 80%：长文章/长列表页面里 80% 远在侧栏轨道结束之后，
+         会拖到最后才走完位移。变量缺省时仍按 80% 走。 */
+      animation-range: normal var(--aside-reveal-end, 80%);
       will-change: transform;
     }
   }

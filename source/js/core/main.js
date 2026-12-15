@@ -216,11 +216,18 @@
          这里只在真的溢出时打类，短目录不会被误伤；底部渐隐见 post.css。 */
       function markTocOverflow() {
         tocContents.forEach(function (content) {
-          content.classList.toggle('is-toc-overflow', content.scrollHeight - content.clientHeight > 2);
+          /* is-toc-overflow 自身加了 26px 的底部内距，量之前先把它扣掉，
+             否则「刚好不溢出」的目录会因为自己加的内距被判成溢出，来回抖动。 */
+          var pad = content.classList.contains('is-toc-overflow') ? 26 : 0;
+          content.classList.toggle('is-toc-overflow', content.scrollHeight - pad - content.clientHeight > 2);
         });
       }
       markTocOverflow();
       window.addEventListener('resize', markTocOverflow, { passive: true });
+      /* 字体加载后行高会变，目录可能从「不溢出」变成「溢出」，补算一次 */
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(markTocOverflow).catch(function () { /* 字体接口不可用就算了 */ });
+      }
 
       /* Butterfly: autoScrollToc —— 当前项平移到容器垂直正中 */
       function autoScrollToc(item) {
@@ -241,7 +248,11 @@
         activeParents.forEach(function (li) { li.classList.remove('active'); });
         activeLinks = []; activeParents = [];
 
-        if (!currentId) return;
+        if (!currentId) {
+          /* 清掉 active 后折叠的子目录会收起，内容高度变了，溢出提示要跟着重算 */
+          markTocOverflow();
+          return;
+        }
         var links = linkMap[currentId] || [];
         links.forEach(function (a) { a.classList.add('active'); });
         activeLinks = links;
@@ -258,6 +269,9 @@
             parent = parent.parentNode;
           }
         });
+        /* 子目录展开/收起会改变目录的实际高度，溢出提示（底部渐隐 + 内距）
+           必须在这里重算，只看 resize 的话滚到一半状态就失真了 */
+        markTocOverflow();
       }
 
       /* 临时隐藏：点一下收起，再滚动 40px 以上自动浮回来。
