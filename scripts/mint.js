@@ -47,6 +47,7 @@ const registerAssetHelpers = require('./helpers/asset');
 const registerQrHelper = require('./helpers/qr');
 const registerFlinkHelper = require('./helpers/flink');
 const registerAvatarHelper = require('./helpers/avatar');   // mint_avatar：站点 yml > 主题 yml
+const registerBrandHelper = require('./helpers/brand');     // mint_brand：站点 yml 的 logo / favicon > 主题兜底
 const registerAuthorCardHelper = require('./helpers/author_card'); // mint_author_card：博主卡配置归一化
 const registerCalendarCardsHelper = require('./helpers/calendar_cards'); // mint_calendar_card / mint_countdown_card / mint_archive_card
 const registerSidebarConfig = require('./helpers/sidebar_config'); // mint_card / mint_sidebar / mint_sidebar_widgets
@@ -59,6 +60,8 @@ const registerImageEnhance = require('./filters/images');  // after_post_render�
 const registerSearchIndex = require('./generators/search_index');
 const registerPostLinks = require('./generators/post_links');
 const registerMemosPager = require('./generators/memos_pager');
+const registerEssayPager = require('./generators/essay_pager');
+const registerEssayHelper = require('./helpers/essay');   // mint_essay_pool / mint_essay_dir
 const registerConfigLayers = require('./events/init');   // 配置分层：default → 主题 yml → _config.mint.yml
 const registerCoverColorWarm = require('./events/cover_colors'); // before_generate：封面主色预热
 const registerWelcome = require('./events/welcome');    // ready：构建横幅（主题名 + 版本）
@@ -101,6 +104,7 @@ const REGISTRARS = [
   registerQrHelper,        // qr_pack（分享海报的二维码点阵）
   registerFlinkHelper,     // mint_flinks（友链页数据，1:1 对齐 Butterfly flink 契约）
   registerAvatarHelper,    // mint_avatar（站点 yml avatar > 主题 yml > author.avatar.image）
+  registerBrandHelper,     // mint_brand（站名 / 明暗站标 / favicon，站点 yml 优先）
   registerAuthorCardHelper, // mint_author_card（博主卡：唯一配置形状，无别名）
   registerCalendarCardsHelper, // mint_calendar_card / mint_countdown_card / mint_archive_card
   registerSidebarConfig,   // mint_card（配置键=组件名）/ mint_sidebar / mint_sidebar_widgets
@@ -112,7 +116,9 @@ const REGISTRARS = [
   registerImageEnhance,    // after_post_render：正文图 lazy/eager + 本地图 width/height
   registerSearchIndex,     // mint_search_index
   registerPostLinks,       // mint_post_links
+  registerEssayHelper,     // mint_essay_pool / mint_essay_dir（即刻条目集合）
   registerMemosPager,      // mint_memos_pager（/memos/page/2/ …）
+  registerEssayPager,      // mint_essay_pager（/essay/page/2/ …）
   registerConfigLayers,    // before_generate：三层配置合并 + comments.use 规范化
   registerCoverColorWarm,  // before_generate：封面主色预热（sharp 批量取色 → .mint-cache）
   registerWelcome,         // ready：构建横幅（主题名 + 版本，一行）

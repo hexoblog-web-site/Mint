@@ -31,7 +31,13 @@ if (hb.enable !== false && isFirstPage) {
     };
   };
 
-  var source = String(hb.source || 'category').toLowerCase();
+  /* 数据源：显式 source 优先；留空或写错时自动识别 ——
+     填了 slides 用 slides，填了 posts 用 posts，都没填按分类取。 */
+  var source = String(hb.source || '').toLowerCase();
+  if (['category', 'slides', 'posts', 'latest'].indexOf(source) === -1) {
+    source = (Array.isArray(hb.slides) && hb.slides.length) ? 'slides'
+      : (Array.isArray(hb.posts) && hb.posts.length) ? 'posts' : 'category';
+  }
 
   if (source === 'category') {
 
@@ -63,7 +69,7 @@ if (hb.enable !== false && isFirstPage) {
       ));
     });
 
-  } else if (Array.isArray(hb.slides) && hb.slides.length) {
+  } else if (source === 'slides' && Array.isArray(hb.slides) && hb.slides.length) {
     hb.slides.forEach(function (s) {
       if (!s || typeof s !== 'object') return;
       var linked = String(s.link || s.post || '');
@@ -75,7 +81,7 @@ if (hb.enable !== false && isFirstPage) {
       var color = s.color || (post && post.main_color);
       slides.push(normalize(title, cover, excerpt, link, color));
     });
-  } else if (Array.isArray(hb.posts) && hb.posts.length) {
+  } else if (source === 'posts' && Array.isArray(hb.posts) && hb.posts.length) {
 
     hb.posts.forEach(function (key) {
       var hit = matchPost(key);

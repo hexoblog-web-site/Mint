@@ -48,7 +48,7 @@ module.exports = {
     app_id: null, user_id: null, pageSize: 10, order_by: 'social', lang: 'zh_CN'
   },
   cdn: {
-    mathjax: false, mermaid: false, twikoo: null, valine: null,
+    mermaid: false, twikoo: null, valine: null,
     waline_js: null, waline_css: null, artalk_js: null, artalk_css: null,
     gitalk_js: null, gitalk_css: null, disqusjs_js: null, disqusjs_css: null
   }

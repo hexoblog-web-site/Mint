@@ -38,7 +38,6 @@
   var backGroups = (backCfg.groups && typeof backCfg.groups === 'object' && !Array.isArray(backCfg.groups) &&
     Object.keys(backCfg.groups).length) ? backCfg.groups : NAV_DEFAULT_BACK;
 
-  var backLogoImg = backCfg.logo || '';
   var backHoverRaw = String(backCfg.logo_hover_icon || '').trim();
   var backHoverImg = (backHoverRaw && navIconIsImg(backHoverRaw)) ? backHoverRaw : '';
   var backHoverGlyph = backHoverImg ? '' : (backHoverRaw ? navIcon(backHoverRaw) : '');
@@ -61,19 +60,22 @@
     if (typeof v === 'object') return v.enable !== false;
     return v !== false && v !== 'false';
   }
+  var featCfg = theme.features || {};
   var navShowTravellings = navBtn('travellings', true);
   var navShowRandom = navBtn('random', true);
-  var navShowSearch = navBtn('search', navbar.show_search !== false);
-  var navShowDark = navBtn('dark', navbar.show_dark_toggle === true);
+  var navShowSearch = navBtn('search', navbar.show_search !== false) && featCfg.local_search !== false;
+  var navShowDark = navBtn('dark', navbar.show_dark_toggle === true) && featCfg.dark_mode !== false;
   var navShowConsole = navBtn('console', true);
   var navShowAside = navBtn('aside', true);
   var navShowTotop = navBtn('totop', true);
   var navTravellingsUrl = navbar.travellings_url || 'https://www.travellings.cn/train.html';
   var navSticky = navbar.sticky !== false;
 
-  var siteCfg = theme.site || {};
-  var navTitle = theme.logo_text || siteCfg.logo_text || config.title;
-  var navLogoImage = backLogoImg || theme.logo_image || siteCfg.logo_image || '';
+  var brand = mint_brand();
+  var navTitle = brand.text || config.title;
+  var navLogoLight = brand.light;
+  var navLogoDark = brand.dark || brand.light;
+  var navLogoHasDark = !!(navLogoLight && navLogoDark && navLogoDark !== navLogoLight);
 
   function navItem(v) {
     if (typeof v === 'string' || typeof v === 'number') {
@@ -132,9 +134,12 @@
           <a class="site-page" rel="nofollow" href="javascript:void(0);" title="菜单" role="button" data-action="toggle-menu"><i class="ri-menu-5-fill"></i></a>
         </div>
         <div class="back-home-button<% if (!backMenuOn) { %> is-static<% } else if (backLogoStatic) { %> no-hover-icon<% } %>"<% if (backMenuOn) { %> role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="打开快捷菜单"<% } %>>
-          <span class="back-home-logo" aria-hidden="true">
-            <% if (navLogoImage) { %>
-            <img src="<%= url_for(navLogoImage) %>" alt="" width="27" height="27" loading="eager" decoding="async">
+          <span class="back-home-logo<% if (navLogoHasDark) { %> has-dark-logo<% } %>" aria-hidden="true">
+            <% if (navLogoLight) { %>
+            <img class="nav-logo-light" src="<%= url_for(navLogoLight) %>" alt="" width="27" height="27" loading="eager" decoding="async">
+            <% if (navLogoHasDark) { %>
+            <img class="nav-logo-dark" src="<%= url_for(navLogoDark) %>" alt="" width="27" height="27" loading="eager" decoding="async">
+            <% } %>
             <% } else { %>
             <svg viewBox="2 4 20 18" width="27" height="27" focusable="false">
               <defs>

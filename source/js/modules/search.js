@@ -29,7 +29,9 @@
   var timer = null;
   var query = '';
   var activeType = 'all';
-  var MAX_POSTS = 24;
+  /* 结果上限走主题配置 search.limit（模板写在 data-limit），缺省 24 */
+  var limitAttr = parseInt(panel.getAttribute('data-limit') || '', 10);
+  var MAX_POSTS = (isFinite(limitAttr) && limitAttr > 0) ? Math.min(limitAttr, 200) : 24;
 
   /* ---------- 数据 ---------- */
   function loadIndex() {

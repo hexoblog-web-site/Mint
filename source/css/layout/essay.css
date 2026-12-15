@@ -66,14 +66,16 @@
   flex: 1 1 0%;
   height: 30px;
   overflow: hidden;
-  cursor: pointer;
 }
-.essayCarouselLink { display: block; width: 100%; height: 100%; text-decoration: none; }
-.essayCarousel { width: 100%; transition: transform 1s; }
+/* 每一条自己就是一条链接（点击标题 = 打开这一条），
+   所以这里不再套一层 <a>，位移骨架留在 .essayCarousel 上 */
+.essayCarousel { width: 100%; height: 100%; transition: transform 1s; }
 
 .essayItem {
+  display: block;
   width: 100%;
   height: 30px;
+  text-decoration: none;
   padding: 0 .5rem;
   font-size: 1rem;
   font-weight: 700;
@@ -87,7 +89,7 @@
 }
 .essayItem:hover { color: var(--mint-lighttext); }
 
-/* 右侧：查看全文 */
+/* 右侧：打开当前这一条 */
 .essayMoreBtn {
   display: flex;
   align-items: center;
@@ -100,8 +102,9 @@
 .essayMoreBtn .mico { width: 20px; height: 20px; }
 .essayMoreBtn:hover { color: var(--mint-lighttext); transform: translate(4px); }
 
-/* 整条是一条链接（中间文案 + 左 logo + 右箭头），悬停时只让描边亮一下：
-   与列表卡 hover 同一语义，但不位移 —— 它紧贴导航，位移露出 2px 缝很难看。 */
+/* 条里有三条通道：左 logo → 列表页 / 中间标题 → 这一条 / 右箭头 → 当前显示的这一条。
+   悬停时只让描边亮一下：与列表卡 hover 同一语义，但不位移 ——
+   它紧贴导航，位移露出 2px 缝很难看。 */
 .essay-bar-wrapper:hover { border-color: var(--accent); }
 
 /* 窄视口时靠上面的 min() 自动收缩，不再需要 --container 断点 */

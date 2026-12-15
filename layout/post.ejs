@@ -29,7 +29,15 @@ var authorDesc = ac.description || config.subtitle || '';
 var avatar = mint_avatar();
 
 var isMomentPage = (typeof momentPage !== 'undefined') && !!momentPage;
+/* 即刻单条：layout/essay_item.ejs 传 essayPage: true 进来，
+   与微语（moment）共用文章页骨架，只换面包屑、上下条、相关推荐的口径 */
+var isEssayItemPage = (typeof essayPage !== 'undefined') && !!essayPage;
+var isSayPage = isMomentPage || isEssayItemPage;
+
 var memoDir = '/' + String(config.memos_dir || 'memos').replace(/^\/+|\/+$/g, '') + '/';
+var essayDir = (typeof mint_essay_dir === 'function') ? mint_essay_dir() : '/essay/';
+var sayDir = isEssayItemPage ? essayDir : memoDir;
+var sayLabel = isEssayItemPage ? '即刻' : '微语';
 var mKind = String(page.kind || '').trim();
 var mPlace = String(page.place || '').trim();
 var mMood = String(page.mood || '').trim();
@@ -97,29 +105,35 @@ var coverOf = function (p) {
   return 'linear-gradient(135deg, ' + cc[0] + ', ' + cc[1] + ')';
 };
 
-var memoPool = [];
-var memoAt = -1;
+/* 上一条 / 下一条 / 相关推荐的数据池：微语读 layout: moment 的 page，
+   即刻读 mint_essay_pool()（与横条、列表页同一份口径） */
+var sayPool = [];
+var sayAt = -1;
 if (isMomentPage) {
-  memoPool = ((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
+  sayPool = ((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
     return p && String(p.layout || '') === 'moment' && p.published !== false;
   }).sort(function (a, b) {
     return (b.date ? b.date.valueOf() : 0) - (a.date ? a.date.valueOf() : 0);
   });
-  for (var mi = 0; mi < memoPool.length; mi++) {
-    if (memoPool[mi].path === page.path) { memoAt = mi; break; }
+} else if (isEssayItemPage) {
+  sayPool = (typeof mint_essay_pool === 'function') ? mint_essay_pool() : [];
+}
+if (isSayPage) {
+  for (var si = 0; si < sayPool.length; si++) {
+    if (sayPool[si].path === page.path) { sayAt = si; break; }
   }
 }
 
 var prevPost = page.prev || null;
 var nextPost = page.next || null;
-if (isMomentPage) {
-  prevPost = memoAt > 0 ? memoPool[memoAt - 1] : null;
-  nextPost = (memoAt > -1 && memoAt < memoPool.length - 1) ? memoPool[memoAt + 1] : null;
+if (isSayPage) {
+  prevPost = sayAt > 0 ? sayPool[sayAt - 1] : null;
+  nextPost = (sayAt > -1 && sayAt < sayPool.length - 1) ? sayPool[sayAt + 1] : null;
 }
 
 var related = [];
-if (isMomentPage) {
-  memoPool.forEach(function (p) {
+if (isSayPage) {
+  sayPool.forEach(function (p) {
     if (related.length < 2 && p.path !== page.path && p !== prevPost && p !== nextPost) {
       related.push(p);
     }
@@ -156,9 +170,9 @@ if (isMomentPage) {
         <div class="meta-firstline">
 
           <a class="post-meta-original" href="<%= url_for('/') %>" title="返回首页"><i class="ri-home-4-fill"></i>首页</a>
-          <% if (isMomentPage) { %>
+          <% if (isSayPage) { %>
 
-          <a class="post-meta-categories" href="<%= url_for(memoDir) %>" title="回到微语列表">微语</a>
+          <a class="post-meta-categories" href="<%= url_for(sayDir) %>" title="回到<%= sayLabel %>列表"><%= sayLabel %></a>
           <% if (mKind) { %><span class="post-meta-categories"><%= mKind %></span><% } %>
           <% } else { %>
           <% catList.slice(0, 2).forEach(function (c) { %>
@@ -172,10 +186,10 @@ if (isMomentPage) {
         <div class="meta-secondline">
           <span class="post-meta-item"><i class="ri-calendar-todo-fill"></i><%= date(page.date, 'YYYY-MM-DD') %></span>
 
-          <% if (isMomentPage && mPlace) { %>
+          <% if (isSayPage && mPlace) { %>
           <span class="post-meta-item"><i class="ri-map-pin-line"></i><%= mPlace %></span>
           <% } %>
-          <% if (isMomentPage && mMood) { %>
+          <% if (isSayPage && mMood) { %>
           <span class="post-meta-item"><i class="ri-emotion-line"></i><%= mMood %></span>
           <% } %>
 
@@ -223,7 +237,7 @@ if (isMomentPage) {
 
     <%- include('includes/widget/breadcrumb', {
       divider: true,
-      parent: isMomentPage ? { text: '微语', url: url_for(memoDir), icon: 'ri-chat-quote-fill' } : null
+      parent: isSayPage ? { text: sayLabel, url: url_for(sayDir), icon: isEssayItemPage ? 'ri-flashlight-fill' : 'ri-chat-quote-fill' } : null
     }) %>
 
     <% if (odShow && odPos !== 'bottom') { %>
@@ -296,7 +310,7 @@ if (isMomentPage) {
         <a class="pagination-post__item pagination-post__item--prev<%= nextPost ? '' : ' pagination-post__item--single' %>" href="<%= url_for(prevPost.path) %>">
           <span class="pagination-post__bg" aria-hidden="true" style="background-image: <%- coverOf(prevPost) %>"></span>
           <span class="pagination-post__body">
-            <span class="pagination-post__label"><%= isMomentPage ? '上一条' : '上一篇' %></span>
+            <span class="pagination-post__label"><%= isSayPage ? '上一条' : '上一篇' %></span>
             <strong class="pagination-post__title"><%= prevPost.title %></strong>
           </span>
         </a>
@@ -305,7 +319,7 @@ if (isMomentPage) {
         <a class="pagination-post__item pagination-post__item--next<%= prevPost ? '' : ' pagination-post__item--single' %>" href="<%= url_for(nextPost.path) %>">
           <span class="pagination-post__bg" aria-hidden="true" style="background-image: <%- coverOf(nextPost) %>"></span>
           <span class="pagination-post__body">
-            <span class="pagination-post__label"><%= isMomentPage ? '下一条' : '下一篇' %></span>
+            <span class="pagination-post__label"><%= isSayPage ? '下一条' : '下一篇' %></span>
             <strong class="pagination-post__title"><%= nextPost.title %></strong>
           </span>
         </a>
@@ -315,7 +329,7 @@ if (isMomentPage) {
     <% } %>
 
     <div class="relatedPosts">
-      <div class="headline"><span class="headline-title"><i class="ri-star-fill"></i><%= isMomentPage ? '最近的微语' : '喜欢这篇文章的人也看了' %></span><a class="headline-shuffle" href="<%= url_for('/archives/') %>" data-random-jump data-random-current="<%= url_for(page.path) %>" title="随机打开一篇文章">随便逛逛</a></div>
+      <div class="headline"><span class="headline-title"><i class="ri-star-fill"></i><%= isSayPage ? (isEssayItemPage ? '最近的即刻' : '最近的微语') : '喜欢这篇文章的人也看了' %></span><a class="headline-shuffle" href="<%= url_for('/archives/') %>" data-random-jump data-random-current="<%= url_for(page.path) %>" title="随机打开一篇文章">随便逛逛</a></div>
       <div class="relatedPosts-list">
         <% related.forEach(function (p) { var relColor = mint_cover_color_vars(p); %>
         <a class="relatedPosts-item" href="<%= url_for(p.path) %>"<%- relColor ? ' style="' + relColor + '"' : '' %>>
@@ -354,7 +368,7 @@ if (isMomentPage) {
   <%- include('includes/widget/sidebar') %>
 </div>
 
-<% if (!isMomentPage && mint_card('toc').enable !== false) { %>
+<% if (!isSayPage && mint_card('toc').enable !== false) { %>
 <%- include('includes/widget/toc_mobile') %>
 <% } %>
 
@@ -476,7 +490,7 @@ if (isMomentPage) {
       data-author-desc="<%= authorDesc %>"
       data-site="<%= config.title %>"
       data-date="<%= date(page.date, 'YYYY-MM-DD') %>"
-      data-cat="<%= (isMomentPage ? [mKind, mPlace].filter(Boolean) : catNames.slice(0, 2)).join(' · ') %>"
+      data-cat="<%= (isSayPage ? [mKind, mPlace].filter(Boolean) : catNames.slice(0, 2)).join(' · ') %>"
       data-excerpt="<%= mint_plain_excerpt(page, 140) %>"
       data-cover="<%= posterCoverUrl %>"
       data-grad="<%= heroColors[0] %>|<%= heroColors[1] %>"

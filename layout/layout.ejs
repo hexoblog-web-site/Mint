@@ -1,8 +1,11 @@
 <%
 
   var isMomentPage = String((page && page.layout) || '') === 'moment';
+  /* 即刻：essay = 列表页（layout/essay.ejs），essay_item = 单条内容页（include post） */
+  var isEssayPage = String((page && page.layout) || '') === 'essay';
+  var isEssayItemPage = String((page && page.layout) || '') === 'essay_item';
   var isPostPage = (typeof is_post === 'function' && is_post()) ||
-    page.layout === 'post' || isMomentPage;
+    page.layout === 'post' || isMomentPage || isEssayItemPage;
 
   var showEssayBar = !isPostPage && (
     (typeof is_home === 'function' && is_home()) ||
@@ -32,7 +35,7 @@
   var showPageHead = isTaxIndexPage ||
     isArchivePage ||
     !!page.category || !!page.tag ||
-    headPageType === 'recommend' || isFlinkType || isFriendsType || isMemosPage;
+    headPageType === 'recommend' || isFlinkType || isFriendsType || isMemosPage || isEssayPage;
 %>
 <!DOCTYPE html>
 <html lang="<%= config.language || 'zh-CN' %>">
@@ -99,11 +102,11 @@
 })();
 </script>
 <% } %>
-<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= isArchivePage ? ' archive-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %><%= isTaxIndexPage ? ' has-tax-index' : '' %><%= isErrorPage ? ' is-error-page' : '' %>">
+<div id="body-wrap" class="page<%= isPostPage ? ' post-page' : '' %><%= isArchivePage ? ' archive-page' : '' %><%= showEssayBar ? ' home-first-page' : '' %><%= isTaxIndexPage ? ' has-tax-index' : '' %><%= isErrorPage ? ' is-error-page' : '' %><%= isEssayPage ? ' is-essay-list' : '' %>">
 <a class="skip-link" href="#main">跳至内容</a>
 <%- include('includes/structure/header') %>
 <% if (showPageHead) { %><%- include('includes/widget/page_head') %><% } %>
-<% if (showEssayBar) { %><%- include('includes/widget/essay_bar') %><% } %>
+<% if (showEssayBar) { %><%- include('includes/widget/essay_ticker') %><% } %>
 <div id="main-container">
   <main id="main" class="site-main" tabindex="-1">
     <% if (isPostPage) { %>
@@ -123,7 +126,9 @@
 </div>
 <%- include('includes/overlay/fab_stack', { sidebarMode: sidebarMode }) %>
 <%- include('includes/overlay/console', { sidebarMode: sidebarMode }) %>
+<% if (!(theme.features && theme.features.local_search === false)) { %>
 <%- include('includes/overlay/search_modal') %>
+<% } %>
 <%- include('includes/head/scripts') %>
 </body>
 </html>

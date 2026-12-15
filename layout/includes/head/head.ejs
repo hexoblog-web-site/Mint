@@ -209,7 +209,7 @@ if (seoIsPost) {
     publisher: {
       '@type': 'Organization',
       name: config.title,
-      logo: { '@type': 'ImageObject', url: full_url_for(mint_avatar()) }
+      logo: { '@type': 'ImageObject', url: full_url_for(mint_brand().light || mint_avatar()) }
     }
   };
   if (seoImage) ldArticle.image = [seoImage];
@@ -242,7 +242,7 @@ if (seoIsPost) {
   mintAddOrigin(theme.engage && theme.engage.server);
   mintAddOrigin(theme.twikoo && theme.twikoo.envId);
   mintAddOrigin(theme.links && theme.links.api_url);
-  mintAddOrigin(theme.links && theme.links.private_api_url);
+  mintAddOrigin(theme.friends_link && theme.friends_link.private_api_url);
 %>
 <% mintPreconnectOrigins.forEach(function (origin) { %>
 <link rel="preconnect" href="<%= origin %>" crossorigin>
@@ -300,9 +300,10 @@ if (seoIsPost) {
 <meta name="twitter:image" content="<%= seoImage %>">
 <%
 
-  var faviconPath = theme.favicon || '/images/favicon.ico';
+  var faviconPath = mint_brand().favicon || '/images/favicon.ico';
+  var faviconIsIco = /\.ico(?:[?#]|$)/i.test(faviconPath);
 %>
-<link rel="icon" href="<%= url_for(faviconPath) %>" sizes="<%= faviconPath === '/images/favicon.ico' ? '48x48' : 'any' %>">
+<link rel="icon" href="<%= url_for(faviconPath) %>" sizes="<%= faviconIsIco ? '48x48' : 'any' %>">
 <% if (theme.features && theme.features.rss) { %>
 <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for((config.feed && config.feed.path) || 'atom.xml') %>">
 <% } %>

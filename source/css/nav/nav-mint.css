@@ -723,7 +723,7 @@ a.console_switchbutton i[class^="ri-"] {
   filter: none;
 }
 
-/* 站标用图片（back_menu.logo 填路径）时的尺寸与阴影，与内置 SVG 徽标视觉一致 */
+/* 站标用图片（站点 _config.yml 的 logo.light / logo.dark，或主题兜底字段）时的尺寸与阴影，与内置 SVG 徽标视觉一致 */
 #nav .back-home-button .back-home-logo img {
   display: block;
   width: 27px;
@@ -731,6 +731,11 @@ a.console_switchbutton i[class^="ri-"] {
   object-fit: contain;
   filter: drop-shadow(0 2px 4px rgba(66, 90, 239, .35));
 }
+
+/* 明暗双站标：同一位置叠两张图，按 html[data-theme] 切换，不额外发请求也不闪图 */
+#nav .back-home-button .back-home-logo.has-dark-logo .nav-logo-dark { display: none; }
+[data-theme="dark"] #nav .back-home-button .back-home-logo.has-dark-logo .nav-logo-light { display: none; }
+[data-theme="dark"] #nav .back-home-button .back-home-logo.has-dark-logo .nav-logo-dark { display: block; }
 
 /* 宫格底部胶囊：字体图标档位（icon 填 ri-* 时为 <i>，图片档位由 nav-base 里的 img 规则管） */
 #nav a.back-menu-bottom-btn .back-menu-bottom-btn-icon--ri {

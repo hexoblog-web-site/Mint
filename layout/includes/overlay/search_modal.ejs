@@ -54,7 +54,7 @@
     });
   });
 %>
-<div id="mintsearch" data-index-url="<%= url_for('/search.json') %>" aria-hidden="true">
+<div id="mintsearch" data-index-url="<%= url_for('/search.json') %>" data-limit="<%= Math.max(1, Number(scfg.limit) || 10) %>" aria-hidden="true">
   <div class="search-dialog" role="dialog" aria-modal="true" aria-label="站内搜索">
     <div id="mintsearch-navbar">
       <div class="search-dialog__title" id="mintsearch-title"><%= scfg.title || '搜索' %></div>

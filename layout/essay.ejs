@@ -1,0 +1,70 @@
+<%
+
+/* ============================================================
+ * essay.ejs — 即刻（/essay/）列表页
+ *
+ * 版式：先跟首页同一套列表卡（includes/widget/home_card + pagination），
+ *       也就是「首页列表卡片样式」，不另起一套视觉，等版式定了再换。
+ *
+ * 数据：mint_essay_pool()（helpers/essay.js）——
+ *       layout: essay_item 的 page，或 essay: true 的 post，date 倒序。
+ *       与即刻条、内容页共用同一份口径，不在这里另写 filter。
+ *
+ * 分页：第 1 页 source/essay/index.md 出，第 2..N 页由
+ *       scripts/generators/essay_pager.js 生成 /essay/page/N/，
+ *       模板按 page.current 自己切片（与 memos.ejs 同一套做法）。
+ * ============================================================ */
+
+var esCfg = theme.essay || {};
+
+var esPer = parseInt(esCfg.page_size, 10);
+if (!(esPer > 0)) esPer = 8;
+
+var esBase = mint_essay_dir();
+var esList = mint_essay_pool();
+
+var esPages = Math.max(1, Math.ceil(esList.length / esPer));
+var esCur = Math.min(Math.max(1, Number(page.current || page.essay_page || 1) || 1), esPages);
+var esSlice = esList.slice((esCur - 1) * esPer, (esCur - 1) * esPer + esPer);
+
+/* 卡片要的是 post 形状：标题 / 路径 / 日期 / 封面 / 正文摘要 / 分类。
+   即刻条目本身就是 page 或 post，这里只补缺，不改原对象。 */
+function esAsPost(it) {
+  var cats = [];
+  if (it.categories && typeof it.categories.forEach === 'function') {
+    it.categories.forEach(function (c) {
+      if (c && c.name) cats.push({ name: c.name, path: c.path || '' });
+    });
+  }
+  var kind = String(it.kind || '').trim();
+  if (!cats.length) cats = [{ name: kind || '即刻', path: '' }];
+
+  return {
+    title: it.title || '',
+    path: it.path,
+    link: it.link,          /* 有外链就按外链走（home_card 优先读 link） */
+    date: it.date,
+    updated: it.updated,
+    cover: it.cover,
+    content: it.content,
+    categories: cats,
+    tags: [],
+    sticky: false
+  };
+}
+%>
+<% if (!esList.length) { %>
+<div class="mint-page">
+  <p class="memos-empty">还没有即刻。在 <code>source/essay/</code> 里新建一个 .md，front-matter 写 <code>layout: essay_item</code>，重新生成就会出现；标题用一句话说清这条即刻。</p>
+</div>
+<% } else { %>
+<div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>" data-mint>
+  <div class="recent-post-items">
+    <% esSlice.forEach(function (it, i) { %>
+    <%- include('includes/widget/home_card', { post: esAsPost(it), index: (esCur - 1) * esPer + i }) %>
+    <% }); %>
+  </div>
+</div>
+
+<%- include('includes/widget/pagination', { page: { current: esCur, total: esPages, base: esBase } }) %>
+<% } %>

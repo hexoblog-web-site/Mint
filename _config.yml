@@ -1,5 +1,8 @@
-# 站点图标：单档 48×48 的常规 favicon.ico（主题 source/images 自带，换图改这里即可）
-favicon: /images/favicon.ico
+# 站点标识（站名 / 明暗站标 / 站点图标）统一写在站点根目录 _config.yml：
+#   logo: { text, light, dark } / favicon: /images/favicon.ico
+# 主题不再保留 logo 字段：站标默认用内置 /images/logo.svg，favicon 默认 /images/favicon.ico。
+# favicon 这里只做主题兜底，站点已配置时不生效，一般保持注释即可。
+# favicon: /images/favicon.ico
 
 # 站点头像：取值优先级（高 → 低）
 #   1) 站点根目录 _config.yml 的 avatar
@@ -15,7 +18,7 @@ navbar:
   # 导航左端宫格：true 显示 / false 只留 logo（不显示悬停图标与面板）
   back_menu:
     enable: true
-    logo: /images/logo.svg
+    # 常态站标统一读站点根 _config.yml 的 logo.light / logo.dark，默认内置 /images/logo.svg
     logo_hover_icon: ri-apps-fill
     groups:
       本站:
@@ -27,6 +30,7 @@ navbar:
         分类: /categories/ || ri-folders-fill
         标签: /tags/ || ri-price-tag-3-fill
         微语: /memos/ || ri-chat-quote-fill
+        即刻: /essay/ || ri-flashlight-fill
         友链: /links/ || ri-links-fill
       订阅:
         RSS 订阅: /rss/ || ri-rss-fill
@@ -54,6 +58,7 @@ navbar:
       我的装备: /equipment/ || ri-tools-line
       留言板: /message/ || ri-chat-3-fill
       博主微语: /memos/ || ri-chat-quote-fill
+      博主即刻: /essay/ || ri-flashlight-fill
       关于本站: /about/ || ri-contacts-fill
 
   # 导航右侧按钮：true 显示 / false 隐藏
@@ -62,6 +67,7 @@ navbar:
     random: true
     search: true
     dark: true
+    aside: true                    # 侧栏收起/展开按钮
     console: true
     totop: true
   travellings_url: https://www.travellings.cn/train.html
@@ -120,7 +126,6 @@ equipment:
 # 布局
 layout:
   container_width: 1440px           # 与导航同宽；1440 视口下正文 1048 = 1440 − 48 内距 − 24 栏距 − 320 侧栏
-  excerpt_length: 84               # 仅平板/手机
 
 # 面包屑导航（首页不显示；文章/独立页/归档/分类/标签页自动生成层级）
 breadcrumb:
@@ -129,13 +134,22 @@ breadcrumb:
   category_text: 分类
   tag_text: 标签
 
-# 首页幻灯片：按分类文章数取前 count 类，每类取最新一篇
+# 首页幻灯片
+# 数据源 source：
+#   category（默认）按分类文章数取前 count 类，每类取最新一篇
+#   slides / posts  手动指定；留空则自动识别——填了哪个就用哪个，都没填走 category
+# 上面两种手动写法（优先级 slides > posts）：
+#   slides: [{ title, cover, excerpt, link, color, tag }]
+#   posts:  [文章标题 / path / slug / abbrlink]
 # 主题色由封面图自动提取（MMCQ 量化 + 自适应柔和），无需手动配色
 home_banner:
   enable: true
+  source:                          # 留空自动：slides → posts → category
   count: 5
   interval: 5000
   label: 全站推荐
+  slides: []
+  posts: []
   color_extract:
     enable: true
     max_colors: 6                  # 量化色板数量，越大越细（2~12）
@@ -425,6 +439,8 @@ search:
 # 文章页
 post:
   license: 本文采用 CC BY-NC-SA 4.0 许可
+  disable_top_img: false           # 全站关闭文章页顶部头图（front-matter 仍可用 top_img 单独指定）
+  default_top_img:                 # front-matter 未写 top_img / cover 时的头图兜底，留空用标题生成渐变
 
   reward:
     enable: true
@@ -519,10 +535,9 @@ valine:
   avatar: mp
   lang: zh-CN
   placeholder:
-  guest_info: nick,mail,link
+  guest_info: nick,mail,link       # 评论者信息栏（映射为 Valine 的 meta 数组）
   recordIP: false
-  serverURLs:
-  bg:
+  serverURLs:                      # 自建 LeanCloud 反向代理地址，留空用官方
   emojiCDN:
   enableQQ: true
   requiredFields: nick,mail
@@ -535,7 +550,6 @@ valine:
 # Waline / https://waline.js.org
 waline:
   serverURL:
-  bg:
   pageview: false
   meta_css: false
   imageUploader: true
@@ -569,7 +583,6 @@ giscus:
 # Disqus / https://disqus.com
 disqus:
   shortname:
-  apikey:
 
 # DisqusJS / https://github.com/SukkaW/DisqusJS
 disqusjs:
@@ -608,7 +621,6 @@ remark42:
 # Facebook Comments / https://developers.facebook.com
 facebook_comments:
   app_id:
-  user_id:
   pageSize: 10
   order_by: social
   lang: zh_CN
@@ -674,16 +686,24 @@ friends_link:
   top_background: /images/flink-banner.svg
   top_tips: 订阅友链最新文章
 
-# 即刻（导航条下方的滚动短句条）
-# 数据优先读 source/_data/essay.yml → source/_data/vignette.yml（微语页那份）
-# → 下面的 items（仅在上面两份都没有时兜底）
+# 即刻（/essay/）—— 文章驱动，不再读 yml 里的手写短句
+# 条目来源（二者其一，判定只在 scripts/helpers/essay.js 的 mint_essay_pool 里写一次）：
+#   a) source/essay/*.md      front-matter 写 layout: essay_item（不进 site.posts，
+#                             首页 / 归档 / RSS 都不会冒出它们）
+#   b) 任意一篇文章            front-matter 写 essay: true（本来就是文章，顺手进即刻流）
+# 三处共用同一份集合：
+#   即刻条  layout/includes/widget/essay_ticker.ejs —— 导航条下方滚动标题，点标题 / 点右箭头都落到那一条
+#   列表页  layout/essay.ejs + source/essay/index.md（front-matter 写 layout: essay）
+#   内容页  layout/essay_item.ejs → include layout/post.ejs（essayPage: true，
+#           头图 / 白卡 / 侧栏 / 版权块 / 评论 / 三按钮弹窗全部继承文章页）
+# 分页：真路由静态分页，第 2..N 页由 scripts/generators/essay_pager.js 生成 /essay/page/N/
 essay:
-  enable: true
-  title: 即刻短文           # 左上角文字
-  link: /memos/             # 点横条去哪：微语页
-  count: 10                 # 从微语数据里取最新几条
-  interval: 5000            # 毫秒
-  items:
+  enable: true              # false = 首页不显示即刻条（列表页与内容页不受影响）
+  title: 即刻               # 列表页标题兜底 + 即刻条左 logo 的 title / aria
+  count: 10                 # 即刻条最多滚几条（取最新的）
+  interval: 5000            # 毫秒，每 5s 上移一条
+  page_size: 8              # 列表页每页几条，其余翻页看
+  placeholder:              # 一条即刻都没有时的占位文案：只装饰、不可点，避免首页空出一条横条
     - 快写一首情歌，雅俗共赏～
     - 深圳欢乐谷是真好玩!!!
 
@@ -820,7 +840,6 @@ cdn:
   # Twikoo 版本锁定在 themes/mint/plugins.yml，改那里一处即可升级
   provider: npmmirror
   custom_format: ""                # provider=custom 时的模板，支持 ${name}/${version}/${file}
-  mathjax: false
   mermaid: /js/vendor/mermaid.min.js    # 本地内置（UMD 单文件），离线与 CSP 都不受影响
   chartjs: /js/vendor/chart.umd.min.js   # 本地内置（主题 source/js/vendor），离线与 CSP 都不受影响
   twikoo:                          # 留空由 plugins.yml + provider 自动生成；也可手填覆盖

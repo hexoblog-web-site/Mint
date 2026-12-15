@@ -185,7 +185,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 
 | 配置段 | 作用 |
 |--------|------|
-| `favicon` / `avatar` | 站点图标、站点头像（`avatar` 也可写在站点根 `_config.yml`，优先级更高） |
+| `favicon` / `avatar` | 站点标识与头像：**统一写在站点根 `_config.yml`**（见 4.2），主题这两项只做兜底；主题不设 logo 字段 |
 | `navbar` | 导航条全部内容：中部菜单、左侧宫格面板、右侧功能按钮、吸顶 |
 | `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签。**功能按钮不在这里**——深浅色 / 收起侧栏 / 回顶 / 随机已搬到页面右侧的常驻竖条（`overlay/fab_stack.ejs`，无配置项，跟着页面走） |
 | `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
@@ -229,6 +229,21 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 > 悬浮态的卡片色是 98% + 背景模糊：卡片外壳默认透明，盖在别的卡上会两层字叠一起。
 
 ### 4.2 常用示例
+
+**站点标识**（站名 / 明暗站标 / 站点图标：一处配置，全站生效）
+
+站名、站标、favicon 属于站点身份，统一写在站点根 `_config.yml`；**主题 `_config.yml` 不再设置 logo 字段**（站标默认内置 `/images/logo.svg`，`favicon` 仅做兜底）。解析入口是 `mint_brand()`，导航左上角站标、`<link rel="icon">`、SEO JSON-LD 的 logo 都读它。
+
+```yaml
+# 站点根目录 _config.yml
+logo:
+  text: ''                     # 导航站点名；留空用 title
+  light: /images/logo.svg      # 亮色站标（导航左上角 27×27）
+  dark: ''                     # 暗色站标；留空沿用 light；填不同路径则暗色模式自动切换
+favicon: /images/favicon.ico   # 浏览器标签页图标
+```
+
+> `logo.dark` 与 `logo.light` 不同时，模板在同一位置输出两张图并按 `html[data-theme="dark"]` 切换，不闪图、不额外请求；相同或留空只输出一张。旧写法 `logo_image` / `logo_text`（站点或主题）与 `navbar.back_menu.logo` 仅在代码层兼容兜底，优先级低于站点 `logo.*`，主题 yml 已不再列出这些字段。
 
 **站点头像**（一处配置，全站生效）
 
@@ -305,13 +320,13 @@ navbar:
 
 > - 不配 `menu` 时用内置默认菜单（首页 / 归档 / 分类 / 标签），不会出现空导航条。
 > - `back_menu.enable: false` 关掉宫格后，左侧只剩 logo（不显示悬停图标与面板），手机端菜单按钮不受影响。
-> - `back_menu.logo` 是常态显示的站标，`back_menu.logo_hover_icon` 是鼠标悬停时替换它的图标。
+> - 常态站标统一读站点根 `_config.yml` 的 `logo.light` / `logo.dark`（见 4.2），主题 yml 不再单设 `back_menu.logo`；`back_menu.logo_hover_icon` 是鼠标悬停时替换它的图标。
 >   后者留空就不替换，鼠标经过时 logo 保持原样；主题不提供内置悬停图标。
 >   想做成「站标 → 九宫格」的常见效果，填 `ri-apps-fill` 即可（字体图标名见 `source/css/base/icons.css`）。
 > - `back_menu.bottom` 是宫格最下面的一条胶囊按钮，`text` 与 `link` 都填了才渲染；任一项留空就整块不出现，
 >   面板保持原样。`link` 写站外地址时自动补 `target="_blank"` 与 `rel="external nofollow"`。
 > - 旧版 `show_search` / `show_dark_toggle` 仍兼容（等价于 `buttons.search` / `buttons.dark`）。
-> 顶层 `logo_text` 留空用站点 `title`，`logo_image` 留空用内置 M 徽标（旧的 `site.xxx` 嵌套写法仍兼容）。
+> 站名与站标优先读站点根 `_config.yml` 的 `logo.text` / `logo.light` / `logo.dark`（见 4.2）；都留空时站名用站点 `title`、站标用内置 `/images/logo.svg`。旧字段 `logo_text` / `logo_image` / `back_menu.logo` 与 `site.xxx` 嵌套写法只在代码层兼容兜底，主题 yml 不再列出。
 
 **侧栏**（`sidebar`：位置、宽度、卡片顺序都在这一段；紧跟在后面的 12 个段是各张卡的参数，顺序与 `widgets` 一致）：
 

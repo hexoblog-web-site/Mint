@@ -1,0 +1,64 @@
+<%
+
+/* ============================================================
+ * essay_ticker.ejs — 导航条下方的「即刻」滚动条
+ *
+ * 它只做一件事：把 mint_essay_pool() 里最新的几条标题轮播出来。
+ *   左 logo   → 回即刻列表页 /essay/
+ *   每一条标题 → 直达它自己的条目页（.essayItem 本身就是 <a>）
+ *   右箭头    → 同样直达「当前正在显示那一条」，由 js/modules/essay.js
+ *               在每次轮播时同步 href / title（见 syncMore）
+ *
+ * 数据源是文章，不是 yml：原来读 source/_data/essay.yml 的手写短句，
+ * 改一句话要动数据文件、点了也没地方去；现在条上的每一条都对应真实条目。
+ * 一条条目都没有时才用 essay.placeholder 占位（只是装饰，不做成链接）。
+ * ============================================================ */
+
+var tkCfg = theme.essay || {};
+if (tkCfg.enable === false) return;
+
+var tkCount = parseInt(tkCfg.count, 10);
+if (!(tkCount > 0)) tkCount = 10;
+
+var tkInterval = Number(tkCfg.interval) > 0 ? Number(tkCfg.interval) : 5000;
+var tkBase = mint_essay_dir();
+
+var tkItems = mint_essay_pool().slice(0, tkCount).map(function (it) {
+  return {
+    text: String(it.title || '').replace(/\s+/g, ' ').trim(),
+    link: it.path,
+    /* 卡片上有 kind 的话当副标题读给读屏，没有就退回标题本身 */
+    hint: String(it.kind || it.title || '').trim()
+  };
+}).filter(function (it) { return !!it.text; });
+
+var tkPlaceholder = Array.isArray(tkCfg.placeholder) ? tkCfg.placeholder : [];
+if (!tkItems.length) {
+  tkItems = tkPlaceholder.filter(function (t) { return typeof t === 'string' && t.trim(); })
+    .map(function (t) { return { text: t.trim(), link: '', hint: t.trim() }; });
+}
+
+if (!tkItems.length) return;
+
+var tkLabel = tkCfg.title || '即刻';
+var tkFirst = tkItems[0].link ? url_for(tkItems[0].link) : url_for(tkBase);
+%>
+<div class="essay-bar-wrapper">
+  <a class="essayLogo" href="<%= url_for(tkBase) %>" title="<%= tkLabel %> · 全部条目" aria-label="<%= tkLabel %> · 全部条目">
+    <span class="mico essayLogoIcon" data-ico="essay-logo" aria-hidden="true"></span>
+  </a>
+  <div class="essayCarouselWrapper">
+    <div class="essayCarousel" data-interval="<%= tkInterval %>">
+      <% tkItems.forEach(function (it) { %>
+      <% if (it.link) { %>
+      <a class="essayItem" href="<%= url_for(it.link) %>" title="<%= it.hint %>"><%= it.text %></a>
+      <% } else { %>
+      <span class="essayItem"><%= it.text %></span>
+      <% } %>
+      <% }); %>
+    </div>
+  </div>
+  <a class="essayMoreBtn" href="<%= tkFirst %>" title="打开这一条" aria-label="打开这一条">
+    <span class="mico" data-ico="arrow-circle-right" aria-hidden="true"></span>
+  </a>
+</div>

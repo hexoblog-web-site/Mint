@@ -25,7 +25,9 @@
 <% if (page.layout === 'rss') { %>
 <script src="<%= assetJs('/js/modules/rss.js') %>" defer></script>
 <% } %>
+<% if (!(theme.features && theme.features.local_search === false)) { %>
 <script src="<%= assetJs('/js/modules/search.js') %>" defer></script>
+<% } %>
 <script src="<%= assetJs('/js/core/nav.js') %>" defer></script>
 
 <script src="<%= assetJs('/js/core/sidebar_reveal.js') %>" defer></script>

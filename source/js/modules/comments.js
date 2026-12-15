@@ -70,6 +70,15 @@
     disqusjs_css: 'https://cdn.jsdelivr.net/npm/disqusjs@1.3/dist/disqusjs.css'
   };
 
+  /* 逗号/空格分隔的字符串或数组 → 去空后的字符串数组（Valine 的 meta / requiredFields） */
+  function toList(value, fallback) {
+    var list = Array.isArray(value)
+      ? value
+      : String(value == null ? '' : value).split(/[,，\s]+/);
+    list = list.map(function (s) { return String(s).trim(); }).filter(Boolean);
+    return list.length ? list : fallback.slice();
+  }
+
   function asset(key) {
     if (key === 'twikoo' && cfg.cdn && Array.isArray(cfg.cdn.twikoo_sources) && cfg.cdn.twikoo_sources.length) {
       return cfg.cdn.twikoo_sources[0];
@@ -211,7 +220,8 @@
         if (!window.Waline || !window.Waline.init) { done('Waline SDK 加载失败'); return; }
         try {
           window.Waline.init(Object.assign({
-            el: sel('Waline'), serverURL: c.serverURL, dark: isDark(), pageview: !!c.pageview
+            el: sel('Waline'), serverURL: c.serverURL, dark: isDark(),
+            pageview: !!c.pageview, imageUploader: c.imageUploader !== false
           }, c.option || {}));
         } catch (e) { done(e.message); return; }
         done();
@@ -225,13 +235,21 @@
         if (err) { done(err); return; }
         if (!window.Valine) { done('Valine SDK 加载失败'); return; }
         try {
-          new window.Valine(Object.assign({
+          var vOpts = Object.assign({
             el: sel('Valine'), appId: c.appId, appKey: c.appKey,
             avatar: c.avatar || 'mp', lang: c.lang || 'zh-CN',
             pageSize: c.pageSize || 10, visitor: !!c.visitor,
             placeholder: c.placeholder || '', recordIP: !!c.recordIP,
-            enableQQ: !!c.enableQQ, requiredFields: c.requiredFields || 'nick,mail'
-          }, c.option || {}));
+            enableQQ: !!c.enableQQ,
+            /* Valine 1.4+ 用 meta 数组；主题 yml 里沿用 guest_info 这个键名 */
+            meta: toList(c.guest_info, ['nick', 'mail', 'link']),
+            requiredFields: toList(c.requiredFields, ['nick', 'mail'])
+          }, c.option || {});
+          /* 可选字段：留空不传，避免 undefined 覆盖 SDK 默认值 */
+          ['serverURLs', 'emojiCDN', 'master', 'friends', 'tagMeta', 'bg'].forEach(function (k) {
+            if (c[k]) vOpts[k] = c[k];
+          });
+          new window.Valine(vOpts);
         } catch (e) { done(e.message); return; }
         done();
       });
@@ -247,7 +265,7 @@
         try {
           window.Artalk.init(Object.assign({
             el: sel('Artalk'), server: c.server, site: c.site || '',
-            darkMode: isDark(), pvEl: c.visitor ? '#ArtalkPV' : undefined
+            darkMode: isDark(), vote: !!c.vote, pvEl: c.visitor ? '#ArtalkPV' : undefined
           }, c.option || {}));
         } catch (e) { done(e.message); return; }
         done();
