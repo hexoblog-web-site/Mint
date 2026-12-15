@@ -30,7 +30,7 @@
    `#article-container h1/h2` 这类 ID 级规则（否则分组标题会被改成正文标题样式）。 */
 
 /* ---------- 1.1 页首 banner ----------
- * 结构/样式已抽到 layout/page-banner.css（与文章推荐页共用同一份），
+ * 结构/样式已抽到 layout/page-banner.css，
  * 这里只留与列表衔接的间距规则。
  */
 

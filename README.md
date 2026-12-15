@@ -137,9 +137,9 @@ themes/mint/
 │  ├─ layout.ejs            # 全站骨架：header / main / sidebar / footer / console / scripts
 │  ├─ index.ejs             # 首页
 │  ├─ post.ejs              # 文章页
-│  ├─ page.ejs              # 独立页（关于/友链/推荐/留言/动态…）
+│  ├─ page.ejs              # 独立页（关于/友链/留言/动态…）
 │  ├─ archive.ejs / category.ejs / tag.ejs / 404.ejs
-│  ├─ about.ejs / recommend.ejs / essay.ejs / essay_item.ejs / message.ejs / rss.ejs
+│  ├─ about.ejs / essay.ejs / essay_item.ejs / message.ejs / rss.ejs
 │  └─ includes/
 │     ├─ head/              # head.ejs（样式入口）、scripts.ejs（脚本入口）
 │     ├─ structure/         # header、home_banner、footer
@@ -188,7 +188,6 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `favicon` / `avatar` | 站点标识与头像统一写在站点根 `_config.yml`（见 4.2）；主题只保留 `favicon` 兜底，不设 logo / avatar 字段 |
 | `navbar` | 导航条全部内容：中部菜单、左侧宫格面板、右侧功能按钮、吸顶 |
 | `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签。**功能按钮不在这里**——深浅色 / 收起侧栏 / 回顶 / 随机已搬到页面右侧的常驻竖条（`overlay/fab_stack.ejs`，无配置项，跟着页面走） |
-| `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
 | `layout` | 容器宽度、头部高度、内容间距、列表摘要长度 |
 | `breadcrumb` | 面包屑开关与样式 |
 | `home_banner` | 首页幻灯片：张数、轮播间隔、手动指定文章/图片/渐变 |
@@ -295,8 +294,8 @@ navbar:
         某工具: https://example.com/ || /images/app-tool.png
     # 宫格底部的胶囊按钮（宫格底部的胶囊按钮），text 与 link 都填才渲染
     bottom:
-      text: 更多推荐
-      link: /recommend/
+      text: 全部文章
+      link: /archives/
       icon:                        # 可填 /images/x.png 或 ri-xxx，留空只显示文字
 
   # ③ 右侧按钮：true 显示 / false 隐藏
@@ -606,12 +605,12 @@ archive_calendar:
   的竖块；我们卡宽 20%，比例留在 2 时封面只有 215 高，卡扁成一条横杠）。
   本站封面是 2:1：`r = 1.5` 会左右各裁 12.5%，而实测四字图文字左右留白只有 12.5%~13.5%，
   正好切到字边；`r = 1.7` 只裁 7.5%，仍留 5% 空白。`r = 1.7` 下卡高为 0.247 卡宽；
-  300px 上限管住推荐页这种无侧栏的宽卡。
+  300px 上限管住无侧栏的宽卡。
 
   **归档页例外**：`/archives/` 带侧栏、卡宽只有 1039，默认 42% / 1.7 的封面框为 436×257
   （对 2:1 原图左右各裁 7.5%）。`.archive-page`（`layout.ejs` 挂，仅归档页与年份页）把归档页
   改成 `k = 48%`、`r = 16 / 9` 并解掉 300px 上限：封面 499×281（2:1 原图左右各裁 5.6%，
-  留白 12.5%，仍余 6.9%），图文 48:52。分类 / 标签 / 首页 / 推荐页仍走 `cover.index_*`。
+  留白 12.5%，仍余 6.9%），图文 48:52。分类 / 标签 / 首页仍走 `cover.index_*`。
 
   字号不写死，用 `cqw`（容器宽百分比）跟着卡宽走，保证「每行字数」恒定：
   标题 `clamp(17px, 2.35cqw, 24px)`、摘要 `clamp(13px, 1.5cqw, 15.5px)`、
@@ -737,7 +736,6 @@ aside: false                  # 可选：该页不显示侧栏
 ```
 
 - 侧栏优先级：页面 `aside: false` 或 `layout: page-full` → 无侧栏；`aside: true` → 强制显示；都没写则看主题 `sidebar.position`（`right` / `left` / `none`）。
-- 推荐文章可在 `recommend.featured` 里手动列标题或路径，留空则自动取置顶/最早文章。
 
 ### 6.2 常用独立页（必须自建）
 
@@ -749,7 +747,6 @@ aside: false                  # 可选：该页不显示侧栏
 | 标签总览 | `source/tags/index.md` | `type: tags` | `page.ejs` → `includes/widget/tag_index.ejs` |
 | 关于 | `source/about/index.md` | `layout: about` | `layout/about.ejs` |
 | 友链 | `source/links/index.md` | `type: links` | `page.ejs` → `includes/widget/flink.ejs` |
-| 文章推荐 | `source/recommend/index.md` | `layout: recommend` | `layout/recommend.ejs` |
 | 留言板 | `source/message/index.md` | `layout: message` | `layout/message.ejs` |
 | 即刻 | `source/essay/index.md` | `layout: essay` | `layout/essay.ejs`（列表）+ `layout/essay_item.ejs`（详情） |
 | 朋友圈 | `source/friends/index.md` | `type: friends` | `page.ejs` 朋友圈分支 |
@@ -777,7 +774,7 @@ readers:
 在站点根目录执行：
 
 ```bash
-mkdir -p source/categories source/tags source/about source/links source/recommend source/message source/essay source/friends
+mkdir -p source/categories source/tags source/about source/links source/message source/essay source/friends
 ```
 
 然后按下面的完整内容逐个创建文件。
@@ -824,18 +821,6 @@ comments: false
 ---
 title: 友链
 type: links
-aside: false
-date: 2026-12-05 19:45:00
-comments: false
----
-```
-
-**`source/recommend/index.md`**
-
-```yaml
----
-title: 文章推荐
-layout: recommend
 aside: false
 date: 2026-12-05 19:45:00
 comments: false
@@ -1183,7 +1168,7 @@ hexo clean && hexo g && hexo d
 
 ### 本机增强（相对 v0.2.1 上游）
 
-1. **瘦身**：`recommend-banner.png`（1.28 MB）转 `recommend-banner.jpg`（186 KB），`layout/recommend.ejs` 引用同步改；删除 `source/lib/twikoo.all.min.js`（596 KB）。主题目录 **6.1 MB → 4.4 MB**。
+1. **瘦身**：删除 `source/lib/twikoo.all.min.js`（596 KB），主题目录 **6.1 MB → 4.4 MB**。
 2. **Twikoo 整合（借鉴 Butterfly 架构）**：
    - `plugins.yml` 锁定 SDK 版本（当前 `2.0.20`）；`scripts/events/init.js` 在配置合并阶段读取它，生成 `theme.asset.twikoo_sources` 三源列表。升级只改 `plugins.yml` 一处。
    - `cdn.provider` 可切换 `npmmirror`（国内默认）/ `jsdelivr` / `unpkg` / `custom`；主源之外自动追加另两家作降级。

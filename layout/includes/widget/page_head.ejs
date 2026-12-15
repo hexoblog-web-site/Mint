@@ -23,10 +23,6 @@ if (phType === 'essay' || String((page && page.layout) || '') === 'essay') {
   phTitle = (page && page.title) || ((theme.essay && theme.essay.title) || '即刻');
   phShowStats = false;
   phEssayCount = (typeof mint_essay_pool === 'function') ? mint_essay_pool().length : 0;
-} else if (phType === 'recommend') {
-
-  phTitle = (page && page.title) || ((theme.recommend && theme.recommend.title) || '文章推荐');
-  phShowStats = false;
 } else if (['link', 'links', 'flink', 'friends'].indexOf(phType) > -1) {
 
   phTitle = (page && page.title) || (phType === 'friends' ? '朋友圈' : '友链');

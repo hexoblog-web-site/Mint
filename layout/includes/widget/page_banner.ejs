@@ -1,14 +1,12 @@
 <%
-/* 页首 banner（装备页 / 文章推荐页共用）
+/* 页首 banner（装备页）
  *
  * 版式取自 anzhiyu 的 /equipment/：左上小标签 · 大标题 · 左下提示语，
- * 背景压一张大图。两个页面必须长得一样，所以只留这一份实现，
- * 文案与图各自走 _config.yml 的 page_banner.<key>。
+ * 背景压一张大图。文案与图走 _config.yml 的 page_banner.equipment。
  *
  * 入参（include 的 locals）：
  *   cfg            banner 配置 { enable, label, heading, tip, image, position }
  *   fallbackTitle  heading 留空时的回落标题（通常是页面标题）
- *   meta           可选，跟在 tip 后面的补充信息，如「共 15 篇」
  */
 var b = (typeof cfg !== 'undefined' && cfg) ? cfg : null;
 var bOn = !!(b && b.enable !== false);
@@ -17,7 +15,6 @@ var bLabel   = bOn ? String(b.label   || '').trim() : '';
 var bHeading = bOn ? (String(b.heading || '').trim()
                    || String((typeof fallbackTitle !== 'undefined' && fallbackTitle) || '').trim()) : '';
 var bTip     = bOn ? String(b.tip     || '').trim() : '';
-var bMeta    = bOn ? String((typeof meta !== 'undefined' && meta) || '').trim() : '';
 var bImage   = bOn ? String(b.image   || '').trim() : '';
 /* 可选：图在框内的取景位置（CSS object-position），
    不配时用样式里的默认值；窄屏会裁掉两侧，主体不在中间时靠它校准。 */
@@ -35,8 +32,8 @@ var bMask    = bOn ? (String(b.mask || '').trim() || 'strong') : 'strong';
   <div class="page-banner__inner">
     <% if (bLabel) { %><span class="page-banner__label"><%= bLabel %></span><% } %>
     <% if (bHeading) { %><h1 class="page-banner__title"><%= bHeading %></h1><% } %>
-    <% if (bTip || bMeta) { %>
-    <p class="page-banner__tip"><%= bTip %><% if (bMeta) { %><span class="page-banner__meta"><%= bTip ? ' · ' : '' %><%= bMeta %></span><% } %></p>
+    <% if (bTip) { %>
+    <p class="page-banner__tip"><%= bTip %></p>
     <% } %>
   </div>
 </div>

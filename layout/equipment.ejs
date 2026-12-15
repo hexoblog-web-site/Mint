@@ -36,7 +36,7 @@ var groupKeys = Object.keys(groups).sort(function (a, b) {
 var egTitle = page.title || egCfg.title || '我的装备';
 
 /* 页首 banner：配置在 _config.yml 的 page_banner.equipment，
- * 渲染在 includes/widget/page_banner.ejs（与文章推荐页共用同一份版式）。
+ * 渲染在 includes/widget/page_banner.ejs。
  * heading 留空时回落页面标题，所以只配 image 也能得到一个完整的 banner。 */
 var pbCfg = ((theme.page_banner || {}).equipment) || egCfg.banner || null;
 var egBanner = (pbCfg && pbCfg.enable !== false) ? pbCfg : null;

@@ -24,13 +24,6 @@ navbar:
       订阅:
         RSS 订阅: /rss/ || ri-rss-fill
         站点地图: /sitemap.xml || ri-map-2-fill
-    # 宫格底部胶囊按钮（宫格底部的胶囊按钮）：
-    # text 与 link 都填了才渲染；留空则整块不出现，面板保持原样。
-    # icon 可填图片地址（/images/x.png）或字体图标类名（ri-star-fill），留空则只显示文字。
-    bottom:
-      text: 更多推荐
-      link: /recommend/
-      icon:
 
   # 导航中部胶囊:
   menu:
@@ -38,10 +31,7 @@ navbar:
       全部文章: /archives/ || ri-file-list-3-fill
       分类列表: /categories/ || ri-folders-fill
       标签列表: /tags/ || ri-price-tag-3-fill
-    专栏:
-      分类总览: /categories/ || ri-folder-line
     友链:
-      文章推荐: /recommend/ || ri-rss-fill
       友链列表: /links/ || ri-group-fill
     我的:
       我的装备: /equipment/ || ri-tools-line
@@ -74,17 +64,10 @@ console:
   featured_count: 10
   tag_count: 12
 
-# 文章推荐页
-recommend:
-  title: 文章推荐
-  description: 精心挑选的文章，按推荐顺序排列。
-  featured: []
-  featured_count: 15
-
-# 页首 banner：装备页 / 文章推荐页共用一套版式与实现
+# 页首 banner（装备页）
 #   左上小标签 · 大标题 · 左下提示语，右侧压一张大图。
-#   两个页面由同一个模板 layout/includes/widget/page_banner.ejs 渲染，
-#   样式在 source/css/layout/page-banner.css，改一次两页同时生效。
+#   由模板 layout/includes/widget/page_banner.ejs 渲染，
+#   样式在 source/css/layout/page-banner.css。
 # 字段与 anzhiyu 的 source/_data/equipment.yml 一一对应：
 #   label ← class_name · heading ← description · tip ← tip · image ← top_background
 # heading 留空则回落到页面标题；image 留空则只用深色渐变。
@@ -97,13 +80,6 @@ page_banner:
     image: /images/equipment-banner.jpg
     position: 22% center                         # 取景位置（CSS object-position），窄屏裁切以它为准
     mask: soft                                   # 图本身够暗：只用一道轻的左侧渐变（浅色图请留空 = strong）
-  recommend:                                     # 对应 /recommend/
-    enable: true
-    label: 精选
-    heading: 文章推荐
-    tip: 精心挑选的文章，按推荐顺序排列。
-    image: /images/recommend-banner.jpg
-    position: 50% center                         # 主体（笔记本）在画面中段
 
 # 我的装备页（source/equipment/ 下 layout: post 的文章由 equipment.ejs 聚合渲染）
 # 分组、排序、封面等全在文章 front-matter 里；页首 banner 见上面的 page_banner。
@@ -182,7 +158,7 @@ cover:
   # 归档页例外：它带侧栏、卡宽较窄，所以在 home-card.css 的 .archive-page 里改成
   # k=48% / r=16:9 且解掉高度上限 —— 对 2:1 原图只裁左右各 5.6%（留白 12.5%，剩 6.9%
   # 余量），封面框更大；与下面两个字段无关，改这里不影响归档页。
-  # 卡高另有 300px 上限（见 home-card.css），避免推荐页这种 1271 宽的卡无限长高。
+  # 卡高另有 300px 上限（见 home-card.css），避免卡高随卡宽无限增长。
   index_ratio: "1.7 / 1"
   # 封面占卡宽 42% —— 与 Butterfly 的 homepage.styl 完全一致
   # （.post_cover width: 42% / .recent-post-info width: 58%）。

@@ -1,5 +1,5 @@
 /* ============================================================
- * page-banner.css — 页首 banner（装备页 / 文章推荐页共用）
+ * page-banner.css — 页首 banner（装备页）
  *
  * 版式 1:1 取自 anzhiyu /equipment/ 的 BannerCard（实测值取自该页 DOM）：
  *   盒 1352×300 · padding 32 · 圆角 12 · 图 cover
@@ -7,7 +7,6 @@
  *
  * 它永远是 .mint-page 里的第一块，宽度与正文列完全一致：左缘与页面标题、
  * 卡片落在同一条竖线上；块内文字用 32px 内距，与正文列之间留呼吸。
- * 两个页面共用这一份，改版式只改这里。
  *
  * 图用 <img> 而不是 background-image：object-position 能把主体留在画面中段，
  * 换任何尺寸的图都不会把文字挤走；图缺失时退回深蓝黑渐变，只靠文字也成立。
@@ -106,10 +105,7 @@
 #article-container .page-banner[data-mask="strong"] .page-banner__tip {
   text-shadow: 0 2px 10px rgba(0, 0, 0, .42);
 }
-/* 跟在小标题后面的补充信息（如「共 15 篇」），弱一档但仍是白字 */
-#article-container .page-banner__meta { color: rgba(255, 255, 255, .78); }
-
-/* 暗色下把图整体压一档：浅色 banner 图（如推荐页那张青绿插画）在深色页面里
+/* 暗色下把图整体压一档：浅色 banner 图在深色页面里
    会像一块发光板；压 12% 亮度 + 收一点饱和，与周围暗面就跟上了。 */
 [data-theme="dark"] #article-container .page-banner__img {
   filter: brightness(.88) saturate(.92);

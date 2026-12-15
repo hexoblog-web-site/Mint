@@ -27,13 +27,13 @@
   var isErrorPage = String((page && page.layout) || '') === '404';
 
   /* 归档页（含 /archives/ 与 /archives/2026/ 这类年份页）单独挂一个类：
-     它带侧栏、卡宽 1039，比推荐页窄一档，封面尺度要另算一套，
+     它带侧栏、卡宽 1039，比常规页窄一档，封面尺度要另算一套，
      见 home-card.css 末尾的 .archive-page 一节。 */
   var isArchivePage = (typeof is_archive === 'function' && is_archive());
   var showPageHead = isTaxIndexPage ||
     isArchivePage ||
     !!page.category || !!page.tag ||
-    headPageType === 'recommend' || isFlinkType || isFriendsType || isEssayPage;
+    isFlinkType || isFriendsType || isEssayPage;
 %>
 <!DOCTYPE html>
 <html lang="<%= config.language || 'zh-CN' %>">

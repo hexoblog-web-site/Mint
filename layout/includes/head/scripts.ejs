@@ -73,8 +73,7 @@
   var hcListPage = (typeof is_home === 'function' && is_home())
     || (typeof is_archive === 'function' && is_archive())
     || (typeof is_category === 'function' && is_category())
-    || (typeof is_tag === 'function' && is_tag())
-    || String((page && page.type) || '') === 'recommend';
+    || (typeof is_tag === 'function' && is_tag());
 %>
 <%
 
