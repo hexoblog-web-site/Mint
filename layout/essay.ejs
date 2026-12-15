@@ -3,8 +3,9 @@
 /* ============================================================
  * essay.ejs — 即刻（/essay/）列表页
  *
- * 版式：先跟首页同一套列表卡（includes/widget/home_card + pagination），
- *       也就是「首页列表卡片样式」，不另起一套视觉，等版式定了再换。
+ * 版式：按 2026-12-15 的决定，暂时沿用「首页列表卡片样式」
+ *       （includes/widget/home_card + pagination），不另起一套视觉；
+ *       桌面双列 / 平板七种 index_layout / 手机竖卡都随首页卡一起生效。
  *
  * 数据：mint_essay_pool()（helpers/essay.js）——
  *       layout: essay_item 的 page，或 essay: true 的 post，date 倒序。
@@ -12,7 +13,10 @@
  *
  * 分页：第 1 页 source/essay/index.md 出，第 2..N 页由
  *       scripts/generators/essay_pager.js 生成 /essay/page/N/，
- *       模板按 page.current 自己切片（与 memos.ejs 同一套做法）。
+ *       模板按 page.current 自己切片（与首页分页同一套做法）。
+ *
+ * 短内容结构化字段 kind / place / mood / cover 继续生效：
+ * 卡片显示 kind（分类位）+ 地点 / 心情，详情页由 post.ejs 统一呈现。
  * ============================================================ */
 
 var esCfg = theme.essay || {};
@@ -28,7 +32,8 @@ var esCur = Math.min(Math.max(1, Number(page.current || page.essay_page || 1) ||
 var esSlice = esList.slice((esCur - 1) * esPer, (esCur - 1) * esPer + esPer);
 
 /* 卡片要的是 post 形状：标题 / 路径 / 日期 / 封面 / 正文摘要 / 分类。
-   即刻条目本身就是 page 或 post，这里只补缺，不改原对象。 */
+   即刻条目本身就是 page 或 post，这里只补缺，不改原对象。
+   kind / place / mood 是短内容结构化字段，一并传给卡片。 */
 function esAsPost(it) {
   var cats = [];
   if (it.categories && typeof it.categories.forEach === 'function') {
@@ -49,19 +54,22 @@ function esAsPost(it) {
     content: it.content,
     categories: cats,
     tags: [],
-    sticky: false
+    sticky: false,
+    kind: kind,
+    place: String(it.place || '').trim(),
+    mood: String(it.mood || '').trim()
   };
 }
 %>
 <% if (!esList.length) { %>
 <div class="mint-page">
-  <p class="memos-empty">还没有即刻。在 <code>source/essay/</code> 里新建一个 .md，front-matter 写 <code>layout: essay_item</code>，重新生成就会出现；标题用一句话说清这条即刻。</p>
+  <p class="essay-empty">还没有即刻。在 <code>source/essay/</code> 里新建一个 .md，front-matter 写 <code>layout: essay_item</code>，重新生成就会出现；标题用一句话说清这条即刻。</p>
 </div>
 <% } else { %>
 <div id="home-card-list" class="home-card-list recent-posts" data-layout="<%= mint_index_layout() %>" data-mint>
   <div class="recent-post-items">
     <% esSlice.forEach(function (it, i) { %>
-    <%- include('includes/widget/home_card', { post: esAsPost(it), index: (esCur - 1) * esPer + i }) %>
+    <%- include('includes/widget/home_card', { post: esAsPost(it), index: (esCur - 1) * esPer + i, isNewestOverride: esCur === 1 && i === 0 }) %>
     <% }); %>
   </div>
 </div>

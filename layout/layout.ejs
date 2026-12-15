@@ -1,11 +1,10 @@
 <%
 
-  var isMomentPage = String((page && page.layout) || '') === 'moment';
   /* 即刻：essay = 列表页（layout/essay.ejs），essay_item = 单条内容页（include post） */
   var isEssayPage = String((page && page.layout) || '') === 'essay';
   var isEssayItemPage = String((page && page.layout) || '') === 'essay_item';
   var isPostPage = (typeof is_post === 'function' && is_post()) ||
-    page.layout === 'post' || isMomentPage || isEssayItemPage;
+    page.layout === 'post' || isEssayItemPage;
 
   var showEssayBar = !isPostPage && (
     (typeof is_home === 'function' && is_home()) ||
@@ -27,7 +26,6 @@
   var isFriendsType = headPageType === 'friends';
   var isErrorPage = String((page && page.layout) || '') === '404';
 
-  var isMemosPage = String((page && page.layout) || '') === 'memos';
   /* 归档页（含 /archives/ 与 /archives/2026/ 这类年份页）单独挂一个类：
      它带侧栏、卡宽 1039，比推荐页窄一档，封面尺度要另算一套，
      见 home-card.css 末尾的 .archive-page 一节。 */
@@ -35,7 +33,7 @@
   var showPageHead = isTaxIndexPage ||
     isArchivePage ||
     !!page.category || !!page.tag ||
-    headPageType === 'recommend' || isFlinkType || isFriendsType || isMemosPage || isEssayPage;
+    headPageType === 'recommend' || isFlinkType || isFriendsType || isEssayPage;
 %>
 <!DOCTYPE html>
 <html lang="<%= config.language || 'zh-CN' %>">

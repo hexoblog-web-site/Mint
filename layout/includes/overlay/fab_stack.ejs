@@ -5,11 +5,10 @@ var fbWx = fb.wechat || {};
 var fbQq = fb.qq || {};
 var qqNumber = String(fbQq.number || '').trim();
 var wxQrImg = String(fbWx.qr || '').trim();
-var isArticle = (typeof is_post === 'function' && is_post()) || (page && page.layout === 'post');
+var isArticle = (typeof is_post === 'function' && is_post()) ||
+  (page && (page.layout === 'post' || page.layout === 'essay_item'));
 
-var isMoment = (typeof momentPage !== 'undefined') && !!momentPage;
-
-var readOn = isArticle && !isMoment && !(theme.features && theme.features.reading_mode === false);
+var readOn = isArticle && !(theme.features && theme.features.reading_mode === false);
 var siteUrl = String(config.url || '').replace(/\/$/, '');
 var postUrl = isArticle
   ? siteUrl + url_for(page.path)

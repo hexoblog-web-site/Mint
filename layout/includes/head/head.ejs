@@ -4,7 +4,8 @@ var seoData = (site && site.data) || {};
 var seoCatMap = seoData.categories || {};
 var seoTagMap = seoData.tags || {};
 
-var seoIsPost = (typeof is_post === 'function' && is_post()) || page.layout === 'post';
+var seoIsPost = (typeof is_post === 'function' && is_post()) ||
+  page.layout === 'post' || page.layout === 'essay_item';
 var seoCatName = (!seoIsPost && page.category) ? String(page.category) : '';
 var seoTagName = (!seoIsPost && page.tag) ? String(page.tag) : '';
 var seoCatEntry = seoCatName ? (seoCatMap[seoCatName] || {}) : {};
@@ -253,7 +254,7 @@ if (seoIsPost) {
 
   var mintHeroPreload = '';
   var mintPostCfgHead = theme.post || {};
-  if (page.layout === 'post' && page.top_img !== false &&
+  if ((page.layout === 'post' || page.layout === 'essay_item') && page.top_img !== false &&
       mintPostCfgHead.disable_top_img !== true) {
     var mintHeroRaw = page.top_img || page.cover || mintPostCfgHead.default_top_img || '';
     if (typeof mintHeroRaw === 'string' && mintHeroRaw) mintHeroPreload = url_for(mintHeroRaw);
@@ -320,7 +321,7 @@ if (seoIsPost) {
   var cssPageType = String((page && page.type) || '').toLowerCase();
   var cssBundles = ['core'];
 
-  if (cssLayoutName === 'post' || cssLayoutName === 'page' || cssLayoutName === 'moment') cssBundles.push('post');
+  if (cssLayoutName === 'post' || cssLayoutName === 'essay_item' || cssLayoutName === 'page') cssBundles.push('post');
   if (cssLayoutName === 'about') cssBundles.push('about');
   if (['link', 'links', 'flink', 'friends'].indexOf(cssPageType) > -1) cssBundles.push('fclite');
   if (cssLayoutName === 'message') cssBundles.push('message');
@@ -342,7 +343,7 @@ if (seoIsPost) {
   var coverRatio = String((theme.cover || {}).index_ratio || '').trim();
   if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(coverRatio)) coverRatio = '1.7 / 1';
 
-  /* 电脑端 ≥1300 双列大图卡的封面框比例（首页 / 即刻 / 备忘录），缺省 2.4/1 */
+  /* 电脑端 ≥1300 双列大图卡的封面框比例（首页 / 即刻），缺省 2.4/1 */
   var homeRatio = String((theme.cover || {}).home_ratio || '').trim();
   if (!/^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(homeRatio)) homeRatio = '2.4 / 1';
 

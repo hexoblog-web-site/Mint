@@ -13,8 +13,8 @@
  *   fclite  友链 / 朋友圈页头
  *   message 留言墙
  *
- * 微语（/memos/ 与其详情页）不单独分包：列表页用首页卡样式（core），
- * 详情页用文章页样式（post），故已无 memos 包。
+ * 即刻详情页不单独分包：列表页用首页卡样式（core），
+ * 详情页用文章页样式（post）。
  *
  * 顺序约束：core 必须在所有分包之前输出。原来的 _bundle.css 里
  * responsive.css 排在 post.css 前面，拆开后依然保持 core → post 的顺序。

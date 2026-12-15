@@ -26,11 +26,19 @@ var unreadOn = meta.unread !== false;
 
 var isPinned = !!(post.sticky || post.top);
 
+/* 即刻条目结构化字段：地点 / 心情，有值才显示 */
+var sayPlace = String(post.place || '').trim();
+var sayMood = String(post.mood || '').trim();
+
 var isNewest = (idx === 0);
-try {
-  var newest = site.posts.sort('date', -1).first();
-  if (newest && newest.date && post.date) {
-    isNewest = newest.date.valueOf() === post.date.valueOf();
+/* 即刻这类独立列表由调用方直接传 isNewest：
+   它们的条目不在 site.posts 里，用下面「与最新文章比日期」的口径永远对不上 */
+if (typeof isNewestOverride !== 'undefined' && typeof isNewestOverride === 'boolean') {
+  isNewest = isNewestOverride;
+} else try {
+  var newestPost = site.posts.sort('date', -1).first();
+  if (newestPost && newestPost.date && post.date) {
+    isNewest = newestPost.date.valueOf() === post.date.valueOf();
   }
 } catch (e) { isNewest = (idx === 0); }
 
@@ -82,6 +90,8 @@ var desc = mint_index_post_content(post);
     <div class="recent-post-info-top">
       <div class="recent-post-info-top-tips">
         <% if (showCats && cats.length) { %><span class="original"><%= cats[0].name %></span><% } %>
+        <% if (sayPlace) { %><span class="hc-tip"><i class="ri-map-pin-line" aria-hidden="true"></i><%= sayPlace %></span><% } %>
+        <% if (sayMood) { %><span class="hc-tip"><i class="ri-emotion-line" aria-hidden="true"></i><%= sayMood %></span><% } %>
         <% if (isNewest) { %><span class="lastestpost">最新</span><% } %>
         <% if (unreadOn) { %><a class="unvisited-post" href="<%= href %>" title="<%= title %>">未读</a><% } %>
       </div>
@@ -104,6 +114,14 @@ var desc = mint_index_post_content(post);
         <% var isUpd = dateType === 'updated'; %>
         <i class="<%= isUpd ? 'ri-history-line' : 'ri-calendar-line' %>" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label"><%= isUpd ? '更新于' : '发表于' %></span><% } %><time datetime="<%= date_xml(isUpd ? post.updated : post.date) %>" title="<%= isUpd ? '更新于 ' : '发表于 ' %><%= full_date(isUpd ? post.updated : post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(isUpd ? post.updated : post.date, 'YYYY-MM-DD') %></time>
         <% } %>
+      </span>
+      <% } %>
+
+      <% if (sayPlace || sayMood) { %>
+      <span class="article-meta hc-say-meta">
+        <span class="article-meta-separator">|</span>
+        <% if (sayPlace) { %><i class="ri-map-pin-line" aria-hidden="true"></i><span><%= sayPlace %></span><% } %>
+        <% if (sayMood) { %><i class="ri-emotion-line" aria-hidden="true"></i><span><%= sayMood %></span><% } %>
       </span>
       <% } %>
 

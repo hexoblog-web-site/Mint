@@ -28,16 +28,13 @@ var authorName = ac.name || config.author || config.title;
 var authorDesc = ac.description || config.subtitle || '';
 var avatar = mint_avatar();
 
-var isMomentPage = (typeof momentPage !== 'undefined') && !!momentPage;
-/* 即刻单条：layout/essay_item.ejs 传 essayPage: true 进来，
-   与微语（moment）共用文章页骨架，只换面包屑、上下条、相关推荐的口径 */
+/* 即刻单条：layout/essay_item.ejs 传 essayPage: true 进来，复用文章页骨架，
+   只换面包屑、上一条/下一条、相关推荐的口径 */
 var isEssayItemPage = (typeof essayPage !== 'undefined') && !!essayPage;
-var isSayPage = isMomentPage || isEssayItemPage;
+var isSayPage = isEssayItemPage;
 
-var memoDir = '/' + String(config.memos_dir || 'memos').replace(/^\/+|\/+$/g, '') + '/';
-var essayDir = (typeof mint_essay_dir === 'function') ? mint_essay_dir() : '/essay/';
-var sayDir = isEssayItemPage ? essayDir : memoDir;
-var sayLabel = isEssayItemPage ? '即刻' : '微语';
+var sayDir = (typeof mint_essay_dir === 'function') ? mint_essay_dir() : '/essay/';
+var sayLabel = '即刻';
 var mKind = String(page.kind || '').trim();
 var mPlace = String(page.place || '').trim();
 var mMood = String(page.mood || '').trim();
@@ -105,17 +102,11 @@ var coverOf = function (p) {
   return 'linear-gradient(135deg, ' + cc[0] + ', ' + cc[1] + ')';
 };
 
-/* 上一条 / 下一条 / 相关推荐的数据池：微语读 layout: moment 的 page，
+/* 上一条 / 下一条 / 相关推荐的数据池：
    即刻读 mint_essay_pool()（与横条、列表页同一份口径） */
 var sayPool = [];
 var sayAt = -1;
-if (isMomentPage) {
-  sayPool = ((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
-    return p && String(p.layout || '') === 'moment' && p.published !== false;
-  }).sort(function (a, b) {
-    return (b.date ? b.date.valueOf() : 0) - (a.date ? a.date.valueOf() : 0);
-  });
-} else if (isEssayItemPage) {
+if (isEssayItemPage) {
   sayPool = (typeof mint_essay_pool === 'function') ? mint_essay_pool() : [];
 }
 if (isSayPage) {
@@ -237,7 +228,7 @@ if (isSayPage) {
 
     <%- include('includes/widget/breadcrumb', {
       divider: true,
-      parent: isSayPage ? { text: sayLabel, url: url_for(sayDir), icon: isEssayItemPage ? 'ri-flashlight-fill' : 'ri-chat-quote-fill' } : null
+      parent: isSayPage ? { text: sayLabel, url: url_for(sayDir), icon: 'ri-flashlight-fill' } : null
     }) %>
 
     <% if (odShow && odPos !== 'bottom') { %>
@@ -329,7 +320,7 @@ if (isSayPage) {
     <% } %>
 
     <div class="relatedPosts">
-      <div class="headline"><span class="headline-title"><i class="ri-star-fill"></i><%= isSayPage ? (isEssayItemPage ? '最近的即刻' : '最近的微语') : '喜欢这篇文章的人也看了' %></span><a class="headline-shuffle" href="<%= url_for('/archives/') %>" data-random-jump data-random-current="<%= url_for(page.path) %>" title="随机打开一篇文章">随便逛逛</a></div>
+      <div class="headline"><span class="headline-title"><i class="ri-star-fill"></i><%= isSayPage ? '最近的即刻' : '喜欢这篇文章的人也看了' %></span><a class="headline-shuffle" href="<%= url_for('/archives/') %>" data-random-jump data-random-current="<%= url_for(page.path) %>" title="随机打开一篇文章">随便逛逛</a></div>
       <div class="relatedPosts-list">
         <% related.forEach(function (p) { var relColor = mint_cover_color_vars(p); %>
         <a class="relatedPosts-item" href="<%= url_for(p.path) %>"<%- relColor ? ' style="' + relColor + '"' : '' %>>

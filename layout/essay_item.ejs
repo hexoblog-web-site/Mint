@@ -6,7 +6,8 @@
  * 都走 layout/post.ejs，这里只把 essayPage 传下去，
  * 让 post.ejs 把面包屑父级、上一条/下一条、相关推荐换成即刻口径。
  *
- * 与微语的 layout/moment.ejs 是同一套做法（momentPage: true）。
+ * 结构化字段 kind / place / mood / cover 继续生效：
+ * 列表卡片显示 kind（分类位）与 place / mood，详情页 meta 行显示地点与心情。
  * ============================================================ */
 %>
 <%- include('post', { essayPage: true }) %>

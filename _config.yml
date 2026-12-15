@@ -19,7 +19,6 @@ navbar:
       内容:
         分类: /categories/ || ri-folders-fill
         标签: /tags/ || ri-price-tag-3-fill
-        微语: /memos/ || ri-chat-quote-fill
         即刻: /essay/ || ri-flashlight-fill
         友链: /links/ || ri-links-fill
       订阅:
@@ -47,7 +46,6 @@ navbar:
     我的:
       我的装备: /equipment/ || ri-tools-line
       留言板: /message/ || ri-chat-3-fill
-      博主微语: /memos/ || ri-chat-quote-fill
       博主即刻: /essay/ || ri-flashlight-fill
       关于本站: /about/ || ri-contacts-fill
 
@@ -191,7 +189,7 @@ cover:
   # 42:58 有明确主次；试过 50%：卡高够了，但图和字正好等宽，一眼看去像对半分。
   # 卡宽高比 = 1.7 / 0.42 = 4.05:1（Butterfly 是 3.44）。改这一个数即整卡等比缩放。
   index_width: 42%
-  # 电脑端（≥1300）双列大图卡（首页 / 即刻 / 备忘录）的封面框宽高比。
+  # 电脑端（≥1300）双列大图卡（首页 / 即刻）的封面框宽高比。
   # 封面在上、信息区在下（min-height 165px），整卡高 = 卡宽 ÷ 本比例 + 165。
   # 1440 下卡宽约 516：2/1 → 封面 258、卡高 423（整卡 1.22:1，偏方）；
   # 2.4/1 → 封面 215、卡高 380（整卡 1.36:1，接近张洪博客的 1.38）；
@@ -682,16 +680,18 @@ friends_link:
   top_background: /images/flink-banner.svg
   top_tips: 订阅友链最新文章
 
-# 即刻（/essay/）—— 文章驱动，不再读 yml 里的手写短句
+# 即刻（/essay/）—— 短内容与文章统一用数据驱动
 # 条目来源（二者其一，判定只在 scripts/helpers/essay.js 的 mint_essay_pool 里写一次）：
 #   a) source/essay/*.md      front-matter 写 layout: essay_item（不进 site.posts，
 #                             首页 / 归档 / RSS 都不会冒出它们）
+#                             可用字段 title / date / kind / place / mood / cover
 #   b) 任意一篇文章            front-matter 写 essay: true（本来就是文章，顺手进即刻流）
 # 三处共用同一份集合：
 #   即刻条  layout/includes/widget/essay_ticker.ejs —— 导航条下方滚动标题，点标题 / 点右箭头都落到那一条
 #   列表页  layout/essay.ejs + source/essay/index.md（front-matter 写 layout: essay）
 #   内容页  layout/essay_item.ejs → include layout/post.ejs（essayPage: true，
 #           头图 / 白卡 / 侧栏 / 版权块 / 评论 / 三按钮弹窗全部继承文章页）
+# 结构字段：kind 进卡片分类位；place / mood 在列表卡片与详情页 meta 行展示，留空不占位
 # 分页：真路由静态分页，第 2..N 页由 scripts/generators/essay_pager.js 生成 /essay/page/N/
 essay:
   enable: true              # false = 首页不显示即刻条（列表页与内容页不受影响）
@@ -702,17 +702,6 @@ essay:
   placeholder:              # 一条即刻都没有时的占位文案：只装饰、不可点，避免首页空出一条横条
     - 快写一首情歌，雅俗共赏～
     - 深圳欢乐谷是真好玩!!!
-
-# 微语 / 说说（/memos/）
-# 列表页 layout/memos.ejs —— 与首页同一套卡片（includes/widget/home_card + pagination）
-# 详情页 layout/moment.ejs —— 直接 include layout/post.ejs（momentPage: true），
-#   头图 / 白卡 / 侧栏 / 版权块 / 评论 / 三按钮弹窗全部继承文章页
-# 分页：真路由静态分页，第 2..N 页由 scripts/generators/memos_pager.js 生成 /memos/page/N/
-# 数据源：source/moments/*.md（front-matter 写 layout: moment）
-#   可用字段 title / date / kind / place / mood / cover
-memos:
-  title: 微语               # 只在页面 front-matter 没写 title 时兜底
-  page_size: 8              # 每页几条，其余翻页看（第 1 页 source/memos/index.md，其余 /memos/page/N/）
 
 # 留言页（/message/）
 # 模板 layout/message.ejs，样式 css/layout/message.css，脚本 js/modules/message.js

@@ -642,19 +642,30 @@
     padding: 18px 32px;
   }
 
-  /* 分类 / 最新：标题上方那一行小米粒字 */
+  /* 分类 / 地点 / 心情 / 最新：标题上方那一行小米粒字 */
   #home-card-list[data-mint] .recent-post-info-top-tips {
     display: flex;
     align-items: center;
-    gap: 8px;
+    flex-wrap: wrap;
+    gap: 4px 8px;
     margin-bottom: 2px;
   }
   #home-card-list[data-mint] .recent-post-info-top-tips .original,
-  #home-card-list[data-mint] .recent-post-info-top-tips .lastestpost {
+  #home-card-list[data-mint] .recent-post-info-top-tips .lastestpost,
+  #home-card-list[data-mint] .recent-post-info-top-tips .hc-tip {
     font-size: 11px;
     line-height: 1.2;
     color: var(--text-faint);
     white-space: nowrap;
+  }
+  #home-card-list[data-mint] .recent-post-info-top-tips .hc-tip {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  #home-card-list[data-mint] .recent-post-info-top-tips .hc-tip i {
+    font-size: 12px;
+    margin: 0;
   }
 
   /* 「未读」：1:1 照 anzhiyu 的 homepage.styl（那里只有两条规则）。

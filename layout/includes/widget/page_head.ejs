@@ -15,17 +15,9 @@ var phYears = [];
 var phFilterOn = false;
 var phShowStats = true;
 var phDetailCount = -1;
-var phMemoCount = -1;
 var phEssayCount = -1;
 
-if (phType === 'memos' || String((page && page.layout) || '') === 'memos') {
-
-  phTitle = (page && page.title) || ((theme.memos && theme.memos.title) || '微语');
-  phShowStats = false;
-  phMemoCount = (((site && site.pages) ? site.pages.toArray() : []).filter(function (p) {
-    return p && String(p.layout || '') === 'moment';
-  }) || []).length;
-} else if (phType === 'essay' || String((page && page.layout) || '') === 'essay') {
+if (phType === 'essay' || String((page && page.layout) || '') === 'essay') {
   /* 即刻列表页：标题走页面 front-matter，条数走 mint_essay_pool()
      （与横条、列表页同一份口径，不在这里另数一遍） */
   phTitle = (page && page.title) || ((theme.essay && theme.essay.title) || '即刻');
@@ -116,8 +108,8 @@ var phFmt = function (n) { return n.toLocaleString('en-US'); };
         </a>
       </div>
       <% } %>
-    <% } else if (phMemoCount >= 0 || phEssayCount >= 0) { %>
-      <span class="archive-count archive-count--end">共 <%= phFmt(phEssayCount >= 0 ? phEssayCount : phMemoCount) %> 条</span>
+    <% } else if (phEssayCount >= 0) { %>
+      <span class="archive-count archive-count--end">共 <%= phFmt(phEssayCount) %> 条</span>
     <% } else if (phDetailCount >= 0) { %>
       <span class="archive-count archive-count--end">共 <%= phFmt(phDetailCount) %> 篇</span>
     <% } else if (phType === 'tags') { %>

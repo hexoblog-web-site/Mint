@@ -139,7 +139,7 @@ themes/mint/
 │  ├─ post.ejs              # 文章页
 │  ├─ page.ejs              # 独立页（关于/友链/推荐/留言/动态…）
 │  ├─ archive.ejs / category.ejs / tag.ejs / 404.ejs
-│  ├─ about.ejs / recommend.ejs / memos.ejs / message.ejs / moment.ejs / rss.ejs
+│  ├─ about.ejs / recommend.ejs / essay.ejs / essay_item.ejs / message.ejs / rss.ejs
 │  └─ includes/
 │     ├─ head/              # head.ejs（样式入口）、scripts.ejs（脚本入口）
 │     ├─ structure/         # header、home_banner、footer
@@ -154,7 +154,7 @@ themes/mint/
 │  ├─ images/ fonts/ lib/   # 本地素材，不依赖外部 CDN
 └─ scripts/                 # Hexo 扩展（构建期）
    ├─ mint.js               # 注册总线
-   ├─ generators/           # search.json、post-links.json、memos 分页
+   ├─ generators/           # search.json、post-links.json、essay 分页
    ├─ helpers/              # 封面色、摘要、资源指纹、二维码等
    ├─ filters/              # 公式渲染、封面归一化
    └─ events/ common/ renderer/ tag/
@@ -203,7 +203,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `archives` | 归档页只剩页头年份筛选 `filter_enable`（列表与首页共用卡片，跟 `index_layout` 走） |
 | `comments` + 各服务商段 | 评论系统选择（Twikoo / Waline / Artalk / Giscus / Disqus 等） |
 | `links` / `friends_link` | 友链页数据、版式、申请加入配置 |
-| `essay` / `memos` / `message` | 即刻条、微语页（标题与每页条数）、留言页 |
+| `essay` / `message` | 即刻（横条、标题与每页条数）、留言页 |
 | `wechat` | 公众号条与订阅页共用：`title` / `link` / `subtitle`，以及 `name` / `qrcode` |
 | `footer` | 页脚：社交圆钮、链接分组、徽章、版权/备案、运行时间 |
 | `cdn` / `inject` | 第三方资源与 head/body 注入（默认全关） |
@@ -573,7 +573,7 @@ archive_calendar:
 - **幻灯片**：`home_banner.enable` 控制；`slides` 里手动指定标题/封面/摘要/链接/主题色，留空则按 `posts` 或最新文章自动取。`interval: 0` 关闭自动轮播。每张的 `color` 决定顶部光晕与底部蒙版，毛玻璃遮罩会随切换联动；推荐薄荷绿 `#3EC87C`，另有暖黄 `#FFC93C`、浅紫 `#9B59D0` 可选。
 - **列表卡**：模板只有一套 DOM（`layout/includes/widget/home_card.ejs`），样式在 `source/css/layout/home-card.css`，两段式：
 
-  **电脑端（≥1300）**：双列大图卡。一屏两列，封面通栏在上、信息区在下；分类与「最新」角标压在标题上方一行小字，日期沉到卡片底部靠右，不放摘要。悬停描边转品牌色 + 品牌投影，封面 `scale(1.03)`。首页 / 即刻 / 备忘录带 `data-mint`，归档 / 分类 / 标签仍是下面的交替版式。
+  **电脑端（≥1300）**：双列大图卡。一屏两列，封面通栏在上、信息区在下；分类与「最新」角标压在标题上方一行小字，日期沉到卡片底部靠右，不放摘要。悬停描边转品牌色 + 品牌投影，封面 `scale(1.03)`。首页 / 即刻带 `data-mint`，归档 / 分类 / 标签仍是下面的交替版式。
 
   **卡片比例（`cover.home_ratio`）**：桌面双列卡的封面框比例，默认 `"2.4 / 1"`。整卡高 = 卡宽 ÷ 比例 + 信息区 `min-height: 165px`，1440 下卡宽约 516 → 封面 215、整卡约 380，宽高比约 `1.36:1`。以前写死 `2 / 1` 时封面 258、整卡 423，比例 `1.22:1`，偏方。想更方调小（`2.2 / 1` → `1.29:1`），想更扁调大（`2.5 / 1` → `1.39:1`，与张洪博客的 `1.38:1` 基本一致；`2.6 / 1` → `1.42:1`）。本站封面 1000×500（2:1），`2.4 / 1` 上下各裁 8.3%（`2.6 / 1` 约 11.5%），四字图主体垂直占 31%~68%、上下各留 30% 以上，裁不到字；只影响 ≥1300 的 `data-mint` 卡，平板 / 手机横卡与竖卡仍走 `index_ratio`。
 
@@ -751,7 +751,7 @@ aside: false                  # 可选：该页不显示侧栏
 | 友链 | `source/links/index.md` | `type: links` | `page.ejs` → `includes/widget/flink.ejs` |
 | 文章推荐 | `source/recommend/index.md` | `layout: recommend` | `layout/recommend.ejs` |
 | 留言板 | `source/message/index.md` | `layout: message` | `layout/message.ejs` |
-| 微语 | `source/memos/index.md` | `layout: memos` | `layout/memos.ejs`（列表）+ `layout/moment.ejs`（详情） |
+| 即刻 | `source/essay/index.md` | `layout: essay` | `layout/essay.ejs`（列表）+ `layout/essay_item.ejs`（详情） |
 | 朋友圈 | `source/friends/index.md` | `type: friends` | `page.ejs` 朋友圈分支 |
 | 订阅页 | `source/rss/index.md` | `layout: rss` | `layout/rss.ejs` + `source/_data/rss.yml` |
 
@@ -777,7 +777,7 @@ readers:
 在站点根目录执行：
 
 ```bash
-mkdir -p source/categories source/tags source/about source/links source/recommend source/message source/memos source/friends
+mkdir -p source/categories source/tags source/about source/links source/recommend source/message source/essay source/friends
 ```
 
 然后按下面的完整内容逐个创建文件。
@@ -854,25 +854,25 @@ comments: false
 ---
 ```
 
-**`source/memos/index.md`**
+**`source/essay/index.md`**
 
 ```yaml
 ---
-title: 微语
-layout: memos
+title: 即刻
+layout: essay
 aside: false
-date: 2026-12-05 19:45:00
+date: 2026-12-14 18:53:00
 comments: false
 ---
 ```
 
-微语的正文不在这里，而在 `source/moments/` 下——一条微语一个 `.md`：
+即刻的条目不在这里，而在 `source/essay/` 下——一条一个 `.md`：
 
 ```yaml
 ---
 title: 工资有限，耐力无限
 date: 2026-12-08 22:15:00
-layout: moment
+layout: essay_item
 kind: 悟
 place: 打卡机前
 mood: 又酸又暖
@@ -880,8 +880,8 @@ cover: /uploads/litimg/2026/1208/20261208221500001.jpg
 ---
 ```
 
-- `layout: moment` 是必须的，缺了它这条不会出现在微语页。
-- `kind` 吃 / 喝 / 玩 / 乐 / 悟 之类的小标签（卡片信息行与详情页头图都显示）；`place` / `mood` 只在详情页 meta 行出现，留空就不占位。
+- `layout: essay_item` 是必须的，缺了它这条不会出现在即刻页；`source/essay/*.md` 与带 `essay: true` 的普通文章合并成同一份即刻流（`mint_essay_pool()`），按 date 倒序。
+- `kind` 吃 / 喝 / 玩 / 乐 / 悟 之类的小标签（卡片信息行与详情页头图都显示）；`place` / `mood` 在列表卡片 meta 行与详情页 meta 行出现，留空就不占位。
 - `cover` 是列表卡封面，也是详情页头图；不写就走主题的标题取色兜底。
 - 这些是 Hexo 的 **page**，不进 `site.posts`：首页、归档、RSS、分类计数都不受影响，但每条有自己的地址，可以分享、被收录、能评论。
 
@@ -889,8 +889,8 @@ cover: /uploads/litimg/2026/1208/20261208221500001.jpg
 
 | 页面 | 模板 | 版面 |
 |---|---|---|
-| `/memos/` 列表 | `layout/memos.ejs` | 与首页同一套卡片（`includes/widget/home_card.ejs` + `pagination.ejs`），版式跟 `index_layout` 走，每页 `memos.page_size` 条 |
-| `/moments/xxx.html` 详情 | `layout/moment.ejs` | 只有一行 `include('post', { momentPage: true })`，直接复用文章页：头图 / 白卡 / 侧栏 / 版权块 / 上一条下一条 / 相关推荐 / 评论 / 分享弹窗 |
+| `/essay/` 列表 | `layout/essay.ejs` | 与首页同一套卡片（`includes/widget/home_card.ejs` + `pagination.ejs`），版式跟 `index_layout` 走，每页 `essay.page_size` 条；第 2..N 页由 `scripts/generators/essay_pager.js` 生成 `/essay/page/N/` |
+| `/essay/xxx.html` 详情 | `layout/essay_item.ejs` | 只有一行 `include('post', { essayPage: true })`，直接复用文章页：头图 / 白卡 / 侧栏 / 版权块 / 上一条下一条 / 相关推荐 / 评论 / 分享弹窗 |
 
 **`source/friends/index.md`**
 
@@ -915,7 +915,7 @@ hexo clean && hexo g
 这些页面的样式**不会**以 `category-index.css`、`taxonomy-page.css`、`about.css` 等名字单独出现在浏览器请求里。主题在构建期由 `scripts/events/css_bundle.js` 按 `source/css/_bundle.css` 的顺序合并分包：
 
 - `category-index.css` / `tag-index.css` / `taxonomy-page.css` 已合入 **`/css/core.css`**；
-- `about.css` 合入 `about.css` 分包，`fclite.css` / `message.css` 各有自己的分包；微语不单独分包（列表页用 core，详情页用 post）；
+- `about.css` 合入 `about.css` 分包，`fclite.css` / `message.css` 各有自己的分包；即刻不单独分包（列表页用 core，详情页用 post）；
 - 页面 `<head>` 里只会看到 `/css/core.css?v=...` 和对应分包，看不到单文件名是正常的。
 
 改完这些 CSS 后执行 `hexo clean && hexo g` 更新内容 hash，浏览器才会重新拉取。

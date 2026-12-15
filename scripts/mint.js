@@ -59,7 +59,6 @@ const registerMathFilter = require('./filters/math');
 const registerImageEnhance = require('./filters/images');  // after_post_render：正文图 lazy + 本地图宽高
 const registerSearchIndex = require('./generators/search_index');
 const registerPostLinks = require('./generators/post_links');
-const registerMemosPager = require('./generators/memos_pager');
 const registerEssayPager = require('./generators/essay_pager');
 const registerEssayHelper = require('./helpers/essay');   // mint_essay_pool / mint_essay_dir
 const registerConfigLayers = require('./events/init');   // 配置分层：default → 主题 yml → _config.mint.yml
@@ -117,7 +116,6 @@ const REGISTRARS = [
   registerSearchIndex,     // mint_search_index
   registerPostLinks,       // mint_post_links
   registerEssayHelper,     // mint_essay_pool / mint_essay_dir（即刻条目集合）
-  registerMemosPager,      // mint_memos_pager（/memos/page/2/ …）
   registerEssayPager,      // mint_essay_pager（/essay/page/2/ …）
   registerConfigLayers,    // before_generate：三层配置合并 + comments.use 规范化
   registerCoverColorWarm,  // before_generate：封面主色预热（sharp 批量取色 → .mint-cache）
