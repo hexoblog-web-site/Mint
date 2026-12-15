@@ -39,7 +39,7 @@
   var lastDate = total ? allPosts[0].date : null;
   var days = firstDate ? Math.max(1, Math.ceil((Date.now() - firstDate.valueOf()) / 86400000)) : 0;
 
-  var avatar = String(config.avatar || '').trim() || cfg.avatar || mint_avatar();
+  var avatar = mint_avatar();
   var aboutUrl = cfg.about_url || '/about/';
 %>
 <div id="console" aria-hidden="true">

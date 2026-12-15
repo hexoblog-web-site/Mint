@@ -15,7 +15,7 @@
  * 配置形状只有一种（没有扁平简写、没有第二套键名）：
  *   author:
  *     enable
- *     cover.image / avatar.image / avatar.badge
+ *     cover.image / avatar.badge
  *     name.text / description.text
  *     stats.labels.{posts,tags,categories}
  *     buttons.{github,email}.{text,link}
@@ -107,8 +107,7 @@ function registerAuthorCardHelper(hexo) {
       enable: raw.enable !== false,
       cover: str(obj(raw.cover).image),
       avatar: {
-        image: str(avatar.image),     // 留空 → 模板退回 mint_avatar()（全站头像）
-        badge: badge                  // null → 跟随主题；'' → 不画；路径 → 整枚图
+        badge: badge                  // null → 跟随主题；'' → 不画；路径 → 整枚图；头像图统一走 mint_avatar()
       },
       name: str(obj(raw.name).text) || str(config.author) || str(config.title),
       description: str(obj(raw.description).text),

@@ -247,19 +247,14 @@ favicon: /images/favicon.ico   # 浏览器标签页图标
 
 **站点头像**（一处配置，全站生效）
 
-头像只有一个解析入口 `mint_avatar()`，导航、侧栏作者卡、文章页版权、归档、中控台、首屏载入层、关于页、SEO `og:image` 与 JSON-LD 都读它。头像属于站点身份，统一写在站点根 `_config.yml`；**主题 `_config.yml` 不再保留 `avatar` 字段**（`author.avatar.image` 也不再预填），未配置时默认 `/images/avatar.svg`。取值优先级：
-
-1. 站点根 `_config.yml` 的 `avatar`（唯一配置入口）
-2. 主题 `_config.yml` 的 `avatar`（旧字段，仅代码层兼容）
-3. `author.avatar.image`（旧字段，仅代码层兜底）
-4. 内置默认 `/images/avatar.svg`
+头像只有一个解析入口 `mint_avatar()`，导航、侧栏作者卡、文章页版权、归档、中控台、首屏载入层、关于页、SEO `og:image` 与 JSON-LD 都读它。头像属于站点身份，**只读站点根 `_config.yml` 的 `avatar`**，未配置时使用内置默认 `/images/avatar.svg`；主题 `_config.yml` 不提供任何头像字段（包括 `author.avatar.image`、`console.avatar` 均已移除）。
 
 ```yaml
 # 站点根目录 _config.yml
 avatar: /images/avatar.jpg     # 站内路径或完整外链都可以
 ```
 
-> 只改根 yml 一行，全站头像同步变化（包括侧栏博主卡）；主题 yml 中无需也没有 `avatar` 配置。
+> 只改根 yml 一行，全站头像同步变化（包括侧栏博主卡、中控台）；主题 yml 中无需也没有任何 `avatar` 配置。
 
 **导航条**（`navbar`：导航条拆成三块，配置也按这三块分开）
 
@@ -439,7 +434,7 @@ twikoo:
 
 | 键 | 谁在用 | 为什么不在卡片段 |
 |---|---|---|
-| `avatar`（站点 yml） | 博主卡头像兜底、控制台、文章页作者条 | 全站头像只该有一处 |
+| `avatar`（站点 yml） | 博主卡头像、中控台、文章页作者条 | 全站头像只读站点根 yml 这一处，模板统一走 `mint_avatar()` |
 | `twikoo.envId` / `region` | 最新评论卡 | 评论服务本身就是全站配置，换环境要一起换 |
 | `cover.*` | 最近发布 / 随机推荐的缩略图 | 封面策略全站统一 |
 | `engage` / `busuanzi` | 首页统计、页脚访问量 | 与侧栏无关 |
@@ -471,7 +466,6 @@ twikoo:
 |---|---|---|
 | `enable` | `true` | `false` = 暂时收起，顺序仍保留 |
 | `cover.image` | `/images/QEhcc.webp` | 顶部背景；留空 = 主题渐变（白字仍清晰） |
-| `avatar.image` | 空 | 旧字段，主题 yml 不再预填；仅作站点未配置时的兜底，侧栏头像统一走 `mint_avatar()`（推荐直接配站点根 `avatar`） |
 | `avatar.badge` | 空 | 空 / 不写 = 跟随主题（亮色蓝 `#5B76F5`、暗色金 `#FFD873`）；`none` = 不要徽章；填地址 = 恒定的整枚图，内置 `/images/badge-blue.svg`、`/images/badge-gold.svg`。图会铺进 17×17 内圆（外圈 3px 白边由卡片底色生成），自己画请留 2px 透明边 |
 | `name.text` | 空 | 空 = 取站点 `author` |
 | `description.text` | `记录生活、理财与折腾` | 空 = 这一行不写字，按钮仍钉在 150，版面不动 |

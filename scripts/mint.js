@@ -46,7 +46,7 @@ const registerContentHelpers = require('./helpers/content');
 const registerAssetHelpers = require('./helpers/asset');
 const registerQrHelper = require('./helpers/qr');
 const registerFlinkHelper = require('./helpers/flink');
-const registerAvatarHelper = require('./helpers/avatar');   // mint_avatar：站点 yml > 主题 yml
+const registerAvatarHelper = require('./helpers/avatar');   // mint_avatar：只读站点根 yml 的 avatar
 const registerBrandHelper = require('./helpers/brand');     // mint_brand：站点 yml 的 logo / favicon > 主题兜底
 const registerAuthorCardHelper = require('./helpers/author_card'); // mint_author_card：博主卡配置归一化
 const registerCalendarCardsHelper = require('./helpers/calendar_cards'); // mint_calendar_card / mint_countdown_card / mint_archive_card
@@ -103,7 +103,7 @@ const REGISTRARS = [
   registerAssetHelpers,    // mint_asset_v
   registerQrHelper,        // qr_pack（分享海报的二维码点阵）
   registerFlinkHelper,     // mint_flinks（友链页数据，1:1 对齐 Butterfly flink 契约）
-  registerAvatarHelper,    // mint_avatar（站点 yml avatar > 主题 yml > author.avatar.image）
+  registerAvatarHelper,    // mint_avatar（只读站点根 yml 的 avatar，默认 /images/avatar.svg）
   registerBrandHelper,     // mint_brand（站名 / 明暗站标 / favicon，站点 yml 优先）
   registerAuthorCardHelper, // mint_author_card（博主卡：唯一配置形状，无别名）
   registerCalendarCardsHelper, // mint_calendar_card / mint_countdown_card / mint_archive_card
