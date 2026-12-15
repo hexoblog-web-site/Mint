@@ -1,18 +1,8 @@
-# 站点标识（站名 / 明暗站标 / 站点图标）统一写在站点根目录 _config.yml：
-#   logo: { text, light, dark } / favicon: /images/favicon.ico
-# 主题不再保留 logo 字段：站标默认用内置 /images/logo.svg，favicon 默认 /images/favicon.ico。
-# favicon 这里只做主题兜底，站点已配置时不生效，一般保持注释即可。
+# 站点标识（站名 / 明暗站标 / 站点图标 / 站点头像）统一写在站点根目录 _config.yml：
+#   logo: { text, light, dark } / favicon / avatar
+# 主题不再保留 logo / avatar 字段：站标默认内置 /images/logo.svg，头像默认 /images/avatar.svg，
+# 站点根 yml 配置后全站生效；favicon 这里只做主题兜底，站点已配置时不生效，一般保持注释即可。
 # favicon: /images/favicon.ico
-
-# 站点头像：取值优先级（高 → 低）
-#   1) 站点根目录 _config.yml 的 avatar
-#   2) 本文件的 avatar
-#   3) 侧栏博主卡的 author.avatar.image
-#   4) /images/avatar.svg
-# 一般只需在根目录 _config.yml 写一行 avatar，全站头像统一跟着变；
-# 这里留空即可，想改主题默认值再取消注释。
-# avatar: /images/avatar.jpg
-avatar:
 
 navbar:
   # 导航左端宫格：true 显示 / false 只留 logo（不显示悬停图标与面板）
@@ -252,7 +242,7 @@ author:
   cover:
     image: /images/QEhcc.webp
   avatar:
-    image: /images/avatar.jpg
+    # 头像统一读站点根 _config.yml 的 avatar；本卡不再预填头像，仅在站点未配置时旧字段才作兜底
     badge:
   name:
     text:

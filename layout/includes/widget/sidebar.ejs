@@ -53,7 +53,7 @@
       <% if (ac.cover) { %><img src="<%= url_for(ac.cover) %>" alt="" loading="lazy"><% } %>
     </div>
     <div class="author-avatar">
-      <img src="<%= url_for(ac.avatar.image || mint_avatar()) %>" alt="<%= ac.name %>">
+      <img src="<%= url_for(mint_avatar()) %>" alt="<%= ac.name %>">
     </div>
     <div class="author-info-name"><%= ac.name %></div>
     <% if (ac.description) { %><div class="author-info-desc"><%= ac.description %></div><% } %>

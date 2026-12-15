@@ -185,7 +185,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 
 | 配置段 | 作用 |
 |--------|------|
-| `favicon` / `avatar` | 站点标识与头像：**统一写在站点根 `_config.yml`**（见 4.2），主题这两项只做兜底；主题不设 logo 字段 |
+| `favicon` / `avatar` | 站点标识与头像统一写在站点根 `_config.yml`（见 4.2）；主题只保留 `favicon` 兜底，不设 logo / avatar 字段 |
 | `navbar` | 导航条全部内容：中部菜单、左侧宫格面板、右侧功能按钮、吸顶 |
 | `console` | 右上中控台：头像、问候语、四项指标、最近文章、热门标签。**功能按钮不在这里**——深浅色 / 收起侧栏 / 回顶 / 随机已搬到页面右侧的常驻竖条（`overlay/fab_stack.ejs`，无配置项，跟着页面走） |
 | `recommend` | `/recommend/` 文章推荐页的标题、说明、文章列表 |
@@ -247,20 +247,19 @@ favicon: /images/favicon.ico   # 浏览器标签页图标
 
 **站点头像**（一处配置，全站生效）
 
-头像只有一个解析入口 `mint_avatar()`，导航、侧栏作者卡、文章页版权、归档、中控台、首屏载入层、关于页、SEO `og:image` 与 JSON-LD 都读它。取值优先级：
+头像只有一个解析入口 `mint_avatar()`，导航、侧栏作者卡、文章页版权、归档、中控台、首屏载入层、关于页、SEO `og:image` 与 JSON-LD 都读它。头像属于站点身份，统一写在站点根 `_config.yml`；**主题 `_config.yml` 不再保留 `avatar` 字段**（`author.avatar.image` 也不再预填），未配置时默认 `/images/avatar.svg`。取值优先级：
 
-1. 站点根 `_config.yml` 的 `avatar`（**推荐写这里**，根配置高于主题配置）
-2. 主题 `_config.yml` 的 `avatar`
-3. `author.avatar`
-4. 旧写法 `site.avatar`（兼容保留）
-5. 内置默认 `/images/avatar.svg`
+1. 站点根 `_config.yml` 的 `avatar`（唯一配置入口）
+2. 主题 `_config.yml` 的 `avatar`（旧字段，仅代码层兼容）
+3. `author.avatar.image`（旧字段，仅代码层兜底）
+4. 内置默认 `/images/avatar.svg`
 
 ```yaml
 # 站点根目录 _config.yml
 avatar: /images/avatar.jpg     # 站内路径或完整外链都可以
 ```
 
-> 只改根 yml 一行，全站头像同步变化；`author.avatar` 从此只是兜底，不必再两处维护。
+> 只改根 yml 一行，全站头像同步变化（包括侧栏博主卡）；主题 yml 中无需也没有 `avatar` 配置。
 
 **导航条**（`navbar`：导航条拆成三块，配置也按这三块分开）
 
@@ -472,7 +471,7 @@ twikoo:
 |---|---|---|
 | `enable` | `true` | `false` = 暂时收起，顺序仍保留 |
 | `cover.image` | `/images/QEhcc.webp` | 顶部背景；留空 = 主题渐变（白字仍清晰） |
-| `avatar.image` | 空 | 空 = 跟随全站头像（根 `_config.yml` 的 `avatar`）；填了**本卡优先** |
+| `avatar.image` | 空 | 旧字段，主题 yml 不再预填；仅作站点未配置时的兜底，侧栏头像统一走 `mint_avatar()`（推荐直接配站点根 `avatar`） |
 | `avatar.badge` | 空 | 空 / 不写 = 跟随主题（亮色蓝 `#5B76F5`、暗色金 `#FFD873`）；`none` = 不要徽章；填地址 = 恒定的整枚图，内置 `/images/badge-blue.svg`、`/images/badge-gold.svg`。图会铺进 17×17 内圆（外圈 3px 白边由卡片底色生成），自己画请留 2px 透明边 |
 | `name.text` | 空 | 空 = 取站点 `author` |
 | `description.text` | `记录生活、理财与折腾` | 空 = 这一行不写字，按钮仍钉在 150，版面不动 |

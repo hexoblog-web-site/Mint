@@ -3,16 +3,13 @@
 /* ============================================================
  * avatar.js — 站点头像的统一解析入口（mint_avatar）
  *
- * 为什么要有这个 helper：
- *   原来头像散落在 8 处模板里各写各的 fallback，取值链不一致
- *   （有的 /images/avatar.jpg，有的 /images/avatar.svg），
- *   而且都以主题配置为最优先 —— 站点根目录 _config.yml 里的
- *   avatar 完全无法生效。
+ * 头像属于站点身份，统一写在站点根 _config.yml 的 avatar；
+ * 主题 _config.yml 不再保留 avatar 字段，下面 2/3 仅兼容旧配置：
  *
  * 优先级（高 → 低）：
  *   1) 站点根 _config.yml 的 avatar       config.avatar
- *   2) 主题 _config.yml 的 avatar         theme.avatar
- *   3) 侧栏作者卡 author.avatar.image     theme.author.avatar.image
+ *   2) 主题 _config.yml 的 avatar         theme.avatar（旧字段兼容）
+ *   3) 侧栏作者卡 author.avatar.image     theme.author.avatar.image（旧字段兜底）
  *   4) 内置默认                           /images/avatar.svg
  *
  * 之所以第 1 条要单独处理：Hexo 只把根 yml 的 theme_config: 合并进
