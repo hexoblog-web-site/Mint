@@ -9,3 +9,6 @@ source/uploads/
 
 # 正文插图（随站点内容走，不进主题仓库；站点端 source/medias 同份）
 source/medias/
+
+# 可选字体：霞鹜文楷·屏幕阅读版（4.7MB，不入仓库；使用者按 README §7 自行下载）
+source/fonts/lxgw-wenkai-screen/

@@ -55,17 +55,12 @@ if (post.tags && typeof post.tags.forEach === 'function') {
   post.tags.forEach(function (t) { if (t && t.name) tags.push(t); });
 }
 
-var cmtRaw = (theme.comments && theme.comments.use) || [];
-var useTwikoo = Array.isArray(cmtRaw)
-  ? cmtRaw.some(function (n) { return /^twikoo$/i.test(String(n)); })
-  : /twikoo/i.test(String(cmtRaw));
-var showCmtCount = !!(theme.comments && theme.comments.card_post_count) && useTwikoo;
-
-var cmtPath = url_for(post.path);
-if (cmtPath.charAt(0) !== '/') cmtPath = '/' + cmtPath;
-var showAvatarStack = useTwikoo && meta.avatars !== false;
-
 var desc = mint_index_post_content(post);
+
+/* 卡片标题的语义标签：列表页默认为 h2（页内 h1 是站点名 / 页面标题），
+   呼出层（如 404 的「最近更新」下）可传 headingLevel: 3 保持层级连续 */
+var hLevel = (typeof headingLevel !== 'undefined' && Number(headingLevel) >= 1 && Number(headingLevel) <= 6)
+  ? parseInt(headingLevel, 10) : 2;
 %>
 <div class="recent-post-item">
   <% if (hasCover) { %>
@@ -95,24 +90,27 @@ var desc = mint_index_post_content(post);
         <% if (isNewest) { %><span class="lastestpost">最新</span><% } %>
         <% if (unreadOn) { %><a class="unvisited-post" href="<%= href %>" title="<%= title %>">未读</a><% } %>
       </div>
-      <a class="article-title" href="<%= href %>" title="<%= title %>">
-        <% if (isPinned) { %><i class="ri-pushpin-2-fill sticky" aria-hidden="true"></i><% } %><%= title %>
-      </a>
+      <h<%= hLevel %> class="article-title">
+        <a href="<%= href %>" title="<%= title %>">
+          <% if (isPinned) { %><i class="ri-pushpin-2-fill sticky" aria-hidden="true"></i><% } %><%= title %>
+        </a>
+      </h<%= hLevel %>>
     </div>
 
+    <% if (desc) { %>
+    <div class="content"><%- desc %></div>
+    <% } %>
+
     <div class="article-meta-wrap">
-      <% if (showAvatarStack) { %>
-      <span class="article-meta comment-avatars" data-url="<%= cmtPath %>" data-href="<%= cmtPath %>#post-comment"></span>
-      <% } %>
       <% if (dateType !== 'none') { %>
       <span class="post-meta-date">
         <% if (dateType === 'both') { %>
-        <i class="ri-calendar-line" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label">发表于</span><% } %><time class="post-meta-date-created" datetime="<%= date_xml(post.date) %>" title="发表于 <%= full_date(post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(post.date, 'YYYY-MM-DD') %></time>
+        <i class="ri-calendar-2-line" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label">发表于</span><% } %><time class="post-meta-date-created" datetime="<%= date_xml(post.date) %>" title="发表于 <%= full_date(post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(post.date, 'YYYY-MM-DD') %></time>
         <span class="article-meta-separator">|</span>
         <i class="ri-history-line" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label">更新于</span><% } %><time class="post-meta-date-updated" datetime="<%= date_xml(post.updated) %>" title="更新于 <%= full_date(post.updated) %>"<%= relTime ? ' data-relative' : '' %>><%= date(post.updated, 'YYYY-MM-DD') %></time>
         <% } else { %>
         <% var isUpd = dateType === 'updated'; %>
-        <i class="<%= isUpd ? 'ri-history-line' : 'ri-calendar-line' %>" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label"><%= isUpd ? '更新于' : '发表于' %></span><% } %><time datetime="<%= date_xml(isUpd ? post.updated : post.date) %>" title="<%= isUpd ? '更新于 ' : '发表于 ' %><%= full_date(isUpd ? post.updated : post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(isUpd ? post.updated : post.date, 'YYYY-MM-DD') %></time>
+        <i class="<%= isUpd ? 'ri-history-line' : 'ri-calendar-2-line' %>" aria-hidden="true"></i><% if (showLabel) { %><span class="article-meta-label"><%= isUpd ? '更新于' : '发表于' %></span><% } %><time datetime="<%= date_xml(isUpd ? post.updated : post.date) %>" title="<%= isUpd ? '更新于 ' : '发表于 ' %><%= full_date(isUpd ? post.updated : post.date) %>"<%= relTime ? ' data-relative' : '' %>><%= date(isUpd ? post.updated : post.date, 'YYYY-MM-DD') %></time>
         <% } %>
       </span>
       <% } %>
@@ -137,24 +135,11 @@ var desc = mint_index_post_content(post);
 
       <% if (showTags && tags.length) { %>
       <span class="article-meta tags">
-        <span class="article-meta-separator">|</span>
-        <% tags.forEach(function (t, i) { %>
-        <i class="ri-price-tag-3-line" aria-hidden="true"></i><a class="article-meta__tags" href="<%= url_for(t.path) %>"><%= t.name %></a>
-        <% if (i < tags.length - 1) { %><span class="article-meta-link">•</span><% } %>
+        <% tags.slice(0, 3).forEach(function (t) { %>
+        <a class="article-meta__tags" href="<%= url_for(t.path) %>" title="<%= t.name %>"><i class="ri-hashtag" aria-hidden="true"></i><%= t.name %></a>
         <% }); %>
       </span>
       <% } %>
-
-      <% if (showCmtCount) { %>
-      <span class="article-meta">
-        <span class="article-meta-separator">|</span>
-        <i class="ri-chat-3-line" aria-hidden="true"></i><a href="<%= href %>#post-comment"><span data-twikoo-count="<%= url_for(post.path) %>">0</span></a><% if (showLabel) { %><span class="article-meta-label">条评论</span><% } %>
-      </span>
-      <% } %>
     </div>
-
-    <% if (desc) { %>
-    <div class="content"><%- desc %></div>
-    <% } %>
   </div>
 </div>

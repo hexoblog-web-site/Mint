@@ -547,6 +547,17 @@ a.console_switchbutton i[class^="ri-"] {
   #nav #site-name .nav-site-home { font-size: 20px; }
 }
 
+/* ---------- 360px 级窄屏（如 vivo S30：1260px / DPR 3.5 = 360 CSS px）----------
+ * nav-base 原来在 ≤375px 把 #nav-right .nav-button 整排 display:none，
+ * 结果手机只剩左侧汉堡，右侧搜索 / 随机 / 深浅色全部消失（那条规则已删）。
+ * 这里只收紧间距与站名上限，三个按钮保持显示；
+ * ≤310px 的超窄屏仍由 nav-base 的兜底规则整排收起。 */
+@media screen and (max-width: 375px) {
+  #page-header #nav #nav-inner { gap: 6px; }
+  #page-header #nav #nav-right { margin-right: 12px; gap: 4px; }
+  #nav #site-name { max-width: 148px; }
+}
+
 /* ============================================================
  * 滚动后：导航整条铺一层实底，三段胶囊浮在实底之上。
  * 未滚动时 #nav 保持透明（胶囊悬浮在页面底色上），滚到 nav-fixed 才出白条，

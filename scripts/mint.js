@@ -57,6 +57,7 @@ const registerTagGuard = require('./common/tag-guard');  // 绕开 endbtn / ends
 const registerTypora = require('./filters/typora');      // Typora 语法：==高亮== / 脚注 / [TOC] / mermaid 围栏
 const registerMathFilter = require('./filters/math');
 const registerImageEnhance = require('./filters/images');  // after_post_render：正文图 lazy + 本地图宽高
+const registerInternalLinks = require('./filters/internal_links'); // after_post_render：正文术语上下文内链
 const registerSearchIndex = require('./generators/search_index');
 const registerPostLinks = require('./generators/post_links');
 const registerEssayPager = require('./generators/essay_pager');
@@ -113,6 +114,7 @@ const REGISTRARS = [
   registerTypora,          // before/after_post_render：Typora 语法兼容
   registerMathFilter,      // after_post_render（$$ / $ 公式 → katex HTML）
   registerImageEnhance,    // after_post_render：正文图 lazy/eager + 本地图 width/height
+  registerInternalLinks,   // after_post_render：正文术语上下文内链（source/_data/internal_links.yml）
   registerSearchIndex,     // mint_search_index
   registerPostLinks,       // mint_post_links
   registerEssayHelper,     // mint_essay_pool / mint_essay_dir（即刻条目集合）

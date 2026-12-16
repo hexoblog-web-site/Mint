@@ -65,15 +65,13 @@
   /* 卡间距不再随卡宽缩放：与侧栏卡片、分类条目、页头横条统一到 --gap-block，
      全站「白卡之间」只有一个数（原来这里 1440 下算出 20.8px，比别处松一档） */
   --hc-gap: var(--gap-block);
-  /* 三档字号。系数的取法：让「995 卡宽（文本 418）」正好落在 Butterfly 列表卡
-     的实测值上（它正文 15px 时标题 1.55em = 23.25、meta .9em = 13.5、摘要 15），
-     即 23.4 / 13.5 / 14.9 —— 两边在标准宽度下逐像素一致，宽卡再靠 cqw 放大、
-     窄屏靠下限收敛，行长不变量仍然成立。
-     上限只做兜底：原来 27/17/14 太靠上，宽卡（卡宽 1271）三档全撞上限，
-     于是出现「比 Butterfly 大一号」的观感。 */
+  /* 三档字号。meta / 摘要仍按卡宽 cqw 走（它们是卡内辅助信息）；
+     标题改接全站流式字阶 --fs-h3（18→22px，rem + vw 混合）：
+     cqw 字号会随卡片容器宽变化，同一标题在不同版式下大小不一致，
+     且没有 rem 基准、不尊重用户的浏览器字号设置 —— 这两点都已收掉。 */
   --hc-meta: clamp(11.5px, 1.36cqw, 13.5px);
   --hc-excerpt: clamp(13px, 1.5cqw, 15.5px);
-  --hc-title: clamp(17px, 2.35cqw, 24px);
+  --hc-title: var(--fs-h3);
   /* 文字块的上抬量（光学重心），同样按卡宽走：995 卡宽 ≈ 10px。
      卡高提到 4:1 之后上下各有 60 左右，这里只留 1 倍，够"提气"不显偏 */
   --hc-lift: clamp(5px, 1cqw, 10px);
@@ -164,25 +162,43 @@
 #home-card-list .recent-post-info .article-title {
   display: -webkit-box;
   overflow: hidden;
+  margin: 0;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   color: var(--text-heading);
-  /* 标题 = 模数第 3 级（1.25³ × 13.5 ≈ 26.4px @995 卡宽），
-     一行约 19 字、两行 38 字，恰好覆盖本站最长标题（21 字）；
-     卡窄时随 cqw 同比缩小，行长（每行字数）始终不变 */
-  font-size: var(--hc-title, 1.65em);
+  /* 标题 = 三级字阶 --fs-h3：375 处 18px、768 处 20px、1440 处 22px。
+     取消原来的 clamp(17px, 2.35cqw, 24px)：cqw 跟着卡宽变、没有 rem 基准；
+     现在同一套标题在三端只随视口连续变化，不受版式容器宽影响。 */
+  font-size: var(--hc-title, var(--fs-h3));
+  /* 卡片标题字形：霞鹜文楷·屏幕阅读版（目标站 body 首字体，标题继承它）。
+     只挂在标题上，正文/摘要/导航不受影响。字体只有 400 字重，
+     700 由浏览器合成粗体 —— 目标站也是同一套子集、同一行为。
+     unicode-range 子集只加载标题里出现的字块，回退栈保持原系统黑体。 */
+  font-family: "LXGW WenKai Screen", var(--font-sans);
   /* Butterfly 的列表标题是 regular（模板里是 <a>，没有字重继承），
      层级靠字号与颜色，不靠加粗 —— 原来这里 700，比源主题重一档，
      一排卡片看下来很吵。行高也回到 1.4（1.55em × 1.4 = 32.55 @15px 基准）。 */
   font-weight: 400;
   line-height: 1.4;
-  /* 两行时让两行长度接近，避免「一行满、一行剩两字」的断崖 */
-  text-wrap: balance;
+  /* 断行（中英文混排）：标题是两行截断（-webkit-line-clamp: 2），
+     不用 text-wrap: balance —— 它为了让两行等长会重算断点，与 line-clamp
+     冲突时会把断行点前移、第一行右侧空出四分之一到三分之一，甚至吞掉末尾内容。
+     wrap 让第一行自然填满；word-break: normal 保证英文按词断、中文逐字断，
+     overflow-wrap 只给超长英文串兜底，不会把 Component 劈成 Compo+nent。 */
+  text-wrap: wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
   text-decoration: none;
   transition: color .2s ease-in-out;
 }
 #home-card-list .recent-post-info .article-title:hover {
   color: var(--accent);
+}
+/* 标题现在是 h2 > a：链接继承 h2 的字色（含版式 5/7 的反白与悬停变色），
+   不再被全局 a 规则改成正文色；两行截断仍由上面的 h2 承担 */
+#home-card-list .article-title > a {
+  color: inherit;
+  text-decoration: none;
 }
 /* 置顶图钉：Butterfly 把 fa-thumbtack 转 45° 当图钉用 */
 #home-card-list .article-title .sticky {
@@ -194,11 +210,18 @@
 #home-card-list .article-meta-wrap {
   /* 竖向间距也按卡宽走（0.9cqw ≈ 9px @995），大卡不显空、小卡不粘连 */
   /* Butterfly：标题与 meta、meta 与摘要都是 6px，整块比原来紧一档 */
-  margin: clamp(4px, .6cqw, 6px) 0 0;
+  /* 标题与底栏之间留出呼吸：手机 10px、平板 14px；桌面端由下方 [data-mint]
+     的 gap: 22px 接管（两行标题不再贴住 tags） */
+  margin: clamp(10px, 1.8cqw, 14px) 0 0;
   color: var(--text-faint);
   line-height: 1.8;
   /* 模数第 0 级，全卡的度量基准 */
   font-size: var(--hc-meta, .84em);
+  /* 平板 / 手机 / 归档等非双列卡：日期、分类、标签横向流动，放不下时整齐换行 */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 10px;
 }
 #home-card-list .article-meta-wrap i {
   margin: 0 4px 0 0;
@@ -206,8 +229,10 @@
 #home-card-list .article-meta-label {
   padding-right: 4px;
 }
-#home-card-list .article-meta-separator {
-  margin: 0 6px;
+/* 分类前的「|」分隔符在卡片里是冗余的（目标站底栏没有），
+   隐藏后由 flex 的 gap 接管间距；日期「both」里的分隔符不受影响 */
+#home-card-list .article-meta-wrap > .article-meta:not(.tags) .article-meta-separator {
+  display: none;
 }
 #home-card-list .article-meta-link {
   margin: 0 4px;
@@ -222,6 +247,57 @@
 #home-card-list .article-meta-wrap a:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+
+/* ---------- 底栏标签：对齐目标站 .article-meta.tags ----------
+   目标站实测（blog.lusyoe.com/css/index.css）：
+     .article-meta-wrap a { color: var(--fontcolor); font-size: 14px; margin-right: 4px }
+     .article-meta-wrap a:hover { color: #425aef }
+     .article-meta-wrap i { margin: 0 4px 0 0 }
+   即每个标签 = 「# 图标 + 名称」，无底色、无边框、无分隔点，hover 转强调色且不带下划线。
+   颜色走站点语义令牌，明暗主题各自生效；hover 的 --accent 在亮色下正是 #425AEF。 */
+#home-card-list .article-meta-wrap .article-meta.tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+#home-card-list .article-meta-wrap .article-meta__tags {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 1em;
+  line-height: 1.5;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#home-card-list .article-meta-wrap .article-meta__tags i {
+  margin: 0 4px 0 0;
+  color: currentColor;
+  font-size: 1em;
+  line-height: 1;
+}
+#home-card-list .article-meta-wrap .article-meta__tags:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+/* 日期图标（日历）与时间：图标 1em 略放大到 1.1em，对齐目标站 15px 图标配 14px 字 */
+#home-card-list .article-meta-wrap .post-meta-date {
+  display: inline-flex;
+  align-items: center;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+#home-card-list .article-meta-wrap .post-meta-date > i {
+  margin: 0 4px 0 0;
+  font-size: 1.1em;
+  line-height: 1;
+}
+#home-card-list .article-meta-wrap time {
+  font-variant-numeric: tabular-nums;
 }
 /* 「未分类」兜底时没有分类页可去，只当文字渲染，不要链接的手感 */
 #home-card-list .article-meta__categories.is-plain {
@@ -444,6 +520,9 @@
 #home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .article-meta-wrap a {
   color: rgba(255, 255, 255, .7);
 }
+#home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .article-meta-wrap .post-meta-date {
+  color: rgba(255, 255, 255, .7);
+}
 #home-card-list:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) .content {
   color: rgba(255, 255, 255, .86);
 }
@@ -457,9 +536,9 @@
   vertical-align: top;
 }
 /* 两列时卡宽只有容器的一半，cqw 会按整行算，字号会大出一倍 ——
-   把三个系数按 0.5 折算（1cqw 容器 = 2cqw 卡宽），行长才和单列一致 */
+   把仍走 cqw 的摘要 / 元信息系数按 0.5 折算（1cqw 容器 = 2cqw 卡宽）。
+   标题已改接 --fs-h3（vw 基准，与卡片容器无关），不再需要折算。 */
 #home-card-list:is([data-layout="6"], [data-layout="7"]) {
-  --hc-title: clamp(18px, 4.7cqw, 24px);
   --hc-excerpt: clamp(13px, 3cqw, 15.5px);
   --hc-meta: clamp(11.5px, 2.72cqw, 13.5px);
   --hc-pad: clamp(16px, 2cqw, 24px);
@@ -501,7 +580,7 @@
     --hc-pad: 40px;
     --hc-meta: 13.5px;
     --hc-excerpt: 15px;
-    --hc-title: 24px;
+    /* --hc-title 已不依赖 cqw（取 --fs-h3），无需回退 */
     --hc-lift: 10px;
   }
 }
@@ -519,7 +598,7 @@
  * ============================================================ */
 @media screen and (max-width: 767px) {
   #home-card-list {
-    --hc-title: clamp(18px, 5.4cqw, 22px);
+    /* 标题用全站流式 --fs-h3（375 处 18px），这里只留仍走 cqw 的辅助字号 */
     --hc-excerpt: clamp(13px, 4cqw, 15px);
     --hc-meta: clamp(11.5px, 3.4cqw, 13px);
   }
@@ -629,33 +708,64 @@
     aspect-ratio: var(--hc-home-ratio, 2.4 / 1);
   }
 
-  /* 信息区：上下两块顶到边，中间留白由 min-height 撑出来 */
+  /* ============================================================
+   * 信息区：1:1 搬 blog.lusyoe.com 的首页卡（原站 /css/index.css）
+   *
+   * 原站几何（#recent-posts > .recent-post-item > .recent-post-info）：
+   *   .recent-post-info           height: 180px; padding: 0; overflow: hidden
+   *   .recent-post-info-top       padding: 0 32px
+   *   .recent-post-info-top-tips  margin-top: 10px（子项 margin-right: 8px）
+   *   .article-title              font-size: 20px; line-height: 30px; font-weight: 700;
+   *                               -webkit-line-clamp: 2; margin: 0
+   *   .content                    margin-top: .5rem; padding: 0 32px; font-size: 13px;
+   *                               line-height: 1.5; -webkit-line-clamp: 2; opacity: .7
+   *   .article-meta-wrap          position: absolute; left: 0; bottom: 5px; width: 100%;
+   *                               padding: 0 32px; flex row-reverse + space-between
+   *
+   * 颜色逐一对照（原站变量 → 本站语义令牌，实测取值一致）：
+   *   --anzhiyu-fontcolor   #f7f7fa（暗）→ var(--text-heading)  #F7F7FA
+   *   --anzhiyu-secondtext  #a1a2b8（暗）→ var(--text-muted)    #A1A2B8
+   *   --anzhiyu-theme       #425aef / #f2b94b → var(--accent)
+   *
+   * 只加了一条原站没有的：.article-title 的 min-height: 60px（= 2 行 × 30px 行高），
+   * 也就是「标题两行占位」——原站一行标题的卡会把空白留在底栏上方，
+   * 这里把两行写进标题自身，同排卡片的标签行/日期永远在同一水平线上。
+   * ============================================================ */
   #home-card-list[data-mint] .recent-post-info,
   #home-card-list[data-mint] .recent-post-info.no-cover {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 16px;
+    position: relative;
+    display: block;
     width: 100%;
-    min-height: 165px;
-    /* 内距照 Mint 的 18/32；横竖都写死，顺带把平板那套 4cqw 内距和上抬量清掉 */
-    padding: 18px 32px;
+    height: 180px;
+    /* 内距从信息区挪到各子块（原站就是子块各自 padding: 0 32px），
+       横竖都写死，顺带把平板那套 4cqw 内距和上抬量清掉 */
+    padding: 0;
+    overflow: hidden;
+  }
+  #home-card-list[data-mint] .recent-post-info-top {
+    width: 100%;
+    padding: 0 32px;
   }
 
-  /* 分类 / 地点 / 心情 / 最新：标题上方那一行小米粒字 */
+  /* 分类 / 地点 / 心情 / 最新：「游戏 未读」那一行。
+     原站：display:flex; margin-top:10px; 子项 font-size: .75rem; color: secondtext;
+           margin-right: 8px —— 行盒高 24px（容器 16px × 行高 1.5 继承下来，
+           子项虽 12px 仍被拉到 24 高）。不用 gap，靠子项自己的 margin-right。 */
   #home-card-list[data-mint] .recent-post-info-top-tips {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 4px 8px;
-    margin-bottom: 2px;
+    margin-top: 10px;
+    line-height: 24px;
   }
   #home-card-list[data-mint] .recent-post-info-top-tips .original,
   #home-card-list[data-mint] .recent-post-info-top-tips .lastestpost,
   #home-card-list[data-mint] .recent-post-info-top-tips .hc-tip {
-    font-size: 11px;
-    line-height: 1.2;
-    color: var(--text-faint);
+    display: flex;
+    position: relative;
+    margin-right: 8px;
+    font-size: .75rem;
+    color: var(--text-muted);
     white-space: nowrap;
   }
   #home-card-list[data-mint] .recent-post-info-top-tips .hc-tip {
@@ -668,17 +778,17 @@
     margin: 0;
   }
 
-  /* 「未读」：1:1 照 anzhiyu 的 homepage.styl（那里只有两条规则）。
+  /* 「未读」：1:1 照原站（那里只有两条规则）：
+       .unvisited-post        { display:flex; color: secondtext; font-size:.75rem; position:relative }
+       .unvisited-post:visited{ color: var(--card-bg) }
      它就是一个指向本文的 <a>，不带任何 JS —— 浏览器自己的 :visited
      知道这个人读过没有，读过就把字色换成卡片底色，字还在、看不见了。
-     字号从 .75rem(12px) 收到 11px，与同一行的分类 / 最新对齐；
      text-decoration 显式去掉，是因为「已读」状态只允许改颜色类属性，
      万一继承来一条下划线，隐身的字会留一道横线。 */
   #home-card-list[data-mint] .unvisited-post {
     display: flex;
     position: relative;
-    font-size: 11px;
-    line-height: 1.2;
+    font-size: .75rem;
     color: var(--text-muted);
     white-space: nowrap;
     text-decoration: none;
@@ -687,72 +797,117 @@
     color: var(--bg-card);
   }
 
-  /* 标题：20/30，两行截断（Mint 的 .article-title 就是这个规格） */
+  /* 标题：原站 .article-title —— 20px / 30px 行高 / 700 / 两行截断；
+     颜色 fontcolor → var(--text-heading)，悬停 theme → var(--accent)。
+     min-height: 60px = 2 × 30px，标题只有一行时也把第二行占住。 */
   #home-card-list[data-mint] .article-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin: 0;
+    min-height: 60px;
     font-size: 20px;
     line-height: 30px;
+    font-weight: 700;
+    color: var(--text-heading);
   }
   #home-card-list[data-mint] .article-title .sticky {
     margin-right: 8px;
     font-size: 15px;
+    /* 行高收成 1：inline 图钉按 30px 行高算会把行盒撑高 3px（两行标题 63 而不是 60），
+       那样「两行占位」的 60px 就对不上了 */
+    line-height: 1;
   }
 
-  /* 底栏：只剩日期，靠右（剩下的位置留给评论者头像堆，还没接） */
+  /* 底栏：原站 .article-meta-wrap —— 绝对贴在信息区底部 5px，左右 32px 内距；
+     DOM 顺序是「日期 → 标签」，flex-direction: row-reverse 把标签排到左端、
+     日期留到右端（原站的一行公式，不是我们另想的）：左「# 标签」右「日历 日期」。
+     颜色 fontcolor → var(--text-heading)：暗色下标签/日期是 #f7f7fa，
+     比摘要（secondtext + .7 透明）亮一档，这正是截图上那一行更白的原因。 */
   #home-card-list[data-mint] .article-meta-wrap {
+    position: absolute;
+    left: 0;
+    bottom: 5px;
+    width: 100%;
+    display: flex;
+    flex-wrap: nowrap;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    /* 原站实测：整行高 30，标签/日期行高 28 —— 文字在 30 的带子里垂直居中，
+       贴底 5px 后中心落在信息区顶部往下 160px 处；这三档数一起搬才对齐。 */
+    min-height: 30px;
+    padding: 0 32px;
+    margin: 0;
+    font-size: .7rem;
+    color: var(--text-heading);
+  }
+  /* 分类已经提到标题上方；地点/心情/评论数等不进双列卡底栏，底栏只留标签 */
+  #home-card-list[data-mint] .article-meta-wrap > .article-meta:not(.tags) {
+    display: none;
+  }
+  #home-card-list[data-mint] .article-meta-wrap > .article-meta.tags {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    margin: 0;
+    gap: 0 11px;          /* 原站实测：相邻标签盒间距 ≈ 10.9px（4px margin + 前导空格） */
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    margin: 0 8px 0 0;    /* 原站 .article-meta { margin: 0 8px 0 0 } */
+  }
+  #home-card-list[data-mint] .article-meta-wrap .article-meta__tags {
+    flex: 0 0 auto;
     font-size: 14px;
-    color: var(--text-muted);
+    line-height: 28px;    /* 原站实测 a 的行高 28px */
+    /* 原站 .article-meta-wrap a { color: fontcolor } → 亮一档的白 */
+    color: var(--text-heading);
   }
-  #home-card-list[data-mint] .article-meta-wrap > .article-meta {
-    /* 分类已经提到标题上方；标签、评论数 Mint 的卡上也没有 */
-    display: none;
+  /* 原站实测：# 图标 13px / 行高 26px / 右距 4px */
+  #home-card-list[data-mint] .article-meta-wrap .article-meta__tags i {
+    margin: 0 4px 0 0;
+    font-size: 13px;
+    line-height: 26px;
   }
-  /* 头像堆同样带 .article-meta 类，得用同特异性的规则把它捞回来 */
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars {
-    display: inline-flex;
-    height: 26px;                 /* 大卡再放大一档，对齐目标站主样式表的 26 */
-    margin-right: 0;              /* 这一行有 gap: 8px，不必再补 */
-  }
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars:empty {
-    display: none;
-  }
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar {
-    width: 26px;
-    height: 26px;
-    margin-right: -8px;
-  }
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar:last-child {
-    margin-right: 0;
-  }
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar-more,
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-no-comment {
-    height: 26px;
-    font-size: 11px;
-  }
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-avatar-more {
-    min-width: 26px;
-  }
-  #home-card-list[data-mint] .article-meta-wrap > .comment-avatars .comment-no-comment {
-    padding: 0 12px;
-  }
+  /* 与目标站一致：日期 14px（.875rem）、nowrap、tabular-nums，图标 15px + 右距 4px */
   #home-card-list[data-mint] .article-meta-wrap .post-meta-date {
-    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-left: 0;
+    color: var(--text-heading);
+    font-size: .875rem;   /* 原站 .post-meta-date { font-size: .875rem } = 14px */
+    line-height: 28px;    /* 原站实测行高 28px */
+    white-space: nowrap;
   }
   #home-card-list[data-mint] .article-meta-wrap .post-meta-date > i {
-    display: none;
+    display: inline-block;
+    margin: 0 4px 0 0;
+    font-size: 15px;
+    line-height: 1;
   }
   #home-card-list[data-mint] .article-meta-wrap time {
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 28px;    /* 原站实测 time 行高 28px */
     font-variant-numeric: tabular-nums;
   }
+  /* 评论者头像堆规则已随底栏改版移除（原 .comment-avatars 不再由模板输出） */
 
-  /* 摘要：Mint 的双列卡不放摘要，信息区靠 min-height 留白 */
+  /* 摘要：原站 #content-inner #recent-posts > .recent-post-item > .recent-post-info > .content ——
+     margin-top: .5rem; padding: 0 32px; font-size: 13px; line-height: 1.5;
+     color: secondtext → var(--text-muted); opacity: .7; -webkit-line-clamp: 2。
+     原来这里 display:none（双列卡不放摘要），现在按截图补回，位置在标题与底栏之间。 */
   #home-card-list[data-mint] .recent-post-info .content {
-    display: none;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-top: .5rem;
+    padding: 0 32px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    opacity: .7;
   }
 
   /* ---- 版式 5 / 7 的「文字压封面」在桌面要抹平 ----
@@ -767,6 +922,11 @@
   #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .post_cover::before {
     display: none;
   }
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .recent-post-info:not(.no-cover) {
+    display: block;
+    min-height: 0;
+    height: 180px;
+  }
   #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .recent-post-info {
     color: var(--text-body);
     z-index: auto;
@@ -776,6 +936,9 @@
     color: var(--text-heading);
   }
   #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .article-meta-wrap {
+    color: var(--text-heading);
+  }
+  #home-card-list[data-mint]:is([data-layout="5"], [data-layout="7"]) .recent-post-info .content {
     color: var(--text-muted);
   }
 }

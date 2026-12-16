@@ -77,18 +77,12 @@
 %>
 <%
 
-  var hcAvatarOn = hcUseTwikoo && !(theme.post_meta && theme.post_meta.page
-    && theme.post_meta.page.avatars === false);
-  var hcCardCmt = hcListPage && hcUseTwikoo && (hcCountOn || hcAvatarOn);
+  var hcCardCmt = hcListPage && hcUseTwikoo && hcCountOn;
   var hcEnvId = (theme.twikoo && theme.twikoo.envId) || '';
 %>
 <% if (hcCardCmt && hcCountOn) { %>
 <script id="mint-twikoo-count" type="application/json"><%- JSON.stringify({ envId: hcEnvId }) %></script>
 <script src="<%= assetJs('/js/modules/twikoo_count.js') %>" defer></script>
-<% } %>
-<% if (hcCardCmt && hcAvatarOn) { %>
-<script id="mint-comment-avatars" type="application/json"><%- JSON.stringify({ envId: hcEnvId }) %></script>
-<script src="<%= assetJs('/js/modules/home-avatars.js') %>" defer></script>
 <% } %>
 <% if (mint_sidebar_widgets().indexOf('recentcomment') > -1 && mint_card('recentcomment').enable !== false) { %>
 <script src="<%= assetJs('/js/modules/recent_comments.js') %>" defer></script>

@@ -249,9 +249,13 @@
   font-weight: 700;
   line-height: 1.38;
   text-align: left;
-  /* 两行时让浏览器自己均分，避免出现「画」这种单字孤行
-     （390 宽下 13 个字的标题会折成 12 + 1，balance 后是 7 + 6） */
-  text-wrap: balance;
+  /* 不用 text-wrap: balance：标题带 -webkit-line-clamp: 2（两行截断），
+     balance 为让两行等长会重算断点，与 line-clamp 叠加时断行点漂移、
+     甚至把末行内容吞掉（CSS WG issue #9310 / WebKit Bug 330812）。
+     wrap 让第一行自然填满，留白只出现在末行。 */
+  text-wrap: wrap;
+  word-break: normal;          /* 中文逐字断、英文按词断，不劈开单词 */
+  overflow-wrap: break-word;   /* 超长英文串 / URL 兜底 */
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -392,10 +396,13 @@
  * 对比度实测 9.4:1（正文 rgb(58,63,92) on #F7F9FE），远超 WCAG AA 4.5:1，
  * 不再压深，避免长文发闷。 */
 #article-container.post-content {
-  font-size: var(--post-fs, 17px);
+  /* 正文用流式字阶：375 处 16px、768 处 ~17px、1440 处 18px，连续过渡，
+     不再在 767/768 处从 16px 一刀切成 17px；行高 1.8 保留（长文实测值） */
+  font-size: var(--fs-body);
   line-height: 1.8;
   color: var(--text-body);
   word-wrap: break-word;
+  overflow-wrap: break-word;   /* 与 word-wrap 等价，新语法名一并写上 */
 }
 /* 统一满宽 968px（1048 卡片 − 80 inner padding）。
  * 曾经把「连续读的文字」限宽到 47em≈752px（约 45 字/行），只放过代码块 /
@@ -417,21 +424,21 @@
 #article-container h2,
 #article-container h3,
 #article-container h4 { color: var(--text-heading); font-weight: 700; line-height: 1.3; }
-/* 标题用 em 而不是 rem：em 相对正文容器（18px）缩放，改正文基准时
- * 1.75 / 1.5 / 1.25 / 1.1 这套层级会等比跟随；rem 相对根字号，
- * 正文一调大，标题就会「缩水」成 1.33 倍。 */
+/* 标题层级：h2 / h3 直接用全局流式字阶（22→30 / 18→22px），
+ * h1 / h4 保留 em 相对正文容器缩放（1.75 / 1.1）：正文是 clamp 流式值，
+ * em 会随之连续变化，仍不会出现「正文调大、标题缩水」的第二套字号表。 */
 #article-container h1 { font-size: 1.75em; margin: 44px 0 18px; }
 /* padding-top 曾经是 22px，和 52px 的 margin 叠在一起 → 标题文字距上一块
  * 内容 74px，而距下一段只有 20px，比例 3.7:1，看起来「标题悬在半空」。
  * 标题没有背景色，上内边距和上外边距在视觉上完全等价，所以直接去掉 22px，
  * 让 52 / 40 / 32 的上间距阶梯真正生效；下内边距 12px 是分隔线到文字的距离，保留。 */
 #article-container h2 {
-  font-size: 1.5em;
+  font-size: var(--fs-h2);
   margin: 52px 0 20px;
   padding: 0 0 12px;
   border-bottom: 1px solid var(--line);
 }
-#article-container h3 { font-size: 1.25em; margin: 40px 0 14px; }
+#article-container h3 { font-size: var(--fs-h3); margin: 40px 0 14px; }
 #article-container h4 { font-size: 1.1em; margin: 32px 0 12px; }
 /* 锚点跳转补偿：桌面滚动后导航是 fixed、高 60px，浏览器默认把目标顶到 y=0，
  * 标题正好被导航压住（去掉 h2 的 padding-top 后更明显）。留导航高 + 12px 呼吸。
@@ -788,6 +795,9 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  /* 与首页卡标题同一套混排断行：中文逐字、英文按词，超长串兜底 */
+  word-break: normal;
+  overflow-wrap: break-word;
   font-size: 18px;
   font-weight: 700;
   line-height: 1.3;
@@ -1053,9 +1063,9 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
     padding-right: clamp(33px, calc(33px + (100vw - 768px) * .1), 52px);
   }
   /* 平板两栏各 347 宽，内距收到 20 让长标题两行放得下；
-     标题再加 balance，两行均分、不留孤字。 */
+     标题同样带两行截断，不用 balance：wrap 满行折行，避免为配平提前断开。 */
   .pagination-post__item { padding: 16px 20px; }
-  .pagination-post__title { text-wrap: balance; }
+  .pagination-post__title { text-wrap: wrap; }
 }
 @media (max-width: 767px) {
   /* 头图的高度 / 标题字号 / meta 与标签的尺寸全部由 .post-hero 上的 clamp 连续插值，
@@ -1137,14 +1147,13 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   .post-hero { --hero-pad-b: 46px; }
   #content-inner.post-layout { padding: 0 12px; }
   #post { padding: 20px; }
-  /* 手机取 16px：行宽 315 时 19.7 字/行，是这一档屏幕的最优值。
-     只改 --post-fs 这一个数，标题/表格/代码的 em 比例全部自动跟随。 */
-  #article-container.post-content { --post-fs: 16px; }
-  /* 标题层级收一档：桌面 h1 1.75em≈29.75px 在 390 宽会占掉半屏，
-     窄屏按 1.375 / 1.25 / 1.125 / 1.025 em 递减排布，仍高于正文。 */
+  /* 手机不再单独写 --post-fs：正文由 --fs-body 的 clamp 在下限 16px 处兜底，
+     线宽自动从 16px（375）过渡到 18px（1440），断点不参与字号。
+     标题层级：h2 / h3 走全局流式字阶，这里只把 h1 / h4 的 em 系数收小一档
+     （1.75em≈28px 在 390 宽会占掉半屏，1.375em≈22px 才不压正文）。 */
   #article-container h1 { font-size: 1.375em; margin: 32px 0 14px; }
-  #article-container h2 { font-size: 1.25em; margin: 34px 0 14px; padding: 0 0 9px; }
-  #article-container h3 { font-size: 1.125em; margin: 26px 0 10px; }
+  #article-container h2 { margin: 34px 0 14px; padding: 0 0 9px; }
+  #article-container h3 { margin: 26px 0 10px; }
   #article-container h4 { font-size: 1.025em; margin: 22px 0 8px; }
   /* 标题行：图标 + 11 字中文 + 「随便逛逛」在 360 宽会顶到 0 间隙，
      标题降到 18、链接 12，并允许换行（高度随之放开），320 也不会挤成一条线 */

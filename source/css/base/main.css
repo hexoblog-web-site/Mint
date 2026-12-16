@@ -16,8 +16,8 @@ body {
   background-attachment: fixed;
   color: var(--text-body);
   font-family: var(--font-sans);
-  font-size: var(--fs-base);
-  line-height: var(--lh-base);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
@@ -26,7 +26,16 @@ a { color: var(--text-body); text-decoration: none; transition: color var(--dur)
 a:hover { color: var(--accent); }
 img { max-width: 100%; height: auto; }
 button { font-family: inherit; }
-h1, h2, h3, h4, h5, h6 { color: var(--text-heading); font-weight: 700; line-height: 1.5; }
+h1, h2, h3, h4, h5, h6 {
+  color: var(--text-heading);
+  font-weight: 700;
+  line-height: 1.5;
+  /* 中英文混排标题的断行基线：中文逐字断、英文按词断（normal，不劈单词），
+     overflow-wrap 只给超长英文串 / URL 兜底。不用 break-all / keep-all：
+     前者会把 Component 劈成 Compo+nent，后者会让连续中文整段不换行而溢出。 */
+  word-break: normal;
+  overflow-wrap: break-word;
+}
 ul, ol { padding-left: 1.4em; }
 
 .skip-link {
@@ -278,14 +287,14 @@ ul, ol { padding-left: 1.4em; }
   padding: 48px 56px;
 }
 .post-header { margin-bottom: 40px; }
-.post-title { margin: 12px 0 16px; font-size: var(--fs-h1); line-height: 1.4; }
+.post-title { margin: 12px 0 16px; font-size: var(--fs-h1); line-height: var(--lh-head); }
 .post-meta { display: flex; flex-wrap: wrap; gap: 16px; font-size: var(--fs-meta); color: var(--text-muted); }
 
-.post-body { color: var(--text-body); font-size: 16px; line-height: 1.75; }
+.post-body { color: var(--text-body); font-size: var(--fs-body); line-height: var(--lh-body); }
 .post-body > :first-child { margin-top: 0; }
-.post-body h2 { margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: 25px; }
-.post-body h3 { margin: 30px 0 12px; font-size: 20px; }
-.post-body h4 { margin: 24px 0 10px; font-size: 17px; }
+.post-body h2 { margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 1px solid var(--line); font-size: var(--fs-h2); }
+.post-body h3 { margin: 30px 0 12px; font-size: var(--fs-h3); }
+.post-body h4 { margin: 24px 0 10px; font-size: var(--fs-body); }
 .post-body p { margin: 0 0 1.3em; }
 .post-body a { color: var(--accent); border-bottom: 1px solid rgba(66, 90, 239, .28); }
 .post-body a:hover { border-bottom-color: var(--accent); }

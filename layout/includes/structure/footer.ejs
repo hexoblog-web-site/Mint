@@ -74,7 +74,7 @@ function external(link) { return /^https?:/.test(link || ''); }
     <% groups.forEach(function (g) { %>
     <div class="footer-group">
       <div class="footer-title-group">
-        <h2 class="footer-title"><%= g.title %></h2>
+        <p class="footer-title"><%= g.title %></p>
         <% if (g.random) { %>
         <a class="random-friends-btn" href="<%= url_for(g.random_link || '/friends/') %>"
            title="换一批友情链接"><i class="ri-refresh-line" aria-hidden="true"></i></a>

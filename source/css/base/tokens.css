@@ -151,12 +151,30 @@
                "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", sans-serif;
   --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-  --fs-base:       16px;
-  --lh-base:       1.65;
+
+  /* ---------- 流式字阶（Fluid Type）：正文近乎恒定，标题随屏流式 ----------
+   * 一套变量覆盖 320–1440 全部视口，断点只管布局，不再给字号另写固定值。
+   * 中间值一律 rem + vw 混合，而不是纯 vw：
+   *   rem 段跟随用户的浏览器字号设置（纯 vw 会把无障碍放大锁死，硬伤）；
+   *   vw 段让字号随视口宽度连续变化，两端由 clamp 下限 / 上限锁死，不跳变。
+   * 参数按同一视口区间 [320, 1440] 用公式算出：
+   *   B = (MAX − MIN) / 1120 × 100 (vw)；A = MIN − B × 3.2 (px → rem)。
+   * 正文不随屏缩：手机观看距离更近（约 30cm vs 桌面 60cm），
+   * 视觉字号取决于物理尺寸 × 观看距离，所以正文只在 16–18 间微动，
+   * 真正缩放的是标题（30→44），用来在大屏建立气势、小屏收敛。 */
+  --fs-body: clamp(1rem,     0.964rem + 0.18vw, 1.125rem);  /* 16 → 18px */
+  --fs-h3:   clamp(1.125rem, 1.054rem + 0.36vw, 1.375rem);  /* 18 → 22px */
+  --fs-h2:   clamp(1.375rem, 1.232rem + 0.71vw, 1.875rem);  /* 22 → 30px */
+  --fs-h1:   clamp(1.875rem, 1.625rem + 1.25vw, 2.75rem);   /* 30 → 44px */
+  --lh-body: 1.65;   /* 正文行高：无单位数值，随自身字号计算，子元素变字自动跟随 */
+  --lh-head: 1.2;    /* 标题行高：更紧凑 */
+
+  /* 兼容层：旧变量名继续有效，统一指向上面的流式字阶 */
+  --fs-base:       var(--fs-body);
+  --lh-base:       var(--lh-body);
   --fs-meta:       12px;
-  --fs-card-title: 20px;
+  --fs-card-title: var(--fs-h3);
   --fs-logo:       30px;
-  --fs-h1:         30px;
 
   /* 动效：只有 160ms 的位移与透明度，无弹跳、无视差 */
 

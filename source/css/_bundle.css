@@ -15,6 +15,13 @@
 @import "base/icons.css";
 @import "base/file-icons.css";
 
+/* 霞鹜文楷·屏幕阅读版：只为首页列表卡标题提供字形（见 layout/home-card.css）。
+   97 个按 unicode-range 切分的 woff2 子集，浏览器只下载页面实际用到的字块。
+   字体体积约 4.7MB，不入主题仓库；使用者按 README §7 自行下载并放到
+   source/fonts/lxgw-wenkai-screen/（lxgwwenkaiscreen.css + files/*.woff2）。
+   文件不在时构建会安静跳过（行尾 optional 标记），标题自动回退 --font-sans。 */
+@import "../fonts/lxgw-wenkai-screen/lxgwwenkaiscreen.css"; /* optional */
+
 /* ---- 2. 导航 ---- */
 @import "nav/nav-vars.css";
 @import "nav/nav-base.css";

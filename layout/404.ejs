@@ -33,7 +33,7 @@
     <div id="home-card-list" class="home-card-list recent-posts error-card-list" data-layout="1">
       <div class="recent-post-items">
         <% errRecent.forEach(function (post, i) { %>
-        <%- include('includes/widget/home_card', { post: post, index: i }) %>
+        <%- include('includes/widget/home_card', { post: post, index: i, headingLevel: 3 }) %>
         <% }); %>
       </div>
     </div>

@@ -71,11 +71,18 @@ if (phType === 'essay' || String((page && page.layout) || '') === 'essay') {
 }
 
 var phFmt = function (n) { return n.toLocaleString('en-US'); };
+
+/* 友链 / 朋友圈页下方有自己的 hero（带完整标题的 h1），这里的大标题若仍是 h1
+   会出现同页两个 h1。这些页面面包屑只留「首页 › 栏目」不再升级为 h1；
+   栏目 hero 未启用时 page.ejs 会回退到 .post-title 的 h1，页面仍有唯一主标题。 */
+var phLayoutType = String((page && page.layout) || '').trim();
+var phHasHeroTitle = ['link', 'links', 'flink', 'friends'].indexOf(phType) > -1 ||
+  ['link', 'links', 'flink', 'friends'].indexOf(phLayoutType) > -1;
 %>
 <header class="mint-page-head">
   <div class="mint-page-head__inner">
 
-    <%- include('breadcrumb', { big: true, titleOverride: phTitle }) %>
+    <%- include('breadcrumb', { big: !phHasHeroTitle, titleOverride: phTitle }) %>
 
     <% if (phArchive) { %>
       <% if (phFilterOn && phYears.length > 1) { %>

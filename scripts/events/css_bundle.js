@@ -66,16 +66,26 @@ function readParts(hexo) {
 
   const manifest = fs.readFileSync(bundleFile, 'utf8');
   const imports = [];
-  const re = /@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g;
+  const optional = new Set();
+  /* 行尾带 optional 注释的 @import 视为可选资源：文件不在时不报 warn，
+     安静跳过（用途：不入仓库的可选字体，见 README §7 卡片标题字体） */
+  const re = /@import\s+(?:url\(\s*)?['"]([^'"]+)['"][^;]*;?([^\n]*)/g;
   let m;
-  while ((m = re.exec(manifest)) !== null) imports.push(m[1]);
+  while ((m = re.exec(manifest)) !== null) {
+    imports.push(m[1]);
+    if (/optional/i.test(m[2])) optional.add(m[1]);
+  }
   if (!imports.length) return null;
 
   const byName = {};
   const missing = [];
+  const skipped = [];
   for (const rel of imports) {
     const fileAbs = path.join(cssRoot, rel);
-    if (!fs.existsSync(fileAbs)) { missing.push(rel); continue; }
+    if (!fs.existsSync(fileAbs)) {
+      (optional.has(rel) ? skipped : missing).push(rel);
+      continue;
+    }
     let css = fs.readFileSync(fileAbs, 'utf8');
     css = rewriteUrls(css, fileAbs, sourceRoot);
     css = css.replace(/@import[^;]+;/g, '');
@@ -83,6 +93,9 @@ function readParts(hexo) {
   }
   if (missing.length) {
     hexo.log.warn('[mint] CSS 清单里 %d 个文件不存在：%s', missing.length, missing.join(', '));
+  }
+  if (skipped.length) {
+    hexo.log.info('[mint] 可选字体未安装，已跳过：%s（下载与放置方式见 README §7.1）', skipped.join(', '));
   }
   return { imports, byName };
 }

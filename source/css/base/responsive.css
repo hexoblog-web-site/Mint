@@ -68,15 +68,13 @@
 
   :root {
     --gap-section: 32px;
-    --fs-card-title: 18px;
-    --fs-h1: 25px;
+    /* 字号不再在断点里写死：正文 / 标题全部由 tokens.css 的 clamp 流式字阶
+       在任意宽度求值（正文手机 16px 起、绝不缩到 15px 以下；标题随屏收敛）。
+       断点只做布局（单列、隐藏侧栏）。 */
   }
 
   .mint-page { padding: 24px 18px; }
   .post-header { margin-bottom: 28px; }
-  .post-body { font-size: 15px; }
-  .post-body h2 { font-size: 21px; }
-  .post-body h3 { font-size: 18px; }
   .post-nav { grid-template-columns: minmax(0, 1fr); }
 
   .mint-footer-inner { flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 0; }

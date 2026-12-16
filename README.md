@@ -152,6 +152,7 @@ themes/mint/
 │  ├─ css/vendor/           # 自托管 KaTeX 样式与字体（离线可用）
 │  ├─ js/core/ js/modules/  # 原生 JS 交互
 │  ├─ images/ fonts/ lib/   # 本地素材，不依赖外部 CDN
+│  │  └─ fonts/lxgw-wenkai-screen/  # 可选：卡片标题字体，不入仓库，自行下载（见 §7 字体）
 └─ scripts/                 # Hexo 扩展（构建期）
    ├─ mint.js               # 注册总线
    ├─ generators/           # search.json、post-links.json、essay 分页
@@ -1123,6 +1124,40 @@ contact:
 
    当前主题包示例中的三色为 `#FFC93C`（暖黄）、`#9B59D0`（浅紫）、`#3EC87C`（薄荷绿）；`cover` 也支持直接写 CSS 渐变值。
 
+### 7.1 可选字体：首页列表卡标题的「霞鹜文楷」
+
+首页/分类/标签/归档/即刻/微语等列表卡的**标题**使用 `LXGW WenKai Screen`（霞鹜文楷·屏幕阅读版，SIL OFL 1.1 开源字体），样式只挂在 `#home-card-list .recent-post-info .article-title` 上，正文、摘要、底栏、导航不受影响。字体体积约 4.7MB（97 个按 `unicode-range` 切分的 woff2 子集），**不随主题仓库分发**，请自行下载安装：
+
+| 来源 | 地址 | 说明 |
+|------|------|------|
+| Web 字体包（推荐） | <https://www.npmjs.com/package/lxgw-wenkai-screen-webfont> · 直链 <https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/> · tarball <https://registry.npmjs.org/lxgw-wenkai-screen-webfont/-/lxgw-wenkai-screen-webfont-1.7.0.tgz> | 已是切好的 woff2 子集 + `@font-face` 样式表，本主题用的就是这一格式；源码仓库 <https://github.com/chawyehsu/lxgw-wenkai-webfont> |
+| 官方字体项目 | <https://github.com/lxgw/LxgwWenKai-Screen> （Releases 提供 TTF / OTF 完整字体） | 需要自己再转 woff2，主题默认不直接引用 TTF |
+| 原站同款 CDN | <https://cdn.lusyoe.com/blog/fonts/lxgw-wenkai-screen-webfont/style.css> | 本主题最初取用的来源，`style.css` 里同时 import 了 Screen 与 Screen R 两套 |
+
+**安装步骤**（以 Web 字体包 1.7.0 为例，在站点根目录执行）：
+
+```bash
+cd themes/mint/source/fonts
+curl -LO https://registry.npmjs.org/lxgw-wenkai-screen-webfont/-/lxgw-wenkai-screen-webfont-1.7.0.tgz
+tar -xzf lxgw-wenkai-screen-webfont-1.7.0.tgz
+mkdir -p lxgw-wenkai-screen/files
+cp package/lxgwwenkaiscreen.css lxgw-wenkai-screen/
+cp package/files/lxgwwenkaiscreen-subset-*.woff2 lxgw-wenkai-screen/files/
+rm -rf package lxgw-wenkai-screen-webfont-1.7.0.tgz
+```
+
+包内 `files/` 共 388 个子集（Screen / Screen R / GB / GB R 四套），只拷 `lxgwwenkaiscreen-subset-*.woff2` 这 97 个即可。装好后目录应为：
+
+```
+themes/mint/source/fonts/lxgw-wenkai-screen/
+├─ lxgwwenkaiscreen.css                 # 97 条 @font-face（family: LXGW WenKai Screen, weight 400）
+└─ files/lxgwwenkaiscreen-subset-*.woff2  # 97 个 woff2 子集，约 4.7MB
+```
+
+然后照常 `hexo clean && hexo g`。`source/css/_bundle.css` 里那行 `@import "../fonts/lxgw-wenkai-screen/lxgwwenkaiscreen.css"; /* optional */` 会被合并进 `core.css`，字体路径自动改写成 `/fonts/lxgw-wenkai-screen/files/…`；浏览器按 `unicode-range` 只拉取页面实际用到的字块（首页实测 16 块 / 约 824KB）。
+
+**不安装 / 关闭**：目录不存在时构建会安静跳过这行 `optional` 导入，标题自动回退到 `--font-sans` 系统黑体栈，不报错不影响其它页面。想彻底关闭，删掉 `_bundle.css` 中该 `@import` 行即可。字体只有 400 字重，标题的 700 由浏览器合成粗体（原站同样如此）。
+
 ---
 
 ## 8. 部署
@@ -1156,6 +1191,7 @@ hexo clean && hexo g && hexo d
 | 评论不显示 | 检查 `comments.use` 与 Twikoo `envId`；SDK 走 CDN（npmmirror 主源，unpkg / jsdelivr 兜底），浏览器需能访问；`comments.enable` 关闭时显示空态卡 |
 | 导航「关于/友链」404 | 没在 `source/` 下建对应页面，见 §6.2 |
 | 文章卡片没有封面 | 检查 `cover.index_enable`，或在文章 front-matter 指定 `cover:`；`cover.generated_fallback: true` 时会自动生成 |
+| 卡片标题不是楷体 / 构建日志提示「可选字体未安装」 | 霞鹜文楷字体未下载，按 §7.1 放到 `themes/mint/source/fonts/lxgw-wenkai-screen/` 后重新生成；不装则回退系统黑体 |
 
 ---
 

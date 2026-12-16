@@ -137,10 +137,10 @@ post_meta:
     date_type: created             # created | updated | both
     date_format: date              # date | relative
     categories: true
-    tags: false
-    label: true                    # 是否显示「发表于」这类前缀词
+    tags: true                     # 卡片底栏显示标签（# 图标 + 名称，最多 3 个）
+    label: false                   # 是否显示「发表于」这类前缀词（卡片底栏与目标站一致，仅图标 + 日期）
     unread: true                   # 未读标记：点开过的文章靠 :visited 自动隐去（电脑端卡片）
-    avatars: true                  # 卡片左下角的评论者头像堆（需要 Twikoo，无评论时显示「期待您的评论」）
+    avatars: false                 # 已停用：卡片左下角原评论者头像堆，现改为 tags 标签
 
 # 封面
 cover:
@@ -647,13 +647,13 @@ friends_link:
     kicker: 友链                        # 留空不显示
     title: 朋友圈                       # 留空用页面标题
     tips: 订阅友链最新文章               # 留空不显示
-    background: /images/flink-banner.svg   # 留空用渐变底
+    background:                            # 留空用渐变底（原 /images/flink-banner.svg 资源缺失）
     height: 304                        # 桌面高度 px
     shade: 0.42                        # 压暗 0~1
     button_text: 友情链接                # 留空不显示
     button_url: /friends/              # 按钮链接
 
-  top_background: /images/flink-banner.svg
+  top_background: ''
   top_tips: 订阅友链最新文章
 
 # 即刻（/essay/）—— 短内容与文章统一用数据驱动
