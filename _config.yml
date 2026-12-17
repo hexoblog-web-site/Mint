@@ -32,7 +32,8 @@ navbar:
       分类列表: /categories/ || ri-folders-fill
       标签列表: /tags/ || ri-price-tag-3-fill
     友链:
-      友链列表: /links/ || ri-group-fill
+      友情链接: /links/ || ri-links-fill
+      朋友动态: /friends/ || ri-user-follow-line
     我的:
       我的装备: /equipment/ || ri-tools-line
       留言板: /message/ || ri-chat-3-fill
