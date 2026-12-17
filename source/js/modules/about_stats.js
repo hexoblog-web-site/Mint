@@ -4,7 +4,11 @@
 (function () {
   'use strict';
 
-  var SERVER = 'https://beacon.laoblog.dpdns.org';
+  /* 统计端地址跟 theme.engage.server 走：e.js 标签上的 data-server 就是
+     scripts.ejs 按配置输出的那一份，这里读同一处，避免以后换域名还要改两处。
+     读不到（互动统计关闭）时回落到当前站点默认域名。 */
+  var engageEl = document.querySelector('script[data-server][src$="/e.js"]');
+  var SERVER = (engageEl && engageEl.getAttribute('data-server')) || 'https://beacon.manimblog.cn';
   var API = SERVER + '/api/e/counts';
   var PAGE_PATH = '/about';
   var HOME_PATH = '/';

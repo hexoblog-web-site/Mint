@@ -461,7 +461,7 @@ archives:
 # 互动统计（beacon engage）
 engage:
   enable: true                     # 引入 e.js：pv 上报 + 批量取点赞数
-  server: https://beacon.laoblog.dpdns.org
+  server: https://beacon.manimblog.cn
 
 # 不蒜子：站点总访问量 / 独立访客，显示在页脚底栏（无需后端）
 # 站点已用 engage 统计 pv，这里默认关闭避免重复计数；需要时改 true 即可
@@ -610,7 +610,7 @@ links:
   random: false            # 打乱组内顺序
   content_first: false     # true 则正文在前
   error_img: /images/avatar.svg   # 头像破图兜底
-  api_url: https://beacon.laoblog.dpdns.org/api/e/link.json
+  api_url: https://beacon.manimblog.cn/api/e/link.json
 
   apply:
     enable: true
@@ -636,7 +636,7 @@ links:
 friends_link:
   enable: true
   fclite_js_url: /js/fclite.js               # JS
-  private_api_url: https://beacon.laoblog.dpdns.org/api/e/moments.json   # 取 JSON 的接口
+  private_api_url: https://beacon.manimblog.cn/api/e/moments.json   # 取 JSON 的接口
   page_turning_number: 48                    # 每页条数
   post_limit_enable: true                   # 条数开关：false = 一次显示全部文章
   error_img: /images/avatar.jpg              # 头像破图兜底

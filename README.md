@@ -1015,7 +1015,7 @@ projects:
   subtitle: "动手做出来的才算数"
   items:
     - { icon: "cube", href: "https://github.com/hexoblog-web-site/Mint", name: "Mint 主题", state: "开源", desc: "本站正在用的 Hexo 主题，关于页、文章卡与暗色模式都在这里持续打磨。" }
-    - { icon: "chart", href: "https://beacon.laoblog.dpdns.org", name: "Beacon 统计", state: "自建", desc: "自己写的访问统计与服务监控，PV、点赞和站点状态在一块看。" }
+    - { icon: "chart", href: "https://beacon.manimblog.cn", name: "Beacon 统计", state: "自建", desc: "自己写的访问统计与服务监控，PV、点赞和站点状态在一块看。" }
 
 now:
   title: "最近在整改的事儿"
