@@ -241,7 +241,7 @@ author:
       link: https://github.com/
     email:
       text: Email
-      link: hello@laoblog.dpdns.org
+      link: hello@manimblog.cn
 
   social:
     items:
@@ -619,7 +619,7 @@ links:
     note: ''
     site:
       name: Manim边学边做
-      url: https://www.laoblog.dpdns.org
+      url: https://www.manimblog.cn
       desc: Manim 中文动画教程与数学可视化实战
       avatar: /images/avatar.jpg
     footnote: 友链外链统一带 rel="nofollow"，不影响贵站权重；「推荐」分组留给参与开发、提供灵感或捐助过本站的博主。
@@ -691,7 +691,7 @@ message:
     button: 写一条留言              # 主按钮文案
   wall: true                       # 最近留言墙开关
   wall_count: 6                    # 拉几条，最多 12
-  mail: hello@laoblog.dpdns.org         # 表单左侧的邮件兜底，留空取 _config.yml 的 email
+  mail: hello@manimblog.cn         # 表单左侧的邮件兜底，留空取 _config.yml 的 email
   form_notes:                      # 表单左侧三条说明
     - 支持 Markdown 与代码块
     - 邮箱只用来显示头像，不会公开
@@ -744,7 +744,7 @@ footer:
   socialBar:
     enable: true
     left:
-      - { icon: ri-mail-line, link: "mailto:hello@laoblog.dpdns.org", title: 邮件 }
+      - { icon: ri-mail-line, link: "mailto:hello@manimblog.cn", title: 邮件 }
       - { icon: ri-weibo-line, link: "https://weibo.com/", title: 微博 }
       - { icon: ri-bilibili-line, link: "https://www.bilibili.com/", title: Bilibili }
       - { icon: ri-dribbble-line, link: "https://dribbble.com/", title: Dribbble }
@@ -793,7 +793,7 @@ footer:
     - { name: 订阅, link: /rss/ }
     - { name: 打赏, link: /about/ }
     - { name: 主题, link: /archives/ }
-    - { name: 举报与反馈, link: "mailto:hello@laoblog.dpdns.org" }
+    - { name: 举报与反馈, link: "mailto:hello@manimblog.cn" }
 
 # 第三方资源
 cdn:

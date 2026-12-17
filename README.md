@@ -17,7 +17,7 @@
 
 > 基于 EJS 模板 + 原生 CSS/JS，**不依赖 webpack / postcss 构建链**。自带首页幻灯片与双列封面卡片、侧栏卡片组、文章页、归档/分类/标签、友链页、本地搜索、数学公式、代码块、打赏/订阅/分享海报与完整页脚。
 
-预览：👍 [Hexo魔改笔记](https://www.laoblog.dpdns.org/)　｜　文档：📖 [本页详细文档](#详细文档)
+预览：👍 [Hexo魔改笔记](https://www.manimblog.cn/)　｜　文档：📖 [本页详细文档](#详细文档)
 
 ---
 
@@ -1085,7 +1085,7 @@ contact:
   title: "联系与足迹"
   subtitle: "邮箱、订阅与友链"
   items:
-    - { icon: "mail", href: "mailto:hello@laoblog.dpdns.org", title: "邮箱联系", text: "hello@laoblog.dpdns.org" }
+    - { icon: "mail", href: "mailto:hello@manimblog.cn", title: "邮箱联系", text: "hello@manimblog.cn" }
     - { icon: "rss", href: "/atom.xml", title: "RSS 订阅", text: "订阅我的最新文章" }
     - { icon: "sitemap", href: "/sitemap.xml", title: "站点地图", text: "查看全部页面" }
     - { icon: "link", href: "/links/", title: "友链", text: "看看同路人" }
