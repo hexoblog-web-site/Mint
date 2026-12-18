@@ -192,6 +192,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `layout` | 容器宽度、头部高度、内容间距、列表摘要长度 |
 | `breadcrumb` | 面包屑开关与样式 |
 | `home_banner` | 首页幻灯片：张数、轮播间隔、手动指定文章/图片/渐变 |
+| `page_banner` | 页首 banner（`equipment` 装备页 / `essay` 即刻列表页第 1 页）：`label`、`heading`、`tip`、`image`、`position`、`mask` |
 | `cover` | 封面自动补图、破图兜底、配色方案 |
 | `sidebar` | **侧栏总设置**：位置 `position`、宽度 `width`、卡片顺序 `widgets` |
 | `toc` `author` `timecard` `countdown` `archive_calendar` `recentpost` `randompost` `tags` `categories` `recentcomment` `webinfo` `wechat` | 11 张侧栏卡，**键名与 `sidebar.widgets` 里的名字一一对应**，字段见 4.3 |
@@ -203,7 +204,7 @@ hexo d        # 按 _config.yml 的 deploy 段部署（见 §8）
 | `archives` | 归档页只剩页头年份筛选 `filter_enable`（列表与首页共用卡片，跟 `index_layout` 走） |
 | `comments` + 各服务商段 | 评论系统选择（Twikoo / Waline / Artalk / Giscus / Disqus 等） |
 | `links` / `friends_link` | 友链页数据、版式、申请加入配置 |
-| `essay` / `message` | 即刻（横条、标题与每页条数）、留言页 |
+| `essay` | 即刻（横条、标题与每页条数）；留言页内容已迁到站点 `source/_data/message.yml` |
 | `wechat` | 公众号条与订阅页共用：`title` / `link` / `subtitle`，以及 `name` / `qrcode` |
 | `footer` | 页脚：社交圆钮、链接分组、徽章、版权/备案、运行时间 |
 | `cdn` / `inject` | 第三方资源与 head/body 注入（默认全关） |
@@ -836,7 +837,7 @@ title: 留言板
 layout: message
 aside: false
 date: 2026-12-05 19:45:00
-comments: false
+comments: true          # 留言页的评论区由模板手动 include，这里必须为 true
 ---
 ```
 
@@ -878,6 +879,8 @@ cover: /uploads/litimg/2026/1208/20261208221500001.jpg
 | `/essay/` 列表 | `layout/essay.ejs` | 与首页同一套卡片（`includes/widget/home_card.ejs` + `pagination.ejs`），版式跟 `index_layout` 走，每页 `essay.page_size` 条；第 2..N 页由 `scripts/generators/essay_pager.js` 生成 `/essay/page/N/` |
 | `/essay/xxx.html` 详情 | `layout/essay_item.ejs` | 只有一行 `include('post', { essayPage: true })`，直接复用文章页：头图 / 白卡 / 侧栏 / 版权块 / 上一条下一条 / 相关推荐 / 评论 / 分享弹窗 |
 
+`/essay/` 第 1 页顶部可显示与装备页同款的页首 banner，配置在主题 `_config.yml` 的 `page_banner.essay`（与 `page_banner.equipment` 字段一致：`enable` / `label` / `heading` / `tip` / `image` / `position` / `mask`，默认图片 `/images/essay-banner.jpg`）。
+
 **`source/friends/index.md`**
 
 ```yaml
@@ -909,6 +912,8 @@ hexo clean && hexo g
 > **图片归置规则**：主题调用的所有图片统一放在 `themes/mint/source/images/`，构建后输出到 `/images/...`。关于页的 `/images/about/intro-adventure.png`、`/images/about/f3ee544695d2.svg`、`/images/hexo-official.svg` 与 `/images/manim.jpg` 已随主题自带，不用再往站点 `source/images/` 里放。要替换就改主题目录里的同名文件。
 
 **关于页内容数据源**：所有页面文案、图片路径与联系方式已迁到站点 `source/_data/about.yml`，Hexo 自动加载为 `site.data.about`；`layout/about.ejs` 通过 `A(path, fallback)` 读取，字段缺失时回退内置默认值。主题配置 `themes/mint/_config.yml` 不再存放页面正文，换主题或升级主题时内容不会丢。
+
+**留言页内容数据源**：留言页的 `hero` 与 `guide`（「怎么留言」标题、说明、三步步骤、热门话题）同样放在站点 `source/_data/message.yml`，Hexo 自动加载为 `site.data.message`；`layout/message.ejs` 逐项读取，字段缺失时回退内置默认值。主题 `_config.yml` 不再存放 `message` 段，评论区仍由 `theme.comments`（当前 Twikoo）提供。
 
 #### 📄 备份：`source/_data/about.yml` 完整内容（本地丢失时复制下方代码恢复）
 

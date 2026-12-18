@@ -6,6 +6,7 @@
  * 版式：按 2026-12-15 的决定，暂时沿用「首页列表卡片样式」
  *       （includes/widget/home_card + pagination），不另起一套视觉；
  *       桌面双列 / 平板七种 index_layout / 手机竖卡都随首页卡一起生效。
+ * 外框：不走 .mint-page 白卡 —— banner 与列表直接铺在页面底上，与首页同层。
  *
  * 数据：mint_essay_pool()（helpers/essay.js）——
  *       layout: essay_item 的 page，或 essay: true 的 post，date 倒序。
@@ -20,6 +21,13 @@
  * ============================================================ */
 
 var esCfg = theme.essay || {};
+var esTitle = page.title || esCfg.title || '即刻';
+
+/* 页首 banner：配置在 _config.yml 的 page_banner.essay（与装备页同一套字段），
+ * 只在第 1 页出现；关闭 / 缺图时退回纯文字页头（page_head.ejs）。
+ * 样式在 source/css/layout/page-banner.css，作用域 :is(#article-container, .essay-page)。 */
+var esPbCfg = ((theme.page_banner || {}).essay) || null;
+var esBanner = (esPbCfg && esPbCfg.enable !== false) ? esPbCfg : null;
 
 var esPer = parseInt(esCfg.page_size, 10);
 if (!(esPer > 0)) esPer = 8;
@@ -61,6 +69,10 @@ function esAsPost(it) {
   };
 }
 %>
+<div class="essay-page">
+<% if (esBanner && esCur === 1) { %>
+<%- include('includes/widget/page_banner', { cfg: esBanner, fallbackTitle: esTitle }) %>
+<% } %>
 <% if (!esList.length) { %>
 <div class="mint-page">
   <p class="essay-empty">还没有即刻。在 <code>source/essay/</code> 里新建一个 .md，front-matter 写 <code>layout: essay_item</code>，重新生成就会出现；标题用一句话说清这条即刻。</p>
@@ -76,3 +88,4 @@ function esAsPost(it) {
 
 <%- include('includes/widget/pagination', { page: { current: esCur, total: esPages, base: esBase } }) %>
 <% } %>
+</div>

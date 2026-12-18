@@ -1,36 +1,28 @@
 <%
 
-var msgCfg = theme.message || {};
+var msgCfg = (site.data && site.data.message) || {};
 var msgHero = msgCfg.hero || {};
 var msgTwikoo = theme.twikoo || {};
 
-var msgTips = Array.isArray(msgCfg.tips) && msgCfg.tips.length ? msgCfg.tips : [
-  { icon: 'ri-question-answer-line', title: '提问题', tone: 'brand',
-    desc: '把 Manim 版本、报错原文、想做的效果写清楚，比一句「跑不起来」有用一百倍。' },
-  { icon: 'ri-cup-line', title: '聊点别的', tone: 'cyan',
-    desc: '这里不只有 Manim。动画、数学、你正在折腾的东西，都可以拿来聊。' },
-  { icon: 'ri-shield-check-line', title: '别发广告', tone: 'coral',
-    desc: '外链引流、纯表情刷屏会被折叠，不对人，只对内容。' }
+var msgGuideCfg = msgCfg.guide || {};
+var msgGuideTitle = msgGuideCfg.title || '怎么留言';
+var msgGuideDesc = msgGuideCfg.desc || '三步开始对话，挑个话题或自由发挥';
+var msgGuideSteps = Array.isArray(msgGuideCfg.steps) && msgGuideCfg.steps.length ? msgGuideCfg.steps : [
+  { no: '01', title: '挑个话题', desc: '点击下方标签即可自动填入输入框，也可以自拟主题。' },
+  { no: '02', title: '写下留言', desc: '在下方评论区输入内容，支持表情、图片与互相回复。' },
+  { no: '03', title: '等待回应', desc: '看到留言后我会尽快回复，想收到回信记得留下邮箱。' }
 ];
-
-var msgWallOn = msgCfg.wall !== false;
-var msgWallCount = Number(msgCfg.wall_count) > 0 ? Math.min(Number(msgCfg.wall_count), 12) : 6;
+var msgGuideTopics = Array.isArray(msgGuideCfg.topics)
+  ? msgGuideCfg.topics.filter(function (t) { return String(t || '').trim(); })
+  : ['建议反馈', '技术讨论', '学习分享', '随便聊聊'];
 
 var msgTitle = msgHero.title || '别客气，';
 var msgHighlight = msgHero.highlight || '随便说点什么';
 var msgDesc = msgHero.desc || '教程卡住了、想要某个效果、发现一处错别字，或者只是路过想打个招呼 —— 都写在这儿。我不一定秒回，但每一条都会看。';
 var msgBtn = msgHero.button || '写一条留言';
-var msgMail = msgCfg.mail || config.email || 'hello@manimblog.cn';
-
-var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length ? msgCfg.form_notes : [
-  '支持 Markdown 与代码块',
-  '邮箱只用来显示头像，不会公开',
-  '不想公开？直接发邮件给我'
-];
 %>
 <article class="mint-page msg-page" id="article-container"
-         data-twikoo-env="<%= msgTwikoo.envId || '' %>"
-         data-wall-count="<%= msgWallCount %>">
+         data-twikoo-env="<%= msgTwikoo.envId || '' %>">
 
   <section class="msg-hero">
     <div class="msg-hero-copy">
@@ -43,9 +35,6 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
       <div class="msg-hero-actions">
         <a class="msg-btn msg-btn--primary" href="#msg-compose">
           <i class="ri-quill-pen-line" aria-hidden="true"></i><%= msgBtn %>
-        </a>
-        <a class="msg-btn msg-btn--ghost" href="#msg-wall" id="msg-peek" hidden>
-          看看别人说了什么<i class="ri-arrow-down-line" aria-hidden="true"></i>
         </a>
       </div>
     </div>
@@ -108,48 +97,33 @@ var msgFormNotes = Array.isArray(msgCfg.form_notes) && msgCfg.form_notes.length 
   <div class="msg-extra post-body"><%- page.content %></div>
   <% } %>
 
-  <div class="msg-tips">
-    <% msgTips.forEach(function (t, i) { %>
-    <div class="msg-tip msg-tip--<%= t.tone || 'brand' %>">
-      <div class="msg-tip-head">
-        <span class="msg-tip-ico"><i class="<%= t.icon || 'ri-chat-3-line' %>" aria-hidden="true"></i></span>
-        <b class="msg-tip-title"><%= t.title || '' %></b>
-      </div>
-      <p class="msg-tip-desc"><%= t.desc || '' %></p>
-    </div>
-    <% }); %>
-  </div>
-
-  <% if (msgWallOn) { %>
-  <section class="msg-wall" id="msg-wall" hidden>
-    <div class="msg-sec-head">
-      <span class="msg-sec-no" aria-hidden="true">01</span>
-      <h2 class="msg-sec-title">最近有人说过</h2>
-      <span class="msg-sec-rule" aria-hidden="true"></span>
-      <a class="msg-sec-more" href="#msg-compose">去写一条<i class="ri-arrow-right-line" aria-hidden="true"></i></a>
-    </div>
-    <div class="msg-wall-list" id="msg-wall-list"></div>
-  </section>
-  <% } %>
-
-  <section class="msg-compose" id="msg-compose">
-    <div class="msg-compose-side">
-      <div class="msg-sec-head msg-sec-head--stack">
-        <span class="msg-sec-no" aria-hidden="true">02</span>
-        <h2 class="msg-sec-title">写下你的留言</h2>
-      </div>
-      <p class="msg-compose-note">不用想开场白，想到什么写什么。看到会回，慢一点别催。</p>
-      <div class="msg-compose-list">
-        <% msgFormNotes.forEach(function (n) { %>
-        <span class="msg-compose-item"><i class="ri-check-line" aria-hidden="true"></i><span><%= n %></span></span>
+  <section class="msg-guide" aria-labelledby="msg-guide-title">
+    <h2 class="msg-guide-title" id="msg-guide-title"><%= msgGuideTitle %></h2>
+    <p class="msg-guide-desc"><%= msgGuideDesc %></p>
+    <ol class="msg-guide-steps">
+      <% msgGuideSteps.forEach(function (s, i) { %>
+      <li class="msg-guide-step">
+        <span class="msg-guide-no" aria-hidden="true"><%= s.no || ('0' + (i + 1)) %></span>
+        <div class="msg-guide-copy">
+          <b class="msg-guide-step-title"><%= s.title || '' %></b>
+          <p class="msg-guide-step-desc"><%= s.desc || '' %></p>
+        </div>
+      </li>
+      <% }); %>
+    </ol>
+    <% if (msgGuideTopics.length) { %>
+    <div class="msg-guide-topics">
+      <span class="msg-guide-topics-label">热门话题</span>
+      <div class="msg-guide-chips">
+        <% msgGuideTopics.forEach(function (t) { %>
+        <button class="msg-topic" type="button" data-topic="# <%= t %>"># <%= t %></button>
         <% }); %>
       </div>
-      <a class="msg-mail" href="mailto:<%= msgMail %>">
-        <i class="ri-mail-send-line" aria-hidden="true"></i><%= msgMail %>
-      </a>
     </div>
-    <div class="msg-compose-main">
-      <%- include('includes/overlay/comments') %>
-    </div>
+    <% } %>
+  </section>
+
+  <section class="msg-board" id="msg-compose" aria-label="Twikoo 留言板">
+    <%- include('includes/overlay/comments') %>
   </section>
 </article>

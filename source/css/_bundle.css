@@ -72,7 +72,7 @@
 @import "layout/markdown-extras.css";
 @import "base/scrollbar.css";
 
-/* ---- 9. 页首 banner（装备页）：必须在 post/markdown 之后，
+/* ---- 9. 页首 banner（装备页 / 即刻列表页）：必须在 post/markdown 之后，
         压过 #article-container 的 h1 / img 正文规则 ---- */
 @import "layout/page-banner.css";
 

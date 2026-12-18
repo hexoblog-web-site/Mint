@@ -36,9 +36,9 @@ navbar:
       朋友动态: /friends/ || ri-user-follow-line
     我的:
       我的装备: /equipment/ || ri-tools-line
-      留言板: /message/ || ri-chat-3-fill
-      博主即刻: /essay/ || ri-flashlight-fill
+      即刻说说: /essay/ || ri-flashlight-fill
       关于本站: /about/ || ri-contacts-fill
+    留言板: /message/
 
   # 导航右侧按钮：true 显示 / false 隐藏
   buttons:
@@ -65,7 +65,7 @@ console:
   featured_count: 10
   tag_count: 12
 
-# 页首 banner（装备页）
+# 页首 banner（装备页 / 即刻列表页）
 #   左上小标签 · 大标题 · 左下提示语，右侧压一张大图。
 #   由模板 layout/includes/widget/page_banner.ejs 渲染，
 #   样式在 source/css/layout/page-banner.css。
@@ -81,6 +81,14 @@ page_banner:
     image: /images/equipment-banner.jpg
     position: 22% center                         # 取景位置（CSS object-position），窄屏裁切以它为准
     mask: soft                                   # 图本身够暗：只用一道轻的左侧渐变（浅色图请留空 = strong）
+  essay:                                         # 对应 /essay/（即刻列表页，仅第 1 页显示）
+    enable: true
+    label: 即刻
+    heading: 即刻说说
+    tip: 零碎的想法与日常，随手记在这里
+    image: /images/essay-banner.jpg
+    position: 65% center                         # 笔记本与「即刻说说」在右侧，窄屏裁切偏向右边留主体
+    mask: strong                                 # 浅色青白图：需要整幅压暗，白字才立得住
 
 # 我的装备页（source/equipment/ 下 layout: post 的文章由 equipment.ejs 聚合渲染）
 # 分组、排序、封面等全在文章 front-matter 里；页首 banner 见上面的 page_banner。
@@ -679,37 +687,6 @@ essay:
   placeholder:              # 一条即刻都没有时的占位文案：只装饰、不可点，避免首页空出一条横条
     - 快写一首情歌，雅俗共赏～
     - 深圳欢乐谷是真好玩!!!
-
-# 留言页（/message/）
-# 模板 layout/message.ejs，样式 css/layout/message.css，脚本 js/modules/message.js
-# 评论区仍走 theme.comments（当前是 Twikoo）；「最近有人说过」直接读 Twikoo 的
-# 最新留言，没部署好或跨域失败就整段不出现，页面其余部分照常。
-message:
-  hero:
-    title: 别客气，
-    highlight: 随便说点什么        # 高亮词，渲染成品牌渐变字
-    desc: 教程卡住了、想要某个效果、发现一处错别字，或者只是路过想打个招呼 —— 都写在这儿。我不一定秒回，但每一条都会看。
-    button: 写一条留言              # 主按钮文案
-  wall: true                       # 最近留言墙开关
-  wall_count: 6                    # 拉几条，最多 12
-  mail: hello@manimblog.cn         # 表单左侧的邮件兜底，留空取 _config.yml 的 email
-  form_notes:                      # 表单左侧三条说明
-    - 支持 Markdown 与代码块
-    - 邮箱只用来显示头像，不会公开
-    - 不想公开？直接发邮件给我
-  tips:                            # 留言须知，可增删；tone 决定图标底色 brand / cyan / coral
-    - icon: ri-chat-3-fill
-      title: 提问题
-      tone: brand
-      desc: 把 Manim 版本、报错原文、想做的效果说清楚，比一句「跑不起来」有用一百倍。
-    - icon: ri-cup-fill
-      title: 聊点别的
-      tone: cyan
-      desc: 这里不只有 Manim。动画、数学、你正在折腾的东西，都可以拿来聊。
-    - icon: ri-shield-check-fill
-      title: 别发广告
-      tone: coral
-      desc: 外链引流、纯表情刷屏会被折叠，不对人，只对内容。
 
 # 页脚
 footer:

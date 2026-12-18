@@ -1,6 +1,8 @@
 /* ============================================================
- * page-banner.css — 页首 banner（装备页）
+ * page-banner.css — 页首 banner（装备页 / 即刻列表页）
  *
+ * 作用域 :is(#article-container, .essay-page)：装备页的 banner 在
+ * #article-container.mint-page 白卡里；即刻列表页不走白卡，用 .essay-page 包住。
  * 版式 1:1 取自 anzhiyu /equipment/ 的 BannerCard（实测值取自该页 DOM）：
  *   盒 1352×300 · padding 32 · 圆角 12 · 图 cover
  *   label 12px/500 · title 36px/700/lh1.2（距 label 10）· tip 14px/400/lh1.5 贴底
@@ -15,7 +17,7 @@
  * 必须压在 `#article-container h1/img` 这类 ID 级正文规则上面。
  * ============================================================ */
 
-#article-container .page-banner {
+:is(#article-container, .essay-page) .page-banner {
   position: relative;
   height: 300px;
   border-radius: var(--radius-card);
@@ -25,7 +27,7 @@
   box-shadow: var(--shadow-card);
   margin: 0 0 var(--gap-block);
 }
-#article-container .page-banner__img {
+:is(#article-container, .essay-page) .page-banner__img {
   position: absolute;
   inset: 0;
   display: block;
@@ -41,7 +43,7 @@
  *   ① 全幅一层很轻的暗化（上 .28 → 中 .10 → 下 .34），把浅色图的整体亮度
  *      压下来，白字不靠局部浓度也能立住；
  *   ② 左深右无的横向渐变，文字一侧再压 .55，右侧主体到 90% 处完全放开。 */
-#article-container .page-banner__mask {
+:is(#article-container, .essay-page) .page-banner__mask {
   position: absolute;
   inset: 0;
   background:
@@ -57,13 +59,13 @@
 }
 /* soft：只有一道轻的左侧渐变。图本身够暗（如装备页那张暗房间）时用这个，
    右侧主体一点不被压，画面保持原亮度。 */
-#article-container .page-banner[data-mask="soft"] .page-banner__mask {
+:is(#article-container, .essay-page) .page-banner[data-mask="soft"] .page-banner__mask {
   background: linear-gradient(90deg,
     rgba(0, 0, 0, .45) 0%,
     rgba(0, 0, 0, .22) 38%,
     rgba(0, 0, 0, 0) 72%);
 }
-#article-container .page-banner__inner {
+:is(#article-container, .essay-page) .page-banner__inner {
   position: relative;
   z-index: 2;
   height: 100%;
@@ -73,7 +75,7 @@
   align-items: flex-start;
   padding: 32px;
 }
-#article-container .page-banner__label {
+:is(#article-container, .essay-page) .page-banner__label {
   font-size: 12px;
   font-weight: 500;
   line-height: 1.2;
@@ -81,7 +83,7 @@
 }
 /* 标题在卡内，必须压过 post.css 的 `#article-container h1`（1.75em / margin 44 0 18）。
    text-shadow 很淡，只为让白字在浅色背景图上不糊边；深色图上几乎不可见。 */
-#article-container .page-banner__title {
+:is(#article-container, .essay-page) .page-banner__title {
   margin: 10px 0 0;
   padding: 0;
   font-size: 36px;
@@ -89,7 +91,7 @@
   line-height: 1.2;
   color: #fff;
 }
-#article-container .page-banner__tip {
+:is(#article-container, .essay-page) .page-banner__tip {
   margin: auto 0 0;
   padding: 0;
   font-size: 14px;
@@ -100,28 +102,28 @@
 
 /* 浅色背景图（strong）需要一点阴影把白字从底图里「抬」出来；
    soft 的图本来就暗，不加 —— 保持装备页原版的纯白字，一个像素都不动。 */
-#article-container .page-banner[data-mask="strong"] .page-banner__label,
-#article-container .page-banner[data-mask="strong"] .page-banner__title,
-#article-container .page-banner[data-mask="strong"] .page-banner__tip {
+:is(#article-container, .essay-page) .page-banner[data-mask="strong"] .page-banner__label,
+:is(#article-container, .essay-page) .page-banner[data-mask="strong"] .page-banner__title,
+:is(#article-container, .essay-page) .page-banner[data-mask="strong"] .page-banner__tip {
   text-shadow: 0 2px 10px rgba(0, 0, 0, .42);
 }
 /* 暗色下把图整体压一档：浅色 banner 图在深色页面里
    会像一块发光板；压 12% 亮度 + 收一点饱和，与周围暗面就跟上了。 */
-[data-theme="dark"] #article-container .page-banner__img {
+[data-theme="dark"] :is(#article-container, .essay-page) .page-banner__img {
   filter: brightness(.88) saturate(.92);
 }
 
 @media screen and (max-width: 767px) {
   /* 手机：降高、字号压小，遮罩改成上下渐变 ——
      窄屏上图只剩一条，横向渐变会让文字落在半亮区，白字发灰 */
-  #article-container .page-banner { height: 200px; margin: 0 0 12px; }
-  #article-container .page-banner__mask,
-  #article-container .page-banner[data-mask="soft"] .page-banner__mask {
+  :is(#article-container, .essay-page) .page-banner { height: 200px; margin: 0 0 12px; }
+  :is(#article-container, .essay-page) .page-banner__mask,
+  :is(#article-container, .essay-page) .page-banner[data-mask="soft"] .page-banner__mask {
     background: linear-gradient(180deg,
       rgba(0, 0, 0, .35) 0%,
       rgba(0, 0, 0, .62) 100%);
   }
-  #article-container .page-banner__inner { padding: 20px; }
-  #article-container .page-banner__title { font-size: 24px; margin-top: 8px; }
-  #article-container .page-banner__tip { font-size: 12px; }
+  :is(#article-container, .essay-page) .page-banner__inner { padding: 20px; }
+  :is(#article-container, .essay-page) .page-banner__title { font-size: 24px; margin-top: 8px; }
+  :is(#article-container, .essay-page) .page-banner__tip { font-size: 12px; }
 }

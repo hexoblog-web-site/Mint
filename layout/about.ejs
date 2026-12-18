@@ -128,9 +128,9 @@
           </div>
         </div>
         <div class="about-module__omGEuW__item about-module__omGEuW__aboutSiteTips az-mission-card">
-          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2><%= A('blog.title', '博客介绍') %></h2><span><%= config.description || config.subtitle || '记录与分享' %></span>
+          <div class="az-card-head"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><h2><%= A('blog.title', '博客介绍') %></h2><span><%= A('blog.subtitle', '用代码画数学，用动画讲清楚') %></span>
           </div>
-          <div class="az-mission-body"><p>这里是 <%= config.title %>，一个聚焦 <%= (config.keywords || '').split(/[,，]/).map(function (k) { return String(k).trim(); }).filter(Boolean).slice(0, 4).join('、') || '博客建站与主题魔改' %> 的 Hexo 站点。目前已收录 <%= azSitePostCount %> 篇文章、<%= azSiteCatCount %> 个分类，把主题定制、样式调整与部署优化中踩过的坑和可复用的做法，整理成别人也能照着做的文字。</p>
+          <div class="az-mission-body"><p><%= A('blog.desc', '挑一个想看的画面，边查 API 边把它画出来。做着做着，那些陌生的函数就熟了；再把过程整理成别人能看懂的样子，讲给别人听一遍，记得更牢。') %></p>
           </div>
         </div>
       </div>

@@ -2,12 +2,11 @@
  * message.js — 留言页（仅 /message/ 加载）
  *
  * 只做两件事，都是渐进增强：
- *   1. 留言墙：从 Twikoo 拉最新 N 条，渲染成便签；拉不到就整段保持隐藏
+ *   1. 热门话题标签：点一下把「# 话题」填进 Twikoo 输入框并定位过去
  *   2. Hero 计数：拉本页留言条数填进胶囊；拿不到就收起这个胶囊
  *
  * Twikoo SDK 由 comments.js 负责加载（含多源回退），这里只等它就绪，
- * 不重复插入 <script>。所有节点都用 createElement/textContent 生成，
- * 评论内容只取纯文本，不做 innerHTML，天然免疫注入。
+ * 不重复插入 <script>。
  * ============================================================ */
 (function () {
   'use strict';
@@ -15,134 +14,52 @@
   var root = document.querySelector('.msg-page');
   if (!root) return;
 
+  /* ---------- 热门话题：点标签填进评论输入框 ---------- */
+  (function bindTopics() {
+    var chips = root.querySelectorAll('.msg-topic');
+    if (!chips.length) return;
+
+    function insertTopic(topic) {
+      if (!topic) return;
+      var compose = document.getElementById('msg-compose');
+      if (compose && typeof compose.scrollIntoView === 'function') {
+        compose.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      var tries = 0;
+      (function inject() {
+        /* Twikoo 的输入框是 Element UI 的 textarea，可能比页面晚一步挂上 */
+        var box = root.querySelector('#twikoo textarea.el-textarea__inner') ||
+                  root.querySelector('#twikoo textarea');
+        if (!box) {
+          if (++tries <= 20) setTimeout(inject, 300);
+          return;
+        }
+
+        var val = String(box.value || '');
+        if (val.indexOf(topic) < 0) {
+          var next = val.replace(/\s+$/, '');
+          next = next ? next + ' ' + topic + ' ' : topic + ' ';
+          /* 用原生 setter 赋值再派发 input，Vue（Element UI）才认这次改动 */
+          var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+          setter.call(box, next);
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        try { box.focus({ preventScroll: true }); } catch (e) { box.focus(); }
+      })();
+    }
+
+    Array.prototype.forEach.call(chips, function (chip) {
+      chip.addEventListener('click', function () {
+        insertTopic(String(chip.getAttribute('data-topic') || '').trim());
+      });
+    });
+  })();
+
   var envId = String(root.getAttribute('data-twikoo-env') || '').trim().replace(/\/+$/, '');
   if (!envId) return;
 
-  var wallCount = Number(root.getAttribute('data-wall-count')) || 6;
-  var wall = document.getElementById('msg-wall');
-  var wallList = document.getElementById('msg-wall-list');
   var countEl = document.getElementById('msg-count');
-  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-
-  /* ---------- 工具 ---------- */
-
-  /* 评论正文是富文本，这里只取纯文本：DOMParser 不会执行脚本，也不会发图片请求 */
-  function plainText(html) {
-    var raw = String(html == null ? '' : html);
-    var text = '';
-    try {
-      var doc = new DOMParser().parseFromString(raw, 'text/html');
-      text = (doc.body && doc.body.textContent) || '';
-    } catch (e) {
-      text = raw.replace(/<[^>]*>/g, ' ');
-    }
-    text = text.replace(/\s+/g, ' ').trim();
-    if (!text && /<img\b/i.test(raw)) text = '[图片]';
-    return text || '……';
-  }
-
-  function relTime(ts) {
-    var t = Number(ts) || 0;
-    if (!t) return '';
-    var diff = Date.now() - t;
-    if (diff < 0) diff = 0;
-    var min = Math.floor(diff / 60000);
-    if (min < 1) return '刚刚';
-    if (min < 60) return min + ' 分钟前';
-    var hour = Math.floor(min / 60);
-    if (hour < 24) return hour + ' 小时前';
-    var day = Math.floor(hour / 24);
-    if (day < 8) return day + ' 天前';
-    var d = new Date(t);
-    return d.getFullYear() === new Date().getFullYear()
-      ? (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日'
-      : d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-  }
-
-  /* 协议相对地址（//cdn…）在 https 下本身可用，file: 预览时会挂，补个协议更稳 */
-  function fixUrl(u) {
-    var s = String(u || '').trim();
-    if (!s) return '';
-    if (/^\/\//.test(s)) return 'https:' + s;
-    return s;
-  }
-
-  /* 这条留言是否就留在本页（是的话不必给「查看原文」） */
-  function isSamePage(u) {
-    var s = String(u || '');
-    var here = location.pathname.replace(/index\.html$/, '');
-    var there = s.split('#')[0].replace(location.origin, '').replace(/index\.html$/, '');
-    return there === here || /^\/message\/?$/.test(there);
-  }
-
-  function el(tag, cls, text) {
-    var n = document.createElement(tag);
-    if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
-    return n;
-  }
-
-  /* ---------- 留言墙 ---------- */
-  function renderWall(list) {
-    if (!wall || !wallList) return;
-    var items = Array.isArray(list) ? list.slice(0, wallCount) : [];
-    if (!items.length) return;
-
-    wallList.textContent = '';
-    items.forEach(function (it, i) {
-      if (!it) return;
-      var item = el('div', 'msg-note');
-
-      var head = el('div', 'msg-note-head');
-      var avatar = fixUrl(it.avatar);
-      if (avatar) {
-        var img = document.createElement('img');
-        img.className = 'msg-note-avatar';
-        img.src = avatar;
-        img.alt = '';
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        /* 头像挂了就换回首字母块，不留破图 */
-        img.addEventListener('error', function () {
-          var fallback = el('span', 'msg-note-avatar msg-note-avatar--text',
-            String(it.nick || '?').trim().slice(0, 1).toUpperCase() || '?');
-          if (img.parentNode) img.parentNode.replaceChild(fallback, img);
-        });
-        head.appendChild(img);
-      } else {
-        head.appendChild(el('span', 'msg-note-avatar msg-note-avatar--text',
-          String(it.nick || '?').trim().slice(0, 1).toUpperCase() || '?'));
-      }
-
-      head.appendChild(el('span', 'msg-note-nick', it.nick || '匿名'));
-      head.appendChild(el('span', 'msg-note-time', relTime(it.created)));
-      item.appendChild(head);
-
-      item.appendChild(el('p', 'msg-note-text', plainText(it.comment)));
-
-      if (it.url && !isSamePage(it.url)) {
-        var foot = el('div', 'msg-note-foot');
-        var link = el('a', 'msg-note-link');
-        link.href = String(it.url) + (it.id ? '#' + it.id : '');
-        link.appendChild(document.createTextNode('查看原文'));
-        var ico = el('i', 'ri-arrow-right-line');
-        ico.setAttribute('aria-hidden', 'true');
-        link.appendChild(ico);
-        foot.appendChild(link);
-        item.appendChild(foot);
-      }
-
-      /* 入场：逐张错开，结束后不保留 transform，免得压住 hover 的摆正 */
-      item.style.animationDelay = Math.min(i, 8) * 45 + 'ms';
-      wallList.appendChild(item);
-    });
-
-    wall.hidden = false;
-
-    /* 墙上真有东西了，hero 的「看看别人说了什么」才有落点 */
-    var peek = document.getElementById('msg-peek');
-    if (peek) peek.hidden = false;
-  }
 
   /* ---------- Hero 计数 ---------- */
   function renderCount(list) {
@@ -179,7 +96,7 @@
   function boot() {
     if (started) return;
     var tk = window.twikoo;
-    if (!tk || typeof tk.getRecentComments !== 'function') return;
+    if (!tk || typeof tk.getCommentsCount !== 'function') return;
     started = true;
     clearInterval(timer);
 
@@ -189,19 +106,10 @@
       if (polishEmpty() || ++emptyTries > 12) clearInterval(emptyTimer);
     }, 400);
 
-    var opt = { envId: envId, region: '', count: wallCount, pageSize: wallCount, includeReply: false };
-
     try {
-      var p = tk.getRecentComments(opt);
-      if (p && typeof p.then === 'function') p.then(renderWall).catch(function () {});
-    } catch (e) { /* 拉不到就保持隐藏 */ }
-
-    try {
-      if (typeof tk.getCommentsCount === 'function') {
-        var here = location.pathname.replace(/index\.html$/, '');
-        var q = tk.getCommentsCount({ envId: envId, region: '', urls: [here] });
-        if (q && typeof q.then === 'function') q.then(renderCount).catch(function () {});
-      }
+      var here = location.pathname.replace(/index\.html$/, '');
+      var q = tk.getCommentsCount({ envId: envId, region: '', urls: [here] });
+      if (q && typeof q.then === 'function') q.then(renderCount).catch(function () {});
     } catch (e) { /* 计数失败只影响一个胶囊 */ }
   }
 
