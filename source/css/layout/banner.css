@@ -39,11 +39,13 @@
   height: 480px;
   z-index: 0;
   pointer-events: none;
+  /* 顶部只留一层冷灰雾（不再按封面主色染整片背景）；亮色留给封面与交互 */
+  background-color: rgba(227, 232, 247, .55);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 100%);
           mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 100%);
   transition: background-color .5s ease;
 }
-[data-theme="dark"] .home-top-tint { opacity: .7; }
+[data-theme="dark"] .home-top-tint { background-color: rgba(255, 255, 255, .035); opacity: 1; }
 
 .home-center-left {
   position: relative;

@@ -240,7 +240,7 @@ html:not(.mint-js) .tab-item-content + .tab-item-content {
  *     圆点 left = -24 - 直径/2，headline 放大到 14px 也不会跑偏。
  */
 #article-container .timeline {
-  --timeline-color: var(--brand);
+  --timeline-color: var(--text-faint);
   --tl-gutter: 30px;   /* 圆点槽宽 */
   --tl-dot: 10px;      /* 圆点直径 */
   --tl-gap: 18px;      /* 条目间距 */
@@ -1512,7 +1512,7 @@ html:not(.mint-js) .tab-item-content + .tab-item-content {
    * 一眼就能看出这是「有意留的封面」而不是图挂了。 */
   background:
     radial-gradient(130% 150% at 12% 0%, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 58%),
-    linear-gradient(135deg, var(--brand-3) 0%, var(--brand) 100%);
+    linear-gradient(135deg, #DDE2EC 0%, #EEF0F7 100%);
 }
 #article-container .site-card .img img {
   width: 100%;

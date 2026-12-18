@@ -60,7 +60,7 @@
 [data-theme="dark"] .error-art {
   padding: 10px 14px;
   border-radius: 24px;
-  background: linear-gradient(180deg, #F7F9FE 0%, #E9EEF7 100%);
+  background: linear-gradient(180deg, #F7F9FE 0%, #EEF0F7 100%);
   box-shadow: 0 18px 44px -26px rgba(0, 0, 0, .85);
 }
 

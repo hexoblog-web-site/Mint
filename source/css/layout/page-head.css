@@ -105,19 +105,15 @@
   padding: 5px 8px 5px 11px;
   gap: 7px;
   font-size: inherit;
-  /* 上面那条把 color 统一成了 heading，这里必须显式写回品牌色，
-     否则起点胶囊会变成「白底黑字」——紫底配黑字对比度也低 */
-  color: var(--brand);
-  background: var(--brand-tint);
+  /* 起点胶囊默认走中性冷灰底 + 深字；亮色留给 hover（hover 仍是品牌实底白字） */
+  color: var(--text-heading);
+  background: var(--bg-subtle);
 }
 /* 暗色下 --brand-tint 只有 .06，叠在通栏的 .15 底上几乎看不出胶囊形，
    只剩一个悬空的紫字；抬到 .18 才重新有「块」 */
 [data-theme="dark"] .mint-page-head .mint-breadcrumb__link.is-home {
-  background: rgba(var(--brand-rgb), .18);
-  /* 底色换成实心深蓝后，暗色 --brand(#FFC848) 落在最亮的 #23262E 上只有 4.02:1，
-     差 WCAG AA 一线。往白里混 22% 提亮到 ~6:1，紫味不丢。
-     浅色模式不能这么混（会往亮走、对比度掉），所以只写在暗色这一条里。 */
-  color: color-mix(in srgb, var(--brand) 78%, #fff);
+  background: rgba(255, 255, 255, .07);
+  color: var(--text-heading);
 }
 /* 箭头 6px/1.5px：比正文页的 5px 略大以配通栏，但不再用 2px 粗边去硬撑大标题。
    -muted 而非 -faint：浅紫底上 faint 淡到几乎断掉；
@@ -243,7 +239,7 @@
     padding: 0;
     font-size: 13px;
     font-weight: 500;
-    color: var(--brand);
+    color: var(--text-heading);
     background: none;
   }
   .mint-page-head .mint-breadcrumb__link.is-home:hover {

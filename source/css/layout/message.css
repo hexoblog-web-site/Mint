@@ -3,12 +3,13 @@
  *
  * 页面关掉侧栏（aside: false），正文吃满 1352，按编辑式版排：
  *   #article-container.msg-page
- *     .msg-hero       品牌淡蓝「彩色面」：文案 + 按钮 / 插画 + 实时条数
- *     .msg-guide      怎么留言：中性白卡，三步引导 + 热门话题标签
- *     .msg-board      Twikoo 留言板：中性白卡
+ *     .msg-hero       品牌蓝「彩色面」：文案 + 双按钮 / 插画 + 实时条数
+ *     .msg-guide      留言之前：中性白卡，三步引导 + 热门话题标签
+ *     .msg-board      留言板：白卡 + 小标题栏 + Twikoo
  *
- * 层次靠「一块彩色面 + 两块白卡」：hero 是页面上唯一的彩色面，
- * 其余板块保持中性白卡退到背景；颜色吃 tokens.css，深浅色自动跟随。
+ * 配色统一在「冷蓝 + 中性白」：hero 是全页唯一的冷蓝彩色面，
+ * guide 与 board 是同色白卡；层次靠 hero 彩色面与白卡的明度差，
+ * 不再掺第二个色相。颜色吃 tokens.css，深浅色自动跟随。
  * ============================================================ */
 
 /* 独立页默认套一层白卡（.mint-page：48/56 内边距 + 底色），留言页要去掉外壳 */
@@ -29,17 +30,16 @@
   grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
   align-items: center;
   gap: 28px;
-  padding: 44px 48px;
-  border: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
+  padding: 48px 50px;
+  border: 1px solid var(--line);
   border-radius: 24px;
-  /* 全页唯一的彩色面：品牌色 8% 叠在卡面上，亮色出淡蓝、暗色出暖炭，
-     和下面的纯白 / 深灰白卡同时拉开明度与色温。 */
+  /* 冷灰面：白卡浮在冷灰上，亮色只留给按钮 / 图标 / hover（插画保持品牌点缀） */
   background:
-    radial-gradient(100% 140% at 94% -20%, color-mix(in srgb, var(--brand) 13%, transparent), transparent 58%),
-    radial-gradient(80% 120% at -8% 112%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 55%),
-    color-mix(in srgb, var(--brand) 8%, var(--bg-card));
-  overflow: hidden;
+    radial-gradient(90% 130% at 100% 0%, rgba(255, 255, 255, .85), transparent 62%),
+    radial-gradient(80% 120% at 0% 118%, rgba(214, 220, 234, .45), transparent 58%),
+    var(--bg-subtle);
   isolation: isolate;
+  overflow: hidden;
 }
 /* 左上点阵：给纯色底一点材质，遮罩让它往右下淡出 */
 .msg-hero::before {
@@ -47,11 +47,11 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgba(var(--brand-rgb), .17) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(120, 130, 150, .15) 1px, transparent 1px);
   background-size: 15px 15px;
   -webkit-mask-image: linear-gradient(118deg, #000 0%, transparent 56%);
   mask-image: linear-gradient(118deg, #000 0%, transparent 56%);
-  opacity: .55;
+  opacity: .38;
   pointer-events: none;
 }
 .msg-kicker {
@@ -59,18 +59,17 @@
   align-items: center;
   gap: 7px;
   padding: 5px 12px 5px 9px;
-  border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
+  border: 1px solid var(--line);
   border-radius: 999px;
-  /* 彩色面上改回白底小标，避免淡蓝底上叠淡蓝块糊在一起 */
   background: var(--bg-card);
-  color: var(--brand-deep);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: 1.5px;
   line-height: 1.6;
 }
-.msg-kicker i { font-size: 14px; }
+.msg-kicker i { font-size: 14px; color: var(--brand); }
 .msg-kicker-sep {
   width: 3px;
   height: 3px;
@@ -90,11 +89,7 @@
 /* 高亮词走品牌渐变：与导航、归档页的渐变字同一套 */
 .msg-hero-title em {
   font-style: normal;
-  background: var(--brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: inherit;
 }
 
 .msg-hero-desc {
@@ -127,13 +122,24 @@
 .msg-btn i { font-size: 16px; }
 .msg-btn--primary {
   background: var(--brand-grad);
-  color: #fff;
-  box-shadow: 0 12px 26px -16px rgba(66, 90, 239, .95);
+  color: var(--on-accent);
+  box-shadow: 0 12px 26px -14px color-mix(in srgb, var(--brand) 70%, transparent);
 }
 .msg-btn--primary:hover {
-  color: #fff;
+  color: var(--on-accent);
   transform: translateY(-1px);
-  box-shadow: 0 16px 30px -14px rgba(66, 90, 239, 1);
+  box-shadow: 0 16px 30px -12px color-mix(in srgb, var(--brand) 80%, transparent);
+}
+/* 次要按钮：描边式，压低存在感但保持可点 */
+.msg-btn--ghost {
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, transparent);
+  background: color-mix(in srgb, var(--bg-card) 55%, transparent);
+  color: var(--brand-deep);
+}
+.msg-btn--ghost:hover {
+  border-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  background: var(--bg-card);
+  color: var(--brand-deep);
 }
 /* 右侧：插画 + 实时条数 */
 .msg-hero-side {
@@ -175,11 +181,11 @@
   padding: 7px 15px 7px 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-card) 76%, transparent);
+  background: color-mix(in srgb, var(--bg-card) 84%, transparent);
   backdrop-filter: blur(6px);
 }
 .msg-stat b {
-  color: var(--brand);
+  color: var(--text-heading);
   font-family: var(--font-mono);
   font-size: 21px;
   font-weight: 700;
@@ -205,24 +211,12 @@
 /* ---------- 2. 怎么留言：三步引导 + 热门话题 ---------- */
 .msg-guide {
   position: relative;
-  margin-top: 26px;
-  padding: 24px 26px;
+  margin-top: 24px;
+  padding: 26px 28px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--bg-card);
   overflow: hidden;
-}
-/* 右上角虚线环：只做一点材质，不抢三步的注意力 */
-.msg-guide::after {
-  content: "";
-  position: absolute;
-  top: -76px;
-  right: -76px;
-  width: 190px;
-  height: 190px;
-  border: 1.5px dashed color-mix(in srgb, var(--brand) 22%, transparent);
-  border-radius: 50%;
-  pointer-events: none;
 }
 .msg-guide-title {
   position: relative;
@@ -233,6 +227,17 @@
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -.01em;
+  padding-left: 13px;
+}
+.msg-guide-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--text-faint);
 }
 .msg-guide-desc {
   position: relative;
@@ -267,8 +272,8 @@
   right: -11px;
   width: 7px;
   height: 7px;
-  border-top: 2px solid color-mix(in srgb, var(--brand) 40%, transparent);
-  border-right: 2px solid color-mix(in srgb, var(--brand) 40%, transparent);
+  border-top: 2px solid var(--c-border-strong);
+  border-right: 2px solid var(--c-border-strong);
   transform: rotate(45deg);
   pointer-events: none;
 }
@@ -278,13 +283,15 @@
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--brand) 10%, transparent);
-  color: var(--brand);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--bg-card);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   line-height: 1;
+  box-shadow: 0 3px 8px -5px rgba(44, 45, 48, .18);
 }
 .msg-guide-copy { min-width: 0; }
 .msg-guide-step-title {
@@ -326,7 +333,7 @@
   padding: 6px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-subtle) 70%, transparent);
+  background: var(--bg-card);
   color: var(--text-muted);
   font-family: inherit;
   font-size: 13px;
@@ -348,15 +355,55 @@
 
 /* ---------- 3. Twikoo 留言板：直接嵌入 ---------- */
 .msg-board {
-  margin-top: 26px;
-  padding: 24px 26px 14px;
+  margin-top: 24px;
+  padding: 0;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--bg-card);
 }
-.msg-board .mint-comments {
+/* 留言区小标题栏：图标 + 标题 + 描述 + 延伸细线 */
+.msg-board-head {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 20px 26px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.msg-board-mark {
+  display: grid;
+  flex: 0 0 38px;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--brand-grad);
+  color: var(--on-accent);
+  box-shadow: 0 8px 18px -10px color-mix(in srgb, var(--brand) 85%, transparent);
+}
+.msg-board-mark i { font-size: 19px; line-height: 1; }
+.msg-board-heading { min-width: 0; }
+.msg-board-heading h2 {
+  margin: 0;
+  color: var(--text-heading);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.msg-board-heading p {
+  margin: 2px 0 0;
+  color: var(--text-faint);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.msg-board-line {
+  flex: 1;
+  height: 1px;
+  margin-left: 6px;
+  background: linear-gradient(90deg, var(--line), transparent);
+}
+.msg-board > .mint-comments {
   margin-top: 0;
-  padding-top: 0;
+  padding: 20px 26px 14px;
 }
 .msg-board .mint-comments-title { display: none; }
 .msg-board .mint-comment-mount { min-height: 0; }
@@ -408,7 +455,7 @@
   padding: 16px 14px;
   border: 1px dashed var(--line);
   border-radius: 10px;
-  background: var(--brand-tint);
+  background: var(--bg-subtle);
   color: var(--text-faint);
   font-size: 12.5px;
   line-height: 1.7;
@@ -439,7 +486,9 @@
   .msg-guide-steps { grid-template-columns: 1fr; gap: 14px; margin: 18px 0 16px; }
   .msg-guide-step:not(:last-child)::after { display: none; }
   .msg-guide-topics { padding-top: 16px; }
-  .msg-board { margin-top: 30px; padding: 22px 24px 12px; border-radius: 18px; }
+  .msg-board { margin-top: 30px; border-radius: 18px; }
+  .msg-board-head { padding: 18px 20px 16px; }
+  .msg-board > .mint-comments { padding: 18px 20px 12px; }
 }
 
 @media (max-width: 600px) {
@@ -464,7 +513,12 @@
   .msg-hero-actions { margin-top: 20px; gap: 8px; }
   .msg-btn { height: 38px; padding: 0 15px; font-size: 12.5px; }
   .msg-guide { margin-top: 20px; padding: 18px 18px 16px; }
-  .msg-board { margin-top: 20px; padding: 18px 18px 10px; }
+  .msg-board { margin-top: 20px; }
+  .msg-board-head { padding: 16px; gap: 10px; }
+  .msg-board-mark { flex-basis: 34px; width: 34px; height: 34px; }
+  .msg-board-heading h2 { font-size: 16px; }
+  .msg-board-line { display: none; }
+  .msg-board > .mint-comments { padding: 16px 14px 10px; }
 }
 
 /* 系统开了「减少动态效果」就全部静止：插画不飘 */

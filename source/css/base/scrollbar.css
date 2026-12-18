@@ -15,7 +15,7 @@
 @supports not selector(::-webkit-scrollbar) {
   html {
     scrollbar-width: thin;
-    scrollbar-color: var(--cal-blue) var(--sb-track);
+    scrollbar-color: var(--c-border-strong) var(--sb-track);
   }
 }
 
@@ -31,11 +31,11 @@
 ::-webkit-scrollbar-thumb {
   border: 2px solid var(--sb-track);
   border-radius: 2em;
-  background-color: var(--cal-blue);
+  background-color: var(--c-border-strong);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: var(--cal-blue2-hover);
+  background-color: var(--text-faint);
 }
 
 /* 去掉两端的箭头按钮：原站滚动条是纯圆头细条，没有三角按钮。

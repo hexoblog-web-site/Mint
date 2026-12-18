@@ -25,8 +25,8 @@
   padding: 44px 48px 40px;
   border-radius: 24px;
   background:
-    radial-gradient(110% 150% at 92% -18%, rgba(var(--brand-rgb), .075), transparent 58%),
-    radial-gradient(80% 120% at -8% 112%, rgba(var(--brand-rgb), .045), transparent 55%),
+    radial-gradient(110% 150% at 92% -18%, rgba(227, 232, 247, .85), transparent 58%),
+    radial-gradient(80% 120% at -8% 112%, rgba(214, 220, 234, .40), transparent 55%),
     var(--bg-card);
   overflow: hidden;
   isolation: isolate;
@@ -37,7 +37,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: radial-gradient(rgba(var(--brand-rgb), .17) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(120, 130, 150, .15) 1px, transparent 1px);
   background-size: 15px 15px;
   -webkit-mask-image: linear-gradient(118deg, #000 0%, transparent 58%);
   mask-image: linear-gradient(118deg, #000 0%, transparent 58%);
@@ -47,13 +47,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--accent);
+  color: var(--text-muted);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: .16em;
   text-transform: uppercase;
 }
-.rss-kicker > i { font-size: 15px; letter-spacing: 0; }
+.rss-kicker > i { font-size: 15px; letter-spacing: 0; color: var(--brand); }
 .rss-kicker-sep {
   width: 18px;
   height: 1px;
@@ -71,11 +71,7 @@
 }
 .rss-hero-title em {
   font-style: normal;
-  background: var(--brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  color: inherit;
 }
 .rss-hero-desc {
   margin: 0;
@@ -109,13 +105,16 @@
 }
 .rss-plan-item:hover { transform: translateY(-3px); }
 .rss-plan-wechat {
-  background: linear-gradient(135deg, #35D033 0%, #1FA51D 100%);
-  box-shadow: 0 14px 30px -18px rgba(31, 165, 29, .85);
+  background: linear-gradient(135deg, #2E3138 0%, #202228 100%);
+  box-shadow: 0 14px 30px -18px rgba(20, 22, 26, .55);
 }
 .rss-plan-rss {
-  background: linear-gradient(135deg, #FFA94D 0%, #E38100 100%);
-  box-shadow: 0 14px 30px -18px rgba(227, 129, 0, .85);
+  background: linear-gradient(135deg, #3B404B 0%, #2A2E37 100%);
+  box-shadow: 0 14px 30px -18px rgba(20, 22, 26, .55);
 }
+/* 两张大色卡不再铺彩底；区分只留给右下的大图标（绿 / 橙各一支） */
+.rss-plan-wechat .rss-plan-icon { color: #3DD63B; }
+.rss-plan-rss    .rss-plan-icon { color: #FFA94D; }
 
 /* 角标：半透明玻璃胶囊，压在色块右上角 */
 .rss-plan-badge {
@@ -251,7 +250,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
 }
@@ -281,11 +280,11 @@
   align-items: center;
   gap: 6px;
   margin-bottom: 10px;
-  color: var(--accent);
+  color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
 }
-.rss-feed-label > i { font-size: 14px; }
+.rss-feed-label > i { font-size: 14px; color: var(--brand); }
 .rss-feed-copy {
   display: flex;
   align-items: center;

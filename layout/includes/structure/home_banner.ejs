@@ -120,8 +120,7 @@ var errImg = url_for((theme.cover && theme.cover.error_img) || '/images/cover-er
 %>
 <% if (slides.length) { %>
 
-<div class="home-top-tint" id="home_top_tint" aria-hidden="true"
-     style="background-color:<%= slides[0].color %>30"></div>
+<div class="home-top-tint" id="home_top_tint" aria-hidden="true"></div>
 <%
   var ce = hb.color_extract || {};
   var numOr = function (v, def) {

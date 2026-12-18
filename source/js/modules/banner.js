@@ -18,7 +18,6 @@
   var dots = Array.prototype.slice.call(root.querySelectorAll('.home-center-indicator'));
   var titleLink = root.querySelector('.home-center-title > a');
   var tagEl = root.querySelector('.home-center-title-tag-text');
-  var tint = document.getElementById('home_top_tint');
   var bannerStage = root.querySelector('.home-center-banner');
   var prevBtn = root.querySelector('.home-center-banner-arrow.prev');
   var nextBtn = root.querySelector('.home-center-banner-arrow.next');
@@ -241,7 +240,6 @@
         item.style.setProperty('--home-center-theme-2', accent);
         item.style.backgroundColor = main;
         if (i === current) {
-          if (tint) tint.style.backgroundColor = main + '30';
           if (bannerStage) bannerStage.style.setProperty('--home-center-theme', main);
           if (bannerStage) bannerStage.style.setProperty('--home-center-theme-2', accent);
         }
@@ -267,7 +265,6 @@
     var color = items[current].getAttribute('data-color') || '';
     var accent = items[current].getAttribute('data-accent') || '';
     if (color) {
-      if (tint) tint.style.backgroundColor = color + '30';
       if (bannerStage) bannerStage.style.setProperty('--home-center-theme', color);
       if (bannerStage && accent) bannerStage.style.setProperty('--home-center-theme-2', accent);
     }

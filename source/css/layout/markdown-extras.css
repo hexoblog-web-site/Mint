@@ -121,9 +121,12 @@
 }
 #article-container:is(.post-content.post-content, .mint-page.mint-page) .footnote-ref a {
   padding: 0 2px;
-  color: var(--brand);
+  color: var(--text-muted);
   text-decoration: none;
   border-bottom: 0;
+}
+#article-container:is(.post-content.post-content, .mint-page.mint-page) .footnote-ref a:hover {
+  color: var(--brand);
 }
 #article-container:is(.post-content.post-content, .mint-page.mint-page) .footnotes {
   margin-top: 42px;

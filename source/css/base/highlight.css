@@ -265,8 +265,8 @@ figure.highlight .copy-button.is-done { color: #57BD6A; }
 #article-container :not(pre) > code {
   padding: 2px 6px;
   border-radius: 4px;
-  background: var(--brand-soft);
-  color: var(--brand);
+  background: var(--bg-subtle);
+  color: var(--text-heading);
   font-size: .9em;
 }
 

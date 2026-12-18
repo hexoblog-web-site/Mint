@@ -95,7 +95,7 @@
   width: 1px;
   height: 14px;
   transform: translateY(-50%);
-  background: rgba(var(--brand-rgb), .18);
+  background: var(--line);
 }
 
 /* ---------- 空态 ----------

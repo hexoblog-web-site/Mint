@@ -25,11 +25,11 @@
  * --mf-card 同时是卡片底色与圆点镂空填充色，两者天然齐平。
  * ------------------------------------------------------------------------ */
 :root {
-  --mf-card:        #F7F9FE;              /* 卡片底（靛紫极浅） */
+  --mf-card:        #F1F3F9;              /* 卡片底：中性冷灰（亮色只给 hover/按钮/图标） */
   --mf-line:        #E3E8F7;
-  --mf-axis:        #C7D3FA;              /* 竖线 */
-  --mf-gold:        #5B76F5;              /* 圆点描边 */
-  --mf-brown:       #3446C9;              /* 编号与末节点 */
+  --mf-axis:        #D3D9E8;              /* 竖线：中性蓝灰 */
+  --mf-gold:        #A9B2C6;              /* 圆点描边 */
+  --mf-brown:       #363A42;              /* 编号与末节点 */
   --mf-dot-left:    -26px;
   --mf-dot-top:     15px;
   --mf-dot-size:    11px;
@@ -38,18 +38,18 @@
   --mf-subdot:      7px;
   --mf-subdot-ring: 3px;
   --mf-subdot-blur: 7px;
-  --mf-subdot-halo: rgba(66, 90, 239, 0.24);
-  --mf-subdot-glow: rgba(66, 90, 239, 0.38);
+  --mf-subdot-halo: rgba(120, 130, 150, 0.20);
+  --mf-subdot-glow: rgba(120, 130, 150, 0.30);
 }
 
 [data-theme="dark"] {
-  --mf-card:        #1B2340;
+  --mf-card:        #1E2026;
   --mf-line:        #3D3D3F;
-  --mf-axis:        #4A4480;
-  --mf-gold:        #8FA4F8;
-  --mf-brown:       #B8C6FB;
-  --mf-subdot-halo: rgba(255, 200, 72, 0.20);
-  --mf-subdot-glow: rgba(255, 200, 72, 0.34);
+  --mf-axis:        #4A4D56;
+  --mf-gold:        #8C93A3;
+  --mf-brown:       #E4E5EA;
+  --mf-subdot-halo: rgba(255, 255, 255, 0.12);
+  --mf-subdot-glow: rgba(255, 255, 255, 0.20);
 }
 
 /* --------------------------------------------------------------------------
@@ -209,13 +209,13 @@
  * ------------------------------------------------------------------------ */
 #article-container.post-content.post-content ol:not(li ol):not(.no-flow),
 #article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) {
-  --mf-card:        #F4F7FE;
+  --mf-card:        #EDF0F7;
   --mf-line:        #E3E8F7;
-  --mf-axis:        #A6DBE6;
-  --mf-gold:        #22A2BC;
-  --mf-brown:       #425AEF;
-  --mf-subdot-halo: rgba(34, 162, 188, 0.22);
-  --mf-subdot-glow: rgba(34, 162, 188, 0.34);
+  --mf-axis:        #CBD2E2;
+  --mf-gold:        #9AA3B8;
+  --mf-brown:       #2E323A;
+  --mf-subdot-halo: rgba(120, 130, 150, 0.22);
+  --mf-subdot-glow: rgba(120, 130, 150, 0.32);
 
   position: relative;
   counter-reset: mfol;
@@ -231,13 +231,13 @@
 
 [data-theme="dark"] #article-container.post-content.post-content ol:not(li ol):not(.no-flow),
 [data-theme="dark"] #article-container.mint-page.mint-page ol:not(li ol):not(.no-flow) {
-  --mf-card:        #10333F;
-  --mf-line:        #1D4B58;
-  --mf-axis:        #2F6E80;
-  --mf-gold:        #4FC3D9;
-  --mf-brown:       #A5E8F5;
-  --mf-subdot-halo: rgba(79, 195, 217, 0.20);
-  --mf-subdot-glow: rgba(79, 195, 217, 0.32);
+  --mf-card:        #1B1D23;
+  --mf-line:        #3D3D3F;
+  --mf-axis:        #3F424B;
+  --mf-gold:        #7E8594;
+  --mf-brown:       #D9DBE1;
+  --mf-subdot-halo: rgba(255, 255, 255, 0.10);
+  --mf-subdot-glow: rgba(255, 255, 255, 0.18);
 }
 
 #article-container.post-content.post-content ol:not(li ol):not(.no-flow) > li:not(.tab),
@@ -420,9 +420,9 @@
  * ------------------------------------------------------------------------ */
 #article-container.post-content.post-content,
 #article-container.mint-page.mint-page {
-  --tb-head-a:    #425AEF;              /* 刊头起 */
-  --tb-head-b:    #4C63F1;              /* 刊头中 */
-  --tb-head-c:    #5B76F5;              /* 刊头止 —— 同一支蓝的三级，不再蓝→紫→红 */
+  --tb-head-a:    #2C2F37;              /* 刊头起：中性炭灰，不再铺蓝 */
+  --tb-head-b:    #343841;              /* 刊头中 */
+  --tb-head-c:    #3D424D;              /* 刊头止 */
   --tb-border:    #E3E8F7;
   --tb-line:      #EFF1F6;              /* 行线 */
   --tb-line-v:    #F3F5F9;              /* 列线 */
@@ -430,16 +430,16 @@
   --tb-row-zebra: #F8FAFE;
   --tb-row-hover: #EDF1FE;
   --tb-ink:       #363636;              /* 首列文字 */
-  --tb-dot-1:     #425AEF;
-  --tb-dot-2:     #5B76F5;
-  --tb-dot-3:     #8FA4F8;
-  --tb-dot-4:     #B8C6FB;
+  --tb-dot-1:     #8F97A8;
+  --tb-dot-2:     #A6AEBD;
+  --tb-dot-3:     #BEC5D1;
+  --tb-dot-4:     #D5DAE4;
   --tb-code-bg:   #F2F4F9;
-  --tb-code-ink:  #3446C9;
+  --tb-code-ink:  #363636;
   --tb-cell-pt:   11px;                 /* 单元格上内距，首列圆点靠它算垂直中心 */
   --tb-shadow:    0 6px 22px rgba(44, 45, 48, .06);
   --tb-shadow-h:  0 10px 28px rgba(44, 45, 48, .10);
-  --tb-bar:       linear-gradient(180deg, #425AEF, #5B76F5);
+  --tb-bar:       linear-gradient(180deg, #4A4F5A, #6B7180);
 }
 
 [data-theme="dark"] #article-container.post-content.post-content,
@@ -454,16 +454,16 @@
   --tb-row-zebra: #1E2027;
   --tb-row-hover: #262A33;
   --tb-ink:       #E4E5EA;
-  --tb-dot-1:     #FFC848;
-  --tb-dot-2:     #F5CE6E;
-  --tb-dot-3:     #DDB44C;
-  --tb-dot-4:     #B99E4A;
+  --tb-dot-1:     #C9CEDB;
+  --tb-dot-2:     #AEB5C2;
+  --tb-dot-3:     #8E96A5;
+  --tb-dot-4:     #6F7683;
   --tb-code-bg:   #26282E;
-  --tb-code-ink:  #FFD873;
+  --tb-code-ink:  #E4E5EA;
   --tb-cell-pt:   11px;
   --tb-shadow:    0 6px 22px rgba(0, 0, 0, .30);
   --tb-shadow-h:  0 10px 28px rgba(0, 0, 0, .45);
-  --tb-bar:       linear-gradient(180deg, #FFC848, #EFBE4E);
+  --tb-bar:       linear-gradient(180deg, #B8BEC9, #7D8492);
 }
 
 /* --------------------------------------------------------------------------
@@ -612,7 +612,7 @@
   height: 7px;
   border-radius: 50%;
   background: var(--tb-dot-1);
-  box-shadow: 0 0 0 3px rgba(66, 90, 239, .16);
+  box-shadow: 0 0 0 3px rgba(120, 130, 150, .16);
 }
 
 /* 四级同色循环：主色 → 亮一档 → 再亮一档 → 最亮 */
@@ -669,9 +669,9 @@
 /* 表格里的链接：同色系下划线，不用默认蓝 */
 #article-container.post-content.post-content table:not(.highlight table) a,
 #article-container.mint-page.mint-page table:not(.highlight table) a {
-  color: var(--brand);
+  color: var(--text-body);
   text-decoration: none;
-  border-bottom: 1px solid rgba(66, 90, 239, .3);
+  border-bottom: 1px solid var(--c-border-strong);
   transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
 }
 #article-container.post-content.post-content table:not(.highlight table) a:hover,
@@ -728,7 +728,7 @@
     top: calc(var(--tb-cell-pt) + 0.825em - 3px);
     width: 6px;
     height: 6px;
-    box-shadow: 0 0 0 2.5px rgba(66, 90, 239, .16);
+    box-shadow: 0 0 0 2.5px rgba(120, 130, 150, .16);
   }
 }
 

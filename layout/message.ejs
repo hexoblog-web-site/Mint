@@ -17,9 +17,15 @@ var msgGuideTopics = Array.isArray(msgGuideCfg.topics)
   : ['建议反馈', '技术讨论', '学习分享', '随便聊聊'];
 
 var msgTitle = msgHero.title || '别客气，';
-var msgHighlight = msgHero.highlight || '随便说点什么';
-var msgDesc = msgHero.desc || '教程卡住了、想要某个效果、发现一处错别字，或者只是路过想打个招呼 —— 都写在这儿。我不一定秒回，但每一条都会看。';
-var msgBtn = msgHero.button || '写一条留言';
+var msgHighlight = msgHero.highlight || '说点什么';
+var msgDesc = msgHero.desc || '一个问题、一句吐槽、一个突然冒出来的念头，都可以放在这儿。我看到就会回。';
+var msgBtn = msgHero.button || '写条留言';
+var msgBtn2 = msgHero.button2 || '先看看大家在聊什么';
+var msgKicker = msgHero.kicker || 'GUESTBOOK';
+
+var msgBoardCfg = msgCfg.board || {};
+var msgBoardTitle = msgBoardCfg.title || '留言板';
+var msgBoardDesc = msgBoardCfg.desc || '每一条我都会看，看到就回。';
 %>
 <article class="mint-page msg-page" id="article-container"
          data-twikoo-env="<%= msgTwikoo.envId || '' %>">
@@ -27,7 +33,7 @@ var msgBtn = msgHero.button || '写一条留言';
   <section class="msg-hero">
     <div class="msg-hero-copy">
       <span class="msg-kicker">
-        <i class="ri-mail-open-line" aria-hidden="true"></i>GUESTBOOK
+        <i class="ri-mail-open-line" aria-hidden="true"></i><%= msgKicker %>
         <span class="msg-kicker-sep" aria-hidden="true"></span>留言板
       </span>
       <h1 class="msg-hero-title"><%= msgTitle %><em><%= msgHighlight %></em></h1>
@@ -35,6 +41,9 @@ var msgBtn = msgHero.button || '写一条留言';
       <div class="msg-hero-actions">
         <a class="msg-btn msg-btn--primary" href="#msg-compose">
           <i class="ri-quill-pen-line" aria-hidden="true"></i><%= msgBtn %>
+        </a>
+        <a class="msg-btn msg-btn--ghost" href="#msg-compose">
+          <i class="ri-chat-3-line" aria-hidden="true"></i><%= msgBtn2 %>
         </a>
       </div>
     </div>
@@ -123,7 +132,15 @@ var msgBtn = msgHero.button || '写一条留言';
     <% } %>
   </section>
 
-  <section class="msg-board" id="msg-compose" aria-label="Twikoo 留言板">
+  <section class="msg-board" id="msg-compose" aria-label="<%= msgBoardTitle %>">
+    <header class="msg-board-head">
+      <span class="msg-board-mark" aria-hidden="true"><i class="ri-chat-3-line"></i></span>
+      <div class="msg-board-heading">
+        <h2><%= msgBoardTitle %></h2>
+        <p><%= msgBoardDesc %></p>
+      </div>
+      <span class="msg-board-line" aria-hidden="true"></span>
+    </header>
     <%- include('includes/overlay/comments') %>
   </section>
 </article>

@@ -66,7 +66,7 @@ var heroBg = heroIsImg
   ? 'linear-gradient(180deg, rgba(90,82,74,.74), rgba(70,64,58,.88)), url(' + url_for(heroRaw) + ')'
   : (typeof heroRaw === 'string' && heroRaw
       ? heroRaw
-      : 'linear-gradient(135deg, ' + heroColors[0] + ', ' + heroColors[1] + ')');
+      : 'linear-gradient(135deg, var(--hero-base), var(--hero-base-2))');
 
 var asideCover = mint_cover(page, 'aside');
 var asideCoverUrl = asideCover.type === 'img' ? url_for(asideCover.value) : '';

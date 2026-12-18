@@ -16,7 +16,7 @@
   border-radius: 20px;
   overflow: hidden;
   isolation: isolate;
-  background: var(--brand-grad-deep);
+  background: linear-gradient(135deg, #23252C, #343843);
   box-shadow: var(--shadow-card);
 }
 .fclite-hero-img {
@@ -156,12 +156,12 @@
 }
 .fishing-card b { color: var(--text-heading); font-weight: 600; }
 .fishing-link {
-  color: var(--brand);
+  color: var(--text-body);
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px solid rgba(var(--brand-rgb), .4);
+  border-bottom: 1px solid var(--c-border-strong);
 }
-.fishing-link:hover { color: var(--brand-deep); border-bottom-color: var(--brand-deep); }
+.fishing-link:hover { color: var(--brand); border-bottom-color: var(--brand); }
 .fishing-error { color: var(--brand-pop); }
 
 /* ---------- 🐟 朋友圈 ---------- */

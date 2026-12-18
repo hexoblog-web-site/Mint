@@ -31,11 +31,12 @@
   --brand-tint:      rgba(66, 90, 239, .05);
 
   /* ---------- 中性灰面：Mint 的四级明度 ---------- */
-  --c-bg:            #F7F8FA;   /* 页面底：中性浅灰白，让高饱和封面跳出来 */
-  --c-surface-2:     #ECEEF1;   /* 页脚 / TOC / 槽内：中性灰，不带蓝 */
-  --c-surface-3:     #F1F2F4;   /* 静面块（上一篇/下一篇）：只比页面深一档 */
+  --c-bg:            #F7F9FE;   /* 页面底：冷灰蓝白（同目标站 #f7f9fe），纯白卡浮在冷灰上 */
+  --c-surface-2:     #EEF0F7;   /* 页脚 / TOC / 槽内：冷灰，不带色相 */
+  --c-surface-3:     #F1F3F9;   /* 静面块（上一篇/下一篇）：只比页面深一档 */
   --c-card:          #FFFFFF;   /* 卡片（Mint --mint-card-bg） */
-  --c-border:        #E5E6E8;   /* 描边：中性灰描边 */
+  --c-border:        #E3E8F7;   /* 描边：极淡冷蓝灰（同目标站），轻到几乎看不见但起勾边 */
+  --c-border-strong: #D3D9E8;   /* 次级描边：下划线、引用竖线、滚动条等需要被看见的中性线 */
 
   /* ---------- 文字：纯灰阶，不带蓝紫 ----------
    * Mint 的 fontcolor 是 #363636，正文与标题同色，层级靠字重而不是色相。 */
@@ -62,12 +63,15 @@
   --cover-b:         #F1F5FE;
   --cover-title:     #24262E;
 
-  /* Mint 的全部卡片阴影就是一层 0 8px 16px -4px #2c2d300c；
+  /* Mint 的全部卡片阴影就是一层 0 8px 16px -4px #2c2d300c（≈5%）；
      卡片只靠这层极淡投影离开页面，边界交给 1px 描边收口。 */
-  --shadow-card:        0 8px 16px -4px rgba(44, 45, 48, .047);
+  --shadow-card:        0 8px 16px -4px rgba(44, 45, 48, .05);
   --shadow-card-hover:  0 12px 24px -8px rgba(44, 45, 48, .10);
   --shadow-pop:         0 20px 50px -12px rgba(66, 90, 239, .22);
   --card-line:          #E3E8F7;
+  /* 文章 hero 无封面 / 中性衬底：不再用封面主色铺满整屏（亮色只留给交互与图标） */
+  --hero-base:          #262930;
+  --hero-base-2:        #383C47;
 
   /* 导航玻璃胶囊：内阴影 / 渐变遮罩的明暗两套唯一出处 */
   --nav-glass-inset: inset 0 1px 1px rgba(255, 255, 255, .6), inset 0 -1px 1px rgba(255, 255, 255, .6),
@@ -223,6 +227,7 @@
   --c-surface-2:     #21232A;
   --c-surface-3:     #1D1F24;
   --c-border:        #3D3D3F;
+  --c-border-strong: #4A4B52;
   --c-text:          #DCDDE2;
   --c-heading:       #F7F7FA;
   --text-muted:      #A1A2B8;
@@ -236,6 +241,8 @@
   --shadow-card-hover:  0 12px 24px -8px rgba(0, 0, 0, .6);
   --shadow-pop:         0 20px 50px -12px rgba(0, 0, 0, .55);
   --card-line:          #33343B;   /* 暗色下描边再收一档，卡边不抢封面 */
+  --hero-base:          #1A1C21;
+  --hero-base-2:        #282B33;
 
   /* §8 白边修复：暗色描边跟随全站分隔线 --line */
   --nav-glass-inset: inset 0 0 0 1px var(--line);

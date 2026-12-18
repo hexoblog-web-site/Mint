@@ -89,8 +89,8 @@
  * 需要放大的只有「通栏页头」那一版（末项 19px 大标题），见 page-head.css。 */
 .mint-breadcrumb__link.is-home {
   padding: 4px 11px 4px 9px;
-  color: var(--brand);
-  background: var(--brand-tint);
+  color: var(--text-heading);
+  background: var(--bg-subtle);
   font-weight: 600;
 }
 
@@ -124,7 +124,7 @@
 .mint-breadcrumb--divider {
   padding-bottom: 14px;
   margin-bottom: 20px;
-  border-bottom: 1px solid rgba(var(--brand-rgb), .10);
+  border-bottom: 1px solid var(--line);
 }
 
 /* ---------- 移动端 ---------- */

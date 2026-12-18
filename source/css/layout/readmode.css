@@ -62,10 +62,10 @@ html.mint-readmode #post-info .post-title {
 }
 /* 头图上的白色半透明胶囊在浅底上完全不可读，换成中性底 */
 html.mint-readmode .meta-firstline a {
-  background: var(--brand-tint);
-  color: var(--brand);
+  background: var(--c-surface-3);
+  color: var(--text-body);
 }
-html.mint-readmode .meta-firstline a:hover { background: var(--brand-soft); }
+html.mint-readmode .meta-firstline a:hover { background: var(--brand-soft); color: var(--brand); }
 html.mint-readmode .post-meta-item {
   background: var(--c-surface-2);
   color: var(--text-muted);

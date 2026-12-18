@@ -43,8 +43,8 @@
   flex: 0 0 auto;
   padding: 1px 8px;
   border-radius: 999px;
-  background: var(--brand-tint);
-  color: var(--brand);
+  background: var(--c-surface-3);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
@@ -73,8 +73,8 @@
   overflow: hidden;
   isolation: isolate;
   background:
-    radial-gradient(120% 150% at 2% 0%, rgba(var(--brand-rgb), .14), transparent 58%),
-    radial-gradient(90% 130% at 100% 100%, rgba(143, 164, 248, .10), transparent 60%),
+    radial-gradient(120% 150% at 2% 0%, rgba(227, 232, 247, .75), transparent 58%),
+    radial-gradient(90% 130% at 100% 100%, rgba(214, 220, 234, .40), transparent 60%),
     var(--bg-subtle);
   box-shadow: var(--shadow-card);
 }
@@ -83,7 +83,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(var(--brand-rgb), .16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(120, 130, 150, .13) 1px, transparent 1px);
   background-size: 18px 18px;
   mask-image: linear-gradient(100deg, #000 0%, transparent 62%);
   -webkit-mask-image: linear-gradient(100deg, #000 0%, transparent 62%);
@@ -126,10 +126,6 @@
 .flink-hero-title {
   margin: 0;
   color: var(--text-heading);
-  background: var(--brand-grad);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
   font-size: clamp(24px, 2.9vw, 34px);
   font-weight: 800;
   line-height: 1.28;
@@ -362,10 +358,10 @@
   line-height: 1.7;
   white-space: nowrap;
 }
-.flink-tag--plain { background: var(--brand-soft); color: var(--brand-deep); }
-.flink-tag--vip { background: var(--brand-warm); color: #fff; }
-.flink-tag--speed { background: linear-gradient(135deg, #8FA4F8 0%, #8FA4F8 100%); color: #fff; }
-.flink-tag--custom { background: var(--tag-bg, var(--brand)); color: #fff; }
+.flink-tag--plain { background: var(--c-surface-3); color: var(--text-muted); }
+.flink-tag--vip { background: #363A43; color: #fff; }
+.flink-tag--speed { background: #4A4E58; color: #fff; }
+.flink-tag--custom { background: var(--tag-bg, #363A43); color: #fff; }
 
 /* 博客类型胶囊：图标 + 两个字，跟名字同一行靠右 */
 .flink-tag--type {
@@ -379,7 +375,7 @@
   gap: 3px;
   height: 18px;
   padding: 0 7px 0 6px;
-  border: 1px solid rgba(var(--brand-rgb), .14);
+  border: 1px solid var(--line);
   background: var(--bg-card);
   color: var(--text-muted);
   font-size: 11px;
@@ -485,9 +481,9 @@
 .flink-sitecard {
   margin: 0;
   padding: 11px 13px 12px;
-  border: 1px dashed rgba(var(--brand-rgb), .3);
+  border: 1px dashed var(--c-border-strong);
   border-radius: 14px;
-  background: var(--brand-tint);
+  background: var(--c-surface-3);
 }
 .flink-sitecard-head {
   display: flex;
@@ -553,11 +549,11 @@
 .flink-sitecard-row:nth-child(2) .v,
 .flink-sitecard-row:nth-child(4) .v { font-family: var(--font-mono); font-size: 12px; }
 .flink-sitecard-row .v a {
-  color: var(--brand-deep);
+  color: var(--text-body);
   text-decoration: none;
-  border-bottom: 1px dashed rgba(var(--brand-rgb), .42);
+  border-bottom: 1px dashed var(--c-border-strong);
 }
-.flink-sitecard-row .v a:hover { color: var(--brand); }
+.flink-sitecard-row .v a:hover { color: var(--brand); border-bottom-color: var(--brand); }
 
 /* ---------- 免责声明折叠 ---------- */
 /* 一整屏的法律条文会把申请入口挤到很远；收进折叠，只留一个可点开的标签 */
@@ -615,9 +611,10 @@
   place-items: center;
   width: 18px;
   height: 18px;
+  border: 1px solid var(--line);
   border-radius: 50%;
-  background: var(--brand-soft);
-  color: var(--brand);
+  background: var(--bg-card);
+  color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 700;
@@ -625,8 +622,9 @@
 }
 /* 终点实心：走到「上线」流程就结束了 */
 .flink-flow-item:last-child b {
-  background: var(--brand-grad);
-  color: var(--on-accent);
+  border-color: transparent;
+  background: var(--text-heading);
+  color: var(--bg-card);
 }
 
 .flink-empty {
@@ -643,7 +641,7 @@
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--bg-card);
-  color: var(--brand-deep);
+  color: var(--text-body);
   font-family: var(--font-mono);
   font-size: 12px;
 }
@@ -673,7 +671,7 @@
   line-height: 1.8;
   white-space: nowrap;
 }
-.flink-nav-sum b { color: var(--brand); font-family: var(--font-mono); font-weight: 600; }
+.flink-nav-sum b { color: var(--text-heading); font-family: var(--font-mono); font-weight: 600; }
 
 .flink-nav-chip {
   display: inline-flex;
@@ -681,7 +679,7 @@
   gap: 6px;
   padding: 3px 11px;
   border-radius: 999px;
-  background: var(--brand-tint);
+  background: var(--c-surface-3);
   color: var(--text-muted);
   font-size: 13px;
   font-weight: 500;
