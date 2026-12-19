@@ -174,8 +174,25 @@
   line-height: 12px;
 }
 #calendar-main .calendar-rh a { color: rgba(var(--op-rgb), .4); }
-/* 今日：实心品牌色圆 + 白字，与目标站一致（无外发光） */
-#calendar-main a.now { background: var(--brand); color: #fff; }
+/* 今日：浅色品牌洗底 + 1px 内描边 + 品牌字，替代原来的实心大色块。
+   12px 的小月历里，饱和实心圆比字本身更抢眼；改成 10% 低饱和底色后，
+   圆盘只负责「定位今天」，数字仍是第一眼信息。直径放大到 18px
+   （16→18px，固定 px 跟 12px 字号配套，不随根字号撑破固定高度卡片），
+   给两位数字留出呼吸空间；描边收在圆内不占行高。
+   亮色字用 --brand-deep（压深一档的蓝）保证 12px 小字对比度，
+   暗色切回 --brand（#FFC848 暖金），不再用白字压在黄底上。 */
+#calendar-main a.now {
+  width: 18px;
+  height: 18px;
+  /* 数字没有下伸部，line-height 居中时系统字体的墨迹会偏低约 1px；
+     底部补 1px 内边距把字面抬回圆盘的视觉中心（盒高不变）。 */
+  padding-bottom: 1px;
+  background: color-mix(in srgb, var(--brand) 10%, var(--bg-card));
+  color: var(--brand-deep);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 26%, transparent);
+}
+[data-theme="dark"] #calendar-main a.now { color: var(--brand); }
 
 /* ============================================================
  * ③ 春节倒计时
