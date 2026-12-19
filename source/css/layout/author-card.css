@@ -1,0 +1,247 @@
+/* ============================================================
+ * author-card.css — 侧栏作者卡：1:1 复刻安知鱼主题 .card-info
+ *
+ * 来源（anzhiyu-theme v1.7.1）：
+ *   模板 layout/includes/widget/card_author.pug
+ *   样式 source/css/_layout/aside.styl（.card-info 段）
+ *        source/css/_global/function.styl（.cardHover / .avatar-img）
+ *
+ * 结构：
+ *   .card-widget.card-info
+ *     └─ .card-content
+ *          ├─ #author-info__sayhi        时间问候气泡（点击切换 skills）
+ *          ├─ .author-info-avatar        118px 圆头像 + 右下角 33px 状态图
+ *          ├─ .author-info__description  悬停时替换头像显示的整段简介
+ *          └─ .author-info__bottom-group 名字/副标题 + 圆形社交图标
+ *
+ * 配色按本主题令牌对应安知鱼变量：
+ *   --anzhiyu-main          → --brand            （亮 #425AEF / 暗 #FFC848）
+ *   --anzhiyu-main-op-deep  → 主色 87% 透明       （同 #4259efdd 的观感）
+ *   --anzhiyu-card-bg       → --c-card
+ *   --anzhiyu-white(-op)    → #fff / rgba(255,255,255,.2)
+ *   --anzhiyu-secondbg      → #f7f7f9（暗 #21232a）
+ *   --anzhiyu-shadow-black  → 0 0 12px 4px rgba(0,0,0,.05)
+ *
+ * 首页联动：banner.js 切幻灯片时把当前封面主色写到卡片的 --ac-main
+ *   （与顶部色带 #home_top_tint、毛玻璃遮罩同一份颜色）；其它页面保持 --brand。
+ *   注册 @property 让 --ac-main 可过渡，换色时渐变平滑滑动而不是硬切。
+ * ============================================================ */
+
+@property --ac-main {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #425AEF;
+}
+
+.mint-sidebar .card-widget.card-info {
+  --ac-main: var(--brand);
+  --ac-main-deep: color-mix(in srgb, var(--ac-main) 87%, transparent);
+  --ac-secondbg: #f7f7f9;
+  transition: --ac-main .6s ease;
+  /* 覆盖 .mint-sidebar .card-widget 的通用外壳（描边 / 透明渐变底 / 12px 圆角） */
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--c-card);
+  background-image: none;
+  box-shadow: 0 0 12px 4px rgba(0, 0, 0, .05);
+  position: relative;
+  overflow: hidden;
+}
+[data-theme="dark"] .mint-sidebar .card-widget.card-info {
+  --ac-secondbg: #21232a;
+}
+
+/* 整卡底色：安知鱼 400% 大小的四段主色渐变，15s 匀速循环流动 */
+.mint-sidebar .card-widget.card-info::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(-25deg,
+    var(--ac-main), var(--ac-main-deep),
+    var(--ac-main), var(--ac-main-deep));
+  background-size: 400%;
+  animation: ac-gradient 15s ease infinite;
+}
+@keyframes ac-gradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.mint-sidebar .card-widget.card-info > .card-content {
+  padding: 1rem 1.2rem;
+  min-height: 320px;
+  position: relative;
+}
+
+@media screen and (max-width: 768px) {
+  .mint-sidebar .card-widget.card-info { display: none; }
+}
+
+/* ---------- 顶部时间问候气泡 ---------- */
+.mint-sidebar #author-info__sayhi {
+  text-align: left;
+  color: #fff;
+  background: rgba(255, 255, 255, .2);
+  font-size: 12px;
+  margin: auto;
+  padding: 2px 8px;
+  border-radius: 12px;
+  width: fit-content;
+  cursor: pointer;
+  transition: .3s;
+  user-select: none;
+}
+.mint-sidebar #author-info__sayhi:hover {
+  background: var(--c-card);
+  color: var(--c-text);
+  transform: scale(1.1);
+}
+
+/* ---------- 118px 圆头像 + 状态角标 ---------- */
+.mint-sidebar .card-info .author-info-avatar {
+  margin: 45px auto;
+  display: flex;
+  justify-content: center;
+  width: 118px;
+  height: 118px;
+  transition: cubic-bezier(.69, .39, 0, 1.21) .3s;
+  transform-origin: bottom;
+  position: relative;
+  user-select: none;
+}
+/* 安知鱼 .avatar-img：118px 圆 + 5px 白环；模板里 img 直接带 .avatar-img */
+.mint-sidebar .card-info .author-info-avatar .avatar-img {
+  width: 118px;
+  height: 118px;
+  border-radius: 500px;
+  border: 5px solid #fff;
+  object-fit: cover;
+  position: absolute;
+  top: 0;
+  right: 0;
+  opacity: 1;
+  transition: .3s;
+  box-sizing: border-box;
+}
+.mint-sidebar .card-info .author-info-avatar .author-status {
+  position: absolute;
+  bottom: 2px;
+  right: 2px;
+  width: 33px;
+  height: 33px;
+  border-radius: 2em;
+  background-color: #fff;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: .3s .2s;
+  transform: scale(1);
+}
+.mint-sidebar .card-info .author-info-avatar .author-status img {
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  transition: 0s;
+}
+
+/* ---------- 悬停简介（常态隐藏，悬停替换头像） ---------- */
+.mint-sidebar .card-info .author-info__description {
+  position: absolute;
+  top: 50px;
+  left: 0;
+  width: 100%;
+  padding: 1rem 1.2rem;
+  opacity: 0;
+  transition: .3s;
+  color: #fff;
+  box-sizing: border-box;
+}
+.mint-sidebar .card-info:hover .author-info-avatar {
+  opacity: 0;
+  transform: scale(0);
+}
+.mint-sidebar .card-info:hover .author-info__description {
+  opacity: 1;
+}
+.mint-sidebar .card-info:hover .author-status {
+  opacity: 0;
+  transform: scale(0);
+}
+
+/* ---------- 底部：名字 / 副标题 + 社交圆形图标 ---------- */
+.mint-sidebar .card-info .author-info__bottom-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.mint-sidebar .card-info .author-info__bottom-group-left {
+  display: block;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.mint-sidebar .card-info .author-info__name {
+  text-align: left;
+  font-weight: 700;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  margin-top: 0;
+  margin-bottom: 5px;
+}
+.mint-sidebar .card-info .author-info__desc {
+  font-size: 12px;
+  color: #fff;
+  opacity: .6;
+  line-height: 1;
+}
+
+.mint-sidebar .card-info .card-info-social-icons {
+  margin: 0;
+  display: flex;
+  justify-content: flex-start;
+  flex-direction: row;
+  flex-wrap: wrap;
+  cursor: pointer;
+}
+.mint-sidebar .card-info .card-info-social-icons .social-icon {
+  margin: 0 0 0 10px;
+  color: var(--c-text);
+  font-size: 1.4em;
+  cursor: pointer;
+  display: flex;
+}
+/* 40px 半透明圆底：ri-* 字体图标与本站 .mico 遮罩图标共用同一圆壳 */
+.mint-sidebar .card-info .card-info-social-icons .social-icon-circle {
+  background: rgba(255, 255, 255, .2);
+  color: #fff;
+  font-size: 1rem;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .3s ease 0s;
+  padding: 8px;
+  border-radius: 32px;
+  box-sizing: border-box;
+}
+.mint-sidebar .card-info .card-info-social-icons .social-icon-circle .mico {
+  /* 40px 圆底内实心字形约 21px：实测张洪站字形约 18px，但为描边线条；
+     实心 GitHub 标志同尺寸显小，统一提到 24px 盒（内边距 8px 正好容纳） */
+  width: 24px;
+  height: 24px;
+}
+.mint-sidebar .card-info .card-info-social-icons .social-icon:hover .social-icon-circle {
+  background: var(--ac-secondbg);
+  transform: scale(1.1);
+  color: var(--ac-main);
+  box-shadow: none;
+}

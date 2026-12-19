@@ -18,9 +18,16 @@
   var dots = Array.prototype.slice.call(root.querySelectorAll('.home-center-indicator'));
   var titleLink = root.querySelector('.home-center-title > a');
   var tagEl = root.querySelector('.home-center-title-tag-text');
+  var tint = document.getElementById('home_top_tint');
   var bannerStage = root.querySelector('.home-center-banner');
   var prevBtn = root.querySelector('.home-center-banner-arrow.prev');
   var nextBtn = root.querySelector('.home-center-banner-arrow.next');
+  var authorCard = document.querySelector('.mint-sidebar .card-widget.card-info');
+
+  // 侧栏作者卡渐变底色与顶部色带共用当前幻灯片主色（--ac-main 可过渡，见 author-card.css）
+  function syncAuthorCard(color) {
+    if (color && authorCard) authorCard.style.setProperty('--ac-main', color);
+  }
 
   var interval = parseInt(root.getAttribute('data-interval') || '0', 10) || 0;
   var current = 0;
@@ -240,8 +247,10 @@
         item.style.setProperty('--home-center-theme-2', accent);
         item.style.backgroundColor = main;
         if (i === current) {
+          if (tint) tint.style.backgroundColor = main + '26';
           if (bannerStage) bannerStage.style.setProperty('--home-center-theme', main);
           if (bannerStage) bannerStage.style.setProperty('--home-center-theme-2', accent);
+          syncAuthorCard(main);
         }
       };
       if (img.complete && img.naturalWidth) apply();
@@ -265,8 +274,10 @@
     var color = items[current].getAttribute('data-color') || '';
     var accent = items[current].getAttribute('data-accent') || '';
     if (color) {
+      if (tint) tint.style.backgroundColor = color + '26';
       if (bannerStage) bannerStage.style.setProperty('--home-center-theme', color);
       if (bannerStage && accent) bannerStage.style.setProperty('--home-center-theme-2', accent);
+      syncAuthorCard(color);
     }
 
     var title = items[current].getAttribute('data-title') || '';
@@ -326,5 +337,6 @@
   });
 
   applyCoverColors();
+  syncAuthorCard(items[current].getAttribute('data-color') || '');
   start();
 })();

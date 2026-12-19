@@ -64,9 +64,10 @@
   transform: translateY(-2px);
 }
 #footer .deal_link i {
-  font-size: 16px;
-  line-height: 16px;
-  height: 16px;
+  /* 张洪站同规格：32px 圆钮内 18px 图标（原 16px 略小） */
+  font-size: 18px;
+  line-height: 18px;
+  height: 18px;
   pointer-events: none;
 }
 #footer .footer_mini_logo {
@@ -283,9 +284,8 @@
   font-size: 16px;
   font-weight: 700;
 }
-/* 类名撞车：main.css 的 .author-avatar 是侧栏 58px 作者卡，带 margin-bottom:12px。
-   它会命中页脚这枚 20px 头像；flex 居中按 margin box 计算，头像内容就上浮 6px，
-   看起来「头像和站名没对齐」。这里显式清零外边距并锁定 flex 尺寸。 */
+/* 页脚版权行的 20px 头像：显式锁定 flex 尺寸、清零外边距，
+   避免被其他全局 img 规则影响，保证与站名同一水平线。 */
 #footer .author-avatar {
   display: block;
   flex: 0 0 20px;
@@ -302,8 +302,7 @@
    而不是整段 ©2026 By —— By 的 y 有下伸，按整段中心补偿会把数字抬高约 1.6px，
    看起来站名就跟 2026 不齐了。4x 截图逐行扫暗像素实测后取下面两个值：
    数字墨迹中心、中文站名墨迹中心、头像圆心三者相差 < 0.15px。
-   注意 main.css 的 .author-name(15px/500) 是侧栏作者卡规则，会撞车命中这里，
-   必须显式写回 16px/700，否则站名小一号、视觉重心又往上飘。 */
+   站名固定 16px/700，与版权行其余文字拉开一档。 */
 #footer .copyright-prefix { transform: translateY(-.5px); }
 #footer .author-name {
   font-size: 16px;

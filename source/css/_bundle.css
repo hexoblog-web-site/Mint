@@ -39,6 +39,7 @@
 @import "layout/home-card.css";
 @import "layout/banner.css";
 @import "layout/cards.css";
+@import "layout/author-card.css";
 
 /* ---- 5. 各类页面 ---- */
 @import "layout/flink.css";

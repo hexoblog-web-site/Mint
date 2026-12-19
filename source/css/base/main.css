@@ -266,11 +266,6 @@ ul, ol { padding-left: 1.4em; }
   to   { opacity: 0; clip-path: inset(50% 0 50% 0); }
 }
 
-/* 侧栏作者卡与页脚共用的头像/名字（原 .widget-* 那套遗留样式已随 author / archives 组件一并删除） */
-.author-avatar { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; margin-bottom: 12px; }
-.author-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.author-name { margin: 0 0 4px; font-size: 15px; font-weight: 500; color: var(--text-heading); }
-
 /* ---------- 分页 ---------- */
 
 /* ---------- 文章页 / 自定义页 ---------- */

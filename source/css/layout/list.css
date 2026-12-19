@@ -78,7 +78,7 @@
   background: var(--bg-card);
   box-shadow: var(--shadow-card);
   color: var(--text-heading);
-  font-size: 20px;
+  font-size: 22px;
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
               box-shadow var(--dur) var(--ease);
 }
@@ -152,6 +152,11 @@
   font-size: 16px;
   cursor: pointer;
   transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+#pagination #toPageButton .mico {
+  /* 张洪站跳页按钮箭头 22px（原 16px，在 40px 圆钮里明显偏小） */
+  width: 22px;
+  height: 22px;
 }
 #pagination #toPageButton:hover {
   color: var(--accent);

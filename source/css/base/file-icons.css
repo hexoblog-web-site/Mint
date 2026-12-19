@@ -30,7 +30,6 @@
 [data-ico="github"]             { --mico: url("/images/icon-github.svg"); }
 [data-ico="mail"]               { --mico: url("/images/icon-mail.svg"); }
 [data-ico="rss"]                { --mico: url("/images/icon-rss.svg"); }
-[data-ico="more"]               { --mico: url("/images/icon-more.svg"); }
 [data-ico="arrow-left"]         { --mico: url("/images/icon-arrow-left.svg"); }
 [data-ico="arrow-right"]        { --mico: url("/images/icon-arrow-right.svg"); }
 [data-ico="arrow-circle-right"] { --mico: url("/images/icon-arrow-circle-right.svg"); }

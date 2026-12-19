@@ -935,17 +935,6 @@ html:not(.mint-no-anchor-click) #article-container.post-body h4 a:not(.headerlin
   box-shadow: var(--shadow-card);
   overflow: hidden;
 }
-#aside-content .card-author {
-  position: relative;
-  height: 320px;
-  padding: 0 18px 18px;
-  background: linear-gradient(180deg, #24262D, #30343D);
-  color: #fff;
-  box-sizing: border-box;
-}
-[data-theme="dark"] #aside-content .card-author { background: linear-gradient(180deg, #202229, #2A2D35); }
-#aside-content .card-author-bg { height: 0; }
-
 #aside-content .sticky_layout { display: flex; flex-direction: column; gap: 16px; }
 
 #aside-content .card-power,

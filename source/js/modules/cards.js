@@ -322,32 +322,11 @@
     window.addEventListener('resize', render);
   }
 
-  /* ============================================================
-   * ① 做客卡片：社交图标展开
-   * ============================================================ */
-  function initProfile() {
-    var btn = document.querySelector('.card-author .more-info');
-    var icons = document.querySelector('.card-author .social-icons');
-    if (!btn || !icons) return;
-    function toggle() { icons.classList.toggle('show'); }
-    btn.addEventListener('click', function (e) {
-      e.preventDefault();
-      toggle();
-    });
-    btn.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        toggle();
-      }
-    });
-  }
-
   function init() {
     var now = new Date();
     renderCalendar(now);
     renderSchedule(now);
     initArchiveCalendar();
-    initProfile();
 
     // 每分钟校准一次；跨天时重画月历
     var lastDay = now.getDate();

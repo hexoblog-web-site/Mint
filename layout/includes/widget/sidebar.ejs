@@ -44,54 +44,43 @@
  %>
   <% if (widget === 'author') { %>
   <% var ac = mint_author_card(); %>
-  <%
-
-    var badgeMode = ac.avatar.badge === null ? 'theme' : (ac.avatar.badge ? 'custom' : 'none');
-  %>
-  <section class="card-widget card-author<%= badgeMode === 'none' ? ' no-badge' : '' %><%= badgeMode === 'custom' ? ' has-badge-img' : '' %>"<% if (badgeMode === 'custom') { %> style="--author-badge-icon: url('<%= url_for(ac.avatar.badge) %>')"<% } %>>
-    <div class="card-author-bg<%= ac.cover ? '' : ' card-author-bg--gen' %>">
-      <% if (ac.cover) { %><img src="<%= url_for(ac.cover) %>" alt="" loading="lazy"><% } %>
-    </div>
-    <div class="author-avatar">
-      <img src="<%= url_for(mint_avatar()) %>" alt="<%= ac.name %>">
-    </div>
-    <div class="author-info-name"><%= ac.name %></div>
-    <% if (ac.description) { %><div class="author-info-desc"><%= ac.description %></div><% } %>
-    <div class="blog-info">
-      <a href="<%= url_for(archiveRoot) %>">
-        <span class="blog-info-num"><%= site.posts.length %></span><span class="blog-info-headline"><%= ac.stats.labels.posts %></span>
-      </a>
-      <a href="<%= url_for('/' + (config.tag_dir || 'tags') + '/') %>">
-        <span class="blog-info-num"><%= site.tags.length %></span><span class="blog-info-headline"><%= ac.stats.labels.tags %></span>
-      </a>
-      <a href="<%= url_for('/' + (config.category_dir || 'categories') + '/') %>">
-        <span class="blog-info-num"><%= site.categories.length %></span><span class="blog-info-headline"><%= ac.stats.labels.categories %></span>
-      </a>
-    </div>
-    <% if (ac.buttons.length) { %>
-    <div class="card-btns">
-      <% ac.buttons.forEach(function (b, i) { %>
-      <a class="<%= i === 0 ? 'btn-left' : 'btn-right' %>" href="<%= b.href %>" title="<%= b.title %>"<% if (b.external) { %> target="_blank" rel="noopener noreferrer"<% } %>>
-        <span class="mico" data-ico="<%= b.icon %>" aria-hidden="true"></span><span><%= b.text %></span>
-      </a>
-      <% }); %>
-    </div>
-    <% } %>
-    <% if (ac.social.length) { %>
-    <div class="author-info-social">
-      <div class="social-icons">
-        <% ac.social.forEach(function (s) { %>
-        <a class="social-icon" href="<%= url_for(s.link || '#') %>" target="_blank" rel="noopener noreferrer" title="<%= s.title %>">
-          <% if (/^ri-/.test(s.icon)) { %><i class="<%= s.icon %>" aria-hidden="true"></i><% } else { %><span class="mico" style="--mico: url('<%= url_for(s.icon) %>')" aria-hidden="true"></span><% } %>
-        </a>
-        <% }); %>
+  <% if (ac.enable) { %>
+  <%# 1:1 复刻安知鱼主题作者卡：.card-widget.card-info > .card-content（模板 card_author.pug） %>
+  <section class="card-widget card-info">
+    <div class="card-content">
+      <% if (ac.sayhi.enable) { %>
+      <div class="author-info__sayhi" id="author-info__sayhi" role="button" tabindex="0" data-skills="<%= JSON.stringify(ac.sayhi.skills) %>"></div>
+      <% } %>
+      <div class="author-info-avatar">
+        <img class="avatar-img" src="<%= url_for(mint_avatar()) %>" alt="avatar"
+             onerror="this.onerror=null;this.src='<%= url_for('/images/avatar.svg') %>'">
+        <% if (ac.status.enable && ac.status.image) { %>
+        <div class="author-status">
+          <img class="g-status" src="<%= url_for(ac.status.image) %>" alt="status">
+        </div>
+        <% } %>
       </div>
-      <a class="more-info" role="button" tabindex="0" aria-label="更多联系方式">
-        <span class="mico" data-ico="more" aria-hidden="true"></span>
-      </a>
+      <% if (ac.description) { %><div class="author-info__description"><%= ac.description %></div><% } %>
+      <% if (ac.social.length) { %>
+      <div class="author-info__bottom-group">
+        <a class="author-info__bottom-group-left" href="<%= url_for(ac.nameLink) %>">
+          <div class="author-info__name"><%= ac.name %></div>
+          <% if (ac.tagline) { %><div class="author-info__desc"><%= ac.tagline %></div><% } %>
+        </a>
+        <div class="card-info-social-icons is-center">
+          <% ac.social.forEach(function (s) { %>
+          <a class="social-icon" href="<%= url_for(s.link || '#') %>" target="_blank" rel="noopener noreferrer" title="<%= s.title %>">
+            <span class="social-icon-circle">
+              <% if (/^ri-/.test(s.icon)) { %><i class="<%= s.icon %>" aria-hidden="true"></i><% } else { %><span class="mico" style="--mico: url('<%= url_for(s.icon) %>')" aria-hidden="true"></span><% } %>
+            </span>
+          </a>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
     </div>
-    <% } %>
   </section>
+  <% } %>
   <% } %>
 
   <% if (widget === 'wechat') { %>

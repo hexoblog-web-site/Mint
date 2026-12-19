@@ -225,41 +225,43 @@ toc:
   # 也和这条重复。判定在浏览器端做一次（js/core/main.js），不随加载时序变。
   min_entries: 3   # 目录条目少于这么多个就不出卡（0 = 只要有一个标题就出）
 
-author:
+# ============================================================
+# 作者卡（1:1 复刻安知鱼主题），yml 键名、结构与安知鱼主题一致：
+#   author_status      安知鱼同名段：顶部问候气泡 / 头像右下角状态图 / 点击切换文案
+#   aside.card_author  安知鱼 aside.card_author：整卡开关 / 悬停简介 / 名字链接
+#   social             安知鱼 social 格式："名称: 链接 || 图标 [|| 动画]"
+#   名字下方小字读站点根 _config.yml 的 subtitle；头像走 mint_avatar()（站点根 avatar）
+#   模板 layout/includes/widget/sidebar.ejs；样式 css/layout/author-card.css；交互 js/modules/author-card.js
+# ============================================================
+
+# 作者卡片 状态
+author_status:
   enable: true
+  # 可以是任何图片，建议放表情包或者 emoji 图片（本站已存本地 /images/author-status.png）
+  statusImg: /images/author-status.png
+  skills:
+    - 🤖️ 数码科技爱好者
+    - 🔍 分享与热心帮助
+    - 🏠 智能家居小能手
+    - 🔨 设计开发一条龙
+    - 🤝 专修交互与设计
+    - 🏃 脚踏实地行动派
+    - 🧱 团队小组发动机
+    - 💢 壮汉人狠话不多
 
-  cover:
-    image: /images/QEhcc.webp
-  avatar:
-    # 头像统一读站点根 _config.yml 的 avatar（模板走 mint_avatar()），本卡不再设置头像图，仅保留徽章样式
-    badge:
-  name:
-    text:
-  description:
-    text: 记录生活、理财与折腾
+# aside (侧边栏) —— 作者卡部分
+aside:
+  card_author:
+    enable: true
+    # 悬停时替换头像显示的整段简介；留空回退站点根 _config.yml 的 description
+    description: 用 Python 把数学画成动画。这里记录 Manim 教程、源码与可视化实践，每篇都配可运行的代码和视频，跟着做就能复现。
+    name_link: /
 
-  stats:
-    labels:
-      posts: 文章
-      tags: 标签
-      categories: 分类
-
-  buttons:
-    github:
-      text: Follow
-      link: https://github.com/
-    email:
-      text: Email
-      link: hello@manimblog.cn
-
-  social:
-    items:
-      - icon: /images/icon-github.svg
-        title: GitHub
-        link: https://github.com/
-      - icon: /images/icon-rss.svg
-        title: RSS
-        link: /rss/
+# social settings (社交图标设置)：安知鱼格式「链接 || 图标类名或图标文件 [|| 动画类名]」
+# 图标写 ri-* 用 RemixIcon；写 /images/*.svg 等路径走本站 .mico 遮罩图标
+social:
+  GitHub: "https://github.com/ || /images/icon-github.svg"
+  RSS: "/rss/ || /images/icon-rss.svg"
 
 wechat:
   enable: true
