@@ -113,15 +113,17 @@ breadcrumb:
 # 上面两种手动写法（优先级 slides > posts）：
 #   slides: [{ title, cover, excerpt, link, color, tag }]
 #   posts:  [文章标题 / path / slug / abbrlink]
+# 当前：文章驱动——只轮播三篇「里程碑」纪念文（顺序即幻灯片顺序，第一张是首图），
+#       tag 统一回落到下面的 label「全站推荐」。
 # 主题色由封面图自动提取（MMCQ 量化 + 自适应柔和），无需手动配色
 home_banner:
   enable: true
-  source:                          # 留空自动：slides → posts → category
-  count: 5
+  source: posts                    # 留空自动：slides → posts → category
+  count: 3
   interval: 5000
   label: 全站推荐
   slides: []
-  posts: []
+  posts: [8def15da, 5f8c578e, 2cb29915]   # Manim 0.22.0 升级指南 → 0.20.0 → 0.19.0
   color_extract:
     enable: true
     max_colors: 6                  # 量化色板数量，越大越细（2~12）
@@ -538,7 +540,7 @@ waline:
 
 # Twikoo / https://github.com/imaegoo/twikoo
 twikoo:
-  envId: https://twikoo.hexoblog.cn
+  envId: https://twikoo.manimblog.cn
   region:
   visitor: false
   option:

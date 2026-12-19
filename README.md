@@ -373,7 +373,7 @@ features:
 comments:
   use: Twikoo
 twikoo:
-  envId: https://twikoo.hexoblog.cn
+  envId: https://twikoo.manimblog.cn
 ```
 
 > 评论 SDK 已改为 **CDN 加载**（Twikoo v2.0.20）：主源 `registry.npmmirror.com`，依次回退 unpkg / jsdelivr。`source/lib/twikoo.all.min.js` 不再随主题打包，主题体积因此减少约 596 KB。
